@@ -30,7 +30,7 @@ function EditorLoader({ id }: { id: string }) {
 }
 export function ProductEditorWorkspace({ id }: { id?: string }) {
   return (
-    <main id="contenido" className="account-main">
+    <main id="contenido" tabIndex={-1} className="account-main">
       <WorkspaceAccess role="producer">
         {id ? <EditorLoader id={id} /> : <ProductEditor />}
       </WorkspaceAccess>
@@ -319,7 +319,7 @@ export function ProductsWorkspace({
   initialProducer?: string;
 }) {
   return (
-    <main id="contenido" className="account-main">
+    <main id="contenido" tabIndex={-1} className="account-main">
       <WorkspaceAccess role={admin ? 'admin' : 'producer'}>
         <ProductsList admin={admin} initialProducer={initialProducer} key={initialProducer} />
       </WorkspaceAccess>

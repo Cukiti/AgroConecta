@@ -3,7 +3,7 @@ import { ConnectionCheck } from './components/connection-check';
 
 export default function Home() {
   return (
-    <main id="contenido" className="home-main">
+    <main id="contenido" tabIndex={-1} className="home-main">
       <section className="hero">
         <span className="hero-tag">
           <span aria-hidden="true">●</span> Productores y clientes, más cerca

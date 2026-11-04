@@ -2,7 +2,8 @@
 
 Despliegue HTTPS comprobado el 2026-11-04:
 [Abrir AgroConecta](https://agroconecta-2026.web.app).
-Catálogo inicial cargado; todavía no hay usuarios ni productos productivos.
+Catálogo inicial cargado y administrador Cukiti creado. No se importaron los
+usuarios ni productos del entorno SQL local.
 
 Destino: proyecto `agroconecta-2026`, región `us-east1`, repositorio privado
 [Cukiti/AgroConecta](https://github.com/Cukiti/AgroConecta).
@@ -59,6 +60,34 @@ Hosting/reglas. Requiere gcloud/Firebase CLI autenticados y permisos del proyect
 La CI verifica el código y no tiene credenciales Google ni despliegue automático.
 Un fallo de un comando detiene el script. El despliegue usa el origen canónico
 `https://agroconecta-2026.web.app`; otros orígenes no pueden hacer mutaciones.
+Las variables y referencias de secretos se actualizan de forma aditiva:
+un despliegue posterior conserva la configuración SMTP del operador.
+
+T-014 usa Brevo: `smtp-relay.brevo.com:587` con TLS y remitente verificado
+`developercukiti@gmail.com`. La clave exclusiva `AgroConecta-produccion-20261104`
+vence el 2027-11-04 (Brevo también aplica caducidad tras 90 días de inactividad).
+La clave anterior de otra aplicación se conserva. No se cambió el remitente
+existente ni se contrató un plan adicional. Usuario/clave SMTP viven en Secret
+Manager; Cloud Run referencia `agroconecta-smtp-user:2` y
+`agroconecta-smtp-password:1`. Nunca se envían claves al chat o al repositorio.
+
+Administrador: **Cukiti**, `developercukiti@gmail.com`, creado por vía interna;
+contraseña inicial aleatoria protegida en Secret Manager y permisos temporales de
+bootstrap retirados al runtime después de crear la cuenta. La contraseña propia
+se establece mediante el correo de recuperación; el usuario realiza ese paso en
+privado. La recepción y el cambio se comprobaron: el enlace quedó consumido, la
+versión de credencial se incrementó y la sesión anterior fue rechazada. El usuario
+entró después con su contraseña y la página «Mi cuenta» mostró Cukiti y el rol
+Administrador. La versión del secreto de bootstrap quedó deshabilitada.
+
+`scripts/test-admin-cloud.mjs` es un diagnóstico de arranque de una sola vez:
+comprueba el acceso inicial y cierra su sesión, sin imprimir credenciales.
+`scripts/verify-recovery-cloud.mjs` solicita un correo a ese administrador y espera
+hasta quince minutos a que el usuario cambie su contraseña por sí mismo; comprueba
+versión de credencial, consumo del token y rechazo de la sesión anterior. Ambos
+requieren acceso del operador al secreto bootstrap y no forman parte de CI. Una
+vez terminado el arranque, se deshabilita su versión; no son pruebas rutinarias
+para ejecutarlas después sobre una contraseña ya elegida por el usuario.
 
 `node scripts/test-cloud.mjs` es una verificación explícita para este proyecto,
 con gcloud autenticado y PowerShell 7. Crea una cuenta/producto/imagen sintéticos,
@@ -85,8 +114,8 @@ asset fallido en transacción antes de borrar exclusivamente sus dos UUID. Las
 asociaciones vigentes y las imágenes de productos con baja lógica se conservan.
 Los fallos de borrado son reintentables. No hay limpieza programada habilitada.
 
-SMTP de producción aún requiere un proveedor y sus secretos. Hasta configurarlo,
-la recuperación devuelve 503 explícito. El despacho es una cola en memoria:
+SMTP de producción está configurado en la revisión `agroconecta-00002-vsb`;
+el correo real de recuperación y el cambio privado están verificados. El despacho es una cola en memoria:
 no garantiza entrega ante caída del proceso; para mayor fiabilidad se necesitaría
 un outbox/cola duradera. La aplicación conserva los datos actuales de desarrollo.
 

@@ -28,13 +28,13 @@ export default function AccountPage() {
   }
   if (loading)
     return (
-      <main id="contenido" className="account-main">
+      <main id="contenido" tabIndex={-1} className="account-main">
         <p role="status">Comprobando tu sesión…</p>
       </main>
     );
   if (!session)
     return (
-      <main id="contenido" className="auth-main">
+      <main id="contenido" tabIndex={-1} className="auth-main">
         <section className="auth-card">
           <p className="eyebrow">TU CUENTA</p>
           <h1>Inicia sesión para continuar</h1>
@@ -54,7 +54,7 @@ export default function AccountPage() {
   const role =
     user.role === 'producer' ? 'Productor' : user.role === 'admin' ? 'Administrador' : 'Cliente';
   return (
-    <main id="contenido" className="account-main">
+    <main id="contenido" tabIndex={-1} className="account-main">
       <div className="account-heading">
         <div>
           <p className="eyebrow">MI CUENTA</p>

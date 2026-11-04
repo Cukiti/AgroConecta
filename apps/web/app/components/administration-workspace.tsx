@@ -348,7 +348,7 @@ export function AdministrationWorkspace({
   initialId?: string;
 }) {
   return (
-    <main id="contenido" className="account-main">
+    <main id="contenido" tabIndex={-1} className="account-main">
       <WorkspaceAccess role="admin">
         <Administration initialTab={initialTab} initialId={initialId} />
       </WorkspaceAccess>

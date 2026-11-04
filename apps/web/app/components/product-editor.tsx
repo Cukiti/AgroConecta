@@ -39,6 +39,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   const [saved, setSaved] = useState<ProductPrivate | undefined>(initial);
   const [images, setImages] = useState<string[]>(initial?.images.map((image) => image.id) ?? []);
   const [unit, setUnit] = useState(initial?.unit.code ?? '');
+  const [category, setCategory] = useState(initial?.category.code ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -251,9 +252,11 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             <select
               id="categoryCode"
               name="categoryCode"
-              defaultValue={saved?.category.code ?? ''}
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
               required
               aria-invalid={!!fields.categoryCode}
+              aria-describedby={fields.categoryCode ? 'categoryCode-error' : undefined}
             >
               <option value="">Selecciona categoría</option>
               {saved && !currentCategories.some((item) => item.code === saved.category.code) && (
@@ -265,7 +268,11 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                 </option>
               ))}
             </select>
-            {fields.categoryCode && <p className="field-error">{fields.categoryCode}</p>}
+            {fields.categoryCode && (
+              <p className="field-error" id="categoryCode-error">
+                {fields.categoryCode}
+              </p>
+            )}
           </div>
           <div className="field">
             <label htmlFor="unitCode">Unidad de venta</label>
@@ -381,6 +388,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                 setSaved(result.data);
                 setImages(result.data.images.map((image) => image.id));
                 setUnit(result.data.unit.code);
+                setCategory(result.data.category.code);
                 setFields({});
                 setError('');
                 setNotice('Datos recargados.');

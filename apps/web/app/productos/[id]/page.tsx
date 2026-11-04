@@ -7,7 +7,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const parsed = uuidSchema.safeParse((await params).id);
   if (!parsed.success) notFound();
   return (
-    <main id="contenido" className="account-main">
+    <main id="contenido" tabIndex={-1} className="account-main">
       <PublicProduct id={parsed.data} key={parsed.data} />
     </main>
   );

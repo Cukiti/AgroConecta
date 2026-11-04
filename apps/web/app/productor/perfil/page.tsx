@@ -234,7 +234,7 @@ function ProfileEditor() {
 }
 export default function ProfilePage() {
   return (
-    <main id="contenido" className="account-main">
+    <main id="contenido" tabIndex={-1} className="account-main">
       <WorkspaceAccess role="producer">
         <ProfileEditor />
       </WorkspaceAccess>

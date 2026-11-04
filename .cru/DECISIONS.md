@@ -151,3 +151,18 @@ Actualización de R-002: consultas resueltas mediante D-005 a D-007; T-003 compl
 - Región us-east1 como decisión técnica; base Firestore nativa con protección de borrado, bucket Cloud Storage privado por IAM y runtime dedicado. No se usan proyectos de otras aplicaciones.
 - Código/CI en GitHub privado; Hosting Firebase reenvía a Next/Nest en Cloud Run. Se conserva la identidad propia, sesiones/Argon2id y contratos. Cookie __session por el requisito de reenvío de Hosting.
 - Se mantiene el entorno SQL local de referencia. Sin migración automática de datos privados, sin Firebase Authentication inferido, sin SMTP productivo ni administrador predefinido.
+
+## D-020 · 2026-11-04 · Identidad administrativa y proveedor SMTP
+
+- Respuestas del usuario en T-014: administrador «Cukiti», correo developercukiti@gmail.com; proveedor existente confirmado como Brevo. No se infiere dominio ni remitente verificado a partir del correo administrativo.
+- Usuario pidió abrir páginas del navegador para iniciar sesión y localizar la configuración. Se abrieron Secret Manager del proyecto propio y login.brevo.com en el navegador integrado. El usuario introduce sus credenciales en el proveedor, no en el chat.
+- Preparación administrativa: contraseña inicial aleatoria fuerte generada sin impresión y payload de alta protegido en Secret Manager; ejecución interna con la imagen ya validada, sin alta pública ni promoción de correos existentes. Mantener evidencia de resultado antes de marcar la cuenta creada y limitar el acceso temporal del runtime al secreto de bootstrap.
+- Aprobación posterior explícita: generar/configurar clave dedicada AgroConecta-produccion-20261104, estándar con vencimiento de un año y remitente developercukiti@gmail.com. Configuración real en revisión agroconecta-00002-vsb. La clave anterior quedó intacta; no se renombró el remitente preexistente. Usuario estableció su contraseña por correo y accedió como Administrador; versión bootstrap deshabilitada y permiso temporal retirado.
+
+## D-021 · 2026-11-04 · B7 automatizado aislado y límites de compatibilidad
+
+- `$real-use siguiente` después de T-014 selecciona B7 como T-015, sin adelantar B8 ni publicar al cerrar. Se conservan cambios locales T-014 y la configuración SMTP/Firestore desplegada. No se usaron credenciales/sesiones reales ni el navegador del usuario para estas pruebas.
+- Suite sobre Next/Nest combinado con API relativa, Firestore demo y SMTP loopback RAM; Playwright sin interfaz, sin interceptar respuestas. Edge/Chrome instalados, Firefox/WebKit builds de Playwright, 360/768/1280 × 900 CSS px. No se equiparan a Safari real, dispositivos físicos o las dos últimas versiones estables exigidas por RNF-04.
+- Axe como dependencia de desarrollo, verificación complementaria WCAG 2 A/AA y 2.1 A/AA. Cero infracciones detectadas no significa conformidad; ocho incompletos de contraste pendientes. D-011 sigue vigente, revisión visual del usuario sin Cowork.
+- Correcciones: categoría controlada para conservar su valor durante sustitución asíncrona de opciones y recarga; destino de salto principal enfocable y enlace con tabindex cero explícito. Ambas verificadas en recorridos reales, sin relajar el criterio de foco al fallar WebKit.
+- Se conserva matriz de 69 criterios y cobertura AX/RNF separando evidencia histórica, nueva y faltantes. B7 automatizado completo no acredita historias/DoD, aceptación PO, 4G, SLA ni disponibilidad mensual. CI Linux ampliada pero no ejecutada remotamente en esta tarea.

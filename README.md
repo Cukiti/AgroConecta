@@ -7,8 +7,32 @@ Firebase Hosting, Cloud Run y Firestore en el proyecto `agroconecta-2026`.
 local y las instrucciones históricas que siguen se conservan para regresión.
 Las imágenes de nube usan un bucket privado y la API valida su acceso.
 
-
 # AgroConecta · entorno de desarrollo
+
+## Integración B7
+
+`npm run test:integration` compila con API relativa e inicia Firestore demo,
+Next/Nest en un puerto efímero y un buzón SMTP local en memoria. Ejecuta los flujos
+de cliente/productor/admin con navegadores sin interfaz y auditoría axe. No usa
+cuentas, correo, claves ni datos de producción; no intercepta las respuestas de API.
+
+En Windows usa Edge/Chrome instalados y los motores Firefox/WebKit de Playwright.
+Preparar estos últimos con `npx playwright install firefox webkit`. En Linux usa
+los motores Playwright; preparar con `npx playwright install --with-deps chromium
+firefox webkit`. La CI ejecutará Chromium después del build. WebKit de Playwright
+no equivale a Safari real y el viewport no equivale a un teléfono físico.
+
+El resultado queda en `.cru/evidence/b7-integracion.json` y la matriz de cobertura
+en `.cru/evidence/b7-matriz.md`. `B7_BROWSER` permite escoger un escenario por su
+nombre exacto y `B7_SKIP_BUILD=1` reutiliza exclusivamente un build ya actualizado;
+el comando habitual compila siempre. Las carpetas temporales de media son nuevas
+y se conservan para inspección. No se guardan capturas ni credenciales en el informe.
+
+La suite comprueba registro, perfil, imágenes/producto privado, aprobación,
+catálogo/detalle, stock, conflicto de ediciones, suspensión, recuperación SMTP,
+roles, errores, teclado y desbordamiento a 360/768/1280 px. La auditoría automática
+complementa la revisión del usuario; no acredita WCAG, compatibilidad total, 4G,
+disponibilidad mensual ni DoD. No publica cambios al terminar.
 
 Aplicación local Next.js + NestJS + PostgreSQL/Prisma. B0 aporta persistencia y contratos; B1 implementa registro de cliente/productor, acceso, cuenta, cierre y sesiones. Perfil comercial, catálogo, recuperación de contraseña y compras continúan en los bloques siguientes; sus requisitos siguen en `.cru/` y en el documento original.
 

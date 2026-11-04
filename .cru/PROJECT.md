@@ -3,7 +3,7 @@
 - Nombre: AgroConecta (nombre de la carpeta); «MarketPlace de Productores» en la documentación. Nombre público pendiente de confirmar.
 - Tipo: plataforma web responsive de comercialización agrícola; confirmada por el usuario el 2026-11-04, sin imposiciones de stack.
 - Stack: Next.js/React/TypeScript, API NestJS/Node.js y contratos Zod. T-013 migra la nube a Firestore/Cloud Storage por petición expresa; PostgreSQL/Prisma se conserva como backend local de referencia y regresión. Hosting Firebase delante de Cloud Run, código/CI GitHub.
-- Fase: T-013 completada: https://agroconecta-2026.web.app publicada y comprobada con Firestore/Storage reales; código en GitHub privado y CI aprobada. T-014 pendiente para SMTP/admin productivos. T-012/B6 conserva su evidencia local histórica (máximos catálogo 2010 ms, detalle 1893 ms); no acredita SLA de nube. B7/B8 y revisión visual del usuario pendientes.
+- Fase: T-013 completada: https://agroconecta-2026.web.app publicada y comprobada con Firestore/Storage reales; código en GitHub privado y CI aprobada. T-014 completada: SMTP Brevo real, recuperación verificada y administrador Cukiti con contraseña propia y acceso comprobados; T-015/B7 completada en su alcance automatizado local, con matriz de 69 criterios y dos correcciones de UI; siguiente B8. T-012/B6 conserva su evidencia local histórica (máximos catálogo 2010 ms, detalle 1893 ms); no acredita SLA de nube. B8 y revisión visual del usuario pendientes; matriz y brechas de compatibilidad/contraste en evidence/b7-matriz.md. Correcciones B7 todavía sin desplegar.
 - Fecha de inicio del seguimiento: 2026-11-04 (America/Santo_Domingo).
 - Tareas: `.cru/TASKS.md`
 - Bitácora: `.cru/LOG.md`
