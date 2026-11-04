@@ -1,0 +1,54 @@
+{
+  "name": "agroconecta",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.11 <25"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n web,api \"npm run dev -w @agroconecta/web\" \"npm run dev -w @agroconecta/api\"",
+    "build": "npm run build -w @agroconecta/api && npm run build -w @agroconecta/web",
+    "typecheck": "npm run build -w @agroconecta/contracts && npm run typecheck --workspaces",
+    "test": "npm run test:contracts && npm run test:api && npm run test:database && npm run test:auth && npm run test:recovery && npm run test:producers && npm run test:products && npm run test:public && npm run test:poller",
+    "test:contracts": "npm run test -w @agroconecta/contracts",
+    "test:api": "npm run db:generate && npm run build -w @agroconecta/api && node --test apps/api/test/*.test.cjs",
+    "test:database": "npm run db:generate && npm run build -w @agroconecta/api && node --test scripts/test-database.mjs",
+    "test:auth": "npm run db:generate && npm run build -w @agroconecta/api && node --test scripts/test-auth.mjs",
+    "admin:create": "npm run admin:create -w @agroconecta/api",
+    "catalog:sync": "npm run catalog:sync -w @agroconecta/api",
+    "media:cleanup": "npm run media:cleanup -w @agroconecta/api --",
+    "test:recovery": "npm run db:generate && npm run build -w @agroconecta/api && node --test scripts/test-recovery.mjs",
+    "mail:inbox": "node scripts/mail-inbox.mjs",
+    "test:producers": "npm run db:generate && npm run build -w @agroconecta/api && node --test scripts/test-producers.mjs",
+    "test:products": "npm run db:generate && npm run build -w @agroconecta/api && node --test scripts/test-products.mjs",
+    "test:public": "npm run db:generate && npm run build -w @agroconecta/api && node --test scripts/test-public-catalog.mjs",
+    "test:poller": "node --test scripts/test-public-poller.mjs",
+    "test:realtime": "npm run db:generate && npm run build -w @agroconecta/api && npm run build -w @agroconecta/web && npm run test:poller && node --test scripts/test-realtime.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "db:start": "node scripts/database.mjs",
+    "db:generate": "npm run db:generate -w @agroconecta/api",
+    "db:migrate": "npm run db:migrate -w @agroconecta/api",
+    "db:studio": "npm run db:studio -w @agroconecta/api",
+    "test:firestore": "npm run build -w @agroconecta/api && firebase emulators:exec --only firestore --project demo-agroconecta \"node --test scripts/test-firestore.mjs\"",
+    "test:firestore:running": "node --test scripts/test-firestore.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "dotenv": "^17.2.3",
+    "embedded-postgres": "18.6.0-beta.19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.5",
+    "firebase-tools": "^15.35.0",
+    "mailparser": "^3.14.2",
+    "playwright": "^1.64.1",
+    "prettier": "^3.9.10",
+    "smtp-server": "^3.21.3",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.72.1"
+  }
+}

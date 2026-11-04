@@ -1,0 +1,7 @@
+node_modules
+.next
+dist
+.local
+apps/api/src/generated
+package-lock.json
+.cru

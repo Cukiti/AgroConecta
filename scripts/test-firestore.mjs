@@ -1,0 +1,425 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { randomUUID, randomBytes } from 'node:crypto';
+import { mkdtemp } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+
+const require = createRequire(import.meta.url);
+require('reflect-metadata');
+if (!process.env.FIRESTORE_EMULATOR_HOST?.match(/^(127\.0\.0\.1|localhost):\d+$/))
+  throw new Error('Requiere emulador loopback explícito');
+// Dedicated demo project; never empties a database, and never loads a developer .env.
+Object.assign(process.env, {
+  DATABASE_PROVIDER: 'firestore',
+  FIREBASE_PROJECT_ID: 'demo-agroconecta',
+  AUTH_COOKIE_NAME: '__session',
+  WEB_ORIGIN: 'http://127.0.0.1:3000',
+  AUTH_CSRF_SECRET: randomBytes(32).toString('hex'),
+  FIREBASE_MEDIA_LOCAL_DIRECTORY: await mkdtemp(join(tmpdir(), 'agro-fire-')),
+});
+const { NestFactory } = require('@nestjs/core');
+const { FirestoreModule } = require('../apps/api/dist/firestore/firestore.module.js');
+const { FirestoreStore } = require('../apps/api/dist/firestore/store.js');
+const { FireDomain } = require('../apps/api/dist/firestore/domain.service.js');
+const { FireAuth, digest } = require('../apps/api/dist/firestore/auth.service.js');
+const { FireReset } = require('../apps/api/dist/firestore/reset.service.js');
+const { FireMedia } = require('../apps/api/dist/firestore/media.service.js');
+const { ResetMailer } = require('../apps/api/dist/auth/reset-mailer.js');
+const { AuthClock } = require('../apps/api/dist/auth/auth.settings.js');
+const { provisionFireAdmin } = require('../apps/api/dist/firestore/provision-admin.js');
+const { configureHttp } = require('../apps/api/dist/configure-http.js');
+const {
+  productPrivateSchema,
+  productPublicSchema,
+  producerPublicSchema,
+} = require('@agroconecta/contracts');
+const sharp = require('sharp');
+
+test(
+  'Firestore: HTTP, transacciones, privacidad, media y recuperación',
+  { timeout: 180000 },
+  async (t) => {
+    const app = await NestFactory.create(FirestoreModule, { logger: false, bodyParser: false });
+    configureHttp(app);
+    await app.listen(0, '127.0.0.1');
+    const base = await app.getUrl(),
+      store = app.get(FirestoreStore),
+      domain = app.get(FireDomain),
+      auth = app.get(FireAuth);
+    const clock = app.get(AuthClock),
+      realNow = Date.now();
+    let now = realNow;
+    clock.now = () => new Date(now);
+    const password = `Ensayo ${randomBytes(18).toString('hex')}`,
+      email = () => `${randomUUID()}@example.test`;
+    const request = (path, { body, method, cookie, csrf, headers = {} } = {}) =>
+      fetch(base + '/api/v1' + path, {
+        method: method ?? (body === undefined ? 'GET' : 'POST'),
+        headers: {
+          ...(body === undefined
+            ? {}
+            : { Origin: process.env.WEB_ORIGIN, 'Content-Type': 'application/json' }),
+          ...(cookie ? { Cookie: cookie } : {}),
+          ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
+          ...headers,
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+    const register = (mail, role = 'producer') =>
+      request('/auth/register', {
+        body: {
+          name: 'Identidad privada',
+          email: mail,
+          password,
+          role,
+          ...(role === 'producer'
+            ? { producer: { businessName: 'Finca de ensayo', location: 'Santiago' } }
+            : {}),
+        },
+      });
+    async function login(mail, pass = password) {
+      const r = await request('/auth/login', { body: { email: mail, password: pass } });
+      assert.equal(r.status, 200, await r.clone().text());
+      const data = await r.json();
+      assert.match(r.headers.getSetCookie()[0], /^__session=.*HttpOnly/);
+      return {
+        cookie: r.headers.getSetCookie()[0].split(';')[0],
+        csrf: data.meta.csrfToken,
+        user: data.data,
+      };
+    }
+    async function data(path, who) {
+      const r = await request(path, who);
+      assert.equal(r.status, 200, await r.clone().text());
+      return (await r.json()).data;
+    }
+    async function upload(who, purpose = 'product') {
+      const bytes = await sharp({
+        create: { width: 12, height: 8, channels: 3, background: '#567735' },
+      })
+        .png()
+        .toBuffer();
+      const form = new FormData();
+      form.set('purpose', purpose);
+      form.set('file', new Blob([bytes], { type: 'image/png' }), 'foto.png');
+      const r = await fetch(base + '/api/v1/producer/media', {
+        method: 'POST',
+        headers: { Origin: process.env.WEB_ORIGIN, Cookie: who.cookie, 'X-CSRF-Token': who.csrf },
+        body: form,
+      });
+      assert.equal(r.status, 201, await r.clone().text());
+      return (await r.json()).data.id;
+    }
+    const patch = (path, who, body) => request(path, { ...who, method: 'PATCH', body });
+    let owner, other, admin, profile, product, asset;
+    const ownerEmail = email(),
+      adminEmail = email();
+    try {
+      await t.test('salud, reglas que deniegan acceso directo y catálogo aditivo', async () => {
+        assert.equal((await fetch(base + '/health')).status, 200);
+        await domain.syncCatalog();
+        await domain.syncCatalog();
+        assert.equal((await data('/categories')).length, 4);
+        assert.equal((await data('/units')).length, 4);
+        const rest = await fetch(
+          `http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/demo-agroconecta/databases/(default)/documents/users`,
+        );
+        assert.equal(rest.status, 403);
+      });
+      await t.test('correo único bajo registro concurrente y sin autoaprobación', async () => {
+        const results = await Promise.all([register(ownerEmail), register(ownerEmail)]);
+        assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
+        owner = await login(ownerEmail);
+        profile = await data('/producer/profile', owner);
+        assert.equal(profile.approvalStatus, 'pending');
+        const e = email();
+        assert.equal((await register(e)).status, 201);
+        other = await login(e);
+        await provisionFireAdmin(store, { name: 'Operador', email: adminEmail, password });
+        admin = await login(adminEmail);
+        await assert.rejects(
+          provisionFireAdmin(store, { name: 'Operador', email: ownerEmail, password }),
+        );
+      });
+      await t.test('origen, CSRF y roles; campos desconocidos rechazados', async () => {
+        assert.equal(
+          (
+            await patch(
+              '/producer/profile',
+              { ...owner, csrf: undefined },
+              { version: 1, description: 'Ensayo' },
+            )
+          ).status,
+          403,
+        );
+        assert.equal((await request('/admin/users', owner)).status, 403);
+        assert.equal((await request('/producer/profile')).status, 401);
+        assert.equal(
+          (await patch('/producer/profile', owner, { version: 1, role: 'admin' })).status,
+          400,
+        );
+        const r = await request('/auth/login', {
+          body: { email: ownerEmail, password },
+          headers: { Origin: 'https://otro.example' },
+        });
+        assert.equal(r.status, 403);
+      });
+      await t.test('perfil/foto privados y control de versión concurrente', async () => {
+        const photo = await upload(owner, 'profile');
+        assert.equal((await request(`/media/${photo}`)).status, 404);
+        const changes = await Promise.all([
+          patch('/producer/profile', owner, {
+            version: 1,
+            description: 'Cosecha local',
+            photoAssetId: photo,
+          }),
+          patch('/producer/profile', owner, { version: 1, description: 'Otra edición' }),
+        ]);
+        assert.deepEqual(changes.map((r) => r.status).sort(), [200, 409]);
+        profile = await data('/producer/profile', owner);
+        assert.equal((await request(`/producers/${profile.id}`)).status, 404);
+      });
+      await t.test('producto privado, imagen exclusiva y decimales exactos', async () => {
+        asset = await upload(owner);
+        const input = {
+          name: 'Mangos',
+          description: 'Cosecha de prueba',
+          price: '100.50',
+          currency: 'DOP',
+          stock: '12.125',
+          unitCode: 'libra',
+          categoryCode: 'frutas',
+          imageAssetIds: [asset],
+        };
+        let r = await request('/producer/products', { ...owner, body: input });
+        assert.equal(r.status, 201, await r.clone().text());
+        product = productPrivateSchema.parse((await r.json()).data);
+        assert.equal(product.stock, '12.125');
+        assert.equal((await request(`/products/${product.id}`)).status, 404);
+        assert.equal((await request('/producer/products', { ...other, body: input })).status, 404);
+        assert.equal((await request('/producer/products', { ...owner, body: input })).status, 404);
+        const second = await upload(owner);
+        assert.equal(
+          (
+            await request('/producer/products', {
+              ...owner,
+              body: { ...input, stock: '1.000', unitCode: 'docena', imageAssetIds: [second] },
+            })
+          ).status,
+          400,
+        );
+        assert.equal((await request(`/producer/products/${product.id}`, other)).status, 404);
+      });
+      await t.test('fallo de auditoría revierte estado y versión', async () => {
+        const original = store.run.bind(store);
+        store.run = (operation) =>
+          original(async (tx) => {
+            const put = tx.put.bind(tx);
+            tx.put = (table, row) => {
+              if (table === 'moderation') throw new Error('Injected failure');
+              put(table, row);
+            };
+            return operation(tx);
+          });
+        try {
+          assert.equal(
+            (
+              await patch(`/admin/producers/${profile.id}/status`, admin, {
+                version: profile.version,
+                status: 'approved',
+              })
+            ).status,
+            500,
+          );
+        } finally {
+          store.run = original;
+        }
+        const after = await data('/producer/profile', owner);
+        assert.equal(after.version, profile.version);
+        assert.equal(after.approvalStatus, 'pending');
+      });
+      await t.test('aprobación atómica publica solo vistas permitidas y media', async () => {
+        const r = await patch(`/admin/producers/${profile.id}/status`, admin, {
+          version: profile.version,
+          status: 'approved',
+        });
+        assert.equal(r.status, 200, await r.clone().text());
+        profile = (await r.json()).data;
+        producerPublicSchema.parse(await data(`/producers/${profile.id}`));
+        const view = productPublicSchema.parse(await data(`/products/${product.id}`));
+        assert.equal(view.stock, '12.125');
+        assert.equal((await request(`/media/${asset}`)).status, 200);
+        const text = JSON.stringify(view);
+        assert.ok(!text.includes(ownerEmail));
+        assert.ok(!text.includes('passwordHash'));
+        assert.ok(
+          (await data(`/producers/${profile.id}/products`)).some((p) => p.id === product.id),
+        );
+        assert.equal(
+          (await store.db.collection('moderation').where('producerId', '==', profile.id).get())
+            .size,
+          1,
+        );
+      });
+      await t.test('inventario concurrente evita pérdida de actualizaciones', async () => {
+        const rows = await Promise.all([
+          patch(`/producer/products/${product.id}`, owner, { version: 1, stock: '0' }),
+          patch(`/producer/products/${product.id}`, owner, { version: 1, stock: '7.001' }),
+        ]);
+        assert.deepEqual(rows.map((r) => r.status).sort(), [200, 409]);
+        product = await data(`/producer/products/${product.id}`, owner);
+        assert.equal(product.version, 2);
+        assert.equal((await data(`/products/${product.id}`)).stock, product.stock);
+      });
+      await t.test('ocultación auditada retira detalle, catálogo y media', async () => {
+        const r = await patch(`/admin/products/${product.id}/visibility`, admin, {
+          version: product.version,
+          hidden: true,
+          reason: 'Revisión de prueba',
+        });
+        assert.equal(r.status, 200);
+        product = (await r.json()).data;
+        assert.equal((await request(`/products/${product.id}`)).status, 404);
+        assert.equal((await request(`/media/${asset}`)).status, 404);
+        assert.equal((await request(`/media/${asset}`, owner)).status, 200);
+        assert.ok(
+          !(await data(`/producers/${profile.id}/products`)).some((p) => p.id === product.id),
+        );
+        assert.equal(
+          (await store.db.collection('moderation').where('productId', '==', product.id).get()).size,
+          1,
+        );
+      });
+      await t.test('baja lógica idempotente conserva referencias', async () => {
+        const remove = () =>
+          request(`/producer/products/${product.id}`, {
+            ...owner,
+            method: 'DELETE',
+            body: { version: product.version },
+          });
+        assert.equal((await remove()).status, 204);
+        assert.equal((await remove()).status, 204);
+        assert.equal(
+          (
+            await patch(`/producer/products/${product.id}`, owner, {
+              version: product.version,
+              stock: '1',
+            })
+          ).status,
+          409,
+        );
+        assert.equal(
+          (await store.db.doc(`media/${asset}`).get()).data().association.id,
+          product.id,
+        );
+      });
+      await t.test(
+        'limpieza seca y aplicada conserva imágenes asociadas incluso tras baja',
+        async () => {
+          const id = await upload(owner);
+          await store.db.doc(`media/${id}`).update({ expiresAt: now - 1 });
+          const media = app.get(FireMedia);
+          assert.ok((await media.cleanup()).eligible >= 1);
+          assert.equal((await request(`/media/${id}`, owner)).status, 200);
+          assert.ok((await media.cleanup(true)).deleted >= 1);
+          assert.equal((await request(`/media/${id}`, owner)).status, 404);
+          assert.equal((await store.db.doc(`media/${asset}`).get()).data().state, 'ready');
+          assert.equal((await request(`/media/${asset}`, owner)).status, 200);
+        },
+      );
+      await t.test('suspensión impide escrituras en sesión ya abierta', async () => {
+        assert.equal(
+          (
+            await patch(`/admin/producers/${profile.id}/status`, admin, {
+              version: profile.version,
+              status: 'suspended',
+              reason: 'Ensayo',
+            })
+          ).status,
+          200,
+        );
+        assert.equal(
+          (
+            await patch('/producer/profile', owner, {
+              version: profile.version,
+              description: 'Intento',
+            })
+          ).status,
+          403,
+        );
+        assert.equal((await request(`/producers/${profile.id}`)).status, 404);
+      });
+      await t.test('recuperación consume token una vez y revoca todas las sesiones', async () => {
+        const sent = [];
+        const mailer = app.get(ResetMailer);
+        mailer.assertConfigured = () => {};
+        mailer.send = async (email, link) => {
+          sent.push({ email, link });
+        };
+        assert.equal(
+          (await request('/auth/password-reset/request', { body: { email: ownerEmail } })).status,
+          202,
+        );
+        await app.get(FireReset).whenIdle();
+        assert.equal(sent.length, 1);
+        const token = new URL(sent[0].link).hash.split('=')[1];
+        const persisted = (await store.db.doc(`resets/${digest(token)}`).get()).data();
+        assert.ok(!JSON.stringify(persisted).includes(token));
+        const replacement = `Nueva ${randomBytes(20).toString('hex')}`;
+        const confirm = () =>
+          request('/auth/password-reset/confirm', { body: { token, password: replacement } });
+        const responses = await Promise.all([confirm(), confirm()]);
+        assert.deepEqual(responses.map((r) => r.status).sort(), [200, 400]);
+        assert.equal((await request('/auth/me', owner)).status, 401);
+        owner = await login(ownerEmail, replacement);
+      });
+      await t.test('sondeo público no renueva sesión; inactividad expira', async () => {
+        const raw = owner.cookie.split('=')[1],
+          id = digest(raw),
+          before = (await store.db.doc(`sessions/${id}`).get()).data().lastUserActivityAt;
+        now += 120000;
+        await data('/producers');
+        assert.equal(
+          (await store.db.doc(`sessions/${id}`).get()).data().lastUserActivityAt,
+          before,
+        );
+        now += 31 * 60000;
+        assert.equal((await request('/auth/me', owner)).status, 401);
+        assert.ok((await store.db.doc(`sessions/${id}`).get()).data().revokedAt);
+      });
+      await t.test('bloqueo persistido tras cinco credenciales incorrectas', async () => {
+        for (let i = 0; i < 4; i++)
+          assert.equal(
+            (
+              await request('/auth/login', {
+                body: {
+                  email: adminEmail,
+                  password: 'Una contraseña incorrecta suficientemente larga',
+                },
+              })
+            ).status,
+            401,
+          );
+        assert.equal(
+          (
+            await request('/auth/login', {
+              body: {
+                email: adminEmail,
+                password: 'Una contraseña incorrecta suficientemente larga',
+              },
+            })
+          ).status,
+          429,
+        );
+        assert.equal(
+          (await request('/auth/login', { body: { email: adminEmail, password } })).status,
+          429,
+        );
+      });
+    } finally {
+      await app.close();
+    }
+  },
+);

@@ -1,0 +1,107 @@
+{
+  "date": "2026-11-04T18:58:36.796Z",
+  "timezone": "America/Santo_Domingo",
+  "browser": "156.0.4314.58",
+  "channel": "msedge",
+  "headless": true,
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "environment": "Windows localhost; Next production build; API Nest/PostgreSQL reales aislados; un productor/producto; sin red externa ni limitación artificial en diez muestras; API redirigida al puerto efímero mediante route.fetch sin alterar respuestas",
+  "pollMs": 2000,
+  "timeoutMs": 2500,
+  "clock": {
+    "source": "Date.now en el mismo host, servidor al retornar transacción y DOM al observar texto/atributo",
+    "roundTripBracketMs": 3
+  },
+  "maxCatalogMs": 2010,
+  "maxDetailMs": 1893,
+  "measurements": [
+    {
+      "stock": "9",
+      "committedAt": 1793818684331,
+      "catalogAt": 1793818685875,
+      "detailAt": 1793818685752,
+      "catalogMs": 1544,
+      "detailMs": 1421
+    },
+    {
+      "stock": "8",
+      "committedAt": 1793818685910,
+      "catalogAt": 1793818687891,
+      "detailAt": 1793818687769,
+      "catalogMs": 1981,
+      "detailMs": 1859
+    },
+    {
+      "stock": "7",
+      "committedAt": 1793818687926,
+      "catalogAt": 1793818689924,
+      "detailAt": 1793818689799,
+      "catalogMs": 1998,
+      "detailMs": 1873
+    },
+    {
+      "stock": "6",
+      "committedAt": 1793818689952,
+      "catalogAt": 1793818691951,
+      "detailAt": 1793818691820,
+      "catalogMs": 1999,
+      "detailMs": 1868
+    },
+    {
+      "stock": "5",
+      "committedAt": 1793818691982,
+      "catalogAt": 1793818693978,
+      "detailAt": 1793818693852,
+      "catalogMs": 1996,
+      "detailMs": 1870
+    },
+    {
+      "stock": "4",
+      "committedAt": 1793818693997,
+      "catalogAt": 1793818695996,
+      "detailAt": 1793818695871,
+      "catalogMs": 1999,
+      "detailMs": 1874
+    },
+    {
+      "stock": "3",
+      "committedAt": 1793818696013,
+      "catalogAt": 1793818698023,
+      "detailAt": 1793818697897,
+      "catalogMs": 2010,
+      "detailMs": 1884
+    },
+    {
+      "stock": "2",
+      "committedAt": 1793818698045,
+      "catalogAt": 1793818700046,
+      "detailAt": 1793818699926,
+      "catalogMs": 2001,
+      "detailMs": 1881
+    },
+    {
+      "stock": "1",
+      "committedAt": 1793818700063,
+      "catalogAt": 1793818702063,
+      "detailAt": 1793818701956,
+      "catalogMs": 2000,
+      "detailMs": 1893
+    },
+    {
+      "stock": "0",
+      "committedAt": 1793818702082,
+      "catalogAt": 1793818704073,
+      "detailAt": 1793818703971,
+      "catalogMs": 1991,
+      "detailMs": 1889
+    }
+  ],
+  "limitations": [
+    "No revisión visual ni compatibilidad multi-navegador",
+    "Pausa de visibilidad simulada por evento/propiedad DOM; no prueba de throttling de SO",
+    "Medición local no acredita producción o redes arbitrarias"
+  ]
+}

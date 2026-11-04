@@ -1,0 +1,38 @@
+import { Module } from '@nestjs/common';
+import { FirestoreStore } from './store';
+import { FireAuth } from './auth.service';
+import { FireDomain } from './domain.service';
+import { FireReset } from './reset.service';
+import { FireMedia } from './media.service';
+import { FireController, FireHealth, FireUploadGuard } from './controller';
+import { FireSessionGuard, FireCsrfGuard } from './guards';
+import { PasswordService } from '../auth/password.service';
+import { AUTH_SETTINGS, AuthClock, authSettings } from '../auth/auth.settings';
+import { AuthRateLimiter } from '../auth/auth-rate-limiter';
+import { OriginGuard, PublicRateGuard } from '../auth/auth.guards';
+import { ResetMailer } from '../auth/reset-mailer';
+import { UploadOriginGuard } from '../producers/profile-media.service';
+
+@Module({
+  controllers: [FireController, FireHealth],
+  providers: [
+    FirestoreStore,
+    FireAuth,
+    FireDomain,
+    FireReset,
+    FireMedia,
+    FireSessionGuard,
+    FireCsrfGuard,
+    FireUploadGuard,
+    UploadOriginGuard,
+    PasswordService,
+    AuthClock,
+    AuthRateLimiter,
+    OriginGuard,
+    PublicRateGuard,
+    ResetMailer,
+    { provide: AUTH_SETTINGS, useFactory: authSettings },
+  ],
+  exports: [FirestoreStore, FireAuth, FireDomain, FireMedia],
+})
+export class FirestoreModule {}

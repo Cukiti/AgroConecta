@@ -1,0 +1,42 @@
+{
+  "name": "@agroconecta/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm run build && concurrently -k \"tsc --watch\" \"node --watch dist/main.js\"",
+    "build": "npm run build -w @agroconecta/contracts && tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "catalog:sync": "npm run db:generate && npm run build && node dist/products/sync-catalog.js",
+    "media:cleanup": "npm run db:generate && npm run build && node dist/products/cleanup-media-cli.js",
+    "admin:create": "npm run db:generate && npm run build && node dist/auth/create-admin.js",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@agroconecta/contracts": "*",
+    "@nestjs/common": "^12.3.3",
+    "@nestjs/core": "^12.3.3",
+    "@nestjs/platform-express": "^12.3.3",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "argon2": "^0.45.2",
+    "dotenv": "^17.2.3",
+    "express": "5.3.0",
+    "firebase-admin": "^14.5.0",
+    "nodemailer": "^10.3.1",
+    "pg": "^8.16.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^24.10.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.15.6",
+    "prisma": "7.10.1"
+  }
+}

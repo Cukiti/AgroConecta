@@ -1,0 +1,307 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  Res,
+  ServiceUnavailableException,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Response } from 'express';
+import {
+  registerInputSchema,
+  loginInputSchema,
+  resetRequestInputSchema,
+  resetConfirmInputSchema,
+  profileUpdateInputSchema,
+  producerStatusInputSchema,
+  productCreateInputSchema,
+  productUpdateInputSchema,
+  productDeleteInputSchema,
+  productVisibilityInputSchema,
+  mediaUploadFieldsSchema,
+  mediaQuerySchema,
+  paginationQuerySchema,
+  adminProducerQuerySchema,
+  adminProductQuerySchema,
+  uuidSchema,
+  type RegisterInput,
+  type LoginInput,
+  type ResetRequestInput,
+  type ResetConfirmInput,
+  type ProfileUpdateInput,
+  type ProducerStatusInput,
+  type ProductCreateInput,
+  type ProductUpdateInput,
+  type ProductDeleteInput,
+  type ProductVisibilityInput,
+  type MediaUploadFields,
+  type MediaQuery,
+  type PaginationQuery,
+  type AdminProducerQuery,
+  type AdminProductQuery,
+} from '@agroconecta/contracts';
+import { ContractValidationPipe as V } from '../contracts/contract-validation.pipe';
+import { OriginGuard, PublicRateGuard, sessionToken } from '../auth/auth.guards';
+import { AUTH_POLICY } from '../auth/auth.settings';
+import { AuthError } from '../auth/auth.error';
+import { FireAuth } from './auth.service';
+import { FireDomain } from './domain.service';
+import { FireReset } from './reset.service';
+import { FireMedia } from './media.service';
+import { FireSessionGuard, FireCsrfGuard, type FireRequest } from './guards';
+import type { Context } from './models';
+import { Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
+import { UploadOriginGuard } from '../producers/profile-media.service';
+@Injectable()
+export class FireUploadGuard implements CanActivate {
+  constructor(
+    private readonly auth: FireAuth,
+    private readonly upload: UploadOriginGuard,
+  ) {}
+  async canActivate(context: ExecutionContext) {
+    const req = context.switchToHttp().getRequest<FireRequest>();
+    await this.auth.store.run((tx) => this.auth.actor(tx, req.fire!, 'producer', true));
+    req.uploadUserId = req.fire!.user.id;
+    return this.upload.canActivate(context);
+  }
+}
+
+@Controller()
+export class FireHealth {
+  constructor(private readonly auth: FireAuth) {}
+  @Get('health') async health() {
+    try {
+      await this.auth.store.db.collection('categories').limit(1).get();
+      return { status: 'ok', database: 'ok', provider: 'firestore', markers: 0 };
+    } catch {
+      throw new ServiceUnavailableException('Firestore no está disponible');
+    }
+  }
+}
+@Controller('api/v1')
+export class FireController {
+  constructor(
+    private readonly auth: FireAuth,
+    private readonly domain: FireDomain,
+    private readonly resets: FireReset,
+    private readonly media: FireMedia,
+  ) {}
+  @Post('auth/register') @UseGuards(OriginGuard, PublicRateGuard) async register(
+    @Body(new V(registerInputSchema)) input: RegisterInput,
+  ) {
+    return { data: await this.auth.register(input) };
+  }
+  @Post('auth/login') @HttpCode(200) @UseGuards(OriginGuard, PublicRateGuard) async login(
+    @Body(new V(loginInputSchema)) input: LoginInput,
+    @Req() req: FireRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.auth.login(input, sessionToken(req));
+    res.cookie(AUTH_POLICY.cookieName, result.rawToken, {
+      httpOnly: true,
+      secure: this.auth.settings.secureCookies,
+      sameSite: 'lax',
+      path: '/api/v1',
+      expires: result.expiresAt,
+      maxAge: AUTH_POLICY.absoluteMs,
+    });
+    return result.response;
+  }
+  @Get('auth/me') @UseGuards(FireSessionGuard) me(@Req() req: FireRequest) {
+    const c = req.fire!;
+    return this.auth.response(c.user, c.session, c.profile);
+  }
+  @Post('auth/session/activity')
+  @HttpCode(204)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  activity(@Req() req: FireRequest) {
+    return this.auth.activity(req.fire!);
+  }
+  @Post('auth/logout') @HttpCode(204) @UseGuards(OriginGuard) async logout(
+    @Req() req: FireRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    let context: Context | undefined;
+    try {
+      context = await this.auth.authenticate(sessionToken(req));
+    } catch (error) {
+      if (!(error instanceof AuthError) || error.getStatus() !== 401) throw error;
+    }
+    if (context) {
+      this.auth.assertCsrf(context, req.headers['x-csrf-token']);
+      await this.auth.logout(context);
+    }
+    res.clearCookie(AUTH_POLICY.cookieName, {
+      path: '/api/v1',
+      httpOnly: true,
+      secure: this.auth.settings.secureCookies,
+      sameSite: 'lax',
+    });
+  }
+  @Post('auth/password-reset/request')
+  @HttpCode(202)
+  @UseGuards(OriginGuard, PublicRateGuard)
+  resetRequest(@Body(new V(resetRequestInputSchema)) input: ResetRequestInput) {
+    return this.resets.request(input.email);
+  }
+  @Post('auth/password-reset/confirm')
+  @HttpCode(200)
+  @UseGuards(OriginGuard, PublicRateGuard)
+  resetConfirm(@Body(new V(resetConfirmInputSchema)) input: ResetConfirmInput) {
+    return this.resets.confirm(input);
+  }
+  @Get('producer/profile') @UseGuards(FireSessionGuard) profile(@Req() req: FireRequest) {
+    return this.domain.ownProfile(req.fire!);
+  }
+  @Patch('producer/profile') @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard) updateProfile(
+    @Req() req: FireRequest,
+    @Body(new V(profileUpdateInputSchema)) input: ProfileUpdateInput,
+  ) {
+    return this.domain.updateProfile(req.fire!, input);
+  }
+  @Get('admin/users') @UseGuards(FireSessionGuard) users(
+    @Req() req: FireRequest,
+    @Query(new V(paginationQuerySchema)) query: PaginationQuery,
+  ) {
+    return this.domain.adminUsers(req.fire!, query);
+  }
+  @Get('admin/producers') @UseGuards(FireSessionGuard) producers(
+    @Req() req: FireRequest,
+    @Query(new V(adminProducerQuerySchema)) query: AdminProducerQuery,
+  ) {
+    return this.domain.adminProducers(req.fire!, query);
+  }
+  @Get('admin/producers/:id') @UseGuards(FireSessionGuard) producer(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+  ) {
+    return this.domain.adminProducer(req.fire!, id);
+  }
+  @Patch('admin/producers/:id/status')
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  moderate(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(producerStatusInputSchema)) input: ProducerStatusInput,
+  ) {
+    return this.domain.moderate(req.fire!, id, input);
+  }
+  @Get('categories') categories() {
+    return this.domain.catalogs('categories');
+  }
+  @Get('units') units() {
+    return this.domain.catalogs('units');
+  }
+  @Get('producer/products') @UseGuards(FireSessionGuard) products(
+    @Req() req: FireRequest,
+    @Query(new V(paginationQuerySchema)) query: PaginationQuery,
+  ) {
+    return this.domain.ownProducts(req.fire!, query);
+  }
+  @Get('producer/products/:id') @UseGuards(FireSessionGuard) product(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+  ) {
+    return this.domain.ownProduct(req.fire!, id);
+  }
+  @Post('producer/products') @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard) create(
+    @Req() req: FireRequest,
+    @Body(new V(productCreateInputSchema)) input: ProductCreateInput,
+  ) {
+    return this.domain.create(req.fire!, input);
+  }
+  @Patch('producer/products/:id') @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard) update(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(productUpdateInputSchema)) input: ProductUpdateInput,
+  ) {
+    return this.domain.update(req.fire!, id, input);
+  }
+  @Delete('producer/products/:id')
+  @HttpCode(204)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  remove(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(productDeleteInputSchema)) input: ProductDeleteInput,
+  ) {
+    return this.domain.remove(req.fire!, id, input.version);
+  }
+  @Get('admin/products') @UseGuards(FireSessionGuard) adminProducts(
+    @Req() req: FireRequest,
+    @Query(new V(adminProductQuerySchema)) query: AdminProductQuery,
+  ) {
+    return this.domain.adminProducts(req.fire!, query);
+  }
+  @Patch('admin/products/:id/visibility')
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  hide(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(productVisibilityInputSchema)) input: ProductVisibilityInput,
+  ) {
+    return this.domain.hide(req.fire!, id, input);
+  }
+  @Get('producers') publicProducers(@Query(new V(paginationQuerySchema)) query: PaginationQuery) {
+    return this.domain.producers(query);
+  }
+  @Get('producers/:id') publicProducer(@Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.producer(id);
+  }
+  @Get('producers/:id/products') publicProducts(
+    @Param('id', new V(uuidSchema)) id: string,
+    @Query(new V(paginationQuerySchema)) query: PaginationQuery,
+  ) {
+    return this.domain.publicProducts(id, query);
+  }
+  @Get('products/:id') publicDetail(@Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.publicDetail(id);
+  }
+  @Post('producer/media')
+  @UseGuards(FireSessionGuard, FireCsrfGuard, FireUploadGuard)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 1, parts: 2, fieldSize: 40 },
+    }),
+  )
+  async upload(
+    @Req() req: FireRequest,
+    @UploadedFile() file: Express.Multer.File,
+    @Body(new V(mediaUploadFieldsSchema)) input: MediaUploadFields,
+  ) {
+    return this.media.upload(req.fire!, file, input.purpose);
+  }
+  @Get('media/:id') async read(
+    @Req() req: FireRequest,
+    @Res() res: Response,
+    @Param('id', new V(uuidSchema)) id: string,
+    @Query(new V(mediaQuerySchema)) query: MediaQuery,
+  ) {
+    let context: Context | undefined;
+    try {
+      context = await this.auth.authenticate(sessionToken(req));
+    } catch (error) {
+      if (!(error instanceof AuthError) || error.getStatus() !== 401) throw error;
+    }
+    const bytes = await this.media.read(id, query.variant, context);
+    res
+      .set({
+        'Content-Type': 'image/webp',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Disposition': 'inline',
+        'Referrer-Policy': 'no-referrer',
+      })
+      .send(bytes);
+  }
+}

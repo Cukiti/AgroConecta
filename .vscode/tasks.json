@@ -1,0 +1,80 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "PostgreSQL: iniciar",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "db:start"],
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "postgresql",
+        "pattern": { "regexp": "^(?!)$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".*",
+          "endsPattern": "DATABASE READY on.*"
+        }
+      },
+      "presentation": { "reveal": "silent", "panel": "dedicated" },
+      "runOptions": { "instanceLimit": 1 }
+    },
+    {
+      "label": "Prisma: generar cliente",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "db:generate"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Prisma: aplicar migraciones",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "db:migrate"],
+      "problemMatcher": []
+    },
+    {
+      "label": "API: compilar",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "build", "-w", "@agroconecta/api"],
+      "problemMatcher": "$tsc"
+    },
+    {
+      "label": "Catálogo: preparar opciones iniciales",
+      "type": "shell",
+      "command": "node",
+      "args": ["dist/products/sync-catalog.js"],
+      "options": { "cwd": "${workspaceFolder}/apps/api" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Preparar API y base de datos",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "PostgreSQL: iniciar",
+        "Prisma: generar cliente",
+        "Prisma: aplicar migraciones",
+        "API: compilar",
+        "Catálogo: preparar opciones iniciales"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Verificar TypeScript",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "typecheck"],
+      "group": "test",
+      "problemMatcher": "$tsc"
+    },
+    {
+      "label": "Compilar todo",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "build"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$tsc"
+    }
+  ]
+}

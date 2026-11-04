@@ -1,0 +1,213 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Preservar este marcador y su migración inicial.
+model DevelopmentMarker {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+}
+
+enum UserRole {
+  client
+  producer
+  admin
+}
+
+enum ApprovalStatus {
+  pending
+  approved
+  rejected
+  suspended
+}
+
+enum UnitKind {
+  weight
+  count
+}
+
+enum MediaPurpose {
+  product
+  profile
+}
+
+enum MediaState {
+  pending
+  ready
+  failed
+}
+
+enum ModerationAction {
+  approve
+  reject
+  suspend
+  reactivate
+  hide
+  unhide
+}
+
+model User {
+  id                     String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                   String            @db.VarChar(120)
+  emailCanonical         String            @unique @db.VarChar(254)
+  passwordHash           String
+  role                   UserRole
+  active                 Boolean           @default(true)
+  failedLoginCount       Int               @default(0)
+  failureWindowStartedAt DateTime?         @db.Timestamptz(3)
+  lockedUntil            DateTime?         @db.Timestamptz(3)
+  credentialVersion      Int               @default(1)
+  createdAt              DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime          @default(now()) @updatedAt @db.Timestamptz(3)
+  producerProfile        ProducerProfile?
+  mediaAssets            MediaAsset[]
+  sessions               Session[]
+  passwordResets         PasswordReset[]
+  moderationEvents       ModerationEvent[]
+}
+
+model ProducerProfile {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String            @unique @db.Uuid
+  businessName     String            @db.VarChar(160)
+  description      String            @default("") @db.VarChar(3000)
+  location         String            @db.VarChar(200)
+  publicContact    String?           @db.VarChar(200)
+  photoAssetId     String?           @unique @db.Uuid
+  approvalStatus   ApprovalStatus    @default(pending)
+  version          Int               @default(1)
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime          @default(now()) @updatedAt @db.Timestamptz(3)
+  user             User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  photo            MediaAsset?       @relation("ProfilePhoto", fields: [photoAssetId], references: [id], onDelete: Restrict)
+  products         Product[]
+  moderationEvents ModerationEvent[]
+
+  @@index([approvalStatus, businessName, id])
+}
+
+model Category {
+  code     String    @id @db.VarChar(40)
+  label    String    @db.VarChar(80)
+  active   Boolean   @default(true)
+  products Product[]
+}
+
+model Unit {
+  code          String    @id @db.VarChar(40)
+  label         String    @db.VarChar(80)
+  kind          UnitKind
+  quantityScale Int       @db.SmallInt
+  active        Boolean   @default(true)
+  products      Product[]
+
+  @@unique([code, quantityScale])
+}
+
+model Product {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  producerId       String            @db.Uuid
+  name             String            @db.VarChar(160)
+  description      String            @db.VarChar(5000)
+  price            Decimal           @db.Decimal(12, 2)
+  currency         String            @default("DOP") @db.Char(3)
+  stock            Decimal           @db.Decimal(14, 3)
+  categoryCode     String            @db.VarChar(40)
+  unitCode         String            @db.VarChar(40)
+  quantityScale    Int               @db.SmallInt
+  hiddenAt         DateTime?         @db.Timestamptz(3)
+  hiddenReason     String?           @db.VarChar(1000)
+  deletedAt        DateTime?         @db.Timestamptz(3)
+  version          Int               @default(1)
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime          @default(now()) @updatedAt @db.Timestamptz(3)
+  producer         ProducerProfile   @relation(fields: [producerId], references: [id], onDelete: Restrict)
+  category         Category          @relation(fields: [categoryCode], references: [code], onDelete: Restrict, onUpdate: Restrict)
+  unit             Unit              @relation(fields: [unitCode, quantityScale], references: [code, quantityScale], onDelete: Restrict, onUpdate: Restrict)
+  images           ProductImage[]
+  moderationEvents ModerationEvent[]
+
+  @@index([producerId, deletedAt, hiddenAt, createdAt, id])
+}
+
+model MediaAsset {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerUserId  String           @db.Uuid
+  purpose      MediaPurpose
+  state        MediaState       @default(pending)
+  storageKey   String           @unique
+  mime         String           @db.VarChar(80)
+  sizeBytes    Int
+  width        Int
+  height       Int
+  createdAt    DateTime         @default(now()) @db.Timestamptz(3)
+  expiresAt    DateTime?        @db.Timestamptz(3)
+  owner        User             @relation(fields: [ownerUserId], references: [id], onDelete: Restrict)
+  productImage ProductImage?
+  profilePhoto ProducerProfile? @relation("ProfilePhoto")
+
+  @@index([ownerUserId, state])
+}
+
+model ProductImage {
+  productId    String     @db.Uuid
+  mediaAssetId String     @unique @db.Uuid
+  position     Int        @db.SmallInt
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
+  media        MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  @@id([productId, mediaAssetId])
+  @@unique([productId, position])
+}
+
+model Session {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId             String    @db.Uuid
+  tokenHash          String    @unique @db.Char(64)
+  createdAt          DateTime  @default(now()) @db.Timestamptz(3)
+  lastUserActivityAt DateTime  @default(now()) @db.Timestamptz(3)
+  absoluteExpiresAt  DateTime  @db.Timestamptz(3)
+  revokedAt          DateTime? @db.Timestamptz(3)
+  credentialVersion  Int       @default(1)
+  user               User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, revokedAt])
+  @@index([absoluteExpiresAt])
+}
+
+model PasswordReset {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.Char(64)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime  @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, expiresAt])
+}
+
+model ModerationEvent {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  adminUserId String           @db.Uuid
+  producerId  String?          @db.Uuid
+  productId   String?          @db.Uuid
+  action      ModerationAction
+  beforeState String           @db.VarChar(40)
+  afterState  String           @db.VarChar(40)
+  reason      String?          @db.VarChar(1000)
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+  admin       User             @relation(fields: [adminUserId], references: [id], onDelete: Restrict)
+  producer    ProducerProfile? @relation(fields: [producerId], references: [id], onDelete: Restrict)
+  product     Product?         @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([producerId, createdAt])
+  @@index([productId, createdAt])
+}

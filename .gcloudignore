@@ -1,0 +1,16 @@
+.git
+.local
+node_modules
+apps/web/.next
+apps/api/dist
+packages/contracts/dist
+**/.env*
+**/*.log
+**/*.tsbuildinfo
+apps/api/src/generated
+.cru
+design
+*.docx
+**/*credentials*.json
+**/*service-account*.json
+.firebase
