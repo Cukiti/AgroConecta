@@ -3,7 +3,7 @@
 - Nombre: AgroConecta (nombre de la carpeta); «MarketPlace de Productores» en la documentación. Nombre público pendiente de confirmar.
 - Tipo: plataforma web responsive de comercialización agrícola; confirmada por el usuario el 2026-11-04, sin imposiciones de stack.
 - Stack: Next.js/React/TypeScript, API NestJS/Node.js y contratos Zod. T-013 migra la nube a Firestore/Cloud Storage por petición expresa; PostgreSQL/Prisma se conserva como backend local de referencia y regresión. Hosting Firebase delante de Cloud Run, código/CI GitHub.
-- Fase: T-013 en curso, hosting y migración Firestore prioritarios por petición del usuario. T-012/B6 conserva su evidencia local histórica (máximos catálogo 2010 ms, detalle 1893 ms); no acredita SLA de nube. B7/B8 y revisión visual del usuario pendientes.
+- Fase: T-013 completada: https://agroconecta-2026.web.app publicada y comprobada con Firestore/Storage reales; código en GitHub privado y CI aprobada. T-014 pendiente para SMTP/admin productivos. T-012/B6 conserva su evidencia local histórica (máximos catálogo 2010 ms, detalle 1893 ms); no acredita SLA de nube. B7/B8 y revisión visual del usuario pendientes.
 - Fecha de inicio del seguimiento: 2026-11-04 (America/Santo_Domingo).
 - Tareas: `.cru/TASKS.md`
 - Bitácora: `.cru/LOG.md`
@@ -24,7 +24,7 @@ Fuente: [Documentación del Proyecto MarketPlace de Productores.docx](../Documen
 - Sección 10: actas de Daily Scrum 1 y 2, fechadas 22 y 29 de octubre de 2026; son resultados comunicados por la documentación, no comprobaciones realizadas por el agente.
 - Anexo A: correcciones y confirmaciones pendientes.
 
-Al iniciar T-001 no existían `.cru/`, `docs/`, README ni AGENTS.md aplicables en el proyecto o sus directorios ascendentes inspeccionados. Al retomar T-003 sí existen README, manifiestos, scripts, configuración de VS Code y una base en `apps/web` y `apps/api`, además de instrucciones específicas en `apps/web/AGENTS.md`. Git sigue indicando que no es un repositorio. TASKS.md registra preparación y continuidad de Real Use; LOG.md registra sesiones nuevas. El Word conserva el seguimiento histórico y el backlog de producto. Los estados «Por iniciar» del documento no demuestran trabajo implementado ni autorizan ejecutarlo.
+Al iniciar T-001 no existían `.cru/`, `docs/`, README ni AGENTS.md aplicables en el proyecto o sus directorios ascendentes inspeccionados. Al retomar T-003 sí existen README, manifiestos, scripts, configuración de VS Code y una base en `apps/web` y `apps/api`, además de instrucciones específicas en `apps/web/AGENTS.md`. En ese momento Git indicaba que no era un repositorio; T-013 ya lo inicializó y publicó en Cukiti/AgroConecta privado. TASKS.md registra preparación y continuidad de Real Use; LOG.md registra sesiones nuevas. El Word conserva el seguimiento histórico y el backlog de producto. Los estados «Por iniciar» del documento no demuestran trabajo implementado ni autorizan ejecutarlo.
 
 La base original tenía solo `/`, `GET /health` y `DevelopmentMarker`. T-006 añadió persistencia/contratos; T-007/T-008 identidad/recuperación; T-009 perfil/admin/media; T-010 productos/categorías/unidades/moderación; T-011 las cuatro lecturas públicas. T-012 añade actualización automática en esas vistas y pruebas de navegador sin interfaz. Las 28 operaciones B0 registradas y el ensayo local no equivalen a historias o DoD completas. Diagnóstico/dos migraciones conservados; B1 a B6 sin cambio de schema.
 

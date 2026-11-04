@@ -34,3 +34,15 @@ Fecha: 2026-11-04, Windows/Node 24.12.0. Sin Cowork ni revisión visual.
 Pendiente al escribir esta entrada: build de contenedor y smoke HTTPS en nube,
 publicación Git/CI, SMTP y administrador productivo; revisión visual del usuario,
 compatibilidad/carga/latencia y garantías de entrega de correo en producción.
+
+## Resultado de despliegue y comprobación real
+
+- Firebase Hosting: https://agroconecta-2026.web.app, reenvío a Cloud Run agroconecta us-east1. Revisión lista `agroconecta-00001-95r`, tráfico 100 %.
+- Imagen final `us-east1-docker.pkg.dev/agroconecta-2026/agroconecta/app:release-20261104`, digest `sha256:d90ba516e4dc98f1a4327c3b47eccd2079c302e740613bbdffe8299609bf8c7c`.
+- Cloud Build inicial `7930bc08-e507-4eb3-9345-312cc7db8534` y final `ec313f14-8888-4340-9d5b-559bd0db9b9e`: SUCCESS. El final incluye todo el código del runtime publicado; scripts de diagnóstico y registro añadidos después no cambian ese runtime.
+- Catálogo creado por Cloud Run Job con identidad runtime; ejecución final `agroconecta-catalog-gwsnq` aprobada sobre la imagen final. Lectura posterior por conector confirma las cuatro categorías y cuatro unidades acordadas. Primer intento del job falló porque PowerShell convirtió el CSV de variables sin comillas; corregido, reejecutado y documentado en scripts/deploy.ps1.
+- CI GitHub Linux: https://github.com/Cukiti/AgroConecta/actions/runs/41902575505, SUCCESS sobre commit inicial `2b75023`. Incluye tipos/lint, npm test, emulador Firestore y compilación. Cambios finales de documentación/diagnóstico no requieren repetir toda la suite.
+- `node scripts/test-cloud.mjs` salida 0: rutas SSR por HTTPS, health Firestore real, catálogo, registro/login, cookie Secure/HttpOnly __session reenviada por Hosting, me, CSRF, subida raster y descarga Cloud Storage por API, privacidad anónima 404, producto privado de productor pendiente, stock cero y logout con sesión revocada.
+- Se eliminaron solo seis documentos sintéticos (usuario, índice de correo, perfil, sesión, media y producto) y sus dos objetos de imagen. Conector confirma users/profiles/products/media vacíos después; categorías/unidades conservadas. Sin copiar datos locales ni publicar productos de prueba.
+- Primer lanzamiento del diagnóstico falló antes de crear datos porque Windows PowerShell bloqueaba gcloud.ps1; se usó PowerShell 7, ya disponible, sin cambiar políticas globales. El diagnóstico completo posterior aprobó.
+- Límite final: SMTP/admin sin configurar, registrados como T-014. B7/B8, revisión visual, carga/compatibilidad, SLA en nube, entrega duradera del correo y seis avisos moderados transitivos del SDK siguen explícitos. T-013 completa el hosting/persistencia, no toda la DoD del producto.

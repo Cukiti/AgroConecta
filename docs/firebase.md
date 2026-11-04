@@ -1,5 +1,9 @@
 # AgroConecta: GitHub y Firebase
 
+Despliegue HTTPS comprobado el 2026-11-04:
+[Abrir AgroConecta](https://agroconecta-2026.web.app).
+Catálogo inicial cargado; todavía no hay usuarios ni productos productivos.
+
 Destino: proyecto `agroconecta-2026`, región `us-east1`, repositorio privado
 [Cukiti/AgroConecta](https://github.com/Cukiti/AgroConecta).
 GitHub aloja código y CI. Firebase Hosting sirve el origen HTTPS y reenvía a un
@@ -55,6 +59,12 @@ Hosting/reglas. Requiere gcloud/Firebase CLI autenticados y permisos del proyect
 La CI verifica el código y no tiene credenciales Google ni despliegue automático.
 Un fallo de un comando detiene el script. El despliegue usa el origen canónico
 `https://agroconecta-2026.web.app`; otros orígenes no pueden hacer mutaciones.
+
+`node scripts/test-cloud.mjs` es una verificación explícita para este proyecto,
+con gcloud autenticado y PowerShell 7. Crea una cuenta/producto/imagen sintéticos,
+prueba HTTPS/Firestore/Storage y elimina exclusivamente lo que acaba de crear.
+No ejecutarlo como prueba rutinaria en CI ni contra destinos distintos. La prueba
+local `scripts/test-hosting.mjs` requiere el emulador y un build con API relativa.
 
 Catálogo: ejecutar `node apps/api/dist/firestore/sync-catalog.js` con ADC del
 proyecto correcto, o como Cloud Run Job con la identidad del runtime y la imagen.
