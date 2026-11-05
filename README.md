@@ -250,6 +250,25 @@ La [tabla AX-02](.cru/evidence/b6-realtime.md) y el [registro de tiempos](.cru/e
 
 La medición demuestra ese ensayo local y su volumen, no garantiza producción, redes arbitrarias o cumplimiento en otros navegadores. La pausa de pestaña se ensaya con evento/propiedad de visibilidad simulados en el DOM; no prueba throttling real del sistema operativo. El intervalo de dos segundos no garantiza por sí solo un máximo de cinco: petición/red/render y volumen forman parte del objetivo. Para tu revisión, abre catálogo y detalle junto a una sesión de productor, cambia stock y comprueba selección, agotado, pérdida de conexión y moderación. Revisión visual/móvil/teclado/múltiples navegadores y aceptación PO siguen pendientes en B7/B8, sin Cowork salvo instrucción posterior.
 
+## Iconos pixel art e inicio · T-020
+
+La web integra el árbol V3 aprobado y su adaptación móvil, el emblema y los iconos del kit Aseprite. Se conservan texto, nombres accesibles y acciones de los controles. El árbol ya aparece formado; solo reproduce una brisa breve al entrar una vez por pestaña y al interactuar con su zona. Las raíces y el tronco permanecen fijos. La composición reserva una columna en escritorio y espacio propio en móvil.
+
+Los iconos usan PNG estático y cargan el atlas al foco/hover o ante una operación real. Espera dura mientras la petición siga pendiente; éxito/error solo se asignan desde resultados reales. Subir archivos y guardar tienen estados separados. El movimiento reducido evita animación y descarga de atlas; los PNG/textos siguen disponibles si falla el atlas o JavaScript. El fallo del propio PNG no elimina texto, enlace o botón.
+
+`PixelButton`/`PixelLink` centralizan tamaño, variante de fondo e icono decorativo. Los enlaces decorados llevan prefetch desactivado por defecto: se eliminó una incidencia reproducida de precarga RSC en WebKit durante navegación/autenticación. Se puede optar explícitamente a prefetch por enlace si se justifica. No se intercepta la navegación o el envío para terminar gestos. El sondeo automático de stock no dispara efectos.
+
+Fuentes editables en [kit Aseprite](design/aseprite/kit/README.md); solo 116 PNG de runtime se copian a `apps/web/public/pixel`, sin originales o referencias. Después de modificar/exportar el arte:
+
+```powershell
+npm run assets:pixel
+npm run build
+npm run test:pixel-web
+npm run test:integration
+```
+
+`test:pixel-web` requiere un build existente y abre un servidor Next temporal sin API; comprueba solo UI/recursos, fallback, movimiento reducido, capturas y 200 % de zoom CSS. La suite integrada usa Firestore demo, SMTP RAM y servidor completo, sin credenciales o datos de producción; la evidencia actual se guarda en `.cru/evidence/t020-integracion.json`, conservando la histórica B7. [Entrega y límites](.cru/evidence/t020-integracion.md). Sin publicación automática; revisión visual del usuario y DoD de B8 siguen pendientes.
+
 ## Referencias
 
 - [Debug de Next.js](https://nextjs.org/docs/app/guides/debugging)

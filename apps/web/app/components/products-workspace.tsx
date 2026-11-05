@@ -1,5 +1,6 @@
 'use client';
-import Link from 'next/link';
+import { PixelButton, PixelLink } from './pixel-controls';
+
 import Image from 'next/image';
 import { useState, type FormEvent } from 'react';
 import { productPrivateSchema, z, type ProductPrivate } from '@agroconecta/contracts';
@@ -18,8 +19,12 @@ function EditorLoader({ id }: { id: string }) {
     return (
       <section className="account-card">
         <p role="alert">{error}</p>
-        <button onClick={reload}>Reintentar</button>
-        <Link href="/productor/productos">Mis productos</Link>
+        <PixelButton icon="refresh" onClick={reload}>
+          Reintentar
+        </PixelButton>
+        <PixelLink icon="catalog" href="/productor/productos">
+          Mis productos
+        </PixelLink>
       </section>
     );
   return data ? (
@@ -89,7 +94,13 @@ function ModerationForm({ product, done }: { product: ProductPrivate; done: () =
           {error}
         </p>
       )}
-      <button disabled={busy}>Ocultar producto</button>
+      <PixelButton
+        icon="hide"
+        pixelState={busy ? 'pending' : error ? 'error' : 'idle'}
+        disabled={busy}
+      >
+        Ocultar producto
+      </PixelButton>
     </form>
   );
 }
@@ -144,12 +155,14 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
     <>
       <div className="account-heading">
         <h1>{admin ? 'Moderación de productos' : 'Mis productos'}</h1>
-        <Link href="/cuenta">Mi cuenta</Link>
+        <PixelLink icon="account" href="/cuenta">
+          Mi cuenta
+        </PixelLink>
       </div>
       {!admin && canWrite && (
-        <Link className="button" href="/productor/productos/nuevo">
+        <PixelLink icon="add-product" className="button" href="/productor/productos/nuevo">
           Nuevo producto
-        </Link>
+        </PixelLink>
       )}
       {!admin && !canWrite && (
         <p className="notice">
@@ -192,17 +205,20 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
           {producer && (
             <p className="notice">
               Mostrando productos del productor seleccionado.{' '}
-              <button
+              <PixelButton
+                icon="refresh"
                 onClick={() => {
                   setProducer('');
                   setPage(1);
                 }}
               >
                 Quitar filtro de productor
-              </button>
+              </PixelButton>
             </p>
           )}
-          <Link href="/admin/productores">Revisar productores</Link>
+          <PixelLink icon="review" href="/admin/productores">
+            Revisar productores
+          </PixelLink>
         </section>
       )}
       {error && (
@@ -266,17 +282,22 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
                     </>
                   ) : (
                     <div className="workspace-actions">
-                      <Link href={`/productor/productos/${product.id}/editar`}>
+                      <PixelLink
+                        icon={canWrite && !product.deletedAt ? 'edit' : 'view'}
+                        href={`/productor/productos/${product.id}/editar`}
+                      >
                         {canWrite && !product.deletedAt ? 'Editar producto' : 'Consultar producto'}
-                      </Link>
+                      </PixelLink>
                       {canWrite && !product.deletedAt && (
-                        <button
+                        <PixelButton
+                          icon="remove-product"
+                          pixelState={busy === product.id ? 'pending' : 'idle'}
                           className="secondary"
                           disabled={!!busy}
                           onClick={() => void remove(product)}
                         >
                           {busy === product.id ? 'Procesando…' : 'Dar de baja'}
-                        </button>
+                        </PixelButton>
                       )}
                     </div>
                   )}
@@ -284,29 +305,31 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
               ))}
             </ul>
             <nav className="workspace-actions" aria-label="Paginación">
-              <button
+              <PixelButton
+                icon="previous"
                 className="secondary"
                 disabled={page <= 1}
                 onClick={() => setPage((value) => value - 1)}
               >
                 Anterior
-              </button>
+              </PixelButton>
               <span>
                 Página {page} · {data.meta.totalPages} páginas
               </span>
-              <button
+              <PixelButton
+                icon="next"
                 className="secondary"
                 disabled={page >= data.meta.totalPages}
                 onClick={() => setPage((value) => value + 1)}
               >
                 Siguiente
-              </button>
+              </PixelButton>
             </nav>
           </>
         )}
-        <button className="secondary" onClick={reload}>
+        <PixelButton icon="refresh" className="secondary" onClick={reload}>
           Actualizar lista
-        </button>
+        </PixelButton>
       </section>
     </>
   );

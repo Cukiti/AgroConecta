@@ -1,5 +1,6 @@
 'use client';
-import Link from 'next/link';
+import { PixelButton, PixelLink } from '../components/pixel-controls';
+
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useAuth } from '../components/auth-provider';
@@ -40,13 +41,13 @@ export default function AccountPage() {
           <h1>Inicia sesión para continuar</h1>
           <p>{error || 'Accede a tu cuenta de AgroConecta para ver tu información.'}</p>
           {error && (
-            <button className="secondary" onClick={() => void refresh()}>
+            <PixelButton icon="refresh" className="secondary" onClick={() => void refresh()}>
               Volver a comprobar
-            </button>
+            </PixelButton>
           )}
-          <Link className="button full" href="/iniciar-sesion">
+          <PixelLink icon="login" className="button full" href="/iniciar-sesion">
             Iniciar sesión
-          </Link>
+          </PixelLink>
         </section>
       </main>
     );
@@ -111,37 +112,49 @@ export default function AccountPage() {
               : 'Tu cuenta está lista. Ya puedes explorar productores y sus productos.'}
         </p>
         {user.role === 'producer' && (
-          <Link className="button" href="/productor/perfil">
+          <PixelLink icon="account" className="button" href="/productor/perfil">
             Consultar mi perfil
-          </Link>
+          </PixelLink>
         )}
         {user.role === 'admin' && (
-          <Link className="button" href="/admin/productores">
+          <PixelLink icon="administration" className="button" href="/admin/productores">
             Administrar usuarios y productores
-          </Link>
+          </PixelLink>
         )}
         {user.role === 'producer' && (
           <p>
-            <Link href="/productor/productos">Mis productos e inventario</Link>
+            <PixelLink icon="catalog" href="/productor/productos">
+              Mis productos e inventario
+            </PixelLink>
           </p>
         )}
         {user.role === 'admin' && (
           <p>
-            <Link href="/admin/productos">Moderar productos</Link>
+            <PixelLink icon="administration" href="/admin/productos">
+              Moderar productos
+            </PixelLink>
           </p>
         )}
       </section>
       <p>
-        <Link href="/productores">Explorar productores y catálogos</Link>
+        <PixelLink icon="producers" href="/productores">
+          Explorar productores y catálogos
+        </PixelLink>
       </p>
       {failure && (
         <p role="alert" className="form-error">
           {failure}
         </p>
       )}
-      <button className="secondary" disabled={busy} onClick={() => void leave()}>
+      <PixelButton
+        icon="logout"
+        pixelState={busy ? 'pending' : failure ? 'error' : 'idle'}
+        className="secondary"
+        disabled={busy}
+        onClick={() => void leave()}
+      >
         {busy ? 'Cerrando sesión…' : 'Cerrar sesión'}
-      </button>
+      </PixelButton>
     </main>
   );
 }

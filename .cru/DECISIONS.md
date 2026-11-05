@@ -174,3 +174,28 @@ Actualización de R-002: consultas resueltas mediante D-005 a D-007; T-003 compl
 - Preview b8-review separado de la web habitual. Primer intento de pinTag sobre el mismo servicio fue rechazado por Firebase al estar live sin fijar; tráfico vivo conservado y etiqueta de ensayo retirada. Solución: servicio agroconecta-b8-review independiente, mismo digest, secretos referenciados y datos compartidos. Ambos servicios mínimo 0/máximo 1: puede haber dos instancias y costes adicionales; la alerta USD 10 no es un cap.
 - Canal válido siete días; su caducidad no elimina el servicio Cloud Run. Sin automatización de borrado o nuevas cuotas/planes contratados. No se cambió el administrador o su contraseña, las reglas de datos o el proyecto de otra aplicación.
 - Investigación de pagos añadida como notas del agente para revisión de DS en Sprint 2; fuentes oficiales, sin seleccionar proveedor, cotizar cargos, crear cuentas ni implementar cobros.
+
+## D-023 · 2026-11-05 · Dirección pixel art con Aseprite, especificación primero
+
+- Petición explícita `real-use spec`: árbol animado que crece y se expande por la esquina del inicio, ideas de animación e iconos para todos los botones para elevar la presentación visual. Aseprite es el medio solicitado; se descubrieron sus herramientas disponibles sin ejecutarlas.
+- T-017 registra storyboard, 28 familias y cobertura por rutas/controles reales. «Jardín editorial», paleta, árbol genérico/frutos, esquina superior izquierda y tiempos son recomendaciones del agente pendientes de revisión visual, no decisiones aprobadas por el usuario.
+- Iconos acompañan texto y estado real, con fallback estático y movimiento reducido. Reordenar «Subir imagen» se distingue de subir archivos. No se agregan funciones comerciales nuevas ni se considera cerrada la DoD por mejorar la imagen.
+- T-018 muestra Aseprite, T-019 kit completo y T-020 integración se planifican en secuencia. No se implementa por la operación spec; se conserva T-016 y la preferencia de revisión visual por el usuario sin Cowork.
+
+## D-024 · 2026-11-05 · Árbol completo desde el primer fotograma
+
+- Tras la muestra, el usuario aportó dos referencias y pidió una mejora significativa con tronco/raíces ya formados para evitar su crecimiento. Se descarta el storyboard semilla/brote/tronco; no se toma su comentario como aprobación del kit anterior.
+- T-021 redibuja el árbol en Aseprite: copa continua irregular y texturizada, ramificación y corteza con volumen, raíces maduras y fijas. Solo brisa de follaje, con reposo estático y sin grow. V1 conservada en archivo local y V2 activa en mesa/exportaciones.
+- Otros iconos pendientes de adaptar a la dirección que el usuario valide; sin integración web o despliegues al revisar el árbol.
+
+## D-025 · 2026-11-05 · Dirección del árbol aceptada; continuar el kit
+
+- Tras V3, el usuario responde «Ok me gusta continua». Se registra aceptación estética comunicada del árbol V3 y autorización para T-019, sin inferir aceptación de iconos aún no producidos o DoD de B8.
+- Se conserva el árbol formado y la brisa de follaje; el kit se desarrolla en una carpeta nueva con variantes para fondos claros/verdes. T-020 integración continúa separada de esta entrega de recursos.
+
+## D-026 · 2026-11-05 · Integración pixel art con estados reales y fallback
+
+- `$real-use siguiente` continúa T-020 después de entregar el kit. Se integran recursos sin ampliar funciones comerciales o publicar automáticamente. Árbol SSR completo, reserva de espacio y brisa; emblema y controles con texto accesible preservado.
+- PNG estático primero, atlas diferido con éxito de carga; movimiento reducido evita atlas/animación, visibilidad pausa movimiento. Guardar/subir separados, éxito/error solo desde operaciones reales; selección administrativa y confirmación tienen semánticas distintas.
+- Incidencia reproducida WebKit en precarga RSC: PixelLink usa prefetch=false por defecto según la documentación Next local; la repetición completa pasó sin excluir errores. No se habilitan rutas anticipadas o se cambia autenticación por mejorar iconos.
+- T-020 termina en alcance técnico local; revisión visual del usuario y pendientes humanos de T-016 siguen explícitos. No publicación o aceptación de DoD inferida.

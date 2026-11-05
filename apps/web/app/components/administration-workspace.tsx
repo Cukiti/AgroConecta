@@ -1,5 +1,6 @@
 'use client';
-import Link from 'next/link';
+import { PixelButton, PixelLink } from './pixel-controls';
+
 import { useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import {
@@ -11,6 +12,7 @@ import {
 } from '@agroconecta/contracts';
 import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
 import { WorkspaceAccess, producerStates, useRemote } from './workspace-access';
+import { PixelIcon } from './pixel-icon';
 const meta = z.object({
   page: z.number(),
   pageSize: z.number(),
@@ -28,7 +30,14 @@ function ProducerReview({ id, updated }: { id: string; updated: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [selectedAction, setSelectedAction] = useState<'approved' | 'rejected'>('approved');
   const profile = saved && (!data || saved.version >= data.data.version) ? saved : data?.data;
+  const actionIcon =
+    profile?.approvalStatus === 'pending'
+      ? selectedAction === 'approved'
+        ? 'approve'
+        : 'reject'
+      : 'suspend';
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profile || busy) return;
@@ -78,14 +87,18 @@ function ProducerReview({ id, updated }: { id: string; updated: () => void }) {
     return (
       <section className="account-card">
         <p role="alert">{loadError}</p>
-        <button onClick={reload}>Reintentar</button>
+        <PixelButton icon="refresh" onClick={reload}>
+          Reintentar
+        </PixelButton>
       </section>
     );
   if (!profile) return <p role="status">Cargando revisión…</p>;
   return (
     <section className="account-card">
       <h2>Revisar: {profile.businessName}</h2>
-      <Link href={`/admin/productos?productor=${profile.id}`}>Ver productos de este productor</Link>
+      <PixelLink icon="catalog" href={`/admin/productos?productor=${profile.id}`}>
+        Ver productos de este productor
+      </PixelLink>
       <p>
         <strong>{producerStates[profile.approvalStatus]}</strong> · Versión {profile.version}
       </p>
@@ -110,8 +123,17 @@ function ProducerReview({ id, updated }: { id: string; updated: () => void }) {
       {['pending', 'approved'].includes(profile.approvalStatus) ? (
         <form key={profile.version} onSubmit={submit} aria-busy={busy}>
           <div className="field">
-            <label htmlFor="status">Acción</label>
-            <select id="status" name="status" disabled={busy}>
+            <label htmlFor="status" className="pixel-file-label">
+              <PixelIcon name={actionIcon} state={busy ? 'pending' : 'idle'} />
+              Acción
+            </label>
+            <select
+              id="status"
+              name="status"
+              disabled={busy}
+              value={profile.approvalStatus === 'pending' ? selectedAction : 'suspended'}
+              onChange={(event) => setSelectedAction(event.target.value as 'approved' | 'rejected')}
+            >
               {profile.approvalStatus === 'pending' ? (
                 <>
                   <option value="approved">Aprobar</option>
@@ -126,9 +148,14 @@ function ProducerReview({ id, updated }: { id: string; updated: () => void }) {
             <label htmlFor="reason">Motivo (obligatorio para rechazo o suspensión)</label>
             <textarea name="reason" id="reason" maxLength={1000} disabled={busy} />
           </div>
-          <button disabled={busy} type="submit">
+          <PixelButton
+            icon="confirm-state"
+            pixelState={busy ? 'pending' : error ? 'error' : 'idle'}
+            disabled={busy}
+            type="submit"
+          >
             {busy ? 'Guardando…' : 'Confirmar cambio de estado'}
-          </button>
+          </PixelButton>
         </form>
       ) : (
         <p className="notice">No hay otras transiciones habilitadas para este estado.</p>
@@ -140,10 +167,23 @@ function ProducerReview({ id, updated }: { id: string; updated: () => void }) {
       )}
       {notice && (
         <p role="status" className="notice">
+          {saved && (
+            <PixelIcon
+              name={
+                saved.approvalStatus === 'approved'
+                  ? 'approve'
+                  : saved.approvalStatus === 'rejected'
+                    ? 'reject'
+                    : 'suspend'
+              }
+              state="success"
+            />
+          )}
           {notice}
         </p>
       )}
-      <button
+      <PixelButton
+        icon="refresh"
         className="secondary"
         disabled={busy}
         onClick={() => {
@@ -154,7 +194,7 @@ function ProducerReview({ id, updated }: { id: string; updated: () => void }) {
         }}
       >
         Recargar estado
-      </button>
+      </PixelButton>
     </section>
   );
 }
@@ -173,10 +213,13 @@ function Administration({
     <>
       <div className="account-heading">
         <h1>Administración</h1>
-        <Link href="/cuenta">Mi cuenta</Link>
+        <PixelLink icon="account" href="/cuenta">
+          Mi cuenta
+        </PixelLink>
       </div>
       <div className="workspace-actions">
-        <button
+        <PixelButton
+          icon="producers"
           className={tab === 'producers' ? '' : 'secondary'}
           onClick={() => {
             setTab('producers');
@@ -184,8 +227,9 @@ function Administration({
           }}
         >
           Productores
-        </button>
-        <button
+        </PixelButton>
+        <PixelButton
+          icon="account"
           className={tab === 'users' ? '' : 'secondary'}
           onClick={() => {
             setTab('users');
@@ -194,7 +238,7 @@ function Administration({
           }}
         >
           Usuarios
-        </button>
+        </PixelButton>
       </div>
       {tab === 'producers' ? (
         <>
@@ -236,15 +280,25 @@ function Pagination({
 }) {
   return (
     <nav className="workspace-actions" aria-label="Paginación">
-      <button className="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+      <PixelButton
+        icon="previous"
+        className="secondary"
+        disabled={page <= 1}
+        onClick={() => setPage(page - 1)}
+      >
         Anterior
-      </button>
+      </PixelButton>
       <span>
         Página {page} · {totalPages || 0} páginas
       </span>
-      <button className="secondary" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+      <PixelButton
+        icon="next"
+        className="secondary"
+        disabled={page >= totalPages}
+        onClick={() => setPage(page + 1)}
+      >
         Siguiente
-      </button>
+      </PixelButton>
     </nav>
   );
 }
@@ -282,18 +336,22 @@ function ProducersList({
                   <span>
                     {profile.location} · {producerStates[profile.approvalStatus]}
                   </span>
-                  <Link className="button secondary" href={`/admin/productores/${profile.id}`}>
+                  <PixelLink
+                    icon="review"
+                    className="button secondary"
+                    href={`/admin/productores/${profile.id}`}
+                  >
                     Revisar <span className="visually-hidden">{profile.businessName}</span>
-                  </Link>
+                  </PixelLink>
                 </li>
               ))}
             </ul>
             <Pagination page={page} totalPages={data.meta.totalPages} setPage={setPage} />
           </>
         )}
-        <button className="secondary" onClick={reload}>
+        <PixelButton icon="refresh" className="secondary" onClick={reload}>
           Actualizar lista
-        </button>
+        </PixelButton>
       </section>
       {selected && <ProducerReview key={selected} id={selected} updated={reload} />}
     </>
@@ -334,9 +392,9 @@ function UsersList({ page, setPage }: { page: number; setPage: (page: number) =>
           <Pagination page={page} totalPages={data.meta.totalPages} setPage={setPage} />
         </>
       )}
-      <button className="secondary" onClick={reload}>
+      <PixelButton icon="refresh" className="secondary" onClick={reload}>
         Actualizar lista
-      </button>
+      </PixelButton>
     </section>
   );
 }

@@ -1,0 +1,298 @@
+{
+  "date": "2026-11-05T11:57:00.521Z",
+  "environment": "win32 10.0.26200 x64; loopback; Firestore demo; SMTP RAM; sin interfaz",
+  "checks": [
+    "Edge: inicio con árbol: sin desbordamiento horizontal a 360px",
+    "Edge: inicio con árbol: sin desbordamiento horizontal a 768px",
+    "Edge: inicio con árbol: sin desbordamiento horizontal a 1280px",
+    "Edge: árbol responsive, iconos decorativos y movimiento reducido",
+    "Edge: registro: sin desbordamiento horizontal a 360px",
+    "Edge: registro: sin desbordamiento horizontal a 768px",
+    "Edge: registro: sin desbordamiento horizontal a 1280px",
+    "Edge: perfil: sin desbordamiento horizontal a 360px",
+    "Edge: perfil: sin desbordamiento horizontal a 768px",
+    "Edge: perfil: sin desbordamiento horizontal a 1280px",
+    "Edge: editor: sin desbordamiento horizontal a 360px",
+    "Edge: editor: sin desbordamiento horizontal a 768px",
+    "Edge: editor: sin desbordamiento horizontal a 1280px",
+    "Edge: revisión administrativa: sin desbordamiento horizontal a 360px",
+    "Edge: revisión administrativa: sin desbordamiento horizontal a 768px",
+    "Edge: revisión administrativa: sin desbordamiento horizontal a 1280px",
+    "Edge: catálogo: sin desbordamiento horizontal a 360px",
+    "Edge: catálogo: sin desbordamiento horizontal a 768px",
+    "Edge: catálogo: sin desbordamiento horizontal a 1280px",
+    "Edge: detalle: sin desbordamiento horizontal a 360px",
+    "Edge: detalle: sin desbordamiento horizontal a 768px",
+    "Edge: detalle: sin desbordamiento horizontal a 1280px",
+    "Edge: alta UI → perfil → producto privado → aprobación UI → catálogo/detalle → sondeo stock cero",
+    "Edge: conflicto conserva edición; suspensión retira detalle; rol productor no accede a admin",
+    "Edge: recuperación SMTP RAM/UI, reingreso, teclado y validación enfocada",
+    "Chrome: inicio con árbol: sin desbordamiento horizontal a 360px",
+    "Chrome: inicio con árbol: sin desbordamiento horizontal a 768px",
+    "Chrome: inicio con árbol: sin desbordamiento horizontal a 1280px",
+    "Chrome: árbol responsive, iconos decorativos y movimiento reducido",
+    "Chrome: registro: sin desbordamiento horizontal a 360px",
+    "Chrome: registro: sin desbordamiento horizontal a 768px",
+    "Chrome: registro: sin desbordamiento horizontal a 1280px",
+    "Chrome: perfil: sin desbordamiento horizontal a 360px",
+    "Chrome: perfil: sin desbordamiento horizontal a 768px",
+    "Chrome: perfil: sin desbordamiento horizontal a 1280px",
+    "Chrome: editor: sin desbordamiento horizontal a 360px",
+    "Chrome: editor: sin desbordamiento horizontal a 768px",
+    "Chrome: editor: sin desbordamiento horizontal a 1280px",
+    "Chrome: revisión administrativa: sin desbordamiento horizontal a 360px",
+    "Chrome: revisión administrativa: sin desbordamiento horizontal a 768px",
+    "Chrome: revisión administrativa: sin desbordamiento horizontal a 1280px",
+    "Chrome: catálogo: sin desbordamiento horizontal a 360px",
+    "Chrome: catálogo: sin desbordamiento horizontal a 768px",
+    "Chrome: catálogo: sin desbordamiento horizontal a 1280px",
+    "Chrome: detalle: sin desbordamiento horizontal a 360px",
+    "Chrome: detalle: sin desbordamiento horizontal a 768px",
+    "Chrome: detalle: sin desbordamiento horizontal a 1280px",
+    "Chrome: alta UI → perfil → producto privado → aprobación UI → catálogo/detalle → sondeo stock cero",
+    "Chrome: conflicto conserva edición; suspensión retira detalle; rol productor no accede a admin",
+    "Chrome: recuperación SMTP RAM/UI, reingreso, teclado y validación enfocada",
+    "Firefox Playwright: inicio con árbol: sin desbordamiento horizontal a 360px",
+    "Firefox Playwright: inicio con árbol: sin desbordamiento horizontal a 768px",
+    "Firefox Playwright: inicio con árbol: sin desbordamiento horizontal a 1280px",
+    "Firefox Playwright: árbol responsive, iconos decorativos y movimiento reducido",
+    "Firefox Playwright: registro: sin desbordamiento horizontal a 360px",
+    "Firefox Playwright: registro: sin desbordamiento horizontal a 768px",
+    "Firefox Playwright: registro: sin desbordamiento horizontal a 1280px",
+    "Firefox Playwright: perfil: sin desbordamiento horizontal a 360px",
+    "Firefox Playwright: perfil: sin desbordamiento horizontal a 768px",
+    "Firefox Playwright: perfil: sin desbordamiento horizontal a 1280px",
+    "Firefox Playwright: editor: sin desbordamiento horizontal a 360px",
+    "Firefox Playwright: editor: sin desbordamiento horizontal a 768px",
+    "Firefox Playwright: editor: sin desbordamiento horizontal a 1280px",
+    "Firefox Playwright: revisión administrativa: sin desbordamiento horizontal a 360px",
+    "Firefox Playwright: revisión administrativa: sin desbordamiento horizontal a 768px",
+    "Firefox Playwright: revisión administrativa: sin desbordamiento horizontal a 1280px",
+    "Firefox Playwright: catálogo: sin desbordamiento horizontal a 360px",
+    "Firefox Playwright: catálogo: sin desbordamiento horizontal a 768px",
+    "Firefox Playwright: catálogo: sin desbordamiento horizontal a 1280px",
+    "Firefox Playwright: detalle: sin desbordamiento horizontal a 360px",
+    "Firefox Playwright: detalle: sin desbordamiento horizontal a 768px",
+    "Firefox Playwright: detalle: sin desbordamiento horizontal a 1280px",
+    "Firefox Playwright: alta UI → perfil → producto privado → aprobación UI → catálogo/detalle → sondeo stock cero",
+    "Firefox Playwright: conflicto conserva edición; suspensión retira detalle; rol productor no accede a admin",
+    "Firefox Playwright: recuperación SMTP RAM/UI, reingreso, teclado y validación enfocada",
+    "WebKit Playwright Windows: inicio con árbol: sin desbordamiento horizontal a 360px",
+    "WebKit Playwright Windows: inicio con árbol: sin desbordamiento horizontal a 768px",
+    "WebKit Playwright Windows: inicio con árbol: sin desbordamiento horizontal a 1280px",
+    "WebKit Playwright Windows: árbol responsive, iconos decorativos y movimiento reducido",
+    "WebKit Playwright Windows: registro: sin desbordamiento horizontal a 360px",
+    "WebKit Playwright Windows: registro: sin desbordamiento horizontal a 768px",
+    "WebKit Playwright Windows: registro: sin desbordamiento horizontal a 1280px",
+    "WebKit Playwright Windows: perfil: sin desbordamiento horizontal a 360px",
+    "WebKit Playwright Windows: perfil: sin desbordamiento horizontal a 768px",
+    "WebKit Playwright Windows: perfil: sin desbordamiento horizontal a 1280px",
+    "WebKit Playwright Windows: editor: sin desbordamiento horizontal a 360px",
+    "WebKit Playwright Windows: editor: sin desbordamiento horizontal a 768px",
+    "WebKit Playwright Windows: editor: sin desbordamiento horizontal a 1280px",
+    "WebKit Playwright Windows: revisión administrativa: sin desbordamiento horizontal a 360px",
+    "WebKit Playwright Windows: revisión administrativa: sin desbordamiento horizontal a 768px",
+    "WebKit Playwright Windows: revisión administrativa: sin desbordamiento horizontal a 1280px",
+    "WebKit Playwright Windows: catálogo: sin desbordamiento horizontal a 360px",
+    "WebKit Playwright Windows: catálogo: sin desbordamiento horizontal a 768px",
+    "WebKit Playwright Windows: catálogo: sin desbordamiento horizontal a 1280px",
+    "WebKit Playwright Windows: detalle: sin desbordamiento horizontal a 360px",
+    "WebKit Playwright Windows: detalle: sin desbordamiento horizontal a 768px",
+    "WebKit Playwright Windows: detalle: sin desbordamiento horizontal a 1280px",
+    "WebKit Playwright Windows: alta UI → perfil → producto privado → aprobación UI → catálogo/detalle → sondeo stock cero",
+    "WebKit Playwright Windows: conflicto conserva edición; suspensión retira detalle; rol productor no accede a admin"
+  ],
+  "axe": [
+    {
+      "label": "Edge: inicio pixel art",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "Edge: registro",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: perfil",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: editor",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: revisión administrativa",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: catálogo",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: detalle",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: errores de acceso",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Chrome: inicio pixel art",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "Chrome: registro",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Chrome: perfil",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Chrome: editor",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Chrome: revisión administrativa",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Chrome: catálogo",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Chrome: detalle",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Chrome: errores de acceso",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Firefox Playwright: inicio pixel art",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "Firefox Playwright: registro",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Firefox Playwright: perfil",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Firefox Playwright: editor",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Firefox Playwright: revisión administrativa",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Firefox Playwright: catálogo",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Firefox Playwright: detalle",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Firefox Playwright: errores de acceso",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "WebKit Playwright Windows: inicio pixel art",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "WebKit Playwright Windows: registro",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "WebKit Playwright Windows: perfil",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "WebKit Playwright Windows: editor",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "WebKit Playwright Windows: revisión administrativa",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "WebKit Playwright Windows: catálogo",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "WebKit Playwright Windows: detalle",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "WebKit Playwright Windows: errores de acceso",
+      "violations": [],
+      "incomplete": []
+    }
+  ],
+  "browsers": [
+    {
+      "name": "Edge",
+      "version": "156.0.4314.58",
+      "outcome": "passed"
+    },
+    {
+      "name": "Chrome",
+      "version": "156.0.8078.80",
+      "outcome": "passed"
+    },
+    {
+      "name": "Firefox Playwright",
+      "version": "157.0",
+      "outcome": "passed"
+    },
+    {
+      "name": "WebKit Playwright Windows",
+      "version": "27.2",
+      "outcome": "failed"
+    }
+  ],
+  "errors": []
+}

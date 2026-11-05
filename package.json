@@ -36,7 +36,9 @@
     "db:studio": "npm run db:studio -w @agroconecta/api",
     "test:firestore": "npm run build -w @agroconecta/api && firebase emulators:exec --only firestore --project demo-agroconecta \"node --test scripts/test-firestore.mjs\"",
     "test:firestore:running": "node --test scripts/test-firestore.mjs",
-    "test:integration": "node scripts/test-integration.mjs"
+    "test:integration": "node scripts/test-integration.mjs",
+    "assets:pixel": "node scripts/sync-pixel-assets.mjs",
+    "test:pixel-web": "node scripts/test-pixel-web.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

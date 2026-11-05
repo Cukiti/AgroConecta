@@ -1,33 +1,37 @@
-import Link from 'next/link';
+import { PixelLink } from './components/pixel-controls';
 import { ConnectionCheck } from './components/connection-check';
+import { BrandTree } from './components/brand-tree';
 
 export default function Home() {
   return (
     <main id="contenido" tabIndex={-1} className="home-main">
-      <section className="hero">
-        <span className="hero-tag">
-          <span aria-hidden="true">●</span> Productores y clientes, más cerca
-        </span>
-        <h1>
-          El campo tiene mucho
-          <br />
-          que ofrecer.
-          <br />
-          <em>Conectemos.</em>
-        </h1>
-        <p>
-          Un espacio para acercar a quienes cultivan con quienes buscan productos agrícolas. Empieza
-          explorando productores y sus catálogos.
-        </p>
-        <div className="hero-actions">
-          <Link className="button" href="/productores">
-            Explorar productores <span aria-hidden="true">↗</span>
-          </Link>
-          <Link href="/iniciar-sesion" className="text-link">
-            Ya tengo cuenta →
-          </Link>
-        </div>
-      </section>
+      <div className="hero-garden">
+        <BrandTree />
+        <section className="hero hero-copy">
+          <span className="hero-tag">
+            <span aria-hidden="true">●</span> Productores y clientes, más cerca
+          </span>
+          <h1>
+            El campo tiene mucho
+            <br />
+            que ofrecer.
+            <br />
+            <em>Conectemos.</em>
+          </h1>
+          <p>
+            Un espacio para acercar a quienes cultivan con quienes buscan productos agrícolas.
+            Empieza explorando productores y sus catálogos.
+          </p>
+          <div className="hero-actions">
+            <PixelLink icon="producers" className="button" href="/productores">
+              Explorar productores
+            </PixelLink>
+            <PixelLink icon="login" href="/iniciar-sesion" className="text-link">
+              Ya tengo cuenta
+            </PixelLink>
+          </div>
+        </section>
+      </div>
       <div className="home-cards">
         <section className="intro-card">
           <span className="card-number">01 / PRODUCTORES</span>

@@ -1,36 +1,35 @@
 'use client';
+import { PixelLink } from './pixel-controls';
+
 import Link from 'next/link';
 import { useAuth } from './auth-provider';
+import { PixelIcon } from './pixel-icon';
 export function SiteHeader() {
   const { session, loading } = useAuth();
   return (
     <header className="site-header">
-      <Link href="/" className="brand" aria-label="AgroConecta, inicio">
+      <Link href="/" className="brand pixel-control" aria-label="AgroConecta, inicio">
         <span className="brand-icon" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M12 21V11M12 14C5 14 3 10 3 4c6 0 9 3 9 8M12 10c0-5 3-8 9-8 0 6-3 10-9 10"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <PixelIcon name="brand-tree" />
         </span>
         AgroConecta
       </Link>
       <nav aria-label="Navegación principal">
-        <Link href="/productores">Productores</Link>
+        <PixelLink icon="producers" href="/productores">
+          Productores
+        </PixelLink>
         {session ? (
-          <Link className="nav-account" href="/cuenta">
+          <PixelLink icon="account" className="nav-account" href="/cuenta">
             Mi cuenta
-          </Link>
+          </PixelLink>
         ) : (
           <>
-            <Link href="/iniciar-sesion">Iniciar sesión</Link>
-            <Link className="button small" href="/registro">
+            <PixelLink icon="login" href="/iniciar-sesion">
+              Iniciar sesión
+            </PixelLink>
+            <PixelLink icon="register" className="button small" href="/registro">
               Crear cuenta
-            </Link>
+            </PixelLink>
           </>
         )}
         {loading && (

@@ -81,6 +81,14 @@ test(
     assert.ok(scenarios.length, 'El selector B7_BROWSER debe identificar un escenario real');
     async function audit(page, label) {
       await expect(page.locator('main')).toBeVisible();
+      const undecorated = await page
+        .locator('button')
+        .evaluateAll((nodes) =>
+          nodes
+            .filter((node) => !node.querySelector('.pixel-icon'))
+            .map((node) => node.textContent),
+        );
+      assert.deepEqual(undecorated, [], `Controles con icono: ${label}`);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
@@ -133,6 +141,27 @@ test(
           for (const page of [owner, admin, visitor])
             page.on('pageerror', (e) => errors.push(e.message));
           try {
+            await visitor.goto(origin + '/');
+            await expect(visitor.locator('.brand-tree')).toBeVisible();
+            await responsive(visitor, `${scenario.name}: inicio con árbol`);
+            await audit(visitor, `${scenario.name}: inicio pixel art`);
+            await visitor.emulateMedia({ reducedMotion: 'reduce' });
+            const explore = visitor.getByRole('link', {
+              name: 'Explorar productores',
+              exact: true,
+            });
+            await explore.focus();
+            await expect
+              .poll(() =>
+                explore
+                  .locator('.pixel-frames')
+                  .evaluate((el) => getComputedStyle(el).animationName),
+              )
+              .toBe('none');
+            await visitor.emulateMedia({ reducedMotion: 'no-preference' });
+            report.checks.push(
+              `${scenario.name}: árbol responsive, iconos decorativos y movimiento reducido`,
+            );
             const mail = `${randomUUID()}@example.test`,
               business = `Finca ${scenario.name}`;
             await owner.goto(origin + '/registro');
@@ -153,6 +182,9 @@ test(
             await owner.getByLabel('Descripción', { exact: true }).fill('Cosecha local');
             await owner.getByRole('button', { name: 'Guardar perfil' }).click();
             await expect(owner.getByRole('status').filter({ hasText: /guardado/i })).toBeVisible();
+            await expect(
+              owner.getByRole('button', { name: 'Guardar perfil' }).locator('.pixel-icon'),
+            ).toHaveAttribute('data-state', 'success');
             await audit(owner, `${scenario.name}: perfil`);
             await responsive(owner, `${scenario.name}: perfil`);
             const ownProfile = await producerContext.request.get(
@@ -177,6 +209,11 @@ test(
               .getByLabel('Imágenes (una a cinco)')
               .setInputFiles({ name: 'mango.png', mimeType: 'image/png', buffer: png });
             await expect(owner.getByRole('button', { name: 'Quitar imagen 1' })).toBeVisible();
+            await expect(
+              owner
+                .getByRole('button', { name: 'Guardar producto', exact: true })
+                .locator('.pixel-icon'),
+            ).toHaveAttribute('data-state', 'idle');
             await audit(owner, `${scenario.name}: editor`);
             await responsive(owner, `${scenario.name}: editor`);
             await owner.getByRole('button', { name: 'Guardar producto', exact: true }).click();
@@ -242,6 +279,11 @@ test(
             await expect(second.getByRole('main').getByRole('alert')).toContainText(
               /cambi[oó]|versi[oó]n/i,
             );
+            await expect(
+              second
+                .getByRole('button', { name: 'Guardar producto', exact: true })
+                .locator('.pixel-icon'),
+            ).toHaveAttribute('data-state', 'error');
             await expect(second.getByLabel('Cantidad disponible')).toHaveValue('3');
             await second.close();
             await admin
@@ -329,7 +371,10 @@ test(
       await inbox.close();
       await store.onApplicationShutdown();
       await mkdir('.cru/evidence', { recursive: true });
-      await writeFile('.cru/evidence/b7-integracion.json', JSON.stringify(report, null, 2) + '\n');
+      await writeFile(
+        '.cru/evidence/t020-integracion.json',
+        JSON.stringify(report, null, 2) + '\n',
+      );
     }
   },
 );

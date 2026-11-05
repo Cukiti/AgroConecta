@@ -1,4 +1,6 @@
 'use client';
+import { PixelButton } from './pixel-controls';
+
 import { useState } from 'react';
 import { apiBase } from './auth-provider';
 export function ConnectionCheck() {
@@ -22,9 +24,15 @@ export function ConnectionCheck() {
   return (
     <details className="connection-check">
       <summary>Conexión del entorno</summary>
-      <button className="secondary small" onClick={checkConnection} disabled={loading}>
+      <PixelButton
+        icon="connection"
+        pixelState={loading ? 'pending' : 'idle'}
+        className="secondary small"
+        onClick={checkConnection}
+        disabled={loading}
+      >
         {loading ? 'Comprobando…' : 'Comprobar conexión'}
-      </button>
+      </PixelButton>
       <p role="status" aria-live="polite">
         {status}
       </p>

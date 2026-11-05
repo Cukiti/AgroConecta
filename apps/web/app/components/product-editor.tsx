@@ -1,5 +1,6 @@
 'use client';
-import Link from 'next/link';
+import { PixelButton, PixelLink } from './pixel-controls';
+
 import Image from 'next/image';
 import { useState, type FormEvent, type ChangeEvent } from 'react';
 import {
@@ -12,6 +13,7 @@ import {
 } from '@agroconecta/contracts';
 import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
 import { useRemote } from './workspace-access';
+import { PixelIcon, type PixelState } from './pixel-icon';
 const categoriesSchema = z.object({
   data: z.array(z.object({ code: z.string(), label: z.string() })),
 });
@@ -45,12 +47,15 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   const [notice, setNotice] = useState('');
   const [fields, setFields] = useState<Record<string, string>>({});
   const [reloadKey, setReloadKey] = useState(0);
+  const [saveIconState, setSaveIconState] = useState<PixelState>('idle');
+  const [uploadIconState, setUploadIconState] = useState<PixelState>('idle');
   const restricted =
     !['pending', 'approved'].includes(session!.data.producerStatus ?? '') || !!saved?.deletedAt;
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target;
     const files = [...(input.files ?? [])];
     if (!files.length) return;
+    setSaveIconState('idle');
     setError('');
     setNotice('');
     if (files.length + images.length > 5 || files.some((file) => file.size > 5 * 1024 * 1024)) {
@@ -59,6 +64,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
       return;
     }
     setBusy(true);
+    setUploadIconState('pending');
     const loaded: string[] = [];
     try {
       for (const file of files) {
@@ -78,7 +84,9 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
         loaded.push(z.object({ data: z.object({ id: z.uuid() }) }).parse(result).data.id);
       }
       setNotice('Imágenes cargadas de forma privada. Guarda el producto para asociarlas.');
+      setUploadIconState('success');
     } catch (failure) {
+      setUploadIconState('error');
       setError(
         failure instanceof ApiError && failure.status === 415
           ? 'Una imagen no es válida. Usa JPG, PNG o WebP sin animación, hasta 20 megapíxeles.'
@@ -93,6 +101,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || restricted) return;
+    setSaveIconState('idle');
     const form = event.currentTarget;
     const values = new FormData(form);
     const common = {
@@ -131,6 +140,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
       return;
     }
     setBusy(true);
+    setSaveIconState('pending');
     try {
       const result = detailSchema.parse(
         await apiRequest(
@@ -141,6 +151,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
         ),
       );
       setSaved(result.data);
+      setSaveIconState('success');
       setImages(result.data.images.map((image) => image.id));
       setNotice(
         result.data.derivedVisibility === 'producer_unavailable'
@@ -150,6 +161,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             : 'Producto guardado y habilitado para su catálogo.',
       );
     } catch (failure) {
+      setSaveIconState('error');
       setError(
         failure instanceof ApiError && failure.status === 409
           ? 'El producto cambió o fue dado de baja. Tus campos se conservan. Recarga y revisa la versión antes de guardar.'
@@ -184,14 +196,15 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
       {(categories.error || units.error) && (
         <p role="alert" className="form-error">
           No pudimos cargar las opciones.{' '}
-          <button
+          <PixelButton
+            icon="refresh"
             onClick={() => {
               categories.reload();
               units.reload();
             }}
           >
             Reintentar
-          </button>
+          </PixelButton>
         </p>
       )}
       {categories.data && units.data && (!currentCategories.length || !currentUnits.length) && (
@@ -202,6 +215,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
       <form
         key={`${saved?.version ?? 'new'}:${reloadKey}`}
         onSubmit={submit}
+        onChange={() => setSaveIconState('idle')}
         noValidate
         aria-busy={busy}
       >
@@ -301,7 +315,10 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             )}
           </div>
           <div className="field">
-            <label htmlFor="images">Imágenes (una a cinco)</label>
+            <label htmlFor="images" className="pixel-file-label">
+              <PixelIcon name="upload" state={uploadIconState} />
+              Imágenes (una a cinco)
+            </label>
             <p id="images-help">
               La primera será portada. JPG, PNG o WebP, hasta 5 MiB y 20 megapíxeles; sin animación.
             </p>
@@ -324,7 +341,8 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                     alt={`Imagen ${index + 1}${index === 0 ? ', portada' : ''}`}
                   />
                   <div className="workspace-actions">
-                    <button
+                    <PixelButton
+                      icon="move-up"
                       type="button"
                       className="secondary"
                       disabled={index === 0}
@@ -337,8 +355,9 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                       }
                     >
                       Subir imagen {index + 1}
-                    </button>
-                    <button
+                    </PixelButton>
+                    <PixelButton
+                      icon="remove-image"
                       type="button"
                       className="secondary"
                       onClick={() =>
@@ -346,7 +365,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                       }
                     >
                       Quitar imagen {index + 1}
-                    </button>
+                    </PixelButton>
                   </div>
                 </li>
               ))}
@@ -367,19 +386,29 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
           </p>
         )}
         {!restricted && (
-          <button type="submit" disabled={busy || !categories.data || !units.data}>
+          <PixelButton
+            icon="save"
+            pixelState={saveIconState}
+            type="submit"
+            disabled={busy || !categories.data || !units.data}
+          >
             {busy ? 'Procesando…' : 'Guardar producto'}
-          </button>
+          </PixelButton>
         )}
       </form>
       <div className="workspace-actions">
-        <Link href="/productor/productos">Volver a mis productos</Link>
+        <PixelLink icon="previous" href="/productor/productos">
+          Volver a mis productos
+        </PixelLink>
         {saved && (
-          <button
+          <PixelButton
+            icon="refresh"
             className="secondary"
             disabled={busy}
             onClick={async () => {
               if (!window.confirm('Se perderán los cambios sin guardar. ¿Recargar?')) return;
+              setSaveIconState('idle');
+              setUploadIconState('idle');
               setBusy(true);
               try {
                 const result = detailSchema.parse(
@@ -401,7 +430,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             }}
           >
             Recargar producto
-          </button>
+          </PixelButton>
         )}
       </div>
     </section>

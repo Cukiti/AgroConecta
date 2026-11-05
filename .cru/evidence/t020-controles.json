@@ -1,0 +1,473 @@
+{
+  "kind": "source audit; not an exhaustive runtime role/route proof",
+  "controls": [
+    {
+      "file": "apps/web/app/components/administration-workspace.tsx",
+      "line": 90,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" onClick={reload}"
+    },
+    {
+      "file": "apps/web/app/components/administration-workspace.tsx",
+      "line": 99,
+      "tag": "PixelLink",
+      "props": "icon=\"catalog\" href={`/admin/productos?productor=${profile.id}`}"
+    },
+    {
+      "file": "apps/web/app/components/administration-workspace.tsx",
+      "line": 151,
+      "tag": "PixelButton",
+      "props": "icon=\"confirm-state\" pixelState={busy ? 'pending' : error ? 'error' : 'idle'} disabled={busy} type=\"submit\""
+    },
+    {
+      "file": "apps/web/app/components/administration-workspace.tsx",
+      "line": 185,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" className=\"secondary\" disabled={busy} onClick={() => { setSaved(null); setNotice(''); setError(''); reload(); }}"
+    },
+    {
+      "file": "apps/web/app/components/administration-workspace.tsx",
+      "line": 216,
+      "tag": "PixelLink",
+      "props": "icon=\"account\" href=\"/cuenta\""
+    },
+    {
+      "file": "apps/web/app/components/administration-workspace.tsx",
+      "line": 221,
+      "tag": "PixelButton",
+      "props": "icon=\"producers\" className={tab === 'producers' ? '' : 'secondary'} onClick={() => { setTab('producers'); setPage(1); }}"
+    },
+    {
+      "file": "apps/web/app/components/administration-workspace.tsx",
+      "line": 231,
+      "tag": "PixelButton",
+      "props": "icon=\"account\" className={tab === 'users' ? '' : 'secondary'} onClick={() => { setTab('users'); setPage(1); setSelected(''); }}"
+    },
+    {
+      "file": "apps/web/app/components/administration-workspace.tsx",
+      "line": 283,
+      "tag": "PixelButton",
+      "props": "icon=\"previous\" className=\"secondary\" disabled={page <= 1} onClick={() => setPage(page - 1)}"
+    },
+    {
+      "file": "apps/web/app/components/administration-workspace.tsx",
+      "line": 294,
+      "tag": "PixelButton",
+      "props": "icon=\"next\" className=\"secondary\" disabled={page >= totalPages} onClick={() => setPage(page + 1)}"
+    },
+    {
+      "file": "apps/web/app/components/administration-workspace.tsx",
+      "line": 339,
+      "tag": "PixelLink",
+      "props": "icon=\"review\" className=\"button secondary\" href={`/admin/productores/${profile.id}`}"
+    },
+    {
+      "file": "apps/web/app/components/administration-workspace.tsx",
+      "line": 352,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" className=\"secondary\" onClick={reload}"
+    },
+    {
+      "file": "apps/web/app/components/administration-workspace.tsx",
+      "line": 395,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" className=\"secondary\" onClick={reload}"
+    },
+    {
+      "file": "apps/web/app/components/auth-form.tsx",
+      "line": 99,
+      "tag": "PixelLink",
+      "props": "icon=\"account\" className=\"button\" href=\"/cuenta\""
+    },
+    {
+      "file": "apps/web/app/components/auth-form.tsx",
+      "line": 116,
+      "tag": "PixelLink",
+      "props": "icon=\"login\" className=\"button full\" href=\"/iniciar-sesion\""
+    },
+    {
+      "file": "apps/web/app/components/auth-form.tsx",
+      "line": 265,
+      "tag": "PixelButton",
+      "props": "icon={register ? 'register' : 'login'} pixelState={busy ? 'pending' : error ? 'error' : 'idle'} className=\"full\" disabled={busy} type=\"submit\""
+    },
+    {
+      "file": "apps/web/app/components/auth-form.tsx",
+      "line": 277,
+      "tag": "PixelLink",
+      "props": "icon={register ? 'login' : 'register'} href={register ? '/iniciar-sesion' : '/registro'}"
+    },
+    {
+      "file": "apps/web/app/components/auth-form.tsx",
+      "line": 286,
+      "tag": "PixelLink",
+      "props": "icon=\"recover\" href=\"/recuperar-contrasena\""
+    },
+    {
+      "file": "apps/web/app/components/connection-check.tsx",
+      "line": 27,
+      "tag": "PixelButton",
+      "props": "icon=\"connection\" pixelState={loading ? 'pending' : 'idle'} className=\"secondary small\" onClick={checkConnection} disabled={loading}"
+    },
+    {
+      "file": "apps/web/app/components/password-reset-form.tsx",
+      "line": 103,
+      "tag": "PixelLink",
+      "props": "icon=\"login\" className=\"button\" href=\"/iniciar-sesion\""
+    },
+    {
+      "file": "apps/web/app/components/password-reset-form.tsx",
+      "line": 180,
+      "tag": "PixelButton",
+      "props": "icon={confirm ? 'password' : 'recover'} pixelState={busy ? 'pending' : error ? 'error' : 'idle'} className=\"full\" disabled={busy} type=\"submit\""
+    },
+    {
+      "file": "apps/web/app/components/password-reset-form.tsx",
+      "line": 191,
+      "tag": "PixelLink",
+      "props": "icon={confirm ? 'recover' : 'login'} href={confirm ? '/recuperar-contrasena' : '/iniciar-sesion'}"
+    },
+    {
+      "file": "apps/web/app/components/pixel-controls.tsx",
+      "line": 15,
+      "tag": "button",
+      "props": "{...props} className={`pixel-control ${className}`}"
+    },
+    {
+      "file": "apps/web/app/components/product-editor.tsx",
+      "line": 199,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" onClick={() => { categories.reload(); units.reload(); }}"
+    },
+    {
+      "file": "apps/web/app/components/product-editor.tsx",
+      "line": 344,
+      "tag": "PixelButton",
+      "props": "icon=\"move-up\" type=\"button\" className=\"secondary\" disabled={index === 0} onClick={() => setImages((current) => { const next = [...current]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; return next; }) }"
+    },
+    {
+      "file": "apps/web/app/components/product-editor.tsx",
+      "line": 359,
+      "tag": "PixelButton",
+      "props": "icon=\"remove-image\" type=\"button\" className=\"secondary\" onClick={() => setImages((current) => current.filter((value) => value !== id)) }"
+    },
+    {
+      "file": "apps/web/app/components/product-editor.tsx",
+      "line": 388,
+      "tag": "PixelButton",
+      "props": "icon=\"save\" pixelState={saveIconState} type=\"submit\" disabled={busy || !categories.data || !units.data}"
+    },
+    {
+      "file": "apps/web/app/components/product-editor.tsx",
+      "line": 400,
+      "tag": "PixelLink",
+      "props": "icon=\"previous\" href=\"/productor/productos\""
+    },
+    {
+      "file": "apps/web/app/components/product-editor.tsx",
+      "line": 403,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" className=\"secondary\" disabled={busy} onClick={async () => { if (!window.confirm('Se perderán los cambios sin guardar. ¿Recargar?')) return; setSaveIconState('idle'); setUploadIconState('idle'); setBusy(true); try { const result = detailSchema.parse( await apiRequest(`/producer/products/${saved.id}`), ); setSaved(result.data); setImages(result.data.images.map((image) => image.id)); setUnit(result.data.unit.code); setCategory(result.data.category.code); setFields({}); setError(''); setNotice('Datos recargados.'); setReloadKey((value) => value + 1); } catch { setError('No pudimos recargar. Tus cambios se conservan.'); } finally { setBusy(false); } }}"
+    },
+    {
+      "file": "apps/web/app/components/products-workspace.tsx",
+      "line": 22,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" onClick={reload}"
+    },
+    {
+      "file": "apps/web/app/components/products-workspace.tsx",
+      "line": 25,
+      "tag": "PixelLink",
+      "props": "icon=\"catalog\" href=\"/productor/productos\""
+    },
+    {
+      "file": "apps/web/app/components/products-workspace.tsx",
+      "line": 97,
+      "tag": "PixelButton",
+      "props": "icon=\"hide\" pixelState={busy ? 'pending' : error ? 'error' : 'idle'} disabled={busy}"
+    },
+    {
+      "file": "apps/web/app/components/products-workspace.tsx",
+      "line": 158,
+      "tag": "PixelLink",
+      "props": "icon=\"account\" href=\"/cuenta\""
+    },
+    {
+      "file": "apps/web/app/components/products-workspace.tsx",
+      "line": 162,
+      "tag": "PixelLink",
+      "props": "icon=\"add-product\" className=\"button\" href=\"/productor/productos/nuevo\""
+    },
+    {
+      "file": "apps/web/app/components/products-workspace.tsx",
+      "line": 208,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" onClick={() => { setProducer(''); setPage(1); }}"
+    },
+    {
+      "file": "apps/web/app/components/products-workspace.tsx",
+      "line": 219,
+      "tag": "PixelLink",
+      "props": "icon=\"review\" href=\"/admin/productores\""
+    },
+    {
+      "file": "apps/web/app/components/products-workspace.tsx",
+      "line": 285,
+      "tag": "PixelLink",
+      "props": "icon={canWrite && !product.deletedAt ? 'edit' : 'view'} href={`/productor/productos/${product.id}/editar`}"
+    },
+    {
+      "file": "apps/web/app/components/products-workspace.tsx",
+      "line": 291,
+      "tag": "PixelButton",
+      "props": "icon=\"remove-product\" pixelState={busy === product.id ? 'pending' : 'idle'} className=\"secondary\" disabled={!!busy} onClick={() => void remove(product)}"
+    },
+    {
+      "file": "apps/web/app/components/products-workspace.tsx",
+      "line": 308,
+      "tag": "PixelButton",
+      "props": "icon=\"previous\" className=\"secondary\" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}"
+    },
+    {
+      "file": "apps/web/app/components/products-workspace.tsx",
+      "line": 319,
+      "tag": "PixelButton",
+      "props": "icon=\"next\" className=\"secondary\" disabled={page >= data.meta.totalPages} onClick={() => setPage((value) => value + 1)}"
+    },
+    {
+      "file": "apps/web/app/components/products-workspace.tsx",
+      "line": 330,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" className=\"secondary\" onClick={reload}"
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 60,
+      "tag": "PixelButton",
+      "props": "icon=\"previous\" className=\"secondary\" disabled={page <= 1} onClick={() => setPage(page - 1)}"
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 71,
+      "tag": "PixelButton",
+      "props": "icon=\"next\" className=\"secondary\" disabled={page >= pages} onClick={() => setPage(page + 1)}"
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 125,
+      "tag": "PixelLink",
+      "props": "icon=\"brand-tree\" href=\"/\""
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 130,
+      "tag": "PixelButton",
+      "props": "icon=\"producers\" className=\"secondary\" disabled={resource.status === 'pending'} onClick={resource.reload}"
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 163,
+      "tag": "PixelLink",
+      "props": "icon=\"catalog\" href={`/productores/${producer.id}`}"
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 187,
+      "tag": "PixelLink",
+      "props": "icon=\"previous\" href=\"/productores\""
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 190,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" className=\"secondary\" onClick={() => { profile.reload(); catalog.reload(); }}"
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 205,
+      "tag": "PixelLink",
+      "props": "icon=\"brand-tree\" href=\"/\""
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 208,
+      "tag": "PixelLink",
+      "props": "icon=\"producers\" href=\"/productores\""
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 235,
+      "tag": "PixelButton",
+      "props": "icon=\"catalog\" className=\"secondary\" disabled={profile.status === 'pending' || catalog.status === 'pending'} onClick={() => { profile.reload(); catalog.reload(); }}"
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 272,
+      "tag": "PixelLink",
+      "props": "icon=\"producers\" href=\"/productores\""
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 275,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" className=\"secondary\" onClick={resource.reload}"
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 295,
+      "tag": "PixelLink",
+      "props": "icon=\"brand-tree\" href=\"/\""
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 298,
+      "tag": "PixelLink",
+      "props": "icon=\"producers\" href=\"/productores\""
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 301,
+      "tag": "PixelLink",
+      "props": "icon=\"producers\" href={`/productores/${product.producer.id}`}"
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 308,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" className=\"secondary\" disabled={resource.status === 'pending'} onClick={resource.reload}"
+    },
+    {
+      "file": "apps/web/app/components/public-catalog.tsx",
+      "line": 320,
+      "tag": "PixelLink",
+      "props": "icon=\"producers\" href={`/productores/${product.producer.id}`}"
+    },
+    {
+      "file": "apps/web/app/components/site-header.tsx",
+      "line": 18,
+      "tag": "PixelLink",
+      "props": "icon=\"producers\" href=\"/productores\""
+    },
+    {
+      "file": "apps/web/app/components/site-header.tsx",
+      "line": 21,
+      "tag": "PixelLink",
+      "props": "icon=\"account\" className=\"nav-account\" href=\"/cuenta\""
+    },
+    {
+      "file": "apps/web/app/components/site-header.tsx",
+      "line": 27,
+      "tag": "PixelLink",
+      "props": "icon=\"login\" href=\"/iniciar-sesion\""
+    },
+    {
+      "file": "apps/web/app/components/site-header.tsx",
+      "line": 30,
+      "tag": "PixelLink",
+      "props": "icon=\"register\" className=\"button small\" href=\"/registro\""
+    },
+    {
+      "file": "apps/web/app/components/workspace-access.tsx",
+      "line": 22,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" onClick={() => void refresh()}"
+    },
+    {
+      "file": "apps/web/app/components/workspace-access.tsx",
+      "line": 27,
+      "tag": "PixelLink",
+      "props": "icon={session ? 'account' : 'login'} href={session ? '/cuenta' : '/iniciar-sesion'}"
+    },
+    {
+      "file": "apps/web/app/cuenta/page.tsx",
+      "line": 43,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" className=\"secondary\" onClick={() => void refresh()}"
+    },
+    {
+      "file": "apps/web/app/cuenta/page.tsx",
+      "line": 48,
+      "tag": "PixelLink",
+      "props": "icon=\"login\" className=\"button full\" href=\"/iniciar-sesion\""
+    },
+    {
+      "file": "apps/web/app/cuenta/page.tsx",
+      "line": 114,
+      "tag": "PixelLink",
+      "props": "icon=\"account\" className=\"button\" href=\"/productor/perfil\""
+    },
+    {
+      "file": "apps/web/app/cuenta/page.tsx",
+      "line": 119,
+      "tag": "PixelLink",
+      "props": "icon=\"administration\" className=\"button\" href=\"/admin/productores\""
+    },
+    {
+      "file": "apps/web/app/cuenta/page.tsx",
+      "line": 126,
+      "tag": "PixelLink",
+      "props": "icon=\"catalog\" href=\"/productor/productos\""
+    },
+    {
+      "file": "apps/web/app/cuenta/page.tsx",
+      "line": 133,
+      "tag": "PixelLink",
+      "props": "icon=\"administration\" href=\"/admin/productos\""
+    },
+    {
+      "file": "apps/web/app/cuenta/page.tsx",
+      "line": 140,
+      "tag": "PixelLink",
+      "props": "icon=\"producers\" href=\"/productores\""
+    },
+    {
+      "file": "apps/web/app/cuenta/page.tsx",
+      "line": 149,
+      "tag": "PixelButton",
+      "props": "icon=\"logout\" pixelState={busy ? 'pending' : failure ? 'error' : 'idle'} className=\"secondary\" disabled={busy} onClick={() => void leave()}"
+    },
+    {
+      "file": "apps/web/app/page.tsx",
+      "line": 26,
+      "tag": "PixelLink",
+      "props": "icon=\"producers\" className=\"button\" href=\"/productores\""
+    },
+    {
+      "file": "apps/web/app/page.tsx",
+      "line": 29,
+      "tag": "PixelLink",
+      "props": "icon=\"login\" href=\"/iniciar-sesion\" className=\"text-link\""
+    },
+    {
+      "file": "apps/web/app/productor/perfil/page.tsx",
+      "line": 122,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" onClick={reload}"
+    },
+    {
+      "file": "apps/web/app/productor/perfil/page.tsx",
+      "line": 214,
+      "tag": "PixelButton",
+      "props": "icon=\"remove-image\" type=\"button\" className=\"secondary\" onClick={() => setPhoto(null)}"
+    },
+    {
+      "file": "apps/web/app/productor/perfil/page.tsx",
+      "line": 236,
+      "tag": "PixelButton",
+      "props": "icon=\"save\" pixelState={saveIconState} disabled={busy} type=\"submit\""
+    },
+    {
+      "file": "apps/web/app/productor/perfil/page.tsx",
+      "line": 243,
+      "tag": "PixelButton",
+      "props": "icon=\"refresh\" className=\"secondary\" disabled={busy} onClick={() => { if (window.confirm('Recargar descartará los cambios sin guardar. ¿Continuar?')) { setSaved(null); setPhoto(undefined); setError(''); setNotice(''); setSaveIconState('idle'); setUploadIconState('idle'); reload(); } }}"
+    },
+    {
+      "file": "apps/web/app/productor/perfil/page.tsx",
+      "line": 261,
+      "tag": "PixelLink",
+      "props": "icon=\"previous\" href=\"/cuenta\""
+    }
+  ]
+}

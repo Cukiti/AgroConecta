@@ -1,4 +1,7 @@
 'use client';
+import { PixelButton, PixelLink } from './pixel-controls';
+import { PixelIcon } from './pixel-icon';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
@@ -54,22 +57,32 @@ function Pagination({
 }) {
   return (
     <nav className="workspace-actions" aria-label="Paginación">
-      <button className="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+      <PixelButton
+        icon="previous"
+        className="secondary"
+        disabled={page <= 1}
+        onClick={() => setPage(page - 1)}
+      >
         Anterior
-      </button>
+      </PixelButton>
       <span>
         Página {page} · {pages} páginas
       </span>
-      <button className="secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+      <PixelButton
+        icon="next"
+        className="secondary"
+        disabled={page >= pages}
+        onClick={() => setPage(page + 1)}
+      >
         Siguiente
-      </button>
+      </PixelButton>
     </nav>
   );
 }
 function ProductCard({ product }: { product: ProductSummary }) {
   return (
     <article className="public-card" data-product-id={product.id} data-stock={product.stock}>
-      <Link href={`/productos/${product.id}`}>
+      <Link href={`/productos/${product.id}`} className="pixel-control">
         <Image
           src={`${apiBase}${product.coverImage.url}?variant=thumbnail`}
           alt={product.name}
@@ -78,7 +91,10 @@ function ProductCard({ product }: { product: ProductSummary }) {
           unoptimized
           className="catalog-photo"
         />
-        <h3>{product.name}</h3>
+        <h3 className="catalog-title">
+          <PixelIcon name="view" />
+          {product.name}
+        </h3>
       </Link>
       <p>{product.description}</p>
       <p>
@@ -106,16 +122,19 @@ export function PublicProducers() {
           <h1>Conoce a los productores</h1>
           <p>Explora negocios agrícolas aprobados y sus productos.</p>
         </div>
-        <Link href="/">Inicio</Link>
+        <PixelLink icon="brand-tree" href="/">
+          Inicio
+        </PixelLink>
       </div>
       <Status status={resource.status} />
-      <button
+      <PixelButton
+        icon="producers"
         className="secondary"
         disabled={resource.status === 'pending'}
         onClick={resource.reload}
       >
         Actualizar productores
-      </button>
+      </PixelButton>
       {resource.data && (
         <>
           <p>{resource.data.meta.total} productores disponibles.</p>
@@ -141,7 +160,9 @@ export function PublicProducers() {
                   <h2>{producer.businessName}</h2>
                 </Link>
                 <p>{producer.location}</p>
-                <Link href={`/productores/${producer.id}`}>Ver perfil y catálogo</Link>
+                <PixelLink icon="catalog" href={`/productores/${producer.id}`}>
+                  Ver perfil y catálogo
+                </PixelLink>
               </article>
             ))}
           </div>
@@ -163,8 +184,11 @@ export function PublicProducer({ id }: { id: string }) {
       <section className="account-card">
         <h1>Productor no disponible</h1>
         <p>El perfil no existe o ya no está disponible públicamente.</p>
-        <Link href="/productores">Volver a productores</Link>
-        <button
+        <PixelLink icon="previous" href="/productores">
+          Volver a productores
+        </PixelLink>
+        <PixelButton
+          icon="refresh"
           className="secondary"
           onClick={() => {
             profile.reload();
@@ -172,14 +196,18 @@ export function PublicProducer({ id }: { id: string }) {
           }}
         >
           Reintentar
-        </button>
+        </PixelButton>
       </section>
     );
   return (
     <>
       <nav className="workspace-actions" aria-label="Ruta de navegación">
-        <Link href="/">Inicio</Link>
-        <Link href="/productores">Productores</Link>
+        <PixelLink icon="brand-tree" href="/">
+          Inicio
+        </PixelLink>
+        <PixelLink icon="producers" href="/productores">
+          Productores
+        </PixelLink>
       </nav>
       <Status status={profile.status} />
       {profile.data && (
@@ -204,7 +232,8 @@ export function PublicProducer({ id }: { id: string }) {
       )}
       <div className="account-heading">
         <h2>Catálogo del productor</h2>
-        <button
+        <PixelButton
+          icon="catalog"
           className="secondary"
           disabled={profile.status === 'pending' || catalog.status === 'pending'}
           onClick={() => {
@@ -213,7 +242,7 @@ export function PublicProducer({ id }: { id: string }) {
           }}
         >
           Actualizar perfil y catálogo
-        </button>
+        </PixelButton>
       </div>
       <Status status={catalog.status} />
       {catalog.data && (
@@ -240,10 +269,12 @@ export function PublicProduct({ id }: { id: string }) {
       <section className="account-card">
         <h1>Producto no disponible</h1>
         <p>El producto no existe o ya no está disponible públicamente.</p>
-        <Link href="/productores">Ver productores</Link>
-        <button className="secondary" onClick={resource.reload}>
+        <PixelLink icon="producers" href="/productores">
+          Ver productores
+        </PixelLink>
+        <PixelButton icon="refresh" className="secondary" onClick={resource.reload}>
           Reintentar
-        </button>
+        </PixelButton>
       </section>
     );
   const product = resource.data?.data;
@@ -261,27 +292,34 @@ export function PublicProduct({ id }: { id: string }) {
   return (
     <>
       <nav className="workspace-actions" aria-label="Ruta de navegación">
-        <Link href="/">Inicio</Link>
-        <Link href="/productores">Productores</Link>
+        <PixelLink icon="brand-tree" href="/">
+          Inicio
+        </PixelLink>
+        <PixelLink icon="producers" href="/productores">
+          Productores
+        </PixelLink>
         {product && (
-          <Link href={`/productores/${product.producer.id}`}>{product.producer.businessName}</Link>
+          <PixelLink icon="producers" href={`/productores/${product.producer.id}`}>
+            {product.producer.businessName}
+          </PixelLink>
         )}
       </nav>
       <Status status={resource.status} />
-      <button
+      <PixelButton
+        icon="refresh"
         className="secondary"
         disabled={resource.status === 'pending'}
         onClick={resource.reload}
       >
         Actualizar disponibilidad
-      </button>
+      </PixelButton>
       {product && (
         <section className="account-card">
           <h1>{product.name}</h1>
           <p>
-            <Link href={`/productores/${product.producer.id}`}>
+            <PixelLink icon="producers" href={`/productores/${product.producer.id}`}>
               {product.producer.businessName}
-            </Link>{' '}
+            </PixelLink>{' '}
             · {product.category.label}
           </p>
           <div className="product-images">

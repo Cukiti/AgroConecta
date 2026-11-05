@@ -1,0 +1,125 @@
+{ "frames": {
+   "tree-corner-mobile 0.aseprite": {
+    "frame": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "sourceSize": { "w": 96, "h": 80 },
+    "duration": 100
+   },
+   "tree-corner-mobile 1.aseprite": {
+    "frame": { "x": 96, "y": 0, "w": 96, "h": 80 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "sourceSize": { "w": 96, "h": 80 },
+    "duration": 100
+   },
+   "tree-corner-mobile 2.aseprite": {
+    "frame": { "x": 192, "y": 0, "w": 96, "h": 80 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "sourceSize": { "w": 96, "h": 80 },
+    "duration": 100
+   },
+   "tree-corner-mobile 3.aseprite": {
+    "frame": { "x": 288, "y": 0, "w": 96, "h": 80 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "sourceSize": { "w": 96, "h": 80 },
+    "duration": 100
+   },
+   "tree-corner-mobile 4.aseprite": {
+    "frame": { "x": 384, "y": 0, "w": 96, "h": 80 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "sourceSize": { "w": 96, "h": 80 },
+    "duration": 100
+   },
+   "tree-corner-mobile 5.aseprite": {
+    "frame": { "x": 480, "y": 0, "w": 96, "h": 80 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "sourceSize": { "w": 96, "h": 80 },
+    "duration": 100
+   },
+   "tree-corner-mobile 6.aseprite": {
+    "frame": { "x": 576, "y": 0, "w": 96, "h": 80 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "sourceSize": { "w": 96, "h": 80 },
+    "duration": 100
+   },
+   "tree-corner-mobile 7.aseprite": {
+    "frame": { "x": 672, "y": 0, "w": 96, "h": 80 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "sourceSize": { "w": 96, "h": 80 },
+    "duration": 100
+   },
+   "tree-corner-mobile 8.aseprite": {
+    "frame": { "x": 768, "y": 0, "w": 96, "h": 80 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "sourceSize": { "w": 96, "h": 80 },
+    "duration": 100
+   },
+   "tree-corner-mobile 9.aseprite": {
+    "frame": { "x": 864, "y": 0, "w": 96, "h": 80 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "sourceSize": { "w": 96, "h": 80 },
+    "duration": 100
+   },
+   "tree-corner-mobile 10.aseprite": {
+    "frame": { "x": 960, "y": 0, "w": 96, "h": 80 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "sourceSize": { "w": 96, "h": 80 },
+    "duration": 100
+   },
+   "tree-corner-mobile 11.aseprite": {
+    "frame": { "x": 1056, "y": 0, "w": 96, "h": 80 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "sourceSize": { "w": 96, "h": 80 },
+    "duration": 100
+   },
+   "tree-corner-mobile 12.aseprite": {
+    "frame": { "x": 1152, "y": 0, "w": 96, "h": 80 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 80 },
+    "sourceSize": { "w": 96, "h": 80 },
+    "duration": 100
+   }
+ },
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.18.6-x64",
+  "image": "tree-corner-mobile.sheet.png",
+  "format": "RGBA8888",
+  "size": { "w": 1248, "h": 80 },
+  "scale": "1",
+  "frameTags": [
+   { "name": "idle", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "breeze", "from": 1, "to": 12, "direction": "forward", "color": "#000000ff" }
+  ],
+  "layers": [
+   { "name": "Sombra-suelo", "opacity": 255, "blendMode": "normal" },
+   { "name": "Tronco-raices", "opacity": 255, "blendMode": "normal" },
+   { "name": "Copa-sombras", "opacity": 255, "blendMode": "normal" },
+   { "name": "Hojas-luz", "opacity": 255, "blendMode": "normal" }
+  ]
+ }
+}

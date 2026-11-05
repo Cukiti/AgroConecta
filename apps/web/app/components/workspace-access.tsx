@@ -1,5 +1,6 @@
 'use client';
-import Link from 'next/link';
+import { PixelButton, PixelLink } from './pixel-controls';
+
 import { Fragment, useEffect, useState } from 'react';
 import { z, type UserRole } from '@agroconecta/contracts';
 import { useAuth, apiRequest, ApiError } from './auth-provider';
@@ -18,10 +19,17 @@ export function WorkspaceAccess({ role, children }: { role: UserRole; children: 
       <section className="account-card">
         <h1>{!session ? 'Inicia sesión para continuar' : 'Acceso restringido'}</h1>
         <p>{error || 'Esta sección requiere una cuenta con el rol correspondiente.'}</p>
-        {error && <button onClick={() => void refresh()}>Comprobar sesión</button>}
-        <Link href={session ? '/cuenta' : '/iniciar-sesion'}>
+        {error && (
+          <PixelButton icon="refresh" onClick={() => void refresh()}>
+            Comprobar sesión
+          </PixelButton>
+        )}
+        <PixelLink
+          icon={session ? 'account' : 'login'}
+          href={session ? '/cuenta' : '/iniciar-sesion'}
+        >
           {session ? 'Volver a mi cuenta' : 'Iniciar sesión'}
-        </Link>
+        </PixelLink>
       </section>
     );
   return <Fragment key={session.data.id}>{children}</Fragment>;

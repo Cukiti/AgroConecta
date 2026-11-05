@@ -1,9 +1,11 @@
 'use client';
-import Link from 'next/link';
+import { PixelLink, PixelButton } from './pixel-controls';
+
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { loginInputSchema, registerInputSchema } from '@agroconecta/contracts';
 import { ApiError, apiRequest, useAuth } from './auth-provider';
+import { PixelIcon } from './pixel-icon';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const register = mode === 'register';
@@ -94,16 +96,16 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         <p className="eyebrow">SESIÓN ACTIVA</p>
         <h1>Ya has iniciado sesión</h1>
         <p>Puedes continuar desde tu cuenta.</p>
-        <Link className="button" href="/cuenta">
+        <PixelLink icon="account" className="button" href="/cuenta">
           Ir a mi cuenta
-        </Link>
+        </PixelLink>
       </section>
     );
   if (created)
     return (
       <section className="auth-card">
         <div className="success-icon" aria-hidden="true">
-          ✓
+          <PixelIcon name="register" state="success" />
         </div>
         <h1>Tu cuenta está creada</h1>
         <p role="status">
@@ -111,9 +113,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           {role === 'producer' &&
             'Tu perfil de productor está pendiente de aprobación y todavía no es público.'}
         </p>
-        <Link className="button full" href="/iniciar-sesion">
+        <PixelLink icon="login" className="button full" href="/iniciar-sesion">
           Iniciar sesión
-        </Link>
+        </PixelLink>
       </section>
     );
   const fieldError = (key: string) =>
@@ -260,20 +262,30 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             {error}
           </p>
         )}
-        <button className="full" disabled={busy} type="submit">
+        <PixelButton
+          icon={register ? 'register' : 'login'}
+          pixelState={busy ? 'pending' : error ? 'error' : 'idle'}
+          className="full"
+          disabled={busy}
+          type="submit"
+        >
           {busy ? 'Procesando…' : register ? 'Crear cuenta' : 'Iniciar sesión'}
-          <span aria-hidden="true"> →</span>
-        </button>
+        </PixelButton>
       </form>
       <p className="auth-switch">
         {register ? '¿Ya tienes una cuenta?' : '¿Aún no tienes cuenta?'}{' '}
-        <Link href={register ? '/iniciar-sesion' : '/registro'}>
+        <PixelLink
+          icon={register ? 'login' : 'register'}
+          href={register ? '/iniciar-sesion' : '/registro'}
+        >
           {register ? 'Inicia sesión' : 'Regístrate'}
-        </Link>
+        </PixelLink>
       </p>
       {!register && (
         <p className="muted footnote">
-          <Link href="/recuperar-contrasena">¿Olvidó su contraseña?</Link>
+          <PixelLink icon="recover" href="/recuperar-contrasena">
+            ¿Olvidó su contraseña?
+          </PixelLink>
         </p>
       )}
     </section>

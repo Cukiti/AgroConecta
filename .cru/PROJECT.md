@@ -12,6 +12,18 @@
 
 ## Objetivo
 
+Nueva dirección visual solicitada el 2026-11-05: identidad pixel art animada creada con Aseprite, árbol que crece por la esquina del inicio e iconos para todos los botones actuales. T-017 especificada en [pixel-art-animado](specs/pixel-art-animado.md); propuestas de estilo no equivalen a aprobación visual. T-018/T-019/T-020 planificadas; sin gráficos, código o despliegue por esta operación spec. T-016/B8 y sus validaciones pendientes se conservan.
+
+Actualización T-018: muestra creada en `design/aseprite/`, cinco originales editables/66 frames, exportaciones y mesa local `review/index.html`. Verificación técnica aprobada; revisión estética del usuario pendiente antes de T-019. La aplicación y sus despliegues no se modificaron.
+
+T-021 sustituye el árbol de esa muestra según referencias/corrección del usuario: `tree-corner-v2.aseprite`, tronco y raíces ya formados y fijos, copa orgánica con textura y solo brisa de follaje (13 frames incluido reposo). Muestra anterior archivada, visor actualizado; revisión visual aún pendiente. Los otros iconos conservan su versión inicial.
+
+Refinamiento posterior T-021: recurso activo `tree-corner-v3.aseprite`, con tronco más ancho/curvo, raíces extendidas, corteza y sombras de contacto/suelo; cuatro capas y misma brisa de follaje. V2 archivada antes de actualizar visor/exports. Verificación técnica aprobada; aceptación estética pendiente.
+
+El usuario acepta V3 («Ok me gusta continua»). T-019 completa 28 familias/56 variantes Aseprite y árbol móvil 96×80, con originales/exports/visor en `design/aseprite/kit/` y verificación técnica aprobada. La aceptación comunicada es del árbol; la revisión estética del kit nuevo permanece abierta. Siguiente T-020: integrar los recursos y comprobar controles reales. No se modificó o desplegó la aplicación en T-019; B8 sigue con sus pendientes humanos.
+
+T-020 integrada y verificada localmente: árbol responsive y emblema, 77 puntos de uso de iconos en controles, PNG/atlas con foco/estados reales y movimiento reducido. Tipos/lint/build, cuatro motores con Firestore demo/SMTP RAM y comprobación específica de fallback/SSR/recursos/anchuras aprobados. Evidencia en evidence/t020-integracion.md y capturas públicas del inicio. Revisión visual del usuario y límites B7/B8 conservados. Sin commit, push o despliegue: la web viva y el preview previo no incluyen aún el cambio visual.
+
 Conectar productores agrícolas con compradores individuales y mayoristas. Los productores administran su perfil, catálogo e inventario; los clientes exploran, compran y siguen pedidos. La documentación también contempla administración, pagos, entregas, notificaciones, historial, reseñas, estadísticas y chat.
 
 ## Fuente y conservación del seguimiento
