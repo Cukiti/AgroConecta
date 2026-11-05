@@ -2,7 +2,7 @@
 
 2026-11-05 · Real Use spec. Relacionada: T-023, corrección administrativa expresamente solicitada en la misma petición.
 
-**Elección confirmada:** el usuario seleccionó «A · Jardín en los márgenes (recomendado)». A pasa a ser la dirección acordada. La pregunta aclaró que esta fase solo elegía propuesta; T-024 integrará y optimizará A en una continuación, sin interpretar esta respuesta como publicación o activación inmediata.
+**Elección vigente (2026-11-05): B · Valle al amanecer.** El usuario cambia su elección y solicita `$real-use siguiente`; T-024 integra B en el inicio. La elección anterior A se conserva como historia en D-028. No se interpreta esta continuación como publicación automática.
 
 ## Objetivo y alcance
 
@@ -56,4 +56,4 @@ Verificación prevista: reproducir fallo antes del arreglo, repetir secuencia, f
 
 ## Continuidad
 
-T-022 completa la propuesta y los tres conceptos, no la integración de un fondo. T-023 entrega la corrección comprobada. T-024 quedará pendiente de elegir dirección y solicitar integración; no se crea una publicación automática por diseñar un fondo o corregir navegación local.
+T-022 completó la propuesta y T-023 entregó la corrección comprobada. T-024 integra B localmente: WebP escritorio 1600×900 (73.120 bytes) y móvil 800×800 (27.178 bytes), recortado desde la zona inferior central. Paisaje estático en la portada, árbol existente y panel opaco para texto/acciones; no se añade animación al fondo. No se altera administración ni formularios. Comprobaciones y capturas: evidence/t024-fondo.md; revisión estética del usuario pendiente. La publicación sigue siendo una entrega separada.

@@ -1,5 +1,9 @@
 # AgroConecta
 
+**Última mejora (2026-11-05): T-024 integrada localmente con B · Valle al amanecer**, elección que sustituye A. Fondo WebP responsive y estático, árbol conservado y panel opaco legible. Build/lint y comprobaciones visuales automatizadas aprobados; capturas en [evidencia T-024](evidence/t024-fondo.md). Revisión estética del usuario y publicación del fondo pendientes; el preview remoto conserva T-023. Las referencias de entrega posteriores son historia anterior a este cambio local.
+
+**Criterio de alcance vigente (2026-11-05): prototipo de presentación con lo básico funcionando.** Priorizar claridad de la idea, aspecto visual y estabilidad de los recorridos de demo; conservar lo avanzado, sin ampliar hacia un producto completo o garantías de producción por iniciativa propia. [Acuerdo de alcance](specs/alcance-prototipo.md). Este criterio guía las siguientes tareas y no implica rehacer lo que el usuario considera bien encaminado.
+
 - Nombre: AgroConecta (nombre de la carpeta); «MarketPlace de Productores» en la documentación. Nombre público pendiente de confirmar.
 - Tipo: plataforma web responsive de comercialización agrícola; confirmada por el usuario el 2026-11-04, sin imposiciones de stack.
 - Stack: Next.js/React/TypeScript, API NestJS/Node.js y contratos Zod. T-013 migra la nube a Firestore/Cloud Storage por petición expresa; PostgreSQL/Prisma se conserva como backend local de referencia y regresión. Hosting Firebase delante de Cloud Run, código/CI GitHub.

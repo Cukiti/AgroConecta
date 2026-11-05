@@ -334,3 +334,19 @@
 - HTTPS de lectura aprobado: bundle administrativo con nueva navegación, salud Firestore, anónimos 401/navegador requiere login, árbol hash idéntico y fondos sin activar. Regresión autenticada hecha en ensayo aislado, sin usar contraseña/sesión real o crear nuevos administradores. Metadatos comparados: referencias secretas idénticas en ambos servicios y producción agroconecta-00002-vsb 100 % / Hosting 704f4e919215e67b conservados. Aviso Firebase Auth conocido sin alterar identidad propia.
 - Usuario responde «A · Jardín en los márgenes (recomendado)» a la consulta que aclaraba solo elegir propuesta. Registrada elección A en spec/decisiones/README; T-024 pendiente de integración, sin nueva pregunta de estilo. PNG/prompts preservados; no se copian fondos a public o nube durante spec. README de opciones añadido después del commit de aplicación y anotaciones finales solo documentales.
 - T-022/T-023 [x]; T-016 sigue [~] por revisión humana/DoD y T-024 es la próxima implementación de diseño. Evidencia t023-preview.json y t023-navegacion.md actualizada; PR borrador, sin merge/revisión ajena/aceptación inventada. No se promete ausencia de bugs fuera de los flujos comprobados.
+
+## 2026-11-05 · T-025: recordatorio de alcance del prototipo
+
+- Petición Real Use spec: solo lo básico debe funcionar para presentar la idea que se desarrollaría después; usuario confirma que vamos bien. Se registra como prioridad duradera, sin iniciar código o otra entrevista.
+- PROJECT destacado, D-029, nota de tareas y specs/alcance-prototipo.md: claridad/presentación/estabilidad de demo, conservar avances y funciones básicas, soluciones y verificaciones proporcionales, no ampliar módulos/infraestructura/garantías de producción por iniciativa. Seguridad de cuentas/datos y honestidad de simulaciones se mantienen.
+- Se conserva Word/backlog/DoD/evidencia histórica, sin inventar aceptación o cumplimiento. Sus pendientes de producción no son un bloqueo automático para mejoras autorizadas del prototipo. T-024 fondo A sigue como próxima mejora visual; no se implementa en este turno spec.
+- Verificación documental, sin pruebas funcionales porque no hay cambio de producto. Sin commit/push/despliegue/servicios/cuentas o edición de fuentes de la aplicación. El cambio previo de apps/web/next-env.d.ts ya existía al retomar y se deja intacto.
+
+## 2026-11-05 · T-024 · Valle al amanecer
+
+- Petición: siguiente, cambiando la elección A por B. Aplicada la skill Real Use y retomada T-024 dentro del alcance de prototipo D-029.
+- Hecho: paisaje responsive estático en inicio con panel opaco; móvil recortado para mostrar valle detrás del árbol. Originales y árbol conservados. WebP escritorio 73.120 bytes y móvil 27.178 bytes; generador reproducible con Sharp existente.
+- Verificación: build web y lint salida 0, Edge local 360/768/1280, contraste de textos de portada >=4,5:1, zoom CSS 200 %, variantes, fallback con imagen bloqueada, JS ausente y movimiento reducido aprobados. Capturas inspeccionadas por el agente; evidence/t024-fondo.md y t024-pixel-web.json.
+- Decisión D-030: B sustituye A; historia previa conservada. Sin API/datos/nube o funciones avanzadas nuevas. No se hizo publicación ni se presume aceptación visual del usuario.
+- Queda: revisión visual del usuario a partir de las capturas y, si procede, entrega al preview existente. T-016 conserva sus pendientes históricos sin bloquear esta mejora de demo.
+- Prompt para retomar: "$real-use siguiente: lee T-024 y su evidencia; continúa desde la revisión visual del Valle al amanecer, conservando el alcance de prototipo."

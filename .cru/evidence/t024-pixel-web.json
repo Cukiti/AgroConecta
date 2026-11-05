@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-05T16:11:17.157Z",
+  "environment": "Windows Edge headless, compiled Next standalone; no API/auth assertions here",
+  "checks": [
+    "Hero text contrast >= 4.5:1 against opaque surfaces",
+    "Initial image requests only for home; atlas loads on focus; 32px frames",
+    "360/768/1280, correct tree variant, no tree/title overlap, 200% CSS zoom without horizontal overflow",
+    "Reduced motion has static tree/icons and no atlas downloads",
+    "Injected atlas failure preserves static PNG and named link",
+    "Blocked landscape keeps readable heading, opaque panel and usable CTA",
+    "SSR without JavaScript preserves full tree, icon PNGs, link and text"
+  ],
+  "initialPixelRequests": [
+    "/pixel/tree-desktop.png",
+    "/pixel/brand-tree-on-light.png",
+    "/pixel/producers-on-light.png",
+    "/pixel/login-on-light.png",
+    "/pixel/register-on-dark.png",
+    "/pixel/producers-on-dark.png",
+    "/pixel/tree-desktop.sheet.png"
+  ],
+  "screens": [
+    ".cru/evidence/t024-home-360.png",
+    ".cru/evidence/t024-home-768.png",
+    ".cru/evidence/t024-home-1280.png"
+  ],
+  "contrast": [
+    {
+      "selector": "SPAN.hero-tag",
+      "ratio": 6.251098138301306
+    },
+    {
+      "selector": "H1.",
+      "ratio": 11.780036408984635
+    },
+    {
+      "selector": "EM.",
+      "ratio": 5.2423272886490135
+    },
+    {
+      "selector": "P.",
+      "ratio": 5.823575394325103
+    },
+    {
+      "selector": "A.pixel-control pixel-link button",
+      "ratio": 7.836098219196564
+    },
+    {
+      "selector": "A.pixel-control pixel-link text-link",
+      "ratio": 7.699106830860324
+    }
+  ],
+  "status": "passed"
+}

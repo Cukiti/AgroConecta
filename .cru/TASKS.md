@@ -5,14 +5,17 @@ IDs únicos. Cada tarea tiene hecho: y verif:. No marcar hecha sin evidencia. --
 
 Las tareas T-001 a T-005 son preparación documental; T-006 a T-012 implementan B0 a B6 por petición del usuario. El backlog de producto y sus estados iniciales permanecen en las secciones 5 a 7 del Word enlazado en PROJECT.md. No se duplican las 38 entradas ni se reasignan responsables del equipo.
 
+Alcance vigente: prototipo para presentar la idea, con lo básico funcionando (specs/alcance-prototipo.md). No iniciar módulos avanzados, infraestructura o comprobaciones de producción sin petición. Conservar evidencia/DoD original sin darla por aceptada ni usar garantías de producción pendientes para frenar mejoras autorizadas de la demo. T-024 continúa como siguiente mejora visual; este recordatorio no autoriza implementarla en la operación spec.
+
 ## En curso
+
 
 
 - [~] T-016 Preparar B8: entrega y Definition of Done · depende: T-015/T-020 · hecho: PR hacia develop, CI y preview accesible con documentación; completar aceptación/revisión humana antes de DoD · avance: PR #1 borrador, código a0abc9c con bug administrativo corregido, CI Linux 42031021866 aprobada, imagen y preview agroconecta-b8-review-00003-xld / Hosting d57c95a71f36a5ac verificados; vence 2026-11-12 09:02 Santo Domingo · verif: smoke HTTPS/Firestore/Storage/sesión/CSRF/stock y limpieza, arte SHA256/foco/anchuras/reducido aprobados; live agroconecta-00002-vsb 100 % / Hosting 704f4e919215e67b y secretos conservados · queda: revisión visual del layout y contraste fuera del inicio comprobado, revisión de otro integrante/merge a develop, PO por confirmar/aceptación y brechas B7/B8; no DoD/Sprint terminado · evidencia: evidence/b8-entrega.md, b8-pixel-preview.json y docs/entrega-sprint-1.md · iniciada: 2026-11-04; actualizada: 2026-11-05.
 
 ## Pendiente
 
-- [ ] T-024 Integrar fondo A jardín en márgenes · depende: T-022; elección A confirmada, integración posterior · hecho: adaptar/comprimir fondo A seleccionado, composición responsive e intensidad adecuada, movimiento reducido y superficies legibles · verif: contraste/carga/fallback/360-768-1280/zoom y revisión visual del usuario; specs/fondos-y-vida-visual.md · no iniciada por operación spec.
+
 
 
 B8 pendiente: entrega, revisión ajena/PR según política, aceptación del PO y verificaciones externas. B7 tiene evidencia automatizada local; revisión visual del usuario, Safari/dispositivos reales, versiones adicionales y 4G/carga siguen explícitos en evidence/b7-matriz.md. No se consideran realizados ni se elimina su requisito.
@@ -22,6 +25,10 @@ B8 pendiente: entrega, revisión ajena/PR según política, aceptación del PO y
 Ninguna. Las propuestas y dependencias externas están explícitas en la especificación; no se ha iniciado una implementación bloqueada.
 
 ## Hecho
+
+- [x] T-024 Integrar fondo B Valle al amanecer · depende: T-022; B sustituye A por petición del usuario · hecho: inicio con paisaje responsive estático, derivados WebP 73.120/27.178 bytes y panel opaco; árbol/controles conservados · verif: build/lint sin errores, Edge local 360/768/1280, zoom CSS 200 %, contraste de textos de portada >=4,5:1, fondo bloqueado, JS ausente y movimiento reducido; evidence/t024-fondo.md y capturas · límite: revisión estética del usuario pendiente; sin prueba 4G/dispositivo real ni publicación · completada técnicamente: 2026-11-05.
+
+- [x] T-025 Registrar alcance de prototipo de presentación · hecho: criterio explícito de funcionalidad básica, continuidad de lo construido, prioridades visuales/demo y límites de ampliación/producción registrados · verif: acuerdo directo del usuario, PROJECT/DECISIONS/LOG y specs/alcance-prototipo.md coherentes; sin cambios de aplicación o recursos · completada: 2026-11-05.
 
 - [x] T-022 Especificar fondos y crear alternativas visuales · hecho: tres conceptos PNG generados/inspeccionados, recomendación y reglas de composición/móvil/movimiento/contraste/peso · verif: 1672x941, imágenes/prompts conservados en design/backgrounds y specs/fondos-y-vida-visual.md; herramienta image_gen integrada · límite: elección/optimización/aplicación pendientes · completada: 2026-11-05.
 - [x] T-023 Corregir navegación administrativa · hecho: revisar mismo productor tras cambiar sección o filtro funciona; URLs, selección, teclado e historial coherentes · verif: reproducción fallida previa, build/TS/lint y cuatro motores aprobados, 108 checks; evidence/t023-navegacion.md y JSON · entrega: preview agroconecta-b8-review-00003-xld y CI 42031021866 aprobados; límite: revisión humana pendiente, sin API/datos reales · completada: 2026-11-05.

@@ -61,6 +61,37 @@ try {
     'No administrative assets on home',
   );
   recordingInitial = false;
+  report.contrast = await page.locator('.hero-copy').evaluate((panel) => {
+    const rgb = (value) =>
+      value
+        .match(/[\d.]+/g)
+        .slice(0, 3)
+        .map(Number);
+    const luminance = (color) =>
+      rgb(color)
+        .map((v) => {
+          v /= 255;
+          return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        })
+        .reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+    return [...panel.querySelectorAll('.hero-tag, h1, h1 em, p, a')].map((el) => {
+      let surface = el;
+      while (getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)')
+        surface = surface.parentElement;
+      const style = getComputedStyle(el);
+      const a = luminance(style.color),
+        b = luminance(getComputedStyle(surface).backgroundColor);
+      return {
+        selector: el.tagName + '.' + el.className,
+        ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+      };
+    });
+  });
+  assert.ok(
+    report.contrast.every(({ ratio }) => ratio >= 4.5),
+    'Hero text contrast >= 4.5:1',
+  );
+  report.checks.push('Hero text contrast >= 4.5:1 against opaque surfaces');
   const explore = page.getByRole('link', { name: 'Explorar productores', exact: true });
   await explore.focus();
   await expect(explore.locator('.pixel-icon')).toHaveAttribute('data-ready', 'true');
@@ -86,7 +117,14 @@ try {
     );
     const current = await tree.locator('img').evaluate((im) => im.currentSrc);
     assert.ok(current.includes(width <= 760 ? 'tree-mobile.png' : 'tree-desktop.png'));
-    const screen = `.cru/evidence/t020-home-${width}.png`;
+    await expect
+      .poll(() => page.locator('.valley-landscape img').evaluate((im) => im.currentSrc))
+      .toContain(width <= 760 ? 'valley-mobile.webp' : 'valley-desktop.webp');
+    assert.equal(
+      await page.locator('.hero-copy').evaluate((el) => getComputedStyle(el).backgroundColor),
+      'rgb(255, 253, 246)',
+    );
+    const screen = `.cru/evidence/t024-home-${width}.png`;
     await page.screenshot({ path: screen, fullPage: true });
     report.screens.push(screen);
   }
@@ -117,6 +155,7 @@ try {
   const fallback = await browser.newContext();
   const fp = await fallback.newPage();
   await fp.route('**/pixel/*.sheet.png', (route) => route.abort());
+  await fp.route('**/backgrounds/*', (route) => route.abort());
   await fp.goto(origin);
   const link = fp.getByRole('link', { name: 'Explorar productores', exact: true });
   await link.focus();
@@ -126,6 +165,8 @@ try {
     'visible',
   );
   report.checks.push('Injected atlas failure preserves static PNG and named link');
+  await expect(fp.getByRole('heading', { name: /El campo tiene mucho/ })).toBeVisible();
+  report.checks.push('Blocked landscape keeps readable heading, opaque panel and usable CTA');
   const nojs = await browser.newContext({ javaScriptEnabled: false });
   const np = await nojs.newPage();
   await np.goto(origin);
@@ -144,5 +185,5 @@ try {
   await browser?.close();
   child.kill();
   await mkdir('.cru/evidence', { recursive: true });
-  await writeFile('.cru/evidence/t020-pixel-web.json', JSON.stringify(report, null, 2) + '\n');
+  await writeFile('.cru/evidence/t024-pixel-web.json', JSON.stringify(report, null, 2) + '\n');
 }

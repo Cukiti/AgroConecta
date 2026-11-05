@@ -1,5 +1,7 @@
 # Fondos propuestos · T-022
 
+**Vigente: B · Valle al amanecer (T-024, 2026-11-05).** El usuario sustituye A por B y solicita continuar. Integrado localmente solo en el inicio; la historia de exploración que sigue se conserva. Derivados en `apps/web/public/backgrounds/`: escritorio 1600×900 / 73.120 bytes, móvil 800×800 / 27.178 bytes. Regenerar con `node scripts/prepare-valley-background.mjs` (Sharp existente). Sin cambios al PNG original o al árbol Aseprite. Evidencia: [.cru/evidence/t024-fondo.md](../../.cru/evidence/t024-fondo.md). Sin publicación en esta tarea.
+
 Tres conceptos generados con la herramienta integrada image_gen, sin CLI/API externa y sin modificar el árbol Aseprite aprobado. Los originales del generador se conservaron y estas copias están dentro del proyecto. Prompt completo de cada opción en [prompts.json](prompts.json).
 
 | Opción | Propuesta | PNG original |

@@ -211,3 +211,16 @@ Actualización de R-002: consultas resueltas mediante D-005 a D-007; T-003 compl
 - Tres conceptos generados con image_gen integrado y prompts conservados; A jardín en márgenes es recomendación del agente, no elección del usuario. No se activa un fondo sin selección/instrucción de integración. T-024 queda como trabajo futuro dependiente de elección.
 - Respuesta posterior del usuario: «A · Jardín en los márgenes (recomendado)». Dirección A elegida; la pregunta especificó que solo se elegía propuesta. T-024 queda pendiente de integración/optimización posterior, no de volver a preguntar el estilo.
 - La navegación entre secciones se alinea con las URLs y la revisión puede reabrirse tras filtro o cambio de sección; historial/teclado incluidos en regresión. La actualización del preview entrega ese arreglo dentro de T-016; no promueve live o cierra DoD.
+
+## D-029 · 2026-11-05 · Prototipo de presentación, funcionalidad básica
+
+- Usuario recuerda expresamente que solo debe funcionar lo básico: se presenta una idea para desarrollar después, y confirma que la dirección actual va bien. Se conserva lo construido; no se interpreta como solicitud de rehacer, borrar o debilitar la aplicación.
+- Prioridad vigente: presentación, recorridos básicos estables, navegación clara y corrección de errores que afecten la demo. Soluciones y comprobaciones proporcionales; módulos avanzados y garantías de producción quedan para futuras solicitudes, no se convierten en compromisos actuales.
+- Mantener protecciones de cuentas/datos reales y distinguir simulación de funcionalidad implementada. Word/backlog/DoD/evidencias conservados sin aceptación ficticia; pendientes de producción no frenan por sí solos las mejoras autorizadas del prototipo.
+- T-025 registra el recordatorio, specs/alcance-prototipo.md lo concreta. Próximo T-024 fondo A sin cambiar stack/hosting o abrir una nueva entrevista de alcance.
+
+## D-030 · 2026-11-05 · B Valle al amanecer sustituye A
+
+- Usuario solicita siguiente y expresa que prefiere B. Se registra el cambio sin volver a preguntar; la selección anterior A permanece en D-028 como historia.
+- T-024 integra B solo en portada, con WebP por viewport, panel opaco y paisaje estático. Se conserva el árbol V3 y la funcionalidad básica acordada en D-029.
+- Verificación técnica local aprobada; aceptación estética del usuario y publicación no se presuponen. Sin infraestructura o módulos nuevos.
