@@ -405,3 +405,7 @@ Pasaron tipos, lint, build, 17 pruebas Firestore y la integración Edge con 41 c
 Clientes y productores pueden ver el listado y detalle de sus pedidos. El productor aprobado confirma, prepara, deja una nota al marcar listo y registra el retiro. El cliente puede cancelar mientras está pendiente. El productor puede rechazar en el mismo estado. La cancelación anula el pago simulado y repone stock exactamente una vez.
 
 Pasaron tipos, lint, build, 17 pruebas Firestore y la integración Edge con 48 comprobaciones y 14 auditorías axe. El recorrido incluyó el retiro en dos cuentas y la cancelación de un segundo pedido. T-031 y la etapa de compras quedan completas en local. Continúan pendientes la revisión visual y la entrega al entorno compartido. T-016 conserva sus pendientes históricos.
+
+## 2026-11-05 · Activación de compras en el enlace principal
+
+El usuario pide habilitar el carrito. Publicado c207147 desde GitHub con CI aprobada. Cloud Run agroconecta-shop-c207147 recibe todo el tráfico con SHOPPING_DEMO_ENABLED=true. Se renovó Hosting para retirar la portada antigua de la caché. La URL principal devuelve 200 y private, no-store. Edge móvil comprobó catálogo y acceso al carrito. El catálogo devolvió cero productos públicos. El ensayo remoto fue de lectura. Evidencia en evidence/t031-pedidos.md.
