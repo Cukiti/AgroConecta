@@ -6,7 +6,7 @@
     "rewrites": [
       {
         "source": "**",
-        "run": { "serviceId": "agroconecta", "region": "us-east1", "pinTag": true }
+        "run": { "serviceId": "agroconecta-b8-review", "region": "us-east1", "pinTag": true }
       }
     ]
   }

@@ -1,0 +1,97 @@
+# Entrega técnica del Sprint 1: B8 en curso
+
+## Candidato y revisión
+
+- Repositorio privado: [Cukiti/AgroConecta](https://github.com/Cukiti/AgroConecta).
+- PR borrador hacia `develop`: [PR #1](https://github.com/Cukiti/AgroConecta/pull/1).
+- Candidato inicial de código: `d1c7b20`, rama `feature/entrega-sprint-1`.
+- Vista de revisión desplegada y verificada por HTTPS:
+  [b8-review](https://agroconecta-2026--b8-review-rlfg6i2f.web.app).
+  Código de aplicación `d1c7b20`, revisión `agroconecta-b8-review-00001-w25`.
+- Imagen comprobada: `sha256:67d4605e336881f627f8b723fb88c79f34ac05376b646d6f3ca401bfbd2d1737`.
+- [CI Linux del candidato aprobada](https://github.com/Cukiti/AgroConecta/actions/runs/41915024272): tipos/lint, regresiones, emulador Firestore, build y recorrido Chromium.
+- Canal válido hasta el **11 de noviembre de 2026, 17:27** (Santo Domingo).
+- Canal temporal de siete días. La revisión usa Firestore/Storage del proyecto
+  existente: **no es una copia aislada de datos**. Sus operaciones autenticadas
+  pueden cambiar los mismos registros; usar datos de ensayo controlados.
+
+El candidato se despliega en el servicio temporal `agroconecta-b8-review`,
+separado de `agroconecta`. Firebase no permite fijar un preview sobre el servicio
+vivo mientras su reescritura permanece sin fijar; se detuvo ese primer intento y
+se retiró su etiqueta temporal, sin mover el 100 % de tráfico de la revisión viva
+`agroconecta-00002-vsb`. `firebase.preview.json` fija la revisión del servicio nuevo
+con `pinTag`. Cada servicio tiene mínimo cero y máximo una instancia; el límite
+combinado puede ser dos y la alerta de presupuesto sigue siendo un aviso.
+
+El preview referencia las mismas versiones de secretos SMTP/CSRF, sin copiarlas.
+Al expirar el canal de Hosting, el servicio Cloud Run no se elimina automáticamente;
+su retirada después de la revisión es una operación explícita y no borra Firestore.
+`scripts/deploy-preview.ps1` recibe imagen y URL exactas. Para publicar en vivo se
+requiere una revisión con WEB_ORIGIN canónico y promoción explícita de tráfico;
+`scripts/deploy.ps1` es ese camino y no se ejecuta por cerrar esta preparación.
+[Documentación Firebase sobre pinTag](https://firebase.google.com/docs/hosting/cloud-run)
+y [canales de revisión](https://firebase.google.com/docs/hosting/test-preview-deploy).
+
+## Alcance entregable
+
+HU-01 a HU-09 implementadas en código según las decisiones de Sprint 1; la
+aceptación de historias requiere sus criterios y DoD, no solo esta frase.
+HU-21 sigue parcial: productores/usuarios/ocultación incluidos; pedidos y reseñas
+aplazados. No hay carrito, cobro, pedido, conversión de monedas/unidades ni checkout.
+Precios DOP y cantidades exactas; productores pendientes preparan catálogo privado.
+SMTP Brevo y administrador inicial ya verificados en T-014. Credenciales y datos
+personales no se incluyen en capturas o evidencias de revisión nuevas.
+
+## Definition of Done: evidencia y responsables
+
+La sección 2 del Word asigna a Joenny Soriano (JS) Scrum Master, configuración,
+administración, GitHub y despliegue. El renglón del Product Owner dice «Por
+confirmar»; el anexo A también pide confirmar los roles. No se reasignan esas
+funciones. La sección 8 exige revisión de otro integrante, sin nombrar revisor.
+
+| DoD                                    | Evidencia disponible                                                      | Lo que impide marcarla completa                                                                    |
+| -------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 01: criterios y PO                     | Matriz de 69 criterios en `.cru/evidence/b7-matriz.md`                    | PO por confirmar y aceptación pendiente; criterios visuales/externos pendientes y HU-21 parcial    |
+| 02: revisión ajena y merge a develop   | PR #1 borrador, rama develop creada desde main existente                  | Revisión por otro integrante y fusión todavía no realizadas                                        |
+| 03: móvil/escritorio y dos navegadores | B7: Edge/Chrome, Firefox/WebKit Playwright, 360/768/1280 CSS px           | Revisión visual propia del usuario, dispositivos reales y capturas; no se equipara WebKit a Safari |
+| 04: servidor valida permisos           | HTTP/SQL históricos, Firestore y recorridos B7 reales aislados            | Sin bloqueo técnico conocido en los flujos probados; no sustituye la aceptación de historias       |
+| 05: regresiones                        | Suites locales y CI Linux de d1c7b20 aprobadas, incluido Chromium         | Configuración posterior validada por despliegue y smoke reales; CI adicional consultable en la PR  |
+| 06: pruebas y documentación            | Hosting vivo conservado, documentos y preview fijado verificado por HTTPS | Evidencia técnica disponible en b8-entrega; aceptación humana global sigue pendiente               |
+
+La DoD del Sprint **no está cerrada**. Ocho resultados incompletos de contraste,
+Safari/versiones adicionales, usabilidad representativa, perfil 4G/carga, medición
+mensual y entrega duradera de correo conservan sus límites en la matriz B7.
+
+## Operación y vuelta a la versión anterior
+
+- Identificar una entrega por commit de código, digest de imagen y revisión Cloud
+  Run; registrar esos tres datos junto al resultado de CI y pruebas HTTPS.
+- La revisión viva previa es `agroconecta-00002-vsb`. El candidato no recibe su
+  tráfico. Si falla el preview, conservar esa asignación; no publicar Hosting vivo.
+- El despliegue de preview no ejecuta migraciones, importaciones ni cambios de
+  reglas. Un rollback de código no revierte los datos compartidos que se hayan
+  editado desde la vista de revisión.
+- Secretos CSRF/SMTP y permisos se conservan. No ejecutar de nuevo los diagnósticos
+  de bootstrap deshabilitados ni restablecer la contraseña del administrador como
+  parte de una entrega rutinaria.
+- Firestore tiene protección de borrado; no se presenta esa protección como un
+  backup. Política de copias y ensayo de restauración siguen pendientes para una
+  entrega con garantías operativas; no se habilitan servicios recurrentes nuevos
+  por inferirlos de esta revisión.
+- La alerta USD 10/mes no limita cargos. Cada servicio tiene límite de una instancia; la revisión agrega un servicio temporal que puede generar cargos. No se contrató un plan nuevo.
+
+## Investigación inicial de pagos para Sprint 2
+
+La fuente conserva a DS como responsable documental; estas son notas técnicas del
+agente para su revisión, no selección comercial o trabajo comunicado por DS.
+
+| Opción                  | Evidencia oficial                                                                                                                                                            | Pendiente de confirmar antes de elegir                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| AZUL, página de pagos   | El proveedor describe redirección a su página para capturar tarjeta y entorno de pruebas: [documentación AZUL](https://dev.azul.com.do/Pages/developer/pages/lib/index.aspx) | Afiliación, DOP/liquidación del comercio, costes vigentes, credenciales sandbox, verificación de respuestas, reversos y conciliación       |
+| CardNET, enlace de pago | El proveedor ofrece enlaces de pago y personalización: [CardNET](https://www.cardnet.com.do/soluciones/online/enlace-de-pago)                                                | Encaje con pedido automático/API/notificaciones, sandbox, DOP/liquidación, afiliación y cotización del comercio                            |
+| PayPal                  | DOP no figura en la lista oficial de monedas: [PayPal Developer](https://developer.paypal.com/api/codes/currency/)                                                           | Compatibilidad con el requisito DOP, disponibilidad y liquidación para la cuenta dominicana; no aplicar tarifas de EE. UU. a este proyecto |
+
+Hipótesis técnica para evaluar: página alojada por el proveedor para evitar que
+AgroConecta capture tarjetas. No se solicitan cuentas, contratos, credenciales de
+pago ni datos de tarjeta; no se integra ningún pago en Sprint 1. La elección debe
+resolver la moneda y el ciclo completo de pedido/confirmación antes de implementar.

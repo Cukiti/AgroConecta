@@ -7,7 +7,7 @@ Las tareas T-001 a T-005 son preparación documental; T-006 a T-012 implementan 
 
 ## En curso
 
-- [~] T-016 Preparar B8: entrega y Definition of Done · depende: T-015 · hecho: PR hacia develop, CI y versión de revisión accesible con documentación/evidencia de entrega; completar aceptación PO/revisión ajena y validaciones pendientes antes de declarar DoD · verif: CI remota, smoke HTTPS de candidato, comprobación de tráfico/secretos conservados, matriz DoD con fuentes y estado humano atribuido · queda: preparar/publicar candidato y PR, ejecutar verificaciones y obtener PO/revisor/aceptación visual; no marcar completa la DoD por automatización · iniciada: 2026-11-04.
+- [~] T-016 Preparar B8: entrega y Definition of Done · depende: T-015 · hecho: PR hacia develop, CI y versión de revisión accesible con documentación/evidencia de entrega; completar aceptación PO/revisión ajena y validaciones pendientes antes de declarar DoD · verif: CI Linux 41915024272 aprobada sobre código d1c7b20, build 7863dc2e correcto, preview b8-review HTTPS/Firestore/Storage/sesión/CSRF/stock probado y limpieza propia; live mantiene 100 % en agroconecta-00002-vsb y secretos conservados · avance: PR #1 borrador, develop creada, canal temporal y documento de entrega/investigación inicial de pagos preparados · queda: revisión por otro integrante y merge a develop, PO por confirmar/aceptación, revisión visual/dispositivos y brechas B7; no se marca DoD/Sprint terminado · evidencia: evidence/b8-entrega.md y docs/entrega-sprint-1.md · iniciada: 2026-11-04.
 
 ## Pendiente
 
