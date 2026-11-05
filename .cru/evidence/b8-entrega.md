@@ -100,3 +100,10 @@ responsables y fuentes oficiales de la investigación inicial de pagos de Sprint
 - Corrección local: serve-production.cjs establece private, no-store solo para la raíz. El lanzador comprueba la URL principal sin parámetros y exige no-store. La simulación de caché antigua no reporta éxito ni abre el navegador. scripts/test-delivery.ps1 en Windows PowerShell 5.1, salida 0, 49 comprobaciones. Evidencia t027-delivery.json.
 - Queda: publicar la corrección mediante el flujo GitHub y página principal y comprobar la URL canónica real. T-016 sigue en curso por esta verificación y la revisión/aceptación humanas.
 - Integración local recompilada con Edge, Firestore emulado y SMTP en memoria: npm run test:integration, salida 0. La portada pasó la aserción Cache-Control private, no-store y terminó el recorrido. El primer ensayo con build reutilizado había pasado la portada pero falló en registro. Informe de la repetición en .local/t016-integracion.json.
+
+## 2026-11-05 · T-016 · Estado público y revisión
+
+- Producción: Cloud Run agroconecta-click-51d0d18-384931c3 con 100 % del tráfico e imagen sha256:4161b413eb3268b2b832f7986e047ac05c100d33c46576b9dd9621efd68d6d25. Firebase Hosting 40385c0081544ffc.
+- GET HTTPS sin parámetros a https://agroconecta-2026.web.app/ devolvió 200, Cache-Control private, no-store y el marcado de Valle al amanecer. GET /api/v1/shopping devolvió 200 y enabled: true. GET /api/v1/customer/cart sin sesión devolvió 401 UNAUTHENTICATED. GET /api/v1/producers?page=1&pageSize=4 devolvió 200 y total: 0.
+- El canal b8-review respondió por HTTPS con el fondo Valle al amanecer y Hosting 5b6650754d609e78. El PR #1 sigue en borrador hacia develop con head 9268d829d24b33e096fe90398af32b3109ac53ea, sin revisiones registradas. Las ejecuciones 42110361412 y 42110377554 pasaron para ese commit.
+- T-033 y T-034 siguen en local. La verificación pública fue de lectura. Sigue pendiente la revisión visual, la revisión de código de otro integrante, el merge a develop y la aceptación de la DoD.

@@ -48,10 +48,15 @@ interface AuthState {
   session: AuthResponse | null;
   loading: boolean;
   error: string;
+  verificationFailed: boolean;
   refresh: () => Promise<void>;
   accept: (session: unknown) => void;
   logout: () => Promise<void>;
 }
+const authIssues = {
+  unverified: 'No pudimos comprobar tu sesión. Inténtalo de nuevo.',
+  expired: 'Tu sesión venció. Inicia sesión de nuevo.',
+};
 const AuthContext = createContext<AuthState | null>(null);
 export const useAuth = () => {
   const value = useContext(AuthContext);
@@ -61,7 +66,7 @@ export const useAuth = () => {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<AuthResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [issue, setIssue] = useState<keyof typeof authIssues | null>(null);
   const version = useRef(0);
   const lastActivity = useRef(0);
   const refresh = useCallback(async () => {
@@ -70,14 +75,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const result = authResponseSchema.parse(await apiRequest('/auth/me'));
       if (current === version.current) {
         setSession(result);
-        setError('');
+        setIssue(null);
       }
     } catch (failure) {
       if (current === version.current) {
         if (failure instanceof ApiError && failure.status === 401) {
           setSession(null);
-          setError('');
-        } else setError('No pudimos comprobar tu sesión. Inténtalo de nuevo.');
+          setIssue(null);
+        } else setIssue('unverified');
       }
     } finally {
       if (current === version.current) setLoading(false);
@@ -86,7 +91,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const accept = useCallback((value: unknown) => {
     version.current++;
     setSession(authResponseSchema.parse(value));
-    setError('');
+    setIssue(null);
     setLoading(false);
     lastActivity.current = Date.now();
   }, []);
@@ -100,7 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await apiRequest('/auth/logout', {}, csrfToken);
     version.current++;
     setSession(null);
-    setError('');
+    setIssue(null);
   }, []);
   useEffect(() => {
     let active = true;
@@ -109,15 +114,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .then((value) => {
         if (active && current === version.current) {
           setSession(authResponseSchema.parse(value));
-          setError('');
+          setIssue(null);
         }
       })
       .catch((failure) => {
         if (active && current === version.current) {
           if (failure instanceof ApiError && failure.status === 401) {
             setSession(null);
-            setError('');
-          } else setError('No pudimos comprobar tu sesión. Inténtalo de nuevo.');
+            setIssue(null);
+          } else setIssue('unverified');
         }
       })
       .finally(() => {
@@ -133,7 +138,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       () => {
         version.current++;
         setSession(null);
-        setError('Tu sesión venció. Inicia sesión de nuevo.');
+        setIssue('expired');
       },
       Math.max(0, new Date(session.meta.session.idleExpiresAt).getTime() - Date.now()),
     );
@@ -146,7 +151,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (failure instanceof ApiError && failure.status === 401) {
             version.current++;
             setSession(null);
-            setError('Tu sesión venció. Inicia sesión de nuevo.');
+            setIssue('expired');
           } else if (failure instanceof ApiError && failure.status === 403) void refresh();
         });
     };
@@ -166,7 +171,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [session, refresh]);
   return (
-    <AuthContext.Provider value={{ session, loading, error, refresh, accept, logout }}>
+    <AuthContext.Provider
+      value={{
+        session,
+        loading,
+        error: issue ? authIssues[issue] : '',
+        verificationFailed: issue === 'unverified',
+        refresh,
+        accept,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

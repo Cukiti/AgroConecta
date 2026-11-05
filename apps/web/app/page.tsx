@@ -1,6 +1,8 @@
 import { PixelLink } from './components/pixel-controls';
 import { ConnectionCheck } from './components/connection-check';
 import { BrandTree } from './components/brand-tree';
+import { HomeAccountAction } from './components/home-account-action';
+import { HomeProducers } from './components/home-producers';
 import Image from 'next/image';
 
 export default function Home() {
@@ -40,15 +42,14 @@ export default function Home() {
                 <PixelLink icon="producers" className="button" href="/productores">
                   Explorar productores
                 </PixelLink>
-                <PixelLink icon="login" href="/iniciar-sesion" className="text-link">
-                  Ya tengo cuenta
-                </PixelLink>
+                <HomeAccountAction />
               </div>
             </section>
           </div>
         </div>
       </div>
       <div className="home-main valley-content">
+        <HomeProducers />
         <div className="home-cards">
           <section className="intro-card">
             <span className="card-number">01 / PRODUCTORES</span>

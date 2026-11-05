@@ -1,0 +1,146 @@
+{
+  "version": 2,
+  "status": "Árbol revisado con referencias; tronco y raíces fijos; pendiente de revisión visual",
+  "frameNumbering": "Aseprite 1-based; atlas frameTags 0-based",
+  "palette": {
+    "o": "#193D30",
+    "d": "#245C40",
+    "g": "#56834B",
+    "l": "#9CB77B",
+    "h": "#CBDDA5",
+    "c": "#F7F8F2",
+    "w": "#FFFDF6",
+    "t": "#694A32",
+    "b": "#9B7045",
+    "a": "#C79A4B",
+    "s": "#10291F",
+    "r": "#A9443D"
+  },
+  "assets": [
+    {
+      "id": "tree-corner",
+      "source": "tree-corner-v2.aseprite",
+      "width": 192,
+      "height": 160,
+      "frames": 13,
+      "durationMs": 1300,
+      "tags": [
+        {
+          "name": "idle",
+          "fromFrame": 1,
+          "toFrame": 1
+        },
+        {
+          "name": "breeze",
+          "fromFrame": 2,
+          "toFrame": 13
+        }
+      ],
+      "static": "exports/tree-corner.png",
+      "sheet": "exports/tree-corner.sheet.png",
+      "metadata": "exports/tree-corner.json",
+      "gif": "review/tree-corner.gif"
+    },
+    {
+      "id": "brand-tree",
+      "source": "icons/brand-tree.aseprite",
+      "width": 32,
+      "height": 32,
+      "frames": 7,
+      "durationMs": 700,
+      "tags": [
+        {
+          "toFrame": 1,
+          "fromFrame": 1,
+          "name": "idle"
+        },
+        {
+          "toFrame": 7,
+          "fromFrame": 2,
+          "name": "interact"
+        }
+      ],
+      "static": "exports/brand-tree.png",
+      "sheet": "exports/brand-tree.sheet.png",
+      "metadata": "exports/brand-tree.json",
+      "gif": "review/brand-tree.gif"
+    },
+    {
+      "id": "producers",
+      "source": "icons/producers.aseprite",
+      "width": 32,
+      "height": 32,
+      "frames": 9,
+      "durationMs": 900,
+      "tags": [
+        {
+          "toFrame": 1,
+          "fromFrame": 1,
+          "name": "idle"
+        },
+        {
+          "toFrame": 9,
+          "fromFrame": 2,
+          "name": "interact"
+        }
+      ],
+      "static": "exports/producers.png",
+      "sheet": "exports/producers.sheet.png",
+      "metadata": "exports/producers.json",
+      "gif": "review/producers.gif"
+    },
+    {
+      "id": "register",
+      "source": "icons/register.aseprite",
+      "width": 32,
+      "height": 32,
+      "frames": 9,
+      "durationMs": 900,
+      "tags": [
+        {
+          "name": "idle",
+          "fromFrame": 1,
+          "toFrame": 1
+        },
+        {
+          "name": "interact",
+          "fromFrame": 2,
+          "toFrame": 9
+        }
+      ],
+      "static": "exports/register.png",
+      "sheet": "exports/register.sheet.png",
+      "metadata": "exports/register.json",
+      "gif": "review/register.gif"
+    },
+    {
+      "id": "save",
+      "source": "icons/save.aseprite",
+      "width": 32,
+      "height": 32,
+      "frames": 10,
+      "durationMs": 1000,
+      "tags": [
+        {
+          "toFrame": 1,
+          "fromFrame": 1,
+          "name": "idle"
+        },
+        {
+          "toFrame": 9,
+          "fromFrame": 2,
+          "name": "interact"
+        },
+        {
+          "toFrame": 10,
+          "fromFrame": 10,
+          "name": "success"
+        }
+      ],
+      "static": "exports/save.png",
+      "sheet": "exports/save.sheet.png",
+      "metadata": "exports/save.json",
+      "gif": "review/save.gif"
+    }
+  ]
+}

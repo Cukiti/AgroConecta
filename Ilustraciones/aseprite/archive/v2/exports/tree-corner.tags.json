@@ -1,0 +1,37 @@
+{
+  "source": "tree-corner-v2",
+  "frameTags": [
+    {
+      "name": "idle",
+      "from": 0,
+      "to": 0,
+      "direction": "forward"
+    },
+    {
+      "name": "breeze",
+      "from": 1,
+      "to": 12,
+      "direction": "forward"
+    }
+  ],
+  "durationsMs": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+  ],
+  "layers": [
+    "Tronco-raices-fijos",
+    "Follaje",
+    "Luz-hojas"
+  ]
+}

@@ -2,9 +2,11 @@
 
 ## Estado de la entrega
 
-La demo pública se sirve desde la revisión `agroconecta-00005-nwc` de Cloud Run, con el código `6800fbe` y el fondo B, Valle al amanecer. GitHub Actions aprobó ese commit. El PR #1 sigue abierto como borrador hacia `develop` y su último commit remoto, `c8e9c82`, solo cambia archivos de seguimiento. [Demo pública](https://agroconecta-2026.web.app/) · [CI del código desplegado](https://github.com/Cukiti/AgroConecta/actions/runs/42068450093) · [PR #1](https://github.com/Cukiti/AgroConecta/pull/1)
+La demo pública sirve el commit `51d0d18` desde Cloud Run `agroconecta-click-51d0d18-384931c3`, con Hosting `40385c0081544ffc`. Incluye Valle al amanecer y las compras con pago simulado. El PR #1 sigue como borrador hacia `develop`. Su commit `9268d82` contiene correcciones de los lanzadores y tiene CI aprobada. [Demo pública](https://agroconecta-2026.web.app/) · [CI de la revisión publicada](https://github.com/Cukiti/AgroConecta/actions/runs/42108012889) · [PR #1](https://github.com/Cukiti/AgroConecta/pull/1)
 
-El 5 de noviembre se reprodujo una respuesta antigua en la URL principal sin parámetros. La portada actual carga al solicitar una URL distinta y los dos WebP responden correctamente. La corrección local marca la portada `private, no-store`. El lanzador comprueba la URL principal sin parámetros después de publicar Hosting. Para comprobar el arreglo en vivo quedan pendientes la publicación y la verificación de esa URL. [Comprobación de Valle al amanecer](../.cru/evidence/t024-fondo.md) · [Guía de publicación](actualizar-con-doble-clic.md)
+El 5 de noviembre se comprobó por HTTPS que la portada principal sin parámetros devuelve 200 con `private, no-store`. La API confirma que compras está habilitado y que el carrito exige sesión. El directorio devolvió cero productores públicos durante esta comprobación. [Evidencia B8](../.cru/evidence/b8-entrega.md)
+
+Para la revisión visual de la portada nueva, consultar T-033 y T-034 en local. T-033 adapta la acción a la sesión. T-034 añade la cuadrícula de productores debajo del valle. La captura de escritorio se hizo con perfiles de ensayo. [Especificación del inicio](../.cru/specs/inicio-productores.md)
 
 La entrega técnica sigue abierta por la revisión visual del usuario, la revisión de otro integrante y la aceptación del Product Owner. La tabla de DoD conserva los requisitos originales.
 
@@ -51,7 +53,7 @@ T-023 corrigió la apertura de Revisar al alternar Usuarios y Productores y al f
 HU-01 a HU-09 implementadas en código según las decisiones de Sprint 1; la
 aceptación de historias requiere sus criterios y DoD, no solo esta frase.
 HU-21 sigue parcial: productores/usuarios/ocultación incluidos; pedidos y reseñas
-aplazados. No hay carrito, cobro, pedido, conversión de monedas/unidades ni checkout.
+aplazados para el panel de administración. El prototipo posterior al alcance original del sprint incorpora carrito, pago simulado y pedidos de retiro.
 Precios DOP y cantidades exactas; productores pendientes preparan catálogo privado.
 SMTP Brevo y administrador inicial ya verificados en T-014. Credenciales y datos
 personales no se incluyen en capturas o evidencias de revisión nuevas.
@@ -82,7 +84,7 @@ Actualización de contraste del inicio visual: el diagnóstico T-020 produjo cua
 
 - Identificar una entrega por commit de código, digest de imagen y revisión Cloud
   Run; registrar esos tres datos junto al resultado de CI y pruebas HTTPS.
-- La revisión viva comprobada el 5 de noviembre es `agroconecta-00005-nwc`. El lanzador registra la revisión y el tráfico anteriores en `previous.json` antes de actualizar.
+- La revisión viva comprobada el 5 de noviembre es `agroconecta-click-51d0d18-384931c3`. El lanzador registra la revisión y el tráfico anteriores en `previous.json` antes de actualizar.
 - El despliegue de preview no ejecuta migraciones, importaciones ni cambios de
   reglas. Un rollback de código no revierte los datos compartidos que se hayan
   editado desde la vista de revisión.

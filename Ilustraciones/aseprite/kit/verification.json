@@ -1,0 +1,548 @@
+{
+  "status": "passed",
+  "families": 28,
+  "variants": 56,
+  "totalSheetBytes": 45937,
+  "assets": [
+    {
+      "id": "brand-tree",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 7,
+          "uniquePoses": 2,
+          "sheetBytes": 883,
+          "sha256": "03cdadaf1027c508fa39a276fc41eb5dda1262585f5c194b2fa34182d987f109"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 7,
+          "uniquePoses": 2,
+          "sheetBytes": 883,
+          "sha256": "284b9facba8f25b7867d5a9f8d1f31fdee52cc67e47bafd309392199eed164c1"
+        }
+      ]
+    },
+    {
+      "id": "producers",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 657,
+          "sha256": "570ee1a992079568e7ec8f532293727529bd1b8c676971b12600af89e48e82ec"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 684,
+          "sha256": "dae03e6f8e1fef289798d40e7659fde49b551df33d282e55ecf66140265923d4"
+        }
+      ]
+    },
+    {
+      "id": "catalog",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 649,
+          "sha256": "fcff3a40e95ff3f066ce20579eed2f85cdda09fad8e3d94a6c68fcb28f8e9e14"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 672,
+          "sha256": "00defb429a3f798c6ae0cd769fd754793a1f2f4cb27a9a0c4ec563d23936c3c5"
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 664,
+          "sha256": "b2c2f5e030b5e51613bd64197b94e334befd268b9d840f5bb870fcf68e962938"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 680,
+          "sha256": "a6bc49b1b4958838f3d79c63f6825d5a8c5d92536aa315a926cd19109493f424"
+        }
+      ]
+    },
+    {
+      "id": "login",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 993,
+          "sha256": "946b43abac62063b9909c6d04deb935889bd3493735274720dabbcc3927c154c"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 977,
+          "sha256": "1e27e6d7f6b241d78efb6bc8a42cde51d94a3bf417665445e5fdd984c2fdebe4"
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 1103,
+          "sha256": "822582fae963b30d011c718de6e6b48a3a5b499fee3c98a79c623b0300756aeb"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 1085,
+          "sha256": "da4b671d8d58fc21a2cd958db4bc7981df78b07b01b0acc917bba6db35f3d2cb"
+        }
+      ]
+    },
+    {
+      "id": "logout",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 7,
+          "sheetBytes": 987,
+          "sha256": "7a64f1b5b40e68dafcc8b9c9ad08efc023fc3929b6815136378ec02eb8a01003"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 7,
+          "sheetBytes": 980,
+          "sha256": "0da4ac54ee95757f50049fa6c16ea714d9141489c6cf5588a4bf5f1e13908bc1"
+        }
+      ]
+    },
+    {
+      "id": "recover",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 1277,
+          "sha256": "3d89c62ea3d0a654088b652085ba766996fb5f7e4ec7679f94f1ef2598362c0e"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 1280,
+          "sha256": "76f9563ce13841a7bd2bb8749412aeb9ce01e7896b30d2f7e75b4fc69c35aa68"
+        }
+      ]
+    },
+    {
+      "id": "password",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 1047,
+          "sha256": "cc87e6178068e28c82f2becc45a86ed0e0557206429fb28f97b9851fe53c60c0"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 1009,
+          "sha256": "28c9631d4aa3cd1ac03eca3a1bd089f7923817342e17f35f07bfbf666b76e2f8"
+        }
+      ]
+    },
+    {
+      "id": "refresh",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 1238,
+          "sha256": "11279373a6d67f5c8799ebfbc71519d6e6de47dacbd2fa2f120e55a5d5c4529a"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 1244,
+          "sha256": "b33c2bdd54a4ba8de1f68c4478259865a0dc15916f0dbfad89f7535a95398f1f"
+        }
+      ]
+    },
+    {
+      "id": "connection",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 985,
+          "sha256": "325ad28819f0ce754e4595c22b028de269ab1472da9ee8144e517dde545cdd83"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 955,
+          "sha256": "d250de0cf82e6cbfe2ab6f5b3d8801b50578543172841ae9b61ce604cbe9d003"
+        }
+      ]
+    },
+    {
+      "id": "add-product",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 695,
+          "sha256": "cdcaa05ab601c92bca2abd16b1d04c7b77457849f28b3674b41fd046338e59a6"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 698,
+          "sha256": "c0fcf9a2f369dea8059a2c2230336b66890684350983b31b342db1124f96b1c6"
+        }
+      ]
+    },
+    {
+      "id": "edit",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 7,
+          "uniquePoses": 4,
+          "sheetBytes": 498,
+          "sha256": "cec5c98a5f1bb7a46b0fbea20e1b42499c9fe593407826511aa89239aa5a0600"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 7,
+          "uniquePoses": 4,
+          "sheetBytes": 502,
+          "sha256": "7ccbb11b3a20140b89d6cc8d8cef33c49a6036fb24474ae01b071dc6ad266d41"
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 974,
+          "sha256": "da7b0b702c31d54eba5fe440f73388571f02c980cef3728be9464c4dc2c29856"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 965,
+          "sha256": "4f050e0c632e5a420419e8d2017fc0462a48c3891c150d851dc4d58d2b990159"
+        }
+      ]
+    },
+    {
+      "id": "upload",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 1040,
+          "sha256": "0b24615e62ca4dac60db759b6b9f3cde3433a58b215e0c29bdc96152b776339e"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 1008,
+          "sha256": "5ed52843546d6778057ad8507dbf8ed3619e31732518d41c2a47609b9e574a21"
+        }
+      ]
+    },
+    {
+      "id": "move-up",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 608,
+          "sha256": "55c817551d699d05c92e344fdec5e9fd90b3d889dcfcad473a3327d9779a535c"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 610,
+          "sha256": "75d33862bc6964abce12e14160df6977e3994dd36c418c53d8d47aa3221f4a5a"
+        }
+      ]
+    },
+    {
+      "id": "remove-image",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 479,
+          "sha256": "40b17d914c88146e8bf45fb3db16e336b2310f5282910a149fe432f0f183834e"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 474,
+          "sha256": "2b2c04c3693dc08825acb659c4e9358b4ebde49dc87c2037993469cfd129c771"
+        }
+      ]
+    },
+    {
+      "id": "remove-product",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 853,
+          "sha256": "f154accec5a1e8a4f45b62b5d0e530cb946155bc91c4ae0a0749c314b249cadf"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 846,
+          "sha256": "65024e3fcc3d8405b85f5869e2aaf13a9b44b341efa84a96b731faef8e876bd5"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 685,
+          "sha256": "98b07cc799f231d32df2fa4c032dcff43c8a5daa59b3796051a0e629e07404c3"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 684,
+          "sha256": "ccbae6cba84599c6e1651cbf692ae4df65c805cd1e66e5bc30b774044ae208ec"
+        }
+      ]
+    },
+    {
+      "id": "administration",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 600,
+          "sha256": "bd2ba46301ce7b0aab27114078680f32cedbb4d9f2793918743a94b98f10f096"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 608,
+          "sha256": "5365df0e14fc45d682385ec5aecc8adfde88687e12057fd17f679ca00c309d9c"
+        }
+      ]
+    },
+    {
+      "id": "confirm-state",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 910,
+          "sha256": "49ade226f6f744f63449504ce903e9941e131b66a2550395f154298924c6da79"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 907,
+          "sha256": "cb84b2c3e0bce8b50b4a6c5fef71b687534e3047736f6f2d82fde0a35e6dbb75"
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 976,
+          "sha256": "f26a5b770d7da39b330d1618af1f79f39bdbbe2278a3af719d03b88ff48a0b18"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 978,
+          "sha256": "b000271f9da98116c561f530105a15a18264ce9bece055ee0476f1a9d9b9cee2"
+        }
+      ]
+    },
+    {
+      "id": "reject",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 902,
+          "sha256": "5f5f7f8f97b53c78a7190bec59100d34fa140cf4ccbe25411de7b70557889c1c"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 887,
+          "sha256": "9c1a13591bf5852192cab08ec8284a362e92f3557affb273868ba2f8de1da19e"
+        }
+      ]
+    },
+    {
+      "id": "suspend",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 848,
+          "sha256": "60b013bd549f2c1629634e3ecb837a148f8ab701820fe52d0f77e218859d23fa"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 850,
+          "sha256": "8c85a3f90ae0c9c8a8f88e20728957beb742684b8ebd077d7696a4441e15f678"
+        }
+      ]
+    },
+    {
+      "id": "hide",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 1082,
+          "sha256": "4ea182a4101392a38ba3cb6d929d6b980a922624ce170caf187e33cc62eb0d1a"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 13,
+          "uniquePoses": 8,
+          "sheetBytes": 1094,
+          "sha256": "1f00143bd35944761eb4e104d11a86271936d57066b496fe57d65e0c55bf6b27"
+        }
+      ]
+    },
+    {
+      "id": "previous",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 7,
+          "uniquePoses": 2,
+          "sheetBytes": 349,
+          "sha256": "4383b3931a1fe67ac979a8e76d9945f3a46bc39c791f383a477c61042574c786"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 7,
+          "uniquePoses": 2,
+          "sheetBytes": 348,
+          "sha256": "511411d0db003cd82830f9ff464a4e1357d25fd6d2fe010e4156a4c84c1180c1"
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 7,
+          "uniquePoses": 2,
+          "sheetBytes": 372,
+          "sha256": "64044f960451f1da234e0da51e0129317c4f808c44ed322ccca5ca179e7c3517"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 7,
+          "uniquePoses": 2,
+          "sheetBytes": 371,
+          "sha256": "28ae18f3873c4bc8e85e454aba8d2e379da74656b1d46bfba22172e64dc14177"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "variants": [
+        {
+          "variant": "on-light",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 660,
+          "sha256": "42f3518df204b1281814c0fac5adffa4f39546fe453d3fd8502b40e6ff6a452b"
+        },
+        {
+          "variant": "on-dark",
+          "frames": 7,
+          "uniquePoses": 3,
+          "sheetBytes": 644,
+          "sha256": "fe0125bc2140b53cddd9ec29421c14fed9bb9aef93c7df2b17c6cd3bcf098756"
+        }
+      ]
+    }
+  ],
+  "mobileTree": {
+    "frames": 13,
+    "width": 96,
+    "height": 80,
+    "uniquePoses": 7,
+    "sheetBytes": 9505,
+    "sha256": "da10d732f723d9b2a8831a614ad8f29cc5b671d9298d06d9bd0c8a5389c86a9c"
+  }
+}

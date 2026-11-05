@@ -41,8 +41,73 @@
 .valley-hero .hero-actions {
   margin-bottom: 0;
 }
+.hero-account-action {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
 .valley-content {
   padding-top: 28px;
+}
+.home-producers {
+  margin-block: 20px 38px;
+}
+.home-producers .eyebrow {
+  color: #845b1c;
+}
+.home-producers h2 {
+  margin-block: 8px;
+  color: #173d2c;
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+}
+.home-producers-loading {
+  min-height: 190px;
+}
+.home-producer-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.home-producer-grid .producer-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px;
+  background: #fffdf6;
+}
+.home-producer-grid .producer-card > a:first-child {
+  width: 100%;
+}
+.home-producer-grid .catalog-photo,
+.home-producer-grid .photo-placeholder {
+  display: grid;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 7 / 5;
+  object-fit: cover;
+}
+.producer-card .photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.home-producer-grid .producer-card h3 {
+  margin-block: 12px 0;
+}
+.home-producer-grid .producer-card > .pixel-link {
+  margin-top: auto;
+}
+@media (max-width: 1050px) {
+  .home-producer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .home-producer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 1050px) and (min-width: 761px) {
   .valley-hero .hero-garden {

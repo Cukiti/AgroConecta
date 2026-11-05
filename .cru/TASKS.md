@@ -5,7 +5,7 @@ IDs únicos. Cada tarea tiene hecho: y verif:. No marcar hecha sin evidencia. --
 
 Las tareas T-001 a T-005 son preparación documental; T-006 a T-012 implementan B0 a B6 por petición del usuario. El backlog de producto y sus estados iniciales permanecen en las secciones 5 a 7 del Word enlazado en PROJECT.md. No se duplican las 38 entradas ni se reasignan responsables del equipo.
 
-Alcance vigente: prototipo para presentar la idea, con lo básico funcionando (specs/alcance-prototipo.md). No iniciar módulos avanzados o comprobaciones de producción sin petición. Conservar evidencia/DoD original sin darla por aceptada ni usar garantías de producción pendientes para frenar mejoras autorizadas de la demo. T-024 está desplegada en Cloud Run para el enlace principal. La revisión estética y la corrección de caché en Hosting siguen pendientes de comprobación en vivo.
+Alcance vigente: prototipo para presentar la idea, con lo básico funcionando (specs/alcance-prototipo.md). No iniciar módulos avanzados o comprobaciones de producción sin petición. Conservar evidencia/DoD original sin darla por aceptada ni usar garantías de producción pendientes para frenar mejoras autorizadas de la demo. T-024 está desplegada en Cloud Run para el enlace principal. La corrección de caché ya se comprobó en el enlace principal. La revisión visual del usuario sigue pendiente.
 
 ## En curso
 
@@ -19,9 +19,12 @@ Alcance vigente: prototipo para presentar la idea, con lo básico funcionando (s
 
 
 
-- [~] T-016 Preparar B8: entrega y Definition of Done · depende: T-015/T-020 · hecho: PR hacia develop, CI y preview accesible con documentación; completar aceptación/revisión humana antes de DoD · avance: PR #1 borrador; commit 6800fbe con fondo B y T-023; CI push 42068450093 y PR 42068460568 aprobadas; Cloud Build aa286509-aa23-407f-8250-5427aabc2998 SUCCESS, digest sha256:61b1ce481e14d5de7d4a583b46f9a71ff0c6d644a152885b4d21e6ecf1d242cb; preview agroconecta-b8-review-00004-8pv, Hosting 5b6650754d609e78 al 2026-11-12 13:02:27 UTC; comprobación HTTPS 360/768/1280 aprobada. Live sirve 6800fbe desde agroconecta-00005-nwc con Hosting 704f4e919215e67b. Verificación 2026-11-05: URL canónica sirvió portada anterior con caché anual, URL con parámetro sirvió B; corrección local no-store y comprobación canónica en lanzador · queda: publicar y comprobar corrección de caché en URL principal, revisión humana de la demo, revisión de otro integrante/merge a develop, PO por confirmar/aceptación y brechas B7/B8; no DoD/Sprint terminado · evidencia: evidence/b8-entrega.md, b8-pixel-preview.json y docs/entrega-sprint-1.md · iniciada: 2026-11-04; actualizada: 2026-11-05.
+
+
+- [~] T-016 Preparar B8: entrega y Definition of Done · depende: T-015/T-020 · hecho: PR hacia develop, CI y preview accesible con documentación; completar aceptación/revisión humana antes de DoD · avance: PR #1 borrador hacia develop; CI push 42110361412 y PR 42110377554 aprobadas para 9268d82; demo pública 51d0d18 desde agroconecta-click-51d0d18-384931c3 y Hosting 40385c0081544ffc; portada canónica HTTPS 200 con private, no-store; compras habilitadas y carrito protegido; preview HTTPS 200 con Hosting 5b6650754d609e78; T-033/T-034 comprobadas en local · queda: revisión visual del usuario, revisión de otro integrante y merge a develop, confirmar PO y registrar aceptación, brechas B7/B8 · evidencia: evidence/b8-entrega.md, evidence/b8-pixel-preview.json y docs/entrega-sprint-1.md · iniciada: 2026-11-04; actualizada: 2026-11-05.
 
 ## Pendiente
+
 
 
 
@@ -36,6 +39,12 @@ B8 pendiente: entrega, revisión ajena/PR según política, aceptación del PO y
 Ninguna. Las propuestas y dependencias externas están explícitas en la especificación; no se ha iniciado una implementación bloqueada.
 
 ## Hecho
+
+- [x] T-034 Mostrar productores públicos en el inicio · depende: T-033 · hecho: sección bajo el valle con hasta cuatro perfiles, tarjetas compartidas y acceso al directorio · verif: build y lint, Firestore 17/17, Edge con API simulada y revisión de capturas a 360 y 1280 px, cuadrícula a 360/768/1280 px · evidencia: LOG.md, entrada T-034 · completada: 2026-11-05 en local.
+
+- [x] T-033 Adaptar acciones del inicio a la sesión · depende: T-032 · hecho: la portada muestra la acción de invitado, cuenta o panel según la sesión · verif: build y lint aprobados, siete escenarios Edge con API simulada, incluida carga lenta, error, expiración y cierre · evidencia: LOG.md, entrada T-033 · completada: 2026-11-05 en local.
+
+- [x] T-032 Especificar inicio según sesión y productores · hecho: causa del enlace fijo, tres direcciones visuales y primera versión recomendada · verif: inspección de portada, AuthProvider, directorio y propuesta de catálogo · evidencia: specs/inicio-productores.md · completada: 2026-11-05.
 
 - [x] T-031 Gestión de pedidos y seguimiento de retiro · depende: T-030 · hecho: listados y detalles privados, historial, nota de retiro, transiciones y cancelación pendiente con reposición única · verif: tipos/lint, build, Firestore 17/17 y Edge 48 comprobaciones/14 auditorías · evidencia: evidence/t031-pedidos.md · revisión visual pendiente · completada: 2026-11-05.
 

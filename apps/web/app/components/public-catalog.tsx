@@ -18,6 +18,7 @@ import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
 import { useRemote } from './workspace-access';
 import { useShopping } from './shopping-access';
 import { usePublicResource } from './use-public-resource';
+import { ProducerCard } from './producer-card';
 const metaSchema = z.object({
   page: z.number(),
   pageSize: z.number(),
@@ -303,27 +304,7 @@ export function PublicProducers() {
           )}
           <div className="catalog-grid">
             {resource.data.data.map((producer) => (
-              <article className="public-card" key={producer.id}>
-                <Link href={`/productores/${producer.id}`}>
-                  {producer.photo ? (
-                    <Image
-                      src={`${apiBase}${producer.photo.url}?variant=thumbnail`}
-                      width={280}
-                      height={200}
-                      unoptimized
-                      alt={`Foto de ${producer.businessName}`}
-                      className="catalog-photo"
-                    />
-                  ) : (
-                    <p className="photo-placeholder">Sin foto de perfil</p>
-                  )}
-                  <h2>{producer.businessName}</h2>
-                </Link>
-                <p>{producer.location}</p>
-                <PixelLink icon="catalog" href={`/productores/${producer.id}`}>
-                  Ver perfil y catálogo
-                </PixelLink>
-              </article>
+              <ProducerCard key={producer.id} producer={producer} />
             ))}
           </div>
           <Pagination page={page} pages={resource.data.meta.totalPages} setPage={setPage} />

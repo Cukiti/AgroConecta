@@ -10,6 +10,7 @@ packages/contracts/dist
 apps/api/src/generated
 .cru
 design
+/Ilustraciones/
 *.docx
 **/*credentials*.json
 **/*service-account*.json

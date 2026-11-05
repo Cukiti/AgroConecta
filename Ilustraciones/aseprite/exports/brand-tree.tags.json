@@ -1,0 +1,31 @@
+{
+  "source": "brand-tree",
+  "frameTags": [
+    {
+      "name": "idle",
+      "from": 0,
+      "to": 0,
+      "direction": "forward"
+    },
+    {
+      "name": "interact",
+      "from": 1,
+      "to": 6,
+      "direction": "forward"
+    }
+  ],
+  "durationsMs": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+  ],
+  "layers": [
+    "Silueta",
+    "Luz",
+    "Efectos"
+  ]
+}

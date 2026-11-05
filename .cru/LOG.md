@@ -413,3 +413,23 @@ El usuario pide habilitar el carrito. Publicado c207147 desde GitHub con CI apro
 ## 2026-11-05 · Prueba real de los tres lanzadores
 
 Preparación y commit/push completaron con código 0. El lanzador principal publicó 51d0d18 mediante Cloud Build b8f4300f-5179-45af-8657-ee4d5ee6605d y activó agroconecta-click-51d0d18-384931c3. Se detectaron agrupación incorrecta de CI bajo Windows PowerShell y error de comprobación final por Get-FileHash no disponible. Se corrigieron y se probaron la selección contra GitHub real y el verificador contra la revisión activa. La portada y ambos WebP aprobaron la comprobación. El carrito sigue habilitado. Evidencia en evidence/t027-delivery.md.
+
+## 2026-11-05 · T-032 · Inicio según sesión y productores
+
+Se identificó el enlace fijo «Ya tengo cuenta» en page.tsx. La cabecera conoce el estado de sesión a través de AuthProvider, pero la acción de portada no lo consulta. Se revisó la ilustración 01-catalogo.png y se propusieron tarjetas de productores, una fila de cosechas o una finca en portada. La rejilla de perfiles públicos debajo del valle es la recomendación para empezar. Se registraron T-033 y T-034. Esta etapa spec deja la aplicación para la implementación posterior.
+
+## 2026-11-05 · T-033 · Acción de portada según la sesión
+
+Reproducción en Edge sobre el build previo: una sesión de cliente simulada mostraba «Mi cuenta» en la cabecera y «Ya tengo cuenta» en portada. La acción de portada ahora reutiliza AuthProvider. Distingue carga inicial, visitante o sesión vencida, cuenta verificada y fallo transitorio. El productor accede a «Mi panel» con el modo demo habilitado y a «Mi cuenta» en los demás casos. Durante la comprobación de sesión se reserva espacio para la acción y el acceso a productores sigue disponible.
+
+Build web y lint de los archivos modificados terminaron con salida 0. Edge con API simulada y build de producción aprobó siete escenarios: invitado, inicio por formulario, regreso, recarga y cierre, administrador, productor con modo demo apagado y encendido, respuesta lenta sin parpadeo a 360 px, fallo con reintento y expiración local. El ensayo reproducible de esta sesión quedó en .local/t033-home-session.mjs. La corrección está en local y la revisión visual del usuario queda pendiente. Próximo paso: `$real-use siguiente T-034`.
+
+## 2026-11-05 · T-034 · Productores en portada
+
+«Conoce a quienes cultivan» se añadió debajo de Valle al amanecer. Consulta la primera página del directorio público con un límite de cuatro, reutiliza la tarjeta del directorio y conserva su orden. Muestra foto en miniatura, finca, localidad y acceso al perfil. El emblema indica la ausencia de foto. Hay estados de carga, vacío y reintento. La API de Firestore selecciona perfiles aprobados y confirma que la cuenta esté activa y sea de productor antes de paginar. La sección usa ese endpoint existente.
+
+Build web y lint de archivos modificados pasaron. Firestore aprobó 17 pruebas, incluidos perfil privado, aprobación y suspensión. Edge con API simulada comprobó una consulta paginada, cuatro perfiles en orden, miniaturas, respaldo, enlaces y navegación real a la ruta de perfil, error con reintento y resultados de cero y uno. La rejilla mostró una, dos y cuatro columnas a 360, 768 y 1280 px sin desbordamiento. Axe no detectó infracciones en la sección. Capturas de ensayo inspeccionadas en .local/t034-productores-desktop.png y .local/t034-productores-mobile.png. La verificación es local y queda pendiente la revisión visual del usuario.
+
+## 2026-11-05 · T-016 · Verificación de la entrega pública
+
+La portada canónica devuelve 200 con Valle al amanecer y private, no-store. La API confirma compras habilitadas y el carrito exige sesión. Se registraron Hosting 40385c0081544ffc, el commit publicado 51d0d18 y la CI del PR #1 en 9268d82. T-016 sigue en curso por la revisión y aceptación humanas. T-033/T-034 siguen en local para revisión visual. Evidencia en .cru/evidence/b8-entrega.md.
