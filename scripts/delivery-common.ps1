@@ -116,7 +116,8 @@ function Wait-VerifiedCommit([string]$Sha) {
     $dispatched = $false
     $dispatchAfter = $null
     while ($timer.Elapsed.TotalMinutes -lt 25) {
-        $runs = @(ConvertFrom-Json (Invoke-Tool gh @('run','list','--repo',$script:Repo,'--workflow','ci.yml','--branch',$script:Branch,'--commit',$Sha,'--limit','50','--json','databaseId,headSha,status,conclusion,event,createdAt')))
+        # Windows PowerShell returns a JSON array as one object. Assign it before filtering its members.
+        $runs = ConvertFrom-Json (Invoke-Tool gh @('run','list','--repo',$script:Repo,'--workflow','ci.yml','--branch',$script:Branch,'--commit',$Sha,'--limit','50','--json','databaseId,headSha,status,conclusion,event,createdAt'))
         $runs = @($runs | Where-Object { $_.headSha -eq $Sha -and ($_.event -eq 'push' -or ($dispatched -and $_.event -eq 'workflow_dispatch' -and [datetime]$_.createdAt -ge $dispatchAfter)) })
         if ($runs.Count) {
             $run = $runs | Sort-Object createdAt -Descending | Select-Object -First 1
@@ -191,6 +192,24 @@ function Prepare-Access {
     }
     Write-Step 'Accesos listos. Guarda cambios con el lanzador GitHub y despues publica la pagina principal.'
 }
+function Assert-PublicRelease([string]$Snapshot) {
+    Write-Step 'Comprobando pagina principal...'
+    $response = Invoke-WebRequest -Uri ($script:Url + '/') -UseBasicParsing -TimeoutSec 90
+    if ($response.StatusCode -ne 200 -or $response.Content -notmatch 'AgroConecta' -or $response.Headers['Cache-Control'] -notmatch '\bno-store\b') { throw 'La portada principal no paso la comprobacion HTTP o sigue en cache. Consulta el registro antes de reintentar.' }
+    foreach ($asset in Get-ChildItem -LiteralPath (Join-Path $Snapshot 'apps/web/public/backgrounds') -File -Filter '*.webp' -ErrorAction SilentlyContinue) {
+        $assetResponse = Invoke-WebRequest -Uri ($script:Url + '/backgrounds/' + $asset.Name) -UseBasicParsing -TimeoutSec 60
+        $remoteBytes = $assetResponse.Content
+        if ($assetResponse.StatusCode -ne 200 -or $remoteBytes -isnot [byte[]]) { throw 'Respuesta inesperada al comprobar recursos WebP.' }
+        $hash = [Security.Cryptography.SHA256]::Create()
+        try {
+            $remoteHash = [BitConverter]::ToString($hash.ComputeHash($remoteBytes))
+            $file = [IO.File]::OpenRead($asset.FullName)
+            try { $localHash = [BitConverter]::ToString($hash.ComputeHash($file)) } finally { $file.Dispose() }
+        } finally { $hash.Dispose() }
+        if ($remoteHash -ne $localHash) { throw "El recurso $($asset.Name) no coincide con la entrega." }
+    }
+}
+
 function Publish-Principal {
     Assert-Repository
     Assert-Node
@@ -199,7 +218,8 @@ function Publish-Principal {
     $null = Invoke-Tool git @('fetch','origin',$script:Branch)
     $sha = Invoke-Tool git @('rev-parse',"origin/$script:Branch")
     Write-Step "Publicando el commit remoto $sha en $script:Url"
-    if (Invoke-Tool git @('status','--porcelain')) { Write-Step 'AVISO: hay cambios locales. Solo se publicara el commit remoto indicado; para incluirlos usa primero el lanzador GitHub.' }
+    $localPaths = @(Get-GitPaths @('ls-files','--modified','--deleted','--others','--exclude-standard')) + @(Get-GitPaths @('diff','--cached','--name-only'))
+    if ($localPaths | Where-Object { !(Test-Generated $_) }) { Write-Step 'AVISO: hay cambios locales. Solo se publicara el commit remoto indicado; para incluirlos usa primero el lanzador GitHub.' }
     Wait-VerifiedCommit $sha
     $job = Join-Path $script:Root ('.local/deploy/' + [guid]::NewGuid().ToString('N'))
     $snapshot = Join-Path $job 'source'
@@ -252,17 +272,7 @@ function Publish-Principal {
     @{hosting=$config.hosting} | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $hostingConfig -Encoding UTF8
     Push-Location $snapshot
     try { $null = Invoke-Tool node @($cli,'deploy','--only','hosting','--config',$hostingConfig,'--project',$script:Project,'--non-interactive') } finally { Pop-Location }
-    Write-Step 'Comprobando pagina principal...'
-    $response = Invoke-WebRequest -Uri ($script:Url + '/') -UseBasicParsing -TimeoutSec 90
-    if ($response.StatusCode -ne 200 -or $response.Content -notmatch 'AgroConecta' -or $response.Headers['Cache-Control'] -notmatch '\bno-store\b') { throw 'La portada principal no paso la comprobacion HTTP o sigue en cache. Consulta el registro antes de reintentar.' }
-    foreach ($asset in Get-ChildItem -LiteralPath (Join-Path $snapshot 'apps/web/public/backgrounds') -File -Filter '*.webp' -ErrorAction SilentlyContinue) {
-        $assetResponse = Invoke-WebRequest -Uri ($script:Url + '/backgrounds/' + $asset.Name) -UseBasicParsing -TimeoutSec 60
-        $remoteBytes = $assetResponse.Content
-        if ($remoteBytes -is [string]) { throw 'Respuesta inesperada al comprobar recursos WebP.' }
-        $hash = [Security.Cryptography.SHA256]::Create()
-        try { $remoteHash = ([BitConverter]::ToString($hash.ComputeHash([byte[]]$remoteBytes))).Replace('-','') } finally { $hash.Dispose() }
-        if ($remoteHash -ne (Get-FileHash -LiteralPath $asset.FullName -Algorithm SHA256).Hash) { throw "El recurso $($asset.Name) no coincide con la entrega." }
-    }
+    Assert-PublicRelease $snapshot
     @{sha=$sha; image=$image; revision=$revision; url=$script:Url; checked=(Get-Date -Format o)} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $job 'result.json')
     Write-Step "Pagina actualizada: $script:Url (commit $sha)."
     Start-Process $script:Url

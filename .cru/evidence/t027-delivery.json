@@ -1,5 +1,5 @@
 ﻿{
-    "date":  "2026-11-05T15:37:07.0363040-04:00",
+    "date":  "2026-11-05T17:10:57.8827357-04:00",
     "status":  "passed",
     "scope":  "Real temporary Git; mocked cloud/HTTP/browser. No real deployment.",
     "checks":  [
@@ -24,6 +24,10 @@
                    "snapshot matches selected commit",
                    "cached public home does not report success",
                    "browser opens only after verification",
+                   "snapshot excludes local changes",
+                   "snapshot matches selected commit",
+                   "modified WebP fails SHA256 verification",
+                   "browser stays closed on WebP mismatch",
                    "Git credential helper configured through official CLI",
                    "Google login requested when no active account",
                    "Firebase login requested when no account",
@@ -31,6 +35,8 @@
                    "no traffic on ci",
                    "stops on ci-failed",
                    "no traffic on ci-failed",
+                   "stops on ci-pending",
+                   "no traffic on ci-pending",
                    "snapshot excludes local changes",
                    "snapshot matches selected commit",
                    "stops on build",

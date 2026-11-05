@@ -39,8 +39,11 @@ function Invoke-Tool {
         if ($Arguments[0] -eq 'run') {
             $sha = Run-TestGit @('rev-parse',"origin/$script:Branch")
             if ($script:Failure -eq 'ci') { $sha = 'wrong-sha' }
-            $conclusion = 'success'; if ($script:Failure -eq 'ci-failed') { $conclusion='failure' }
-            return (@(@{headSha=$sha;event='push';status='completed';conclusion=$conclusion;databaseId=101;createdAt='2026-11-05T12:00:00Z'}) | ConvertTo-Json)
+            $push = @{headSha=$sha;event='push';status='completed';conclusion='success';databaseId=101;createdAt='2026-11-05T12:00:00Z'}
+            $pr = @{headSha=$sha;event='pull_request';status='completed';conclusion='failure';databaseId=102;createdAt='2026-11-05T12:01:00Z'}
+            if ($script:Failure -eq 'ci-failed') { $push.conclusion='failure'; $pr.conclusion='success' }
+            if ($script:Failure -eq 'ci-pending') { $push.status='in_progress'; $push.conclusion=''; $pr.conclusion='success' }
+            return (ConvertTo-Json -InputObject @($pr,$push))
         }
         return 'ok'
     }
@@ -70,14 +73,22 @@ function Invoke-Tool {
     throw "Unexpected tool: $Name"
 }
 function Get-Firebase([string]$Snapshot) { return (Join-Path $Snapshot 'fake-firebase.js') }
+function Get-FileHash { throw 'Get-FileHash is unavailable in this Windows PowerShell session' }
 function Invoke-WebRequest { param($Uri,[switch]$UseBasicParsing,$TimeoutSec)
-    if ($Uri -like '*.webp') { return @{StatusCode=200;Content=[byte[]](1,2,3)} }
+    if ($Uri -like '*.webp') {
+        $bytes = if ($script:Failure -eq 'asset') { 1,2,4 } else { 1,2,3 }
+        return @{StatusCode=200;Content=[byte[]]$bytes}
+    }
     $script:Calls.Add('http ' + $Uri)
     $policy = if ($script:Failure -eq 'cache') { 's-maxage=31536000' } else { 'private, no-store' }
     return @{StatusCode=200;Content='AgroConecta';Headers=@{'Cache-Control'=$policy}}
 }
 function Start-Process { param($FilePath) $script:Calls.Add('open ' + $FilePath) }
-function Start-Sleep { param($Seconds) if($script:Failure -eq 'ci'){ throw 'wrong SHA rejected' } }
+function Start-Sleep {
+    param($Seconds)
+    if($script:Failure -eq 'ci'){ throw 'wrong SHA rejected' }
+    if($script:Failure -eq 'ci-pending'){ throw 'waiting for push CI' }
+}
 $initialLocation = Get-Location
 try {
     Check ($null -eq (& $actualTool git @('config','--get','delivery.test.missing') -AllowFailure)) 'optional native failure returns no false success output'
@@ -129,14 +140,17 @@ try {
     $script:Failure='cache'; $script:Calls.Clear()
     Must-Fail { Publish-Principal } 'sigue en cache' 'cached public home does not report success'
     Check (!@($script:Calls | Where-Object {$_ -like 'open *'}).Count) 'browser opens only after verification'
+    $script:Failure='asset'; $script:Calls.Clear()
+    Must-Fail { Publish-Principal } 'no coincide con la entrega' 'modified WebP fails SHA256 verification'
+    Check (!@($script:Calls | Where-Object {$_ -like 'open *'}).Count) 'browser stays closed on WebP mismatch'
     $script:Failure=''
     $script:Calls.Clear(); Prepare-Access
     Check (@($script:Calls | Where-Object {$_ -eq 'gh auth setup-git --hostname github.com'}).Count -eq 1) 'Git credential helper configured through official CLI'
     Check (@($script:Calls | Where-Object {$_ -eq 'gcloud auth login'}).Count -eq 1) 'Google login requested when no active account'
     Check (@($script:Calls | Where-Object {$_ -match '^node .* login$'}).Count -eq 1) 'Firebase login requested when no account'
-    foreach($failure in @('ci','ci-failed','build','ready')) {
+    foreach($failure in @('ci','ci-failed','ci-pending','build','ready')) {
         $script:Failure=$failure; $script:Calls.Clear()
-        Must-Fail { Publish-Principal } 'wrong SHA|CI .*failure|Cloud Build .*FAILURE|no esta lista' ('stops on ' + $failure)
+        Must-Fail { Publish-Principal } 'wrong SHA|CI 101: failure|waiting for push CI|Cloud Build .*FAILURE|no esta lista' ('stops on ' + $failure)
         Check (!@($script:Calls | Where-Object {$_ -match 'run services update-traffic'}).Count) ('no traffic on ' + $failure)
     }
     $script:Failure=''

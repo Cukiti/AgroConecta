@@ -409,3 +409,7 @@ Pasaron tipos, lint, build, 17 pruebas Firestore y la integración Edge con 48 c
 ## 2026-11-05 · Activación de compras en el enlace principal
 
 El usuario pide habilitar el carrito. Publicado c207147 desde GitHub con CI aprobada. Cloud Run agroconecta-shop-c207147 recibe todo el tráfico con SHOPPING_DEMO_ENABLED=true. Se renovó Hosting para retirar la portada antigua de la caché. La URL principal devuelve 200 y private, no-store. Edge móvil comprobó catálogo y acceso al carrito. El catálogo devolvió cero productos públicos. El ensayo remoto fue de lectura. Evidencia en evidence/t031-pedidos.md.
+
+## 2026-11-05 · Prueba real de los tres lanzadores
+
+Preparación y commit/push completaron con código 0. El lanzador principal publicó 51d0d18 mediante Cloud Build b8f4300f-5179-45af-8657-ee4d5ee6605d y activó agroconecta-click-51d0d18-384931c3. Se detectaron agrupación incorrecta de CI bajo Windows PowerShell y error de comprobación final por Get-FileHash no disponible. Se corrigieron y se probaron la selección contra GitHub real y el verificador contra la revisión activa. La portada y ambos WebP aprobaron la comprobación. El carrito sigue habilitado. Evidencia en evidence/t027-delivery.md.
