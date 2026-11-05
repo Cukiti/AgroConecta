@@ -1,5 +1,19 @@
 # B8: candidato técnico disponible, DoD pendiente
 
+## Actualización visual vigente · 2026-11-05
+
+- Código `8d9697cad1f5531943a743f5a3cf17bc0537d6bf`, misma PR #1 abierta en borrador hacia develop. Árbol V3 aceptado por el usuario, kit/controles integrados T-020 y fuentes Aseprite preservadas en el repositorio privado. No se infiere aceptación del layout o DoD.
+- CI PR [42024661496](https://github.com/Cukiti/AgroConecta/actions/runs/42024661496) y push 42024654439 SUCCESS: tipos/lint, suites de regresión, Firestore emulado, build y Chromium integrado. La evidencia local T-020 de cuatro motores se conserva.
+- Cloud Build e6b32bed-4f87-44ce-861a-6ff5934c87fc SUCCESS. Imagen b8-pixel-8d9697c, digest `sha256:205e8aabff6653ae041880302999c315c2fdf6b4d83bc7cee70e08bd38f1dda3`.
+- Canal b8-review en la misma URL, Hosting `f32d4970f4f42578`, tag `fh-f32d4970f4f42578`, servicio agroconecta-b8-review, revisión `agroconecta-b8-review-00002-hb7`; vence 2026-11-12 08:15:37 -04:00. No se ejecutó el script de publicación viva.
+- Inspección de inputs Cloud Build: 116 PNG de runtime incluidos; design/referencias, .cru, Word y .env excluidos. Primer conteo en Windows usó separador slash y dio cero; normalización de backslash resolvió la comprobación sin cambiar archivos enviados.
+- Smoke `AGRO_CLOUD_ORIGIN=<b8-review> node scripts/test-cloud.mjs` salida 0, incluido finally de limpieza: HTTPS/SSR/Firestore real, sesión Secure reenviada, CSRF, media privada, producto/stock y logout. Solo ensayo propio; documentos/imágenes sintéticos retirados, sin correo o cambio de credenciales reales.
+- Edge HTTPS de lectura: recursos de árbol/atlas/iconos coinciden por SHA256, clase hero-garden solo en preview, foco carga atlas, 360/768/1280 sin overflow y tamaño de árbol correcto, reducido sin animación y cero errores JS. Un primer ensayo consultó currentSrc inmediatamente después de resize; se corrigió a esperar la selección/carga asíncrona y pasó, sin cambiar aplicación. Registro `b8-pixel-preview.json` y captura pública `b8-pixel-preview.png`.
+- Metadatos antes/después comparados: referencias de secretos idénticas en ambos servicios; live 100 % en agroconecta-00002-vsb y Hosting `704f4e919215e67b` intacto. Snapshots de referencias/tráfico en .local/b8-pixel, ignorados y sin valores de secretos. El aviso de sincronización Firebase Auth se conserva: las sesiones propias sí pasaron el smoke; no se activa otro sistema de identidad para ocultar el aviso.
+- Datos/Storage son compartidos, y la expiración del canal no elimina el servicio temporal. Sin otro servicio, plan, cuenta, merge, revisión ajena o aceptación PO. T-016 continúa [~]. Las anotaciones documentales posteriores no cambian el código/imagen validados en 8d9697c.
+
+El resto del archivo conserva la entrega previa como historia; las referencias de imagen/revisión de esta sección son las vigentes.
+
 Fecha: 2026-11-04, America/Santo_Domingo. Sin revisión visual del agente.
 
 - PR borrador [#1 hacia develop](https://github.com/Cukiti/AgroConecta/pull/1).

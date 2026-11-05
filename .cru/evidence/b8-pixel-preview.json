@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-05T12:18:00.151Z",
+  "origin": "https://agroconecta-2026--b8-review-rlfg6i2f.web.app",
+  "code": "8d9697cad1f5531943a743f5a3cf17bc0537d6bf",
+  "assets": [
+    {
+      "file": "tree-desktop.png",
+      "sha256": "3a5bab2c750d27b887855a3d086fefff71079f920b0429431182162b08025d80"
+    },
+    {
+      "file": "tree-mobile.png",
+      "sha256": "39d81f7a8cc130f72690309b98bca9ab7c98a392e0d39a09b99e3e20f0f5b552"
+    },
+    {
+      "file": "tree-desktop.sheet.png",
+      "sha256": "6c7642e7c3784f651934f54816a242819818795f448a16c7e97e4422a9134606"
+    },
+    {
+      "file": "producers-on-dark.sheet.png",
+      "sha256": "0fc14c097171f3c5babbf1ef6bcddeba97b9ec83bee2936fc1c1d39e381d7603"
+    },
+    {
+      "file": "save-on-dark.sheet.png",
+      "sha256": "7ca2b741763acf08d89db543286db3456c1b89475241a55ac30781ca81bf037c"
+    },
+    {
+      "file": "approve-on-light.png",
+      "sha256": "a37b72fff101ed80329e8f74c07ae06e319420deaeb013e5c8bb2ae8f5afd04d"
+    }
+  ],
+  "checks": [
+    "Preview HTML and runtime PNG/atlas match candidate; live retains prior HTML",
+    "Edge HTTPS: focus loads atlas, 360/768/1280 without overflow, correct tree sizes, reduced motion and no JS errors"
+  ],
+  "status": "passed"
+}

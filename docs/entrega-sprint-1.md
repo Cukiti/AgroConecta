@@ -4,14 +4,15 @@
 
 - Repositorio privado: [Cukiti/AgroConecta](https://github.com/Cukiti/AgroConecta).
 - PR borrador hacia `develop`: [PR #1](https://github.com/Cukiti/AgroConecta/pull/1).
-- Candidato inicial de código: `d1c7b20`, rama `feature/entrega-sprint-1`.
+- Candidato visual vigente: `8d9697cad1f5531943a743f5a3cf17bc0537d6bf`, rama `feature/entrega-sprint-1`. Incluye árbol V3/kit Aseprite e integración de controles; historial inicial d1c7b20 conservado.
 - Vista de revisión desplegada y verificada por HTTPS:
   [b8-review](https://agroconecta-2026--b8-review-rlfg6i2f.web.app).
-  Código de aplicación `d1c7b20`, revisión `agroconecta-b8-review-00001-w25`.
-- Imagen comprobada: `sha256:67d4605e336881f627f8b723fb88c79f34ac05376b646d6f3ca401bfbd2d1737`.
+  Código de aplicación `8d9697c`, revisión `agroconecta-b8-review-00002-hb7`.
+- Imagen comprobada: `sha256:205e8aabff6653ae041880302999c315c2fdf6b4d83bc7cee70e08bd38f1dda3`.
+- [CI Linux visual aprobada](https://github.com/Cukiti/AgroConecta/actions/runs/42024661496), más push 42024654439; tipos/lint, regresiones, Firestore, build y Chromium integrado de 8d9697c.
 - [CI Linux del candidato aprobada](https://github.com/Cukiti/AgroConecta/actions/runs/41915024272): tipos/lint, regresiones, emulador Firestore, build y recorrido Chromium.
 - [CI de configuración final e9295e2 aprobada](https://github.com/Cukiti/AgroConecta/actions/runs/42015564548), comprobada el 5 de noviembre de 2026. La aplicación desplegada conserva el código y digest anteriores; la anotación posterior solo registra evidencia.
-- Canal válido hasta el **11 de noviembre de 2026, 17:27** (Santo Domingo).
+- Canal actualizado hasta el **12 de noviembre de 2026, 08:15** (Santo Domingo), Hosting `f32d4970f4f42578` fijado a la revisión nueva.
 - Canal temporal de siete días. La revisión usa Firestore/Storage del proyecto
   existente: **no es una copia aislada de datos**. Sus operaciones autenticadas
   pueden cambiar los mismos registros; usar datos de ensayo controlados.
@@ -25,6 +26,7 @@ con `pinTag`. Cada servicio tiene mínimo cero y máximo una instancia; el lími
 combinado puede ser dos y la alerta de presupuesto sigue siendo un aviso.
 
 El preview referencia las mismas versiones de secretos SMTP/CSRF, sin copiarlas.
+La actualización visual pasó smoke HTTPS real con limpieza de datos sintéticos y revisión Edge de recursos/foco/360-768-1280/movimiento reducido. Los PNG/atlas comprobados coinciden por SHA256 con el código; live conserva revisión `agroconecta-00002-vsb` y Hosting `704f4e919215e67b`. El árbol V3 fue aceptado por el usuario; revisión del layout/kit integrado, contraste manual y DoD siguen pendientes. Evidencia nueva en `.cru/evidence/b8-pixel-preview.json` y `b8-entrega.md`.
 Al expirar el canal de Hosting, el servicio Cloud Run no se elimina automáticamente;
 su retirada después de la revisión es una operación explícita y no borra Firestore.
 `scripts/deploy-preview.ps1` recibe imagen y URL exactas. Para publicar en vivo se
