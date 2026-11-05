@@ -204,3 +204,9 @@ Actualización de R-002: consultas resueltas mediante D-005 a D-007; T-003 compl
 
 - Tras preguntar por una alternativa sin comandos, el usuario indica «olvidalo mejor continuemos» y pide siguiente. Solo se habían leído archivos; no existía implementación o tarea nueva que conservar como funcionalidad activa. No se crea/promociona una cuenta ni se envían invitaciones.
 - Se retoma T-016, sin convertir la propuesta en backlog autorizado. La creación interna existente y las credenciales/permisos vigentes se conservan.
+
+## D-028 · 2026-11-05 · Fondos como propuesta, bug administrativo autorizado
+
+- Petición Real Use spec pide opciones/imagenes de fondo y expresamente corregir el fallo de Revisar y bugs encontrados. Se especifican fondos (T-022) y se implementa la corrección comprobable de navegación (T-023), sin extender a otras funciones o reabrir creación administrativa cancelada.
+- Tres conceptos generados con image_gen integrado y prompts conservados; A jardín en márgenes es recomendación del agente, no elección del usuario. No se activa un fondo sin selección/instrucción de integración. T-024 queda como trabajo futuro dependiente de elección.
+- La navegación entre secciones se alinea con las URLs y la revisión puede reabrirse tras filtro o cambio de sección; historial/teclado incluidos en regresión. La actualización del preview entrega ese arreglo dentro de T-016; no promueve live o cierra DoD.

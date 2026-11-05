@@ -267,7 +267,7 @@ npm run test:pixel-web
 npm run test:integration
 ```
 
-`test:pixel-web` requiere un build existente y abre un servidor Next temporal sin API; comprueba solo UI/recursos, fallback, movimiento reducido, capturas y 200 % de zoom CSS. La suite integrada usa Firestore demo, SMTP RAM y servidor completo, sin credenciales o datos de producción; la evidencia actual se guarda en `.cru/evidence/t020-integracion.json`, conservando la histórica B7. [Entrega y límites](.cru/evidence/t020-integracion.md). Sin publicación automática; revisión visual del usuario y DoD de B8 siguen pendientes.
+`test:pixel-web` requiere un build existente y abre un servidor Next temporal sin API; comprueba solo UI/recursos, fallback, movimiento reducido, capturas y 200 % de zoom CSS. La suite integrada usa Firestore demo, SMTP RAM y servidor completo, sin credenciales o datos de producción; la evidencia actual se guarda en `.cru/evidence/t023-integracion.json` (opcional AGRO_INTEGRATION_REPORT), conservando T-020 y B7 históricos. T-023 añade regresión de cambio de secciones/reapertura de revisión/filtro/teclado/historial administrativo. [Entrega visual y límites](.cru/evidence/t020-integracion.md). Sin publicación automática; revisión visual del usuario y DoD de B8 siguen pendientes.
 
 ## Referencias
 

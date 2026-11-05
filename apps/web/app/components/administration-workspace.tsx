@@ -205,7 +205,7 @@ function Administration({
   initialTab: 'producers' | 'users';
   initialId: string;
 }) {
-  const [tab, setTab] = useState<'producers' | 'users'>(initialTab);
+  const tab = initialTab;
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState(initialId ? '' : 'pending');
   const [selected, setSelected] = useState(initialId);
@@ -217,29 +217,24 @@ function Administration({
           Mi cuenta
         </PixelLink>
       </div>
-      <div className="workspace-actions">
-        <PixelButton
+      <nav className="workspace-actions" aria-label="Secciones de administración">
+        <PixelLink
           icon="producers"
-          className={tab === 'producers' ? '' : 'secondary'}
-          onClick={() => {
-            setTab('producers');
-            setPage(1);
-          }}
+          className={tab === 'producers' ? 'button' : 'button secondary'}
+          href="/admin/productores"
+          aria-current={tab === 'producers' ? 'page' : undefined}
         >
           Productores
-        </PixelButton>
-        <PixelButton
+        </PixelLink>
+        <PixelLink
           icon="account"
-          className={tab === 'users' ? '' : 'secondary'}
-          onClick={() => {
-            setTab('users');
-            setPage(1);
-            setSelected('');
-          }}
+          className={tab === 'users' ? 'button' : 'button secondary'}
+          href="/admin/usuarios"
+          aria-current={tab === 'users' ? 'page' : undefined}
         >
           Usuarios
-        </PixelButton>
-      </div>
+        </PixelLink>
+      </nav>
       {tab === 'producers' ? (
         <>
           <div className="field">
@@ -261,7 +256,13 @@ function Administration({
               ))}
             </select>
           </div>
-          <ProducersList page={page} status={status} setPage={setPage} selected={selected} />
+          <ProducersList
+            page={page}
+            status={status}
+            setPage={setPage}
+            selected={selected}
+            onReview={setSelected}
+          />
         </>
       ) : (
         <UsersList page={page} setPage={setPage} />
@@ -307,11 +308,13 @@ function ProducersList({
   status,
   setPage,
   selected,
+  onReview,
 }: {
   page: number;
   status: string;
   setPage: (page: number) => void;
   selected: string;
+  onReview: (id: string) => void;
 }) {
   const { data, error, reload } = useRemote(
     `/admin/producers?page=${page}&pageSize=10${status ? `&status=${status}` : ''}`,
@@ -340,6 +343,16 @@ function ProducersList({
                     icon="review"
                     className="button secondary"
                     href={`/admin/productores/${profile.id}`}
+                    onClick={(event) => {
+                      if (
+                        event.button === 0 &&
+                        !event.metaKey &&
+                        !event.ctrlKey &&
+                        !event.shiftKey &&
+                        !event.altKey
+                      )
+                        onReview(profile.id);
+                    }}
                   >
                     Revisar <span className="visually-hidden">{profile.businessName}</span>
                   </PixelLink>
@@ -408,7 +421,11 @@ export function AdministrationWorkspace({
   return (
     <main id="contenido" tabIndex={-1} className="account-main">
       <WorkspaceAccess role="admin">
-        <Administration initialTab={initialTab} initialId={initialId} />
+        <Administration
+          key={`${initialTab}:${initialId}`}
+          initialTab={initialTab}
+          initialId={initialId}
+        />
       </WorkspaceAccess>
     </main>
   );

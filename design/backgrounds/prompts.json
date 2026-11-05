@@ -1,0 +1,18 @@
+{
+  "tool": "image_gen built-in, text-to-image; no CLI/API fallback",
+  "purpose": "background proposals, not activated in the app",
+  "prompts": [
+    {
+      "key": "a-jardin-margenes",
+      "prompt": "Create a refined wide 16:9 raster background concept for AgroConecta, a Dominican agricultural marketplace whose foreground brand is an existing lush pixel-art oak tree. Background ONLY: no UI, text, logos, letters, buttons, panels, large foreground trees or mockup device. Direction A: botanical garden confined to margins. Warm ivory #F7F8F2 base, very subtle paper texture, sparse hand-crafted crisp pixel-art seedlings, tiny grasses and understated crop leaves only along lower edges and outer corners. Muted sage, olive and warm earth. Large center and upper middle 75% of frame empty ivory to preserve text readability. Premium editorial restraint, warm daylight, clean pixel clusters and coherent 2D pixel craft, not noisy individual pixels or blur. Small garden vignettes must be very low contrast; the existing foreground tree must remain the future focal point. Full bleed landscape background, no frame. Render a tasteful finished background asset."
+    },
+    {
+      "key": "b-valle-amanecer",
+      "prompt": "Create a refined wide 16:9 raster background concept for AgroConecta, a Dominican agricultural marketplace with an existing foreground pixel-art oak tree. Background ONLY, no UI/text/logos/letters/buttons/cards/device mockups or large foreground trees. Direction B: agricultural valley at dawn in detailed hand-crafted 2D pixel art. Soft distant hills, very small terraced crop fields, scattered tiny farm details at bottom 25% only. Warm pale cream sky and generous empty upper/central 70% for readable dark headings and form cards. Muted sage and olive hills, restrained honey sunlight, pale warm earth. Rich but calm pixel-cluster craftsmanship; stepped pixel silhouettes, no smudgy painting, no hard noisy texture. Very low contrast in middle and no dramatic sun behind future text. Landscape full bleed with premium pastoral mood, atmospheric distance."
+    },
+    {
+      "key": "c-papel-surcos",
+      "prompt": "Create a refined wide 16:9 raster background concept for AgroConecta, a premium agricultural marketplace with foreground pixel-art tree and icons. Background ONLY, no UI/text/logos/letters/buttons or mockup. Direction C: agricultural field notebook paper, warm ivory cotton-paper texture with barely visible olive and warm-beige pixel-art contour lines suggesting terraces and crop furrows. Extremely restrained diagrammatic organic marks and tiny seed/leaf clusters at far margins, central 80% almost unmarked ivory. Hand-crafted fine pixel steps with no blurry edges, no heavy grid, no dark borders, no readable annotations. Sophisticated calm agricultural stationery aesthetic, diffuse warm daylight, low contrast enough for dark forest-green text. A quiet full bleed background asset, not a busy illustration."
+    }
+  ]
+}

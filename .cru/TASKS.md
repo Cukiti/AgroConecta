@@ -12,6 +12,8 @@ Las tareas T-001 a T-005 son preparación documental; T-006 a T-012 implementan 
 
 ## Pendiente
 
+- [ ] T-024 Integrar el fondo elegido · depende: T-022 y elección/instrucción del usuario · hecho: adaptar/comprimir fondo seleccionado, composición responsive e intensidad adecuada, movimiento reducido y superficies legibles · verif: contraste/carga/fallback/360-768-1280/zoom y revisión visual del usuario; specs/fondos-y-vida-visual.md · no iniciada por operación spec.
+
 
 B8 pendiente: entrega, revisión ajena/PR según política, aceptación del PO y verificaciones externas. B7 tiene evidencia automatizada local; revisión visual del usuario, Safari/dispositivos reales, versiones adicionales y 4G/carga siguen explícitos en evidence/b7-matriz.md. No se consideran realizados ni se elimina su requisito.
 
@@ -20,6 +22,9 @@ B8 pendiente: entrega, revisión ajena/PR según política, aceptación del PO y
 Ninguna. Las propuestas y dependencias externas están explícitas en la especificación; no se ha iniciado una implementación bloqueada.
 
 ## Hecho
+
+- [x] T-022 Especificar fondos y crear alternativas visuales · hecho: tres conceptos PNG generados/inspeccionados, recomendación y reglas de composición/móvil/movimiento/contraste/peso · verif: 1672x941, imágenes/prompts conservados en design/backgrounds y specs/fondos-y-vida-visual.md; herramienta image_gen integrada · límite: elección/optimización/aplicación pendientes · completada: 2026-11-05.
+- [x] T-023 Corregir navegación administrativa · hecho: revisar mismo productor tras cambiar sección o filtro funciona; URLs, selección, teclado e historial coherentes · verif: reproducción fallida previa, build/TS/lint y cuatro motores aprobados, 108 checks; evidence/t023-navegacion.md y JSON · límite: revisión humana y entrega de preview en T-016, sin API/datos reales · completada: 2026-11-05.
 
 - [x] T-020 Integrar árbol e iconos en controles web · depende: T-019 · hecho: árbol responsive/emblema y 77 puntos de uso decorados, estados reales de carga/guardado/moderación, fallback PNG/SSR y movimiento reducido · verif: tipos/lint/build, integración real aislada en cuatro motores (100 checks/32 axe, cuatro incompletos de contraste), auditoría fuente y ensayo Edge de recursos/foco/reducido/atlas fallido/JS deshabilitado/360-768-1280/zoom CSS · evidencia: evidence/t020-integracion.md y JSON/capturas asociados · límite: revisión visual del usuario y brechas B7/B8 pendientes; sin despliegue · completada: 2026-11-05.
 

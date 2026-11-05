@@ -234,6 +234,50 @@ test(
             await expect(
               admin.getByRole('heading', { name: `Revisar: ${business}` }),
             ).toBeVisible();
+            const tabs = admin.locator('main .workspace-actions').first();
+            const tab = (name) =>
+              tabs
+                .getByRole('button', { name, exact: true })
+                .or(tabs.getByRole('link', { name, exact: true }));
+            await tab('Usuarios').click();
+            await expect(
+              admin.getByRole('heading', { name: 'Usuarios', exact: true }),
+            ).toBeVisible();
+            await tab('Productores').click();
+            await admin.getByRole('link', { name: `Revisar ${business}`, exact: true }).click();
+            await expect(admin.getByRole('heading', { name: `Revisar: ${business}` })).toBeVisible({
+              timeout: 3000,
+            });
+            report.checks.push(
+              `${scenario.name}: revisión → usuarios → productores → revisión del mismo productor`,
+            );
+            await expect(admin).toHaveURL(origin + `/admin/productores/${producerId}`);
+            await admin.getByLabel('Estado de los productores').selectOption('pending');
+            await expect(admin.getByRole('heading', { name: `Revisar: ${business}` })).toHaveCount(
+              0,
+            );
+            await admin.getByRole('link', { name: `Revisar ${business}`, exact: true }).focus();
+            await admin.keyboard.press('Enter');
+            await expect(
+              admin.getByRole('heading', { name: `Revisar: ${business}` }),
+            ).toBeVisible();
+            await tab('Usuarios').click();
+            await expect(admin).toHaveURL(origin + '/admin/usuarios');
+            await admin.goBack();
+            await expect(
+              admin.getByRole('heading', { name: `Revisar: ${business}` }),
+            ).toBeVisible();
+            await admin.goForward();
+            await expect(
+              admin.getByRole('heading', { name: 'Usuarios', exact: true }),
+            ).toBeVisible();
+            await admin.goBack();
+            await expect(
+              admin.getByRole('heading', { name: `Revisar: ${business}` }),
+            ).toBeVisible();
+            report.checks.push(
+              `${scenario.name}: filtro y reapertura por teclado, URLs de secciones y atrás/adelante`,
+            );
             await audit(admin, `${scenario.name}: revisión administrativa`);
             await responsive(admin, `${scenario.name}: revisión administrativa`);
             admin.once('dialog', (dialog) => dialog.accept());
@@ -372,7 +416,7 @@ test(
       await store.onApplicationShutdown();
       await mkdir('.cru/evidence', { recursive: true });
       await writeFile(
-        '.cru/evidence/t020-integracion.json',
+        process.env.AGRO_INTEGRATION_REPORT ?? '.cru/evidence/t023-integracion.json',
         JSON.stringify(report, null, 2) + '\n',
       );
     }
