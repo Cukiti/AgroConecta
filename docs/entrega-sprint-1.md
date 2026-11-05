@@ -10,6 +10,7 @@
   Código de aplicación `d1c7b20`, revisión `agroconecta-b8-review-00001-w25`.
 - Imagen comprobada: `sha256:67d4605e336881f627f8b723fb88c79f34ac05376b646d6f3ca401bfbd2d1737`.
 - [CI Linux del candidato aprobada](https://github.com/Cukiti/AgroConecta/actions/runs/41915024272): tipos/lint, regresiones, emulador Firestore, build y recorrido Chromium.
+- [CI de configuración final e9295e2 aprobada](https://github.com/Cukiti/AgroConecta/actions/runs/42015564548), comprobada el 5 de noviembre de 2026. La aplicación desplegada conserva el código y digest anteriores; la anotación posterior solo registra evidencia.
 - Canal válido hasta el **11 de noviembre de 2026, 17:27** (Santo Domingo).
 - Canal temporal de siete días. La revisión usa Firestore/Storage del proyecto
   existente: **no es una copia aislada de datos**. Sus operaciones autenticadas

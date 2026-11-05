@@ -62,3 +62,11 @@ probada, disponibilidad mensual o SLA nuevo acreditados por crear el canal.
 
 Véase [documento de entrega](../../docs/entrega-sprint-1.md) para operación,
 responsables y fuentes oficiales de la investigación inicial de pagos de Sprint 2.
+
+## Continuación verificada · 2026-11-05
+
+- Configuración corregida y documentación publicadas en `e9295e2b3ca83aa133bbcc353431692799724fb1`.
+- [CI de la PR para e9295e2](https://github.com/Cukiti/AgroConecta/actions/runs/42015564548): SUCCESS; tipos, lint, regresiones, Firestore, build y Chromium integrado aprobados.
+- Parser PowerShell de ambos scripts y `git diff --check` correctos. Consulta HTTPS de `/iniciar-sesion`: 200 y enlace de salto con tabindex 0. Una consulta inicial a `/login` dio 404: esa ruta no existe y no se contó como prueba aprobada.
+- Consulta de tráfico confirma nuevamente producción al 100 % en `agroconecta-00002-vsb`. La PR #1 conserva estado borrador, abierta hacia develop, sin fusión.
+- Esta anotación posterior solo añade evidencia documental; no cambia la aplicación, el digest desplegado ni la configuración validada en e9295e2.

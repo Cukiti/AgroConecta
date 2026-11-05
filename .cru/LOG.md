@@ -245,3 +245,10 @@
 - Documentado: docs/entrega-sprint-1.md, evidence/b8-entrega.md, matriz de seis condiciones DoD, operación/rollback y notas iniciales de AZUL/CardNET/PayPal para revisión de DS, con fuentes oficiales y DOP sin alterar. Scripts de preview y publicación viva diferenciados, dominios/imágenes acotados al proyecto y parser PowerShell/diff/sintaxis Node correctos. La configuración de entrega nueva queda en la PR para revisión; los resultados remotos del head se consultan en sus checks.
 - Queda: revisión de otro integrante/PR fusionada a develop, PO identificado y aceptación, revisión visual/dispositivos y brechas B7 (ocho incompletos de contraste, Safari/versiones/4G/usabilidad); operaciones de backup/disponibilidad/cola duradera siguen sin acreditarse. T-016 [~], no Sprint/DoD completados; sin promoción del candidato a la web habitual.
 - Retomar: "$real-use siguiente T-016; consulta la PR #1, docs/entrega-sprint-1.md y evidence/b8-entrega.md. Registra revisiones y aceptación reales, sin inventar PO ni cerrar DoD automáticamente."
+
+## 2026-11-05 · T-016: configuración final en PR y CI aprobada
+
+- Retomado por petición «Continua», con Real Use. Publicado e9295e2 con servicio de preview separado, scripts corregidos y entrega/evidencia; PR #1 actualizada mediante GitHub, abierta en borrador hacia develop. Árbol limpio tras el commit técnico.
+- CI PR 42015564548 SUCCESS para e9295e2: tipos/lint, regresiones, Firestore emulado, build y Chromium integrado. Parser de ambos scripts PowerShell y diff sin errores. Preview /iniciar-sesion HTTP 200, salto al contenido presente; /login fue una ruta de comprobación equivocada (404), corregida sin cambios de producto.
+- Tráfico consultado de nuevo: producción conserva agroconecta-00002-vsb al 100 %. Sin nuevo despliegue, cambio de secretos, reset de contraseña o datos de prueba nuevos.
+- Queda: T-016 [~], revisión de otro integrante/fusión a develop, aceptación PO y revisión visual/dispositivos/brechas B7. Se conserva la asignación documental JS y PO «Por confirmar»; no se repiten preguntas ni se atribuyen aprobaciones. La anotación final solo registra evidencia y no modifica el candidato validado.
