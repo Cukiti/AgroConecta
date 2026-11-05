@@ -8,7 +8,15 @@ import { ApiExceptionFilter } from './contracts/api-exception.filter';
 export function configureHttp(app: INestApplication): void {
   app.enableCors({ origin: process.env.WEB_ORIGIN ?? 'http://127.0.0.1:3000', credentials: true });
   app.use(
-    ['/api/v1/producer', '/api/v1/admin', '/api/v1/media', '/api/v1/producers', '/api/v1/products'],
+    [
+      '/api/v1/producer',
+      '/api/v1/admin',
+      '/api/v1/media',
+      '/api/v1/producers',
+      '/api/v1/products',
+      '/api/v1/customer',
+      '/api/v1/shopping',
+    ],
     (_request: Request, response: Response, next: NextFunction) => {
       response.setHeader('Cache-Control', 'no-store');
       response.setHeader('Referrer-Policy', 'no-referrer');

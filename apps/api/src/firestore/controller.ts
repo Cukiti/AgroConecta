@@ -7,6 +7,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   Req,
   Res,
@@ -31,6 +32,10 @@ import {
   mediaUploadFieldsSchema,
   mediaQuerySchema,
   paginationQuerySchema,
+  productSearchQuerySchema,
+  cartItemInputSchema,
+  checkoutInputSchema,
+  orderStatusUpdateSchema,
   adminProducerQuerySchema,
   adminProductQuerySchema,
   uuidSchema,
@@ -47,6 +52,9 @@ import {
   type MediaUploadFields,
   type MediaQuery,
   type PaginationQuery,
+  type ProductSearchQuery,
+  type CheckoutInput,
+  type OrderStatusUpdate,
   type AdminProducerQuery,
   type AdminProductQuery,
 } from '@agroconecta/contracts';
@@ -263,6 +271,88 @@ export class FireController {
     @Query(new V(paginationQuerySchema)) query: PaginationQuery,
   ) {
     return this.domain.publicProducts(id, query);
+  }
+  @Get('shopping') shopping() {
+    return { data: { enabled: this.domain.shoppingEnabled() } };
+  }
+  @Get('products') searchProducts(
+    @Query(new V(productSearchQuerySchema)) query: ProductSearchQuery,
+  ) {
+    return this.domain.searchProducts(query);
+  }
+  @Get('producer/overview') @UseGuards(FireSessionGuard) overview(@Req() req: FireRequest) {
+    return this.domain.producerOverview(req.fire!);
+  }
+  @Get('customer/cart') @UseGuards(FireSessionGuard) cart(@Req() req: FireRequest) {
+    return this.domain.customerCart(req.fire!);
+  }
+  @Put('customer/cart/items/:id')
+  @HttpCode(204)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  changeCart(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(cartItemInputSchema)) input: { quantity: string },
+  ) {
+    return this.domain.changeCart(req.fire!, id, input.quantity);
+  }
+  @Delete('customer/cart/items/:id')
+  @HttpCode(204)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  removeCart(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.changeCart(req.fire!, id);
+  }
+  @Get('customer/checkout/:producerId')
+  @UseGuards(FireSessionGuard)
+  quote(@Req() req: FireRequest, @Param('producerId', new V(uuidSchema)) producerId: string) {
+    return this.domain.checkoutQuote(req.fire!, producerId);
+  }
+  @Post('customer/checkout')
+  @HttpCode(200)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  checkout(@Req() req: FireRequest, @Body(new V(checkoutInputSchema)) input: CheckoutInput) {
+    return this.domain.checkout(req.fire!, input);
+  }
+  @Get('customer/orders')
+  @UseGuards(FireSessionGuard)
+  customerOrders(
+    @Req() req: FireRequest,
+    @Query(new V(paginationQuerySchema)) query: PaginationQuery,
+  ) {
+    return this.domain.orders(req.fire!, 'client', query);
+  }
+  @Get('customer/orders/:id')
+  @UseGuards(FireSessionGuard)
+  customerOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.order(req.fire!, 'client', id);
+  }
+  @Post('customer/orders/:id/cancel')
+  @HttpCode(200)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  cancelOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.changeOrder(req.fire!, 'client', id, { status: 'CANCELLED' });
+  }
+  @Get('producer/orders')
+  @UseGuards(FireSessionGuard)
+  producerOrders(
+    @Req() req: FireRequest,
+    @Query(new V(paginationQuerySchema)) query: PaginationQuery,
+  ) {
+    return this.domain.orders(req.fire!, 'producer', query);
+  }
+  @Get('producer/orders/:id')
+  @UseGuards(FireSessionGuard)
+  producerOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.order(req.fire!, 'producer', id);
+  }
+  @Patch('producer/orders/:id/status')
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  changeOrderStatus(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(orderStatusUpdateSchema)) input: OrderStatusUpdate,
+  ) {
+    return this.domain.changeOrder(req.fire!, 'producer', id, input);
   }
   @Get('products/:id') publicDetail(@Param('id', new V(uuidSchema)) id: string) {
     return this.domain.publicDetail(id);

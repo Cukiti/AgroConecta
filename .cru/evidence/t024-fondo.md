@@ -18,3 +18,9 @@
 - Canal live continúa en Hosting `704f4e919215e67b` y servicio `agroconecta`; no se desplegó la página pública. No se tocaron secretos o datos.
 
 Límites: contraste medido de textos de portada, no certificación WCAG global; zoom CSS no sustituye zoom nativo/dispositivos reales. No ensayo nuevo de red 4G/carga lenta o SLA. El fondo es estático; no añade movimiento a la brisa existente. No cambios de API/negocio, por lo que no se repite la suite de datos. Revisión estética del usuario pendiente.
+
+## Publicación principal · 2026-11-05
+
+Por petición expresa «Llevalo al enlace principal», se promueve la misma imagen verificada del preview al servicio `agroconecta`: digest sha256:61b1ce481e14d5de7d4a583b46f9a71ff0c6d644a152885b4d21e6ecf1d242cb. Revisión `agroconecta-00005-nwc`, 100 % latest; WEB_ORIGIN=https://agroconecta-2026.web.app. Hosting mantiene su rewrite existente al servicio principal, sin cambiar reglas de base de datos.
+
+Comprobación HTTP del enlace principal: portada 200, markup valley-landscape y título presentes; WebP escritorio 200 image/webp 73.120 bytes y móvil 200 image/webp 27.178 bytes. No se cambian cuentas o datos. Esta promoción no declara completada la aceptación académica/DoD.

@@ -19,6 +19,7 @@ Object.assign(process.env, {
   FIREBASE_PROJECT_ID: 'demo-agroconecta-b7',
 });
 const { FirestoreStore } = require('../apps/api/dist/firestore/store.js');
+const { digest } = require('../apps/api/dist/firestore/auth.service.js');
 const { syncFireCatalog } = require('../apps/api/dist/firestore/catalog.js');
 const { provisionFireAdmin } = require('../apps/api/dist/firestore/provision-admin.js');
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -45,6 +46,7 @@ test(
         WEB_ORIGIN: origin,
         AUTH_CSRF_SECRET: randomBytes(32).toString('hex'),
         AUTH_COOKIE_NAME: '__session',
+        SHOPPING_DEMO_ENABLED: 'true',
         FIREBASE_MEDIA_LOCAL_DIRECTORY: join(sandbox, 'media'),
         SMTP_HOST: '127.0.0.1',
         SMTP_PORT: String(inbox.port),
@@ -117,6 +119,255 @@ test(
       await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
       await expect(page.getByRole('heading', { name: /Hola,/ })).toBeVisible();
     }
+    async function shoppingJourney({
+      browser,
+      owner,
+      visitor,
+      product,
+      producerId,
+      business,
+      label,
+    }) {
+      const otherProducer = randomUUID(),
+        otherUser = randomUUID(),
+        otherProduct = randomUUID();
+      const pickupProducerEmail = `${otherUser}@example.test`;
+      await store.run(async (tx) => {
+        const profile = await tx.get('profiles', producerId);
+        const user = await tx.get('users', profile.userId);
+        const item = await tx.get('products', product.id);
+        const photo = await tx.get('media', item.imageAssetIds[0]);
+        const photoId = randomUUID();
+        tx.put('users', {
+          ...user,
+          id: otherUser,
+          producerId: otherProducer,
+          emailCanonical: pickupProducerEmail,
+        });
+        tx.put('emails', { id: digest(pickupProducerEmail), userId: otherUser });
+        tx.put('profiles', {
+          ...profile,
+          id: otherProducer,
+          userId: otherUser,
+          businessName: `${business} Cooperativa`,
+          photoAssetId: null,
+        });
+        tx.put('products', {
+          ...item,
+          id: otherProduct,
+          producerId: otherProducer,
+          name: 'Plátanos T029',
+          unitCode: 'docena',
+          quantityScale: 0,
+          stock: '3',
+          imageAssetIds: [photoId],
+        });
+        tx.put('media', {
+          ...photo,
+          id: photoId,
+          ownerUserId: otherUser,
+          association: { kind: 'product', id: otherProduct },
+        });
+      });
+      await owner.goto(origin + '/productor');
+      await expect(owner.getByRole('heading', { name: business })).toBeVisible();
+      await expect(owner.getByText('Aprobado', { exact: true })).toBeVisible();
+      await expect(owner.getByRole('link', { name: 'Pedidos', exact: true })).toHaveAttribute(
+        'href',
+        '/productor/pedidos',
+      );
+      await responsive(owner, `${label}: panel de productor`);
+      await audit(owner, `${label}: panel de productor`);
+      assert.equal((await owner.request.get(origin + '/api/v1/customer/cart')).status(), 403);
+      assert.equal((await visitor.request.get(origin + '/api/v1/customer/cart')).status(), 401);
+      const query = new URLSearchParams({
+        q: business,
+        pageSize: '1',
+        availability: 'available',
+        categoryId: 'frutas',
+      });
+      const first = await visitor.request.get(`${origin}/api/v1/products?${query}`);
+      const firstResult = await first.json();
+      assert.equal(firstResult.meta.total, 2);
+      query.set('page', '2');
+      const secondResult = await (
+        await visitor.request.get(`${origin}/api/v1/products?${query}`)
+      ).json();
+      assert.deepEqual(
+        new Set([firstResult.data[0].id, secondResult.data[0].id]),
+        new Set([product.id, otherProduct]),
+      );
+      await visitor.goto(origin + '/productos');
+      await visitor.getByLabel('Producto o productor').fill(business);
+      await visitor.getByLabel('Categoría').selectOption('frutas');
+      await visitor.getByRole('button', { name: 'Buscar', exact: true }).click();
+      await expect(visitor.getByText('2 productos', { exact: true })).toBeVisible();
+      await responsive(visitor, `${label}: búsqueda pública`);
+      await audit(visitor, `${label}: búsqueda pública`);
+      const buyerContext = await browser.newContext();
+      const secondContext = await browser.newContext();
+      const pickupContext = await browser.newContext();
+      try {
+        const register = async (context) => {
+          const email = `${randomUUID()}@example.test`;
+          const registered = await context.request.post(origin + '/api/v1/auth/register', {
+            headers: { Origin: origin },
+            data: { role: 'client', name: 'Cliente de ensayo', email, password },
+          });
+          assert.equal(registered.status(), 201);
+          return email;
+        };
+        const buyer = await buyerContext.newPage();
+        await login(buyer, await register(buyerContext));
+        const other = await secondContext.newPage();
+        await login(other, await register(secondContext));
+        await buyer.goto(origin + `/productos/${product.id}`);
+        await buyer.getByLabel('Cantidad en Libra').fill('1.125');
+        await buyer.getByRole('button', { name: 'Agregar al carrito' }).click();
+        await expect(buyer.getByText('Cantidad guardada en tu carrito.')).toBeVisible();
+        await buyer.getByRole('link', { name: 'Ver carrito', exact: true }).click();
+        const field = buyer.getByLabel(/Cantidad de Mangos B7/);
+        await expect(field).toHaveValue('1.125');
+        await field.fill('2.125');
+        await buyer.getByRole('button', { name: 'Guardar cantidad' }).click();
+        await expect(buyer.getByRole('button', { name: 'Guardar cantidad' })).toBeDisabled();
+        await buyer.reload();
+        await expect(field).toHaveValue('2.125');
+        await other.goto(origin + '/carrito');
+        await expect(other.getByText('Tu carrito está vacío.')).toBeVisible();
+        const csrf = (await (await buyerContext.request.get(origin + '/api/v1/auth/me')).json())
+          .meta.csrfToken;
+        const url = origin + `/api/v1/customer/cart/items/${otherProduct}`;
+        const put = (quantity, token = csrf) =>
+          buyerContext.request.put(url, {
+            headers: { Origin: origin, 'X-CSRF-Token': token },
+            data: { quantity },
+          });
+        assert.equal((await put('1', 'invalid')).status(), 403);
+        assert.equal((await put('1.5')).status(), 400);
+        assert.equal((await put('4')).status(), 400);
+        assert.equal((await put('2')).status(), 204);
+        await buyer.reload();
+        await expect(
+          buyer.getByRole('heading', { name: `${business} Cooperativa`, exact: true }),
+        ).toBeVisible();
+        await expect(buyer.getByRole('heading', { name: business, exact: true })).toBeVisible();
+        await responsive(buyer, `${label}: carrito`);
+        await audit(buyer, `${label}: carrito`);
+        const [stock1, stock2] = await store.run(async (tx) => [
+          (await tx.get('products', product.id)).stock,
+          (await tx.get('products', otherProduct)).stock,
+        ]);
+        assert.equal(stock1, '12.125');
+        assert.equal(stock2, '3');
+        await store.run(async (tx) =>
+          tx.put('products', { ...(await tx.get('products', otherProduct)), hiddenAt: Date.now() }),
+        );
+        assert.equal((await put('1')).status(), 404);
+        await buyer.reload();
+        const unavailable = buyer
+          .getByRole('article')
+          .filter({ hasText: 'Producto fuera del catálogo' });
+        await expect(unavailable).toBeVisible();
+        await unavailable.getByRole('button', { name: 'Quitar del carrito' }).click();
+        await expect(unavailable).toHaveCount(0);
+        await expect(field).toHaveValue('2.125');
+        report.checks.push(
+          `${label}: búsqueda antes de paginar, carrito persistente por cuenta, dos productores, unidades, CSRF, producto oculto y stock intacto`,
+        );
+        await store.run(async (tx) =>
+          tx.put('products', { ...(await tx.get('products', otherProduct)), hiddenAt: null }),
+        );
+        assert.equal((await put('2')).status(), 204);
+        await buyer.reload();
+        const group = buyer.locator('section').filter({
+          has: buyer.getByRole('heading', { name: `${business} Cooperativa`, exact: true }),
+        });
+        await group.getByRole('link', { name: 'Revisar compra' }).click();
+        await expect(buyer.getByText('Total: DOP 201.00', { exact: true })).toBeVisible();
+        await expect(
+          buyer.getByText('Pago simulado · no se realizará ningún cobro.', { exact: true }),
+        ).toBeVisible();
+        await responsive(buyer, `${label}: checkout`);
+        await audit(buyer, `${label}: checkout`);
+        await buyer.getByRole('button', { name: 'Simular pago rechazado' }).click();
+        await expect(
+          buyer.getByText('Pago simulado rechazado. Los productos siguen en tu carrito.'),
+        ).toBeVisible();
+        await buyer.getByRole('button', { name: 'Simular pago aprobado' }).click();
+        await expect(
+          buyer.getByRole('heading', { name: 'Pedido de demostración creado' }),
+        ).toBeVisible();
+        await buyer.getByRole('link', { name: 'Ver mi pedido' }).click();
+        await expect(buyer.getByRole('heading', { name: 'Detalle del pedido' })).toBeVisible();
+        await expect(buyer.getByText('Pago simulado aprobado · Retiro DOP 0.00')).toBeVisible();
+        const orderId = new URL(buyer.url()).pathname.split('/').at(-1);
+        const pickup = await pickupContext.newPage();
+        await login(pickup, pickupProducerEmail);
+        await pickup.getByRole('link', { name: 'Panel del productor' }).click();
+        await expect(pickup.locator('dl')).toContainText('Pedidos pendientes1');
+        await pickup.getByRole('link', { name: 'Pedidos', exact: true }).click();
+        await expect(pickup.getByRole('heading', { name: 'Pedidos del productor' })).toBeVisible();
+        await responsive(pickup, `${label}: lista de pedidos`);
+        await audit(pickup, `${label}: lista de pedidos`);
+        await pickup.getByRole('link', { name: `Ver pedido ${orderId}` }).click();
+        await pickup.getByRole('button', { name: 'Confirmar pedido', exact: true }).click();
+        await pickup.getByRole('button', { name: 'Empezar preparación', exact: true }).click();
+        await expect(
+          pickup.getByRole('button', { name: 'Marcar listo para retiro', exact: true }),
+        ).toBeDisabled();
+        const note = 'Finca, sábado de 9 a 12';
+        await pickup.getByLabel('Lugar y horario de retiro').fill(note);
+        await pickup.getByRole('button', { name: 'Marcar listo para retiro', exact: true }).click();
+        await expect(
+          pickup.getByRole('status').filter({ hasText: 'Estado actualizado: Listo para retiro.' }),
+        ).toBeVisible();
+        await buyer.getByRole('button', { name: 'Actualizar pedido', exact: true }).click();
+        await expect(buyer.getByText(note, { exact: true })).toBeVisible();
+        await expect(buyer.locator('ol li')).toHaveCount(4);
+        await responsive(buyer, `${label}: seguimiento del pedido`);
+        await audit(buyer, `${label}: seguimiento del pedido`);
+        await pickup.getByRole('button', { name: 'Registrar retiro', exact: true }).click();
+        await expect(
+          pickup.getByRole('status').filter({ hasText: 'Estado actualizado: Entregado.' }),
+        ).toBeVisible();
+        await buyer.getByRole('button', { name: 'Actualizar pedido', exact: true }).click();
+        await expect(buyer.locator('ol li').last()).toContainText('Entregado');
+        await buyer.getByRole('link', { name: 'Volver a pedidos', exact: true }).click();
+        await expect(buyer.getByRole('link', { name: `Ver pedido ${orderId}` })).toBeVisible();
+        await buyer.goto(origin + '/carrito');
+        await expect(field).toHaveValue('2.125');
+        await expect(
+          buyer.getByRole('heading', { name: `${business} Cooperativa`, exact: true }),
+        ).toHaveCount(0);
+        assert.equal(
+          await store.run(async (tx) => (await tx.get('products', otherProduct)).stock),
+          '1',
+        );
+        report.checks.push(
+          `${label}: resumen DOP y retiro, rechazo simulado, aprobación, descuento de stock y conservación del otro grupo`,
+        );
+        assert.equal((await put('1')).status(), 204);
+        await buyer.reload();
+        await group.getByRole('link', { name: 'Revisar compra' }).click();
+        await buyer.getByRole('button', { name: 'Simular pago aprobado' }).click();
+        await buyer.getByRole('link', { name: 'Ver mi pedido' }).click();
+        buyer.once('dialog', (dialog) => dialog.accept());
+        await buyer.getByRole('button', { name: 'Cancelar pedido', exact: true }).click();
+        await expect(buyer.getByText('Pago simulado anulado · Retiro DOP 0.00')).toBeVisible();
+        assert.equal(
+          await store.run(async (tx) => (await tx.get('products', otherProduct)).stock),
+          '1',
+        );
+        report.checks.push(
+          `${label}: comprador y productor siguen el pedido hasta retiro y cancelación repone inventario`,
+        );
+      } finally {
+        await buyerContext.close();
+        await secondContext.close();
+        await pickupContext.close();
+      }
+    }
     try {
       for (let i = 0; i < 150 && !output.includes('AgroConecta ready'); i++) {
         if (child.exitCode !== null) throw new Error(output);
@@ -141,7 +392,8 @@ test(
           for (const page of [owner, admin, visitor])
             page.on('pageerror', (e) => errors.push(e.message));
           try {
-            await visitor.goto(origin + '/');
+            const home = await visitor.goto(origin + '/');
+            assert.equal(home?.headers()['cache-control'], 'private, no-store');
             await expect(visitor.locator('.brand-tree')).toBeVisible();
             await responsive(visitor, `${scenario.name}: inicio con árbol`);
             await audit(visitor, `${scenario.name}: inicio pixel art`);
@@ -285,6 +537,15 @@ test(
             await expect(
               admin.getByRole('status').filter({ hasText: 'Estado actualizado y registrado.' }),
             ).toBeVisible();
+            await shoppingJourney({
+              browser,
+              owner,
+              visitor,
+              product,
+              producerId,
+              business,
+              label: scenario.name,
+            });
             await visitor.goto(origin + `/productores/${producerId}`);
             await expect(visitor.getByRole('heading', { name: 'Mangos B7' })).toBeVisible();
             await audit(visitor, `${scenario.name}: catálogo`);

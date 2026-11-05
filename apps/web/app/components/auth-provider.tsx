@@ -19,7 +19,7 @@ export async function apiRequest(
   path: string,
   body?: unknown,
   csrfToken?: string,
-  method: 'POST' | 'PATCH' | 'DELETE' = 'POST',
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE' = 'POST',
 ) {
   const response = await fetch(`${apiBase}/api/v1${path}`, {
     method: body === undefined ? 'GET' : method,

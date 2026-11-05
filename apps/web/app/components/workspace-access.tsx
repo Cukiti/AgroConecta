@@ -36,7 +36,9 @@ export function WorkspaceAccess({ role, children }: { role: UserRole; children: 
 }
 export function useRemote<T>(path: string, schema: z.ZodType<T>) {
   const [revision, setRevision] = useState(0);
-  const [result, setResult] = useState<{ key: string; data?: T; error?: string }>({ key: '' });
+  const [result, setResult] = useState<{ key: string; data?: T; error?: string; code?: string }>({
+    key: '',
+  });
   const key = `${path}:${revision}`;
   useEffect(() => {
     let active = true;
@@ -49,6 +51,7 @@ export function useRemote<T>(path: string, schema: z.ZodType<T>) {
         if (active)
           setResult({
             key,
+            code: error instanceof ApiError ? error.code : undefined,
             error:
               error instanceof ApiError && [401, 403].includes(error.status)
                 ? 'Tu sesión o tus permisos han cambiado. Comprueba tu cuenta.'
@@ -62,6 +65,7 @@ export function useRemote<T>(path: string, schema: z.ZodType<T>) {
   return {
     data: result.key === key ? result.data : undefined,
     error: result.key === key ? result.error : undefined,
+    code: result.key === key ? result.code : undefined,
     reload: () => setRevision((n) => n + 1),
   };
 }

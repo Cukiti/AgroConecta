@@ -172,7 +172,7 @@ export class FireAuth {
   async actor(
     tx: UnitOfWork,
     context: Context,
-    role?: 'producer' | 'admin',
+    role?: User['role'],
     write = false,
   ): Promise<Context> {
     const user = await tx.get<User>('users', context.user.id),

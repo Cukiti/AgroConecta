@@ -1,0 +1,110 @@
+{
+  "date": "2026-11-05T20:07:29.533Z",
+  "environment": "win32 10.0.26200 x64; loopback; Firestore demo; SMTP RAM; sin interfaz",
+  "checks": [
+    "Edge: inicio con árbol: sin desbordamiento horizontal a 360px",
+    "Edge: inicio con árbol: sin desbordamiento horizontal a 768px",
+    "Edge: inicio con árbol: sin desbordamiento horizontal a 1280px",
+    "Edge: árbol responsive, iconos decorativos y movimiento reducido",
+    "Edge: registro: sin desbordamiento horizontal a 360px",
+    "Edge: registro: sin desbordamiento horizontal a 768px",
+    "Edge: registro: sin desbordamiento horizontal a 1280px",
+    "Edge: perfil: sin desbordamiento horizontal a 360px",
+    "Edge: perfil: sin desbordamiento horizontal a 768px",
+    "Edge: perfil: sin desbordamiento horizontal a 1280px",
+    "Edge: editor: sin desbordamiento horizontal a 360px",
+    "Edge: editor: sin desbordamiento horizontal a 768px",
+    "Edge: editor: sin desbordamiento horizontal a 1280px",
+    "Edge: revisión → usuarios → productores → revisión del mismo productor",
+    "Edge: filtro y reapertura por teclado, URLs de secciones y atrás/adelante",
+    "Edge: revisión administrativa: sin desbordamiento horizontal a 360px",
+    "Edge: revisión administrativa: sin desbordamiento horizontal a 768px",
+    "Edge: revisión administrativa: sin desbordamiento horizontal a 1280px",
+    "Edge: panel de productor: sin desbordamiento horizontal a 360px",
+    "Edge: panel de productor: sin desbordamiento horizontal a 768px",
+    "Edge: panel de productor: sin desbordamiento horizontal a 1280px",
+    "Edge: búsqueda pública: sin desbordamiento horizontal a 360px",
+    "Edge: búsqueda pública: sin desbordamiento horizontal a 768px",
+    "Edge: búsqueda pública: sin desbordamiento horizontal a 1280px",
+    "Edge: carrito: sin desbordamiento horizontal a 360px",
+    "Edge: carrito: sin desbordamiento horizontal a 768px",
+    "Edge: carrito: sin desbordamiento horizontal a 1280px",
+    "Edge: búsqueda antes de paginar, carrito persistente por cuenta, dos productores, unidades, CSRF, producto oculto y stock intacto",
+    "Edge: catálogo: sin desbordamiento horizontal a 360px",
+    "Edge: catálogo: sin desbordamiento horizontal a 768px",
+    "Edge: catálogo: sin desbordamiento horizontal a 1280px",
+    "Edge: detalle: sin desbordamiento horizontal a 360px",
+    "Edge: detalle: sin desbordamiento horizontal a 768px",
+    "Edge: detalle: sin desbordamiento horizontal a 1280px",
+    "Edge: alta UI → perfil → producto privado → aprobación UI → catálogo/detalle → sondeo stock cero",
+    "Edge: conflicto conserva edición; suspensión retira detalle; rol productor no accede a admin",
+    "Edge: recuperación SMTP RAM/UI, reingreso, teclado y validación enfocada"
+  ],
+  "axe": [
+    {
+      "label": "Edge: inicio pixel art",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "Edge: registro",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: perfil",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: editor",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: revisión administrativa",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: panel de productor",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: búsqueda pública",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: carrito",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: catálogo",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: detalle",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: errores de acceso",
+      "violations": [],
+      "incomplete": []
+    }
+  ],
+  "browsers": [
+    {
+      "name": "Edge",
+      "version": "156.0.4314.58",
+      "outcome": "passed"
+    }
+  ],
+  "errors": []
+}

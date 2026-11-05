@@ -1,10 +1,18 @@
 # Entrega técnica del Sprint 1: B8 en curso
 
-## Candidato y revisión
+## Estado de la entrega
+
+La demo pública se sirve desde la revisión `agroconecta-00005-nwc` de Cloud Run, con el código `6800fbe` y el fondo B, Valle al amanecer. GitHub Actions aprobó ese commit. El PR #1 sigue abierto como borrador hacia `develop` y su último commit remoto, `c8e9c82`, solo cambia archivos de seguimiento. [Demo pública](https://agroconecta-2026.web.app/) · [CI del código desplegado](https://github.com/Cukiti/AgroConecta/actions/runs/42068450093) · [PR #1](https://github.com/Cukiti/AgroConecta/pull/1)
+
+El 5 de noviembre se reprodujo una respuesta antigua en la URL principal sin parámetros. La portada actual carga al solicitar una URL distinta y los dos WebP responden correctamente. La corrección local marca la portada `private, no-store`. El lanzador comprueba la URL principal sin parámetros después de publicar Hosting. Para comprobar el arreglo en vivo quedan pendientes la publicación y la verificación de esa URL. [Comprobación de Valle al amanecer](../.cru/evidence/t024-fondo.md) · [Guía de publicación](actualizar-con-doble-clic.md)
+
+La entrega técnica sigue abierta por la revisión visual del usuario, la revisión de otro integrante y la aceptación del Product Owner. La tabla de DoD conserva los requisitos originales.
+
+## Historial del candidato y la vista previa
 
 - Repositorio privado: [Cukiti/AgroConecta](https://github.com/Cukiti/AgroConecta).
 - PR borrador hacia `develop`: [PR #1](https://github.com/Cukiti/AgroConecta/pull/1).
-- Candidato vigente: `a0abc9ca2e8c56cd960c78c3a7e7c0f0fa099887`, rama `feature/entrega-sprint-1`. Incluye árbol V3/kit, controles y corrección de navegación administrativa; historial visual 8d9697c e inicial d1c7b20 conservado.
+- Candidato anterior: `a0abc9ca2e8c56cd960c78c3a7e7c0f0fa099887`, rama `feature/entrega-sprint-1`. Incluye árbol V3/kit, controles y corrección de navegación administrativa. Las revisiones visual `8d9697c` e inicial `d1c7b20` también forman parte del historial.
 - Vista de revisión desplegada y verificada por HTTPS:
   [b8-review](https://agroconecta-2026--b8-review-rlfg6i2f.web.app).
   Código de aplicación `a0abc9c`, revisión `agroconecta-b8-review-00003-xld`.
@@ -27,7 +35,7 @@ con `pinTag`. Cada servicio tiene mínimo cero y máximo una instancia; el lími
 combinado puede ser dos y la alerta de presupuesto sigue siendo un aviso.
 
 El preview referencia las mismas versiones de secretos SMTP/CSRF, sin copiarlas.
-La actualización visual pasó smoke HTTPS real con limpieza de datos sintéticos y revisión Edge de recursos/foco/360-768-1280/movimiento reducido. Los PNG/atlas comprobados coinciden por SHA256 con el código; live conserva revisión `agroconecta-00002-vsb` y Hosting `704f4e919215e67b`. El árbol V3 fue aceptado por el usuario; revisión del layout/kit integrado, contraste manual y DoD siguen pendientes. Evidencia nueva en `.cru/evidence/b8-pixel-preview.json` y `b8-entrega.md`.
+La actualización visual pasó el smoke HTTPS con limpieza de datos sintéticos y revisión Edge de recursos, foco, anchuras 360/768/1280 y movimiento reducido. Los PNG y atlas coincidieron por SHA256 con el código. En ese momento, producción servía `agroconecta-00002-vsb` con Hosting `704f4e919215e67b`. El usuario aceptó el árbol V3. Siguen pendientes la revisión del layout y kit integrados, el contraste manual y la DoD. Evidencia en `.cru/evidence/b8-pixel-preview.json` y `b8-entrega.md`.
 Al expirar el canal de Hosting, el servicio Cloud Run no se elimina automáticamente;
 su retirada después de la revisión es una operación explícita y no borra Firestore.
 `scripts/deploy-preview.ps1` recibe imagen y URL exactas. Para publicar en vivo se
@@ -38,7 +46,7 @@ y [canales de revisión](https://firebase.google.com/docs/hosting/test-preview-d
 
 ## Alcance entregable
 
-Actualización T-023: Revisar funciona tras Usuarios/Productores y tras filtrar; secciones con URL/historial coherentes, manteniendo aspecto de botón. Preview leído por HTTPS y límites de acceso anónimo comprobados; recorrido autenticado probado con Firestore demo/SMTP RAM en cuatro motores. Tres fondos generados y opción A jardín en márgenes elegida; solo propuesta/spec, sin activar fondos ni enviarlos al cliente. Véanse specs/fondos-y-vida-visual.md y evidence/t023-navegacion.md en .cru.
+T-023 corrigió la apertura de Revisar al alternar Usuarios y Productores y al filtrar. Se comprobó el acceso anónimo por HTTPS y el recorrido autenticado en cuatro motores con Firestore de demo y SMTP en memoria. En T-024 el usuario eligió Valle al amanecer y se integró en la portada. Véanse `specs/fondos-y-vida-visual.md` y `evidence/t023-navegacion.md` en `.cru`.
 
 HU-01 a HU-09 implementadas en código según las decisiones de Sprint 1; la
 aceptación de historias requiere sus criterios y DoD, no solo esta frase.
@@ -74,8 +82,7 @@ Actualización de contraste del inicio visual: el diagnóstico T-020 produjo cua
 
 - Identificar una entrega por commit de código, digest de imagen y revisión Cloud
   Run; registrar esos tres datos junto al resultado de CI y pruebas HTTPS.
-- La revisión viva previa es `agroconecta-00002-vsb`. El candidato no recibe su
-  tráfico. Si falla el preview, conservar esa asignación; no publicar Hosting vivo.
+- La revisión viva comprobada el 5 de noviembre es `agroconecta-00005-nwc`. El lanzador registra la revisión y el tráfico anteriores en `previous.json` antes de actualizar.
 - El despliegue de preview no ejecuta migraciones, importaciones ni cambios de
   reglas. Un rollback de código no revierte los datos compartidos que se hayan
   editado desde la vista de revisión.

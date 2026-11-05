@@ -123,6 +123,13 @@ const queryInteger = (max: number, fallback: number) =>
     .default(fallback);
 const paginationFields = { page: queryInteger(2147483647, 1), pageSize: queryInteger(100, 20) };
 export const paginationQuerySchema = z.strictObject(paginationFields);
+export const productSearchQuerySchema = paginationQuerySchema.extend({
+  q: text(120).optional(),
+  categoryId: code.optional(),
+  availability: z.enum(['available', 'sold_out']).optional(),
+});
+export const cartItemInputSchema = z.strictObject({ quantity: stockInputSchema });
+export type ProductSearchQuery = z.output<typeof productSearchQuerySchema>;
 export const adminProducerQuerySchema = z.strictObject({
   ...paginationFields,
   status: approvalStatusSchema.optional(),

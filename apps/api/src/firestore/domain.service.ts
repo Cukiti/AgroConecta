@@ -10,6 +10,17 @@ import {
   toAdminUser,
   paginationMeta,
   validateQuantityForScale,
+  checkQuantitySelection,
+  stockSchema,
+  nextOrderStatus,
+  orderDetailSchema,
+  orderListSchema,
+  type OrderStatusUpdate,
+  type CheckoutInput,
+  type CheckoutResult,
+  type CheckoutSummary,
+  type ProductSearchQuery,
+  type ProductSummary,
   type ProfileUpdateInput,
   type ProducerStatusInput,
   type ProductCreateInput,
@@ -19,14 +30,43 @@ import {
   type AdminProducerQuery,
   type AdminProductQuery,
 } from '@agroconecta/contracts';
-import { FireAuth } from './auth.service';
+import { FireAuth, digest } from './auth.service';
 import type { UnitOfWork } from './store';
-import type { User, Profile, Product, Media, Category, Unit, Moderation, Context } from './models';
+import type {
+  User,
+  Profile,
+  Product,
+  Media,
+  Category,
+  Unit,
+  Moderation,
+  Context,
+  Cart,
+  Order,
+  CheckoutAttempt,
+} from './models';
 import { AuthError } from '../auth/auth.error';
 import { syncFireCatalog } from './catalog';
+
+function scaled(value: string, scale: number) {
+  const [whole, fraction = ''] = value.split('.');
+  return BigInt(whole + fraction.padEnd(scale, '0'));
+}
+
+function decimalString(value: bigint, scale: number) {
+  const digits = value.toString().padStart(scale + 1, '0');
+  return `${digits.slice(0, -scale)}.${digits.slice(-scale)}`;
+}
+
 @Injectable()
 export class FireDomain {
   constructor(readonly auth: FireAuth) {}
+  shoppingEnabled() {
+    return process.env.SHOPPING_DEMO_ENABLED === 'true';
+  }
+  private requireShopping() {
+    if (!this.shoppingEnabled()) throw new AuthError('NOT_FOUND', 404);
+  }
   private invalid(field: string) {
     return new BadRequestException({
       code: 'VALIDATION_ERROR',
@@ -459,6 +499,347 @@ export class FireDomain {
         row = p ? await this.publicProduct(tx, p) : null;
       if (!row) throw new AuthError('NOT_FOUND', 404);
       return { data: toProductPublic(row) };
+    });
+  }
+  async searchProducts(query: ProductSearchQuery) {
+    this.requireShopping();
+    const normalize = (value: string) =>
+      value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    const term = query.q ? normalize(query.q) : '';
+    return this.auth.store.run(async (tx) => {
+      const rows = await tx.list<Product>(
+        'products',
+        query.categoryId ? [['categoryCode', query.categoryId]] : [],
+      );
+      rows.sort((a, b) => a.name.localeCompare(b.name, 'es') || a.id.localeCompare(b.id));
+      const views = [];
+      for (const p of rows) {
+        if (query.availability && (p.stock === '0') !== (query.availability === 'sold_out'))
+          continue;
+        if (term && !normalize(p.name).includes(term)) {
+          const profile = await tx.get<Profile>('profiles', p.producerId);
+          if (!profile || !normalize(profile.businessName).includes(term)) continue;
+        }
+        const row = await this.publicProduct(tx, p);
+        if (row) views.push(toProductPublic(row));
+      }
+      return this.page(views, query);
+    });
+  }
+  async producerOverview(context: Context) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, 'producer');
+      const rows = await tx.list<Product>('products', [['producerId', actor.profile!.id]]);
+      const orders = await tx.list<Order>('orders', [['producerId', actor.profile!.id]]);
+      const active = rows.filter((p) => p.deletedAt === null && p.hiddenAt === null);
+      return {
+        data: {
+          businessName: actor.profile!.businessName,
+          approvalStatus: actor.profile!.approvalStatus,
+          active: active.length,
+          soldOut: active.filter((p) => p.stock === '0').length,
+          pendingOrders: orders.filter((order) => order.status === 'PENDING').length,
+        },
+      };
+    });
+  }
+  async customerCart(context: Context) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const { user } = await this.auth.actor(tx, context, 'client');
+      const cart = await tx.get<Cart>('carts', user.id);
+      const groups = new Map<
+        string,
+        {
+          producerId: string;
+          businessName: string | null;
+          items: { productId: string; quantity: string; product: ProductSummary | null }[];
+        }
+      >();
+      for (const item of cart?.items ?? []) {
+        const p = await tx.get<Product>('products', item.productId);
+        const row = p ? await this.publicProduct(tx, p) : null;
+        const group = groups.get(item.producerId) ?? {
+          producerId: item.producerId,
+          businessName: null,
+          items: [],
+        };
+        if (row) group.businessName = row.producer.businessName;
+        group.items.push({
+          productId: item.productId,
+          quantity: item.quantity,
+          product: row ? toProductSummary(row) : null,
+        });
+        groups.set(item.producerId, group);
+      }
+      return { data: [...groups.values()] };
+    });
+  }
+  async changeCart(context: Context, productId: string, quantity?: string) {
+    this.requireShopping();
+    await this.auth.store.run(async (tx) => {
+      const { user } = await this.auth.actor(tx, context, 'client');
+      const cart = await tx.get<Cart>('carts', user.id);
+      const items = cart?.items ?? [];
+      if (quantity === undefined) {
+        if (items.some((item) => item.productId === productId))
+          tx.put<Cart>('carts', {
+            id: user.id,
+            items: items.filter((item) => item.productId !== productId),
+          });
+        return;
+      }
+      const product = await tx.get<Product>('products', productId);
+      const row = product ? await this.publicProduct(tx, product) : null;
+      if (!row) throw new AuthError('NOT_FOUND', 404);
+      const selection = checkQuantitySelection(quantity, row.stock, row.unit.quantityScale);
+      if (!selection.valid) throw this.invalid('quantity');
+      const index = items.findIndex((item) => item.productId === productId);
+      if (index < 0 && items.length >= 50) throw this.invalid('cart');
+      const item = { productId, producerId: row.producerId, quantity: selection.quantity };
+      const next =
+        index < 0 ? [...items, item] : items.map((previous, i) => (i === index ? item : previous));
+      tx.put<Cart>('carts', { id: user.id, items: next });
+    });
+  }
+
+  private async quote(tx: UnitOfWork, cart: Cart | null, customerId: string, producerId: string) {
+    const items = (cart?.items ?? [])
+      .filter((item) => item.producerId === producerId)
+      .sort((a, b) => a.productId.localeCompare(b.productId));
+    if (!items.length) throw new AuthError('CHECKOUT_EMPTY', 409);
+
+    const lines: CheckoutSummary['lines'] = [];
+    const stockUpdates: { product: Product; stock: string }[] = [];
+    let total = 0n;
+    let businessName = '';
+    for (const item of items) {
+      const product = await tx.get<Product>('products', item.productId);
+      const row = product?.producerId === producerId ? await this.publicProduct(tx, product) : null;
+      if (!row || !product) throw new AuthError('CHECKOUT_UNAVAILABLE', 409);
+      const selection = checkQuantitySelection(item.quantity, row.stock, row.unit.quantityScale);
+      if (!selection.valid) throw new AuthError('CHECKOUT_STOCK', 409);
+      const quantity = scaled(selection.quantity, 3);
+      // Half up per line. Prices are centavos and quantities are thousandths.
+      const cents = (scaled(row.price, 2) * quantity + 500n) / 1000n;
+      total += cents;
+      businessName = row.producer.businessName;
+      lines.push({
+        productId: product.id,
+        name: row.name,
+        unit: row.unit,
+        quantity: selection.quantity,
+        unitPrice: row.price,
+        subtotal: decimalString(cents, 2),
+      });
+      stockUpdates.push({
+        product,
+        stock: stockSchema.parse(decimalString(scaled(row.stock, 3) - quantity, 3)),
+      });
+    }
+    const summary: CheckoutSummary = {
+      producerId,
+      businessName,
+      currency: 'DOP',
+      fulfillment: 'pickup',
+      pickupCost: '0.00',
+      lines,
+      subtotal: decimalString(total, 2),
+      total: decimalString(total, 2),
+    };
+    return { summary, stockUpdates, summaryVersion: digest(JSON.stringify([customerId, summary])) };
+  }
+
+  async checkoutQuote(context: Context, producerId: string) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const { user } = await this.auth.actor(tx, context, 'client');
+      const { summary, summaryVersion } = await this.quote(
+        tx,
+        await tx.get<Cart>('carts', user.id),
+        user.id,
+        producerId,
+      );
+      return { data: { ...summary, summaryVersion } };
+    });
+  }
+
+  async checkout(context: Context, input: CheckoutInput) {
+    this.requireShopping();
+    const fingerprint = digest(
+      JSON.stringify([input.producerId, input.summaryVersion, input.paymentAction]),
+    );
+    return this.auth.store.run(async (tx) => {
+      const { user } = await this.auth.actor(tx, context, 'client');
+      const attemptId = `${user.id}_${input.idempotencyKey}`;
+      const previous = await tx.get<CheckoutAttempt>('checkoutAttempts', attemptId);
+      if (previous) {
+        if (previous.fingerprint !== fingerprint) throw new AuthError('IDEMPOTENCY_CONFLICT', 409);
+        return { data: previous.result };
+      }
+      const cart = await tx.get<Cart>('carts', user.id);
+      const { summary, summaryVersion, stockUpdates } = await this.quote(
+        tx,
+        cart,
+        user.id,
+        input.producerId,
+      );
+      if (summaryVersion !== input.summaryVersion) throw new AuthError('CHECKOUT_CHANGED', 409);
+
+      const now = this.auth.now();
+      let result: CheckoutResult = { outcome: 'declined' };
+      if (input.paymentAction === 'approve') {
+        const orderId = randomUUID();
+        tx.put<Order>('orders', {
+          ...summary,
+          id: orderId,
+          customerId: user.id,
+          status: 'PENDING',
+          payment: { mode: 'simulated', status: 'approved' },
+          history: [{ status: 'PENDING', actorId: user.id, at: now }],
+          createdAt: now,
+          updatedAt: now,
+        });
+        for (const { product, stock } of stockUpdates) {
+          tx.put<Product>('products', {
+            ...product,
+            stock,
+            version: product.version + 1,
+            updatedAt: now,
+          });
+        }
+        tx.put<Cart>('carts', {
+          id: user.id,
+          items: cart!.items.filter((item) => item.producerId !== input.producerId),
+        });
+        result = { outcome: 'approved', orderId, total: summary.total };
+      }
+      tx.put<CheckoutAttempt>('checkoutAttempts', {
+        id: attemptId,
+        fingerprint,
+        result,
+        createdAt: now,
+      });
+      return { data: result };
+    });
+  }
+
+  private async ownedOrder(
+    tx: UnitOfWork,
+    actor: Context,
+    role: 'client' | 'producer',
+    id: string,
+  ) {
+    const order = await tx.get<Order>('orders', id);
+    if (
+      !order ||
+      (role === 'client'
+        ? order.customerId !== actor.user.id
+        : order.producerId !== actor.profile!.id)
+    ) {
+      throw new AuthError('NOT_FOUND', 404);
+    }
+    return order;
+  }
+
+  private orderDetail(order: Order) {
+    return orderDetailSchema.parse({
+      data: {
+        ...order,
+        createdAt: new Date(order.createdAt).toISOString(),
+        pickupNote: order.pickupNote ?? null,
+        history: order.history.map((event) => ({
+          status: event.status,
+          at: new Date(event.at).toISOString(),
+        })),
+      },
+    });
+  }
+
+  async orders(context: Context, role: 'client' | 'producer', query: PaginationQuery) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, role);
+      const filter: [string, string] =
+        role === 'client' ? ['customerId', actor.user.id] : ['producerId', actor.profile!.id];
+      const orders = await tx.list<Order>('orders', [filter]);
+      orders.sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));
+      const page = this.page(orders, query);
+      return orderListSchema.parse({
+        ...page,
+        data: page.data.map((order) => ({
+          ...order,
+          createdAt: new Date(order.createdAt).toISOString(),
+        })),
+      });
+    });
+  }
+
+  async order(context: Context, role: 'client' | 'producer', id: string) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, role);
+      return this.orderDetail(await this.ownedOrder(tx, actor, role, id));
+    });
+  }
+
+  async changeOrder(
+    context: Context,
+    role: 'client' | 'producer',
+    id: string,
+    input: OrderStatusUpdate,
+  ) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, role);
+      const order = await this.ownedOrder(tx, actor, role, id);
+      if (role === 'producer' && actor.profile!.approvalStatus !== 'approved')
+        throw new AuthError('PRODUCER_NOT_ALLOWED', 403);
+      const now = this.auth.now();
+      const cancelling = input.status === 'CANCELLED';
+      if (cancelling && order.status === 'CANCELLED') return this.orderDetail(order);
+      if (
+        cancelling
+          ? order.status !== 'PENDING'
+          : role !== 'producer' || nextOrderStatus[order.status] !== input.status
+      ) {
+        throw new AuthError('INVALID_TRANSITION', 409);
+      }
+      if (cancelling) {
+        // Restore even when the original listing was hidden or logically deleted.
+        for (const line of order.lines) {
+          const product = await tx.get<Product>('products', line.productId);
+          if (
+            !product ||
+            product.producerId !== order.producerId ||
+            product.unitCode !== line.unit.code ||
+            product.quantityScale !== line.unit.quantityScale
+          ) {
+            throw new AuthError('ORDER_STOCK_CONFLICT', 409);
+          }
+          const stock = stockSchema.safeParse(
+            decimalString(scaled(product.stock, 3) + scaled(line.quantity, 3), 3),
+          );
+          if (!stock.success) throw new AuthError('ORDER_STOCK_CONFLICT', 409);
+          tx.put<Product>('products', {
+            ...product,
+            stock: stock.data,
+            version: product.version + 1,
+            updatedAt: now,
+          });
+        }
+      }
+      const next: Order = {
+        ...order,
+        status: input.status,
+        updatedAt: now,
+        payment: cancelling ? { mode: 'simulated', status: 'voided' } : order.payment,
+        ...(input.status === 'READY_FOR_PICKUP' ? { pickupNote: input.pickupNote } : {}),
+        history: [...order.history, { status: input.status, actorId: actor.user.id, at: now }],
+      };
+      tx.put<Order>('orders', next);
+      return this.orderDetail(next);
     });
   }
 }

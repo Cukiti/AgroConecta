@@ -4,6 +4,7 @@ import { PixelButton, PixelLink } from '../components/pixel-controls';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useAuth } from '../components/auth-provider';
+import { useShopping } from '../components/shopping-access';
 const states = {
   pending: 'Pendiente de aprobación',
   approved: 'Aprobado',
@@ -12,6 +13,7 @@ const states = {
 };
 export default function AccountPage() {
   const { session, loading, error, refresh, logout } = useAuth();
+  const shopping = useShopping().data?.data.enabled;
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
   const router = useRouter();
@@ -125,6 +127,20 @@ export default function AccountPage() {
           <p>
             <PixelLink icon="catalog" href="/productor/productos">
               Mis productos e inventario
+            </PixelLink>
+          </p>
+        )}
+        {shopping && user.role === 'producer' && (
+          <p>
+            <PixelLink icon="account" href="/productor">
+              Panel del productor
+            </PixelLink>
+          </p>
+        )}
+        {shopping && user.role === 'client' && (
+          <p>
+            <PixelLink icon="view" href="/cuenta/pedidos">
+              Mis pedidos
             </PixelLink>
           </p>
         )}

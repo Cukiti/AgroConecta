@@ -224,3 +224,15 @@ Actualización de R-002: consultas resueltas mediante D-005 a D-007; T-003 compl
 - Usuario solicita siguiente y expresa que prefiere B. Se registra el cambio sin volver a preguntar; la selección anterior A permanece en D-028 como historia.
 - T-024 integra B solo en portada, con WebP por viewport, panel opaco y paisaje estático. Se conserva el árbol V3 y la funcionalidad básica acordada en D-029.
 - Verificación técnica local aprobada; no se presupone aceptación estética. Posteriormente, por petición del usuario, se desplegó el preview sin alterar live (evidencia T-024).
+
+## D-031 · 2026-11-05 · Entrega del prototipo con doble clic
+
+- Usuario solicita Real Use spec para ejecutables que guarden/commit/push a GitHub y publiquen la web principal sin solicitarlo por chat. Se especifican lanzadores .cmd con lógica PowerShell, más preparación de accesos inicial.
+- Operaciones separadas y nombres explícitos: GitHub guarda el código; principal publica el SHA remoto concreto con CI aprobada. No hace falta arrancar servicios/base local ni compilar manualmente. Doble clic inicia la operación rotulada sin confirmaciones rutinarias adicionales.
+- Reutilizar infraestructura y credenciales existentes; no publicar reglas/índices/secretos por actualizar UI. No force push o resolución automática de conflictos. T-027 implementará; esta operación spec no crea ejecutables ni publica.
+
+- Implementación T-027: .cmd con Windows PowerShell 5.1 y bypass limitado al proceso. Se comparte el flujo con scripts/deploy.ps1; actualización normal de Hosting no aplica reglas/índices. Registro de pasos sin transcript de credenciales y bloqueo por archivo compartido entre lanzadores. Verificación aislada aprobada; no publicación real por cerrar esta tarea.
+
+## D-032 · 2026-11-05 · Primera entrega de compras de demostración
+
+El usuario confirma pago simulado y retiro acordado con el productor. El pedido y el stock se guardan en el entorno de demo. El pago se identifica como simulado. La especificación propone carrito agrupado y confirmación por productor, descuento transaccional al confirmar y reposición al cancelar un pedido pendiente. Los criterios del Word que requieren pago real y reserva temporal siguen pendientes. La etapa comienza en T-029.

@@ -13,6 +13,7 @@ if (!process.env.FIRESTORE_EMULATOR_HOST?.match(/^(127\.0\.0\.1|localhost):\d+$/
 // Dedicated demo project; never empties a database, and never loads a developer .env.
 Object.assign(process.env, {
   DATABASE_PROVIDER: 'firestore',
+  SHOPPING_DEMO_ENABLED: 'false',
   FIREBASE_PROJECT_ID: 'demo-agroconecta',
   AUTH_COOKIE_NAME: '__session',
   WEB_ORIGIN: 'http://127.0.0.1:3000',
@@ -34,6 +35,8 @@ const {
   productPrivateSchema,
   productPublicSchema,
   producerPublicSchema,
+  checkoutQuoteSchema,
+  checkoutResultSchema,
 } = require('@agroconecta/contracts');
 const sharp = require('sharp');
 
@@ -119,6 +122,8 @@ test(
     try {
       await t.test('salud, reglas que deniegan acceso directo y catálogo aditivo', async () => {
         assert.equal((await fetch(base + '/health')).status, 200);
+        assert.deepEqual(await data('/shopping'), { enabled: false });
+        assert.equal((await request('/products')).status, 404);
         await domain.syncCatalog();
         await domain.syncCatalog();
         assert.equal((await data('/categories')).length, 4);
@@ -263,6 +268,267 @@ test(
           1,
         );
       });
+      await t.test(
+        'checkout simulado: importes exactos, conflictos, reintentos y última unidad',
+        async () => {
+          const quotePath = `/customer/checkout/${profile.id}`;
+          assert.equal((await request(quotePath, owner)).status, 404);
+          process.env.SHOPPING_DEMO_ENABLED = 'true';
+          try {
+            const firstEmail = email(),
+              secondEmail = email();
+            assert.equal((await register(firstEmail, 'client')).status, 201);
+            assert.equal((await register(secondEmail, 'client')).status, 201);
+            const buyer = await login(firstEmail),
+              secondBuyer = await login(secondEmail);
+            const productIds = [randomUUID(), randomUUID()];
+            await store.run(async (tx) => {
+              const source = await tx.get('products', product.id);
+              const sourceImage = await tx.get('media', asset);
+              for (const id of productIds) {
+                const imageId = randomUUID();
+                tx.put('products', {
+                  ...source,
+                  id,
+                  price: '1.01',
+                  stock: '0.5',
+                  imageAssetIds: [imageId],
+                });
+                tx.put('media', {
+                  ...sourceImage,
+                  id: imageId,
+                  association: { kind: 'product', id },
+                });
+              }
+            });
+            const setProduct = (fields) =>
+              store.run(async (tx) => {
+                const row = await tx.get('products', productIds[0]);
+                tx.put('products', { ...row, ...fields });
+              });
+            const quoteFor = async (who) =>
+              checkoutQuoteSchema.parse(await (await request(quotePath, who)).json()).data;
+            const pay = (who, body) => request('/customer/checkout', { ...who, body });
+            const verifyStock = async (expected) => {
+              const stocks = await store.run(async (tx) =>
+                Promise.all(productIds.map(async (id) => (await tx.get('products', id)).stock)),
+              );
+              assert.deepEqual(stocks, [expected, expected]);
+            };
+            const expectCode = async (response, code, status = 409) => {
+              assert.equal(response.status, status);
+              assert.equal((await response.json()).error.code, code);
+            };
+            for (const who of [buyer, secondBuyer]) {
+              for (const id of productIds) {
+                const added = await request(`/customer/cart/items/${id}`, {
+                  ...who,
+                  method: 'PUT',
+                  body: { quantity: '0.5' },
+                });
+                assert.equal(added.status, 204);
+              }
+            }
+            assert.equal((await request(quotePath)).status, 401);
+            assert.equal((await request(quotePath, owner)).status, 403);
+            const quote = await quoteFor(buyer);
+            assert.deepEqual(
+              quote.lines.map((line) => line.subtotal),
+              ['0.51', '0.51'],
+            );
+            assert.equal(quote.total, '1.02');
+            assert.equal(quote.pickupCost, '0.00');
+            const input = {
+              producerId: profile.id,
+              summaryVersion: quote.summaryVersion,
+              idempotencyKey: randomUUID(),
+              paymentAction: 'approve',
+            };
+            const declined = { ...input, idempotencyKey: randomUUID(), paymentAction: 'decline' };
+            assert.equal((await pay({ ...buyer, csrf: 'invalid' }, input)).status, 403);
+            for (let n = 0; n < 2; n++) {
+              assert.deepEqual(
+                checkoutResultSchema.parse(await (await pay(buyer, declined)).json()).data,
+                { outcome: 'declined' },
+              );
+            }
+            await expectCode(
+              await pay(buyer, { ...declined, paymentAction: 'approve' }),
+              'IDEMPOTENCY_CONFLICT',
+            );
+            assert.equal(
+              (await store.db.collection('orders').where('customerId', '==', buyer.user.id).get())
+                .size,
+              0,
+            );
+            assert.equal((await data('/customer/cart', buyer))[0].items.length, 2);
+            await verifyStock('0.5');
+            await setProduct({ price: '1.03' });
+            await expectCode(await pay(buyer, input), 'CHECKOUT_CHANGED');
+            assert.equal((await quoteFor(buyer)).total, '1.03');
+            await setProduct({ price: '1.01', hiddenAt: Date.now() });
+            await expectCode(await pay(buyer, input), 'CHECKOUT_UNAVAILABLE');
+            await setProduct({ hiddenAt: null, stock: '0.25' });
+            await expectCode(await pay(buyer, input), 'CHECKOUT_STOCK');
+            await setProduct({ stock: '0.5' });
+            await verifyStock('0.5');
+
+            const otherInput = {
+              ...input,
+              summaryVersion: (await quoteFor(secondBuyer)).summaryVersion,
+              idempotencyKey: input.idempotencyKey,
+            };
+            const responses = await Promise.all([
+              pay(buyer, input),
+              pay(buyer, input),
+              pay(secondBuyer, otherInput),
+            ]);
+            assert.equal(responses[0].status, responses[1].status);
+            const winnerIsFirst = responses[0].status === 200;
+            const winner = winnerIsFirst ? buyer : secondBuyer,
+              loser = winnerIsFirst ? secondBuyer : buyer;
+            const winningInput = winnerIsFirst ? input : otherInput;
+            const accepted = checkoutResultSchema.parse(
+              await responses[winnerIsFirst ? 0 : 2].json(),
+            ).data;
+            assert.equal(accepted.outcome, 'approved');
+            if (winnerIsFirst) assert.deepEqual((await responses[1].json()).data, accepted);
+            await expectCode(responses[winnerIsFirst ? 2 : 0], 'CHECKOUT_STOCK');
+            assert.deepEqual((await (await pay(winner, winningInput)).json()).data, accepted);
+            await expectCode(
+              await pay(winner, { ...winningInput, paymentAction: 'decline' }),
+              'IDEMPOTENCY_CONFLICT',
+            );
+            await verifyStock('0');
+            assert.deepEqual(await data('/customer/cart', winner), []);
+            assert.equal((await data('/customer/cart', loser))[0].items.length, 2);
+            const orders = await store.db
+              .collection('orders')
+              .where('customerId', '==', winner.user.id)
+              .get();
+            assert.equal(orders.size, 1);
+            const order = orders.docs[0].data();
+            assert.equal(order.id, accepted.orderId);
+            assert.equal(order.status, 'PENDING');
+            assert.equal(order.total, '1.02');
+            assert.deepEqual(
+              order.lines.map((line) => line.unitPrice),
+              ['1.01', '1.01'],
+            );
+            assert.deepEqual(order.payment, { mode: 'simulated', status: 'approved' });
+            assert.equal(order.history[0].actorId, winner.user.id);
+            assert.equal(
+              (await store.db.collection('orders').where('customerId', '==', loser.user.id).get())
+                .size,
+              0,
+            );
+            const customerOrder = `/customer/orders/${order.id}`;
+            const producerOrder = `/producer/orders/${order.id}`;
+            const cancel = (who) => request(`${customerOrder}/cancel`, { ...who, body: {} });
+            const advance = (who, status, fields = {}) =>
+              patch(`${producerOrder}/status`, who, { status, ...fields });
+            assert.equal((await request(customerOrder)).status, 401);
+            assert.equal((await request(customerOrder, loser)).status, 404);
+            assert.equal((await request(producerOrder, other)).status, 404);
+            assert.equal((await advance(other, 'CONFIRMED')).status, 404);
+            assert.equal((await cancel(loser)).status, 404);
+            assert.equal((await cancel({ ...winner, csrf: 'invalid' })).status, 403);
+            assert.equal((await data('/customer/orders', winner))[0].id, order.id);
+            assert.deepEqual(await data('/customer/orders', loser), []);
+            assert.equal((await data('/producer/orders', owner))[0].id, order.id);
+            assert.deepEqual(await data('/producer/orders', other), []);
+            const view = await data(customerOrder, winner);
+            assert.equal(view.pickupNote, null);
+            assert.equal(view.customerId, undefined);
+            assert.equal(view.history[0].actorId, undefined);
+            await expectCode(await advance(owner, 'DELIVERED'), 'INVALID_TRANSITION');
+            // Incompatible stock must abort the entire cancellation.
+            await setProduct({ stock: '99999999999.999' });
+            await expectCode(await cancel(winner), 'ORDER_STOCK_CONFLICT');
+            assert.equal((await data(customerOrder, winner)).status, 'PENDING');
+            await setProduct({ stock: '0', deletedAt: Date.now() });
+            await verifyStock('0');
+            const cancelled = await Promise.all([
+              cancel(winner),
+              cancel(winner),
+              advance(owner, 'CANCELLED'),
+            ]);
+            assert.deepEqual(
+              cancelled.map((response) => response.status),
+              [200, 200, 200],
+            );
+            await verifyStock('0.5');
+            const cancelledView = await data(customerOrder, winner);
+            assert.equal(cancelledView.status, 'CANCELLED');
+            assert.equal(cancelledView.payment.status, 'voided');
+            assert.deepEqual(
+              cancelledView.history.map((event) => event.status),
+              ['PENDING', 'CANCELLED'],
+            );
+            assert.equal((await request(`/products/${productIds[0]}`)).status, 404);
+            await setProduct({ deletedAt: null });
+
+            const repeatQuote = await quoteFor(loser);
+            const nextOrder = (
+              await (
+                await pay(loser, {
+                  ...input,
+                  idempotencyKey: randomUUID(),
+                  summaryVersion: repeatQuote.summaryVersion,
+                })
+              ).json()
+            ).data;
+            assert.equal(nextOrder.outcome, 'approved');
+            const statusPath = `/producer/orders/${nextOrder.orderId}/status`;
+            const customerPath = `/customer/orders/${nextOrder.orderId}`;
+            const change = (status, fields = {}) => patch(statusPath, owner, { status, ...fields });
+            assert.equal((await change('CONFIRMED')).status, 200);
+            await expectCode(
+              await request(`${customerPath}/cancel`, { ...loser, body: {} }),
+              'INVALID_TRANSITION',
+            );
+            assert.equal((await change('PREPARING')).status, 200);
+            assert.equal((await change('READY_FOR_PICKUP', { pickupNote: '   ' })).status, 400);
+            assert.equal(
+              (await change('READY_FOR_PICKUP', { pickupNote: 'x'.repeat(501) })).status,
+              400,
+            );
+            assert.equal(
+              (await change('READY_FOR_PICKUP', { pickupNote: 'Finca, sábado a las 9' })).status,
+              200,
+            );
+            assert.equal((await data(customerPath, loser)).pickupNote, 'Finca, sábado a las 9');
+            assert.equal((await request(customerPath, winner)).status, 404);
+            const savedProfile = await store.run((tx) => tx.get('profiles', profile.id));
+            await store.run(async (tx) =>
+              tx.put('profiles', { ...savedProfile, approvalStatus: 'suspended' }),
+            );
+            try {
+              assert.equal(
+                (await data(`/producer/orders/${nextOrder.orderId}`, owner)).status,
+                'READY_FOR_PICKUP',
+              );
+              await expectCode(await change('DELIVERED'), 'PRODUCER_NOT_ALLOWED', 403);
+              assert.equal((await data(customerPath, loser)).status, 'READY_FOR_PICKUP');
+            } finally {
+              await store.run(async (tx) => tx.put('profiles', savedProfile));
+            }
+            assert.equal((await change('DELIVERED')).status, 200);
+            const delivered = await data(customerPath, loser);
+            assert.deepEqual(
+              delivered.history.map((event) => event.status),
+              ['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'DELIVERED'],
+            );
+            const listing = await request('/producer/orders?pageSize=1&page=2', owner);
+            const page = await listing.json();
+            assert.equal(page.meta.total, 2);
+            assert.equal(page.meta.totalPages, 2);
+            assert.equal(page.data.length, 1);
+          } finally {
+            process.env.SHOPPING_DEMO_ENABLED = 'false';
+          }
+        },
+      );
       await t.test('inventario concurrente evita pérdida de actualizaciones', async () => {
         const rows = await Promise.all([
           patch(`/producer/products/${product.id}`, owner, { version: 1, stock: '0' }),

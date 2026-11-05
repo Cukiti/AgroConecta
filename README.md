@@ -11,6 +11,16 @@ Las imágenes de nube usan un bucket privado y la API valida su acceso.
 
 ## Integración B7
 
+El panel nuevo, la búsqueda de productos y el carrito de T-029 usan el modo de
+compras de demostración. En un entorno de ensayo con `DATABASE_PROVIDER=firestore`,
+establece `SHOPPING_DEMO_ENABLED=true` en el entorno de la API. La integración
+lo activa automáticamente en el emulador. El cliente puede guardar cantidades
+y agrupar productos por productor. En T-030 cada grupo tiene un resumen DOP,
+retiro y confirmación simulada. La aprobación crea un pedido y descuenta stock
+en Firestore. En **Mis pedidos**, el cliente puede consultar el estado y cancelar
+mientras esté pendiente. Desde **Panel del productor → Pedidos**, el productor
+confirma, prepara y registra el retiro. Al marcarlo listo, indica el lugar y horario.
+
 `npm run test:integration` compila con API relativa e inicia Firestore demo,
 Next/Nest en un puerto efímero y un buzón SMTP local en memoria. Ejecuta los flujos
 de cliente/productor/admin con navegadores sin interfaz y auditoría axe. No usa

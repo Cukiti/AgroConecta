@@ -1,4 +1,10 @@
-import type { ApprovalStatus, UserRole } from '@agroconecta/contracts';
+import type {
+  ApprovalStatus,
+  CheckoutResult,
+  CheckoutSummary,
+  OrderStatus,
+  UserRole,
+} from '@agroconecta/contracts';
 export interface User {
   id: string;
   name: string;
@@ -68,6 +74,26 @@ export interface Product {
   version: number;
   createdAt: number;
   updatedAt: number;
+}
+export interface Cart {
+  id: string;
+  items: { productId: string; producerId: string; quantity: string }[];
+}
+export interface Order extends CheckoutSummary {
+  id: string;
+  customerId: string;
+  status: OrderStatus;
+  payment: { mode: 'simulated'; status: 'approved' | 'voided' };
+  pickupNote?: string;
+  history: { status: OrderStatus; actorId: string; at: number }[];
+  createdAt: number;
+  updatedAt: number;
+}
+export interface CheckoutAttempt {
+  id: string;
+  fingerprint: string;
+  result: CheckoutResult;
+  createdAt: number;
 }
 export interface Media {
   id: string;

@@ -55,6 +55,21 @@ export const productPrivateSchema = productPublicSchema.extend({
   deletedAt: z.iso.datetime().nullable(),
   derivedVisibility: z.enum(['public', 'producer_unavailable', 'hidden', 'deleted']),
 });
+export const cartSchema = z.object({
+  data: z.array(
+    z.object({
+      producerId: uuidSchema,
+      businessName: z.string().nullable(),
+      items: z.array(
+        z.object({
+          productId: uuidSchema,
+          quantity: stockSchema,
+          product: productSummarySchema.nullable(),
+        }),
+      ),
+    }),
+  ),
+});
 export const currentUserSchema = z.object({
   id: uuidSchema,
   name: z.string(),
@@ -76,6 +91,12 @@ export const errorCodeSchema = z.enum([
   'NOT_FOUND',
   'EMAIL_UNAVAILABLE',
   'VERSION_CONFLICT',
+  'CHECKOUT_EMPTY',
+  'CHECKOUT_CHANGED',
+  'CHECKOUT_STOCK',
+  'CHECKOUT_UNAVAILABLE',
+  'IDEMPOTENCY_CONFLICT',
+  'ORDER_STOCK_CONFLICT',
   'INVALID_TRANSITION',
   'RESOURCE_DELETED',
   'FILE_TOO_LARGE',

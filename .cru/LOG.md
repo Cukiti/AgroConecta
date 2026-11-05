@@ -351,3 +351,57 @@
 - Entrega: CI push/PR success, Cloud Build aa286509 success y digest en evidence/t024-fondo.md; Cloud Run 00004-8pv; Hosting 5b6650754d609e78, vence 2026-11-12 09:02 Santo Domingo. Smoke remoto Edge 360/768/1280 HTTP 200; live version 704f4e919215e67b.
 - Queda: revisión estética del usuario. T-016 conserva sus pendientes históricos sin frenar esta mejora de demo.
 - Prompt para retomar: "$real-use siguiente: lee T-024 y su evidencia; continúa desde la revisión visual del Valle al amanecer, conservando el alcance de prototipo."
+
+## 2026-11-05 · Publicación en el enlace principal
+
+- Usuario pide llevar la versión más reciente al enlace principal. Se reutiliza la imagen del preview, sin recompilar.
+- Servicio agroconecta actualizado a revisión agroconecta-00005-nwc, 100 % latest; WEB_ORIGIN corregido al dominio principal. Hosting usa el rewrite existente.
+- https://agroconecta-2026.web.app devuelve 200 con la portada Valle al amanecer; ambos WebP responden 200 y sus tamaños coinciden con los recursos entregados. Evidencia: t024-fondo.md.
+- Se conserva el cambio previo local de next-env.d.ts. Revisión estética/DoD humanas permanecen pendientes.
+
+## 2026-11-05 · T-026 · Especificación de entrega por doble clic
+
+- Petición: dos ejecutables para guardar/commit/push y actualizar página principal, y automatizar pasos previos necesarios.
+- Leídos scripts de despliegue, workflow ci.yml, Dockerfile, ignores y seguimiento. El deploy.ps1 actual también publica reglas/índices; el flujo propuesto limitará la actualización normal al código/Hosting. Git conserva las ediciones previas de seguimiento y next-env.d.ts.
+- Hecho: specs/actualizacion-doble-clic.md con tres lanzadores, orden de uso, preparación/login oficial, commit automático, CI por SHA, snapshot aislado, despliegue por digest y errores visibles. No es necesario ejecutar dev, PostgreSQL o build manual antes.
+- Verificación documental; no pruebas de aplicación por tratarse de spec. T-026 completa, T-027 pendiente. Sin ejecutables implementados, commit/push o publicación en este turno.
+- Prompt: "$real-use siguiente T-027: implementa los lanzadores según specs/actualizacion-doble-clic.md."
+
+## 2026-11-05 · T-027 · Entrega por doble clic implementada
+
+- Hecho: tres lanzadores en raíz, lógica PowerShell compartida y guía docs/actualizar-con-doble-clic.md. GitHub crea/sube commit sin force push; principal captura SHA remoto, espera CI, construye snapshot aislado y publica por digest a revisión concreta. Preparar accesos resuelve dependencias/login oficial. No se requiere arrancar servicios o build manual.
+- Correcciones verificadas: borrados ya preparados no se añaden dos veces; next-env generado se excluye sin perder la edición local; ausencia de login se detecta con datos de cuenta, no con stdout vacío de auth status. Lanzadores usan ruta propia y mantienen pausa/código de salida.
+- Verificación: Windows PowerShell 5.1, 44 comprobaciones aprobadas; Git temporal real y cloud/HTTP/login simulados, tres .cmd ejecutados con stubs inocuos. Evidencia evidence/t027-delivery.md y t027-delivery.json. Sin despliegue/push real en este turno.
+- T-027 completa; se preservan los cambios previos. Uso: Preparar accesos si hace falta, Actualizar y desplegar a github y después Actualizar pagina principal. Revisión estética/DoD previas siguen independientes.
+
+## 2026-11-05 · T-016 · Retoma de entrega y corrección de caché
+
+- Confirmados PR #1 borrador hacia develop, CI de 6800fbe aprobada y revisión pública agroconecta-00005-nwc al 100 %. Actualizada la guía de entrega para distinguir la publicación vigente del historial del preview.
+- La URL pública sin parámetros reproducía una portada anterior con s-maxage=31536000. Cloud Run y una solicitud pública con parámetro nuevo mostraron Valle al amanecer. El smoke anterior no comprobaba la URL exacta compartida.
+- Corrección local de Cache-Control para la raíz y verificación del enlace canónico en el lanzador. 49 comprobaciones aisladas aprobadas, incluido rechazo de portada antigua. Evidencia en evidence/b8-entrega.md y t027-delivery.json.
+- Queda publicar el arreglo, verificar el enlace principal sin parámetros y completar revisión humana de demo/PR y aceptación del PO. T-016 permanece en curso.
+- La integración recompilada en Edge pasó con Firestore emulado, incluido el nuevo encabezado de la portada y el registro. El primer ensayo reutilizó una compilación local y se detuvo en registro.
+
+## 2026-11-05 · T-028 · Panel del productor y compras
+
+El usuario solicita especificar la etapa de compra y confirma pago simulado y retiro coordinado. Se revisaron las historias HU-10 a HU-16 y HU-22, las rutas actuales del catálogo y productor y el soporte transaccional Firestore. La especificación conecta los recorridos y registra los criterios del Word que quedan pendientes. T-029 a T-031 ordenan panel y carrito, checkout e inventario, y seguimiento. Esta etapa de especificación deja los cambios de aplicación para su implementación posterior.
+
+Para retomar: `$real-use siguiente T-029`.
+
+## 2026-11-05 · T-029 · Panel, búsqueda pública y carrito
+
+Se implementó el panel del productor y se conectó la búsqueda paginada con el catálogo existente. El carrito guarda cantidades por cuenta, agrupa por productor y valida stock y unidades en Firestore. El modo demo se habilita explícitamente. El stock se mantiene al agregar o quitar. El enlace a pedidos comunica el estado de la etapa mientras se implementa el recorrido correspondiente.
+
+Pasaron tipos, lint, compilación, 16 pruebas Firestore y la integración Edge con 37 comprobaciones y 11 auditorías axe. El informe registra cobertura, permisos y tamaños de pantalla. La revisión visual del usuario queda pendiente. La entrega está en local. Siguiente tarea de compras: `$real-use siguiente T-030`.
+
+## 2026-11-05 · T-030 · Checkout simulado y creación del pedido
+
+Cada grupo del carrito abre un resumen DOP con retiro coordinado. El backend calcula y redondea las líneas, valida la versión del resumen, relee el inventario y crea el pedido pendiente en la misma transacción que descuenta stock y retira el grupo confirmado. La respuesta queda asociada a una clave por cliente e intento. Un rechazo conserva las cantidades y el carrito.
+
+Pasaron tipos, lint, build, 17 pruebas Firestore y la integración Edge con 41 comprobaciones y 12 auditorías axe. Se verificaron los conflictos de precio, disponibilidad, la última unidad y la repetición de solicitudes. La entrega queda en local. Siguiente tarea de compras: `$real-use siguiente T-031`.
+
+## 2026-11-05 · T-031 · Gestión de pedidos y retiro
+
+Clientes y productores pueden ver el listado y detalle de sus pedidos. El productor aprobado confirma, prepara, deja una nota al marcar listo y registra el retiro. El cliente puede cancelar mientras está pendiente. El productor puede rechazar en el mismo estado. La cancelación anula el pago simulado y repone stock exactamente una vez.
+
+Pasaron tipos, lint, build, 17 pruebas Firestore y la integración Edge con 48 comprobaciones y 14 auditorías axe. El recorrido incluyó el retiro en dos cuentas y la cancelación de un segundo pedido. T-031 y la etapa de compras quedan completas en local. Continúan pendientes la revisión visual y la entrega al entorno compartido. T-016 conserva sus pendientes históricos.

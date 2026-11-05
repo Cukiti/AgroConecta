@@ -4,7 +4,7 @@ import { PixelIcon } from './pixel-icon';
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import {
   z,
   producerSummarySchema,
@@ -14,7 +14,9 @@ import {
   checkQuantitySelection,
   type ProductSummary,
 } from '@agroconecta/contracts';
-import { apiBase } from './auth-provider';
+import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
+import { useRemote } from './workspace-access';
+import { useShopping } from './shopping-access';
 import { usePublicResource } from './use-public-resource';
 const metaSchema = z.object({
   page: z.number(),
@@ -26,6 +28,10 @@ const producersSchema = z.object({ data: z.array(producerSummarySchema), meta: m
 const producerSchema = z.object({ data: producerPublicSchema });
 const productsSchema = z.object({ data: z.array(productSummarySchema), meta: metaSchema });
 const productSchema = z.object({ data: productPublicSchema });
+const searchSchema = z.object({ data: z.array(productPublicSchema), meta: metaSchema });
+const categoriesSchema = z.object({
+  data: z.array(z.object({ code: z.string(), label: z.string() })),
+});
 
 function Status({ status }: { status: string }) {
   return status === 'error' ? (
@@ -79,7 +85,13 @@ function Pagination({
     </nav>
   );
 }
-function ProductCard({ product }: { product: ProductSummary }) {
+function ProductCard({
+  product,
+  businessName,
+}: {
+  product: ProductSummary;
+  businessName?: string;
+}) {
   return (
     <article className="public-card" data-product-id={product.id} data-stock={product.stock}>
       <Link href={`/productos/${product.id}`} className="pixel-control">
@@ -97,6 +109,7 @@ function ProductCard({ product }: { product: ProductSummary }) {
         </h3>
       </Link>
       <p>{product.description}</p>
+      {businessName && <p>{businessName}</p>}
       <p>
         <strong>
           DOP {product.price} / {product.unit.label}
@@ -108,6 +121,153 @@ function ProductCard({ product }: { product: ProductSummary }) {
           : `Disponible: ${product.stock} ${product.unit.label}`}
       </p>
     </article>
+  );
+}
+
+export function ProductSearch() {
+  const [page, setPage] = useState(1);
+  const [filters, setFilters] = useState({ q: '', categoryId: '', availability: '' });
+  const query = new URLSearchParams({ page: String(page), pageSize: '12' });
+  for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+  const result = useRemote(`/products?${query}`, searchSchema);
+  const categories = useRemote('/categories', categoriesSchema);
+
+  function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setPage(1);
+    setFilters({
+      q: String(form.get('q') ?? '').trim(),
+      categoryId: String(form.get('categoryId') ?? ''),
+      availability: String(form.get('availability') ?? ''),
+    });
+    result.reload();
+  }
+
+  return (
+    <>
+      <h1>Explorar productos</h1>
+      <form className="account-card" onSubmit={search}>
+        <div className="field">
+          <label htmlFor="catalog-search">Producto o productor</label>
+          <input id="catalog-search" name="q" type="search" maxLength={120} />
+        </div>
+        <div className="field">
+          <label htmlFor="catalog-category">Categoría</label>
+          <select id="catalog-category" name="categoryId">
+            <option value="">Todas</option>
+            {categories.data?.data.map((category) => (
+              <option key={category.code} value={category.code}>
+                {category.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        {categories.error && (
+          <p role="alert">
+            No se pudieron cargar las categorías.{' '}
+            <PixelButton icon="refresh" type="button" onClick={categories.reload}>
+              Reintentar
+            </PixelButton>
+          </p>
+        )}
+        <div className="field">
+          <label htmlFor="catalog-availability">Disponibilidad</label>
+          <select id="catalog-availability" name="availability">
+            <option value="">Todas</option>
+            <option value="available">Disponible</option>
+            <option value="sold_out">Agotado</option>
+          </select>
+        </div>
+        <PixelButton icon="catalog" className="button">
+          Buscar
+        </PixelButton>
+      </form>
+      {result.error ? (
+        <p role="alert">
+          {result.error}{' '}
+          <PixelButton icon="refresh" onClick={result.reload}>
+            Reintentar
+          </PixelButton>
+        </p>
+      ) : !result.data ? (
+        <p role="status">Buscando productos…</p>
+      ) : !result.data.data.length ? (
+        <p role="status">No hay productos para estos filtros.</p>
+      ) : (
+        <>
+          <p role="status">{result.data.meta.total} productos</p>
+          <div className="catalog-grid">
+            {result.data.data.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                businessName={product.producer.businessName}
+              />
+            ))}
+          </div>
+          <Pagination page={page} pages={result.data.meta.totalPages} setPage={setPage} />
+        </>
+      )}
+    </>
+  );
+}
+
+function AddToCart({ productId, quantity }: { productId: string; quantity?: string }) {
+  const { session, loading } = useAuth();
+  const shopping = useShopping().data?.data.enabled;
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+  if (!shopping || loading) return null;
+  if (!session)
+    return (
+      <PixelLink icon="login" href="/iniciar-sesion">
+        Inicia sesión para usar el carrito
+      </PixelLink>
+    );
+  if (session.data.role !== 'client') return null;
+  const csrf = session.meta.csrfToken;
+
+  async function save() {
+    if (!quantity || busy) return;
+    setBusy(true);
+    setNotice('');
+    setError('');
+    try {
+      await apiRequest(`/customer/cart/items/${productId}`, { quantity }, csrf, 'PUT');
+      setNotice('Cantidad guardada en tu carrito.');
+    } catch (failure) {
+      setError(
+        failure instanceof ApiError && [400, 404].includes(failure.status)
+          ? 'No se pudo agregar. Comprueba la disponibilidad, la cantidad o el límite de 50 productos en el carrito.'
+          : 'No pudimos guardar la cantidad. Comprueba tu sesión y vuelve a intentarlo.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="workspace-actions">
+      <PixelButton
+        icon="add-product"
+        className="button"
+        disabled={!quantity || busy}
+        onClick={() => void save()}
+      >
+        {busy ? 'Guardando…' : 'Agregar al carrito'}
+      </PixelButton>
+      <PixelLink icon="catalog" href="/carrito">
+        Ver carrito
+      </PixelLink>
+      {notice && <p role="status">{notice}</p>}
+      {error && (
+        <p role="alert" className="form-error">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -369,6 +529,11 @@ export function PublicProduct({ id }: { id: string }) {
               {current ? message : 'Comprueba la disponibilidad antes de validar la cantidad.'}
             </p>
           </div>
+          <AddToCart
+            key={product.id}
+            productId={product.id}
+            quantity={current && selection?.valid ? selection.quantity : undefined}
+          />
         </section>
       )}
     </>

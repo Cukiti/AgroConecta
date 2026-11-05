@@ -1,0 +1,169 @@
+'use client';
+
+import { useState } from 'react';
+import { cartSchema, checkQuantitySelection, type z } from '@agroconecta/contracts';
+import { apiRequest, ApiError, useAuth } from './auth-provider';
+import { PixelButton, PixelLink } from './pixel-controls';
+import { useRemote } from './workspace-access';
+
+type CartItem = z.output<typeof cartSchema>['data'][number]['items'][number];
+
+function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
+  const { session } = useAuth();
+  const [quantity, setQuantity] = useState(item.quantity);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const product = item.product;
+  const available = product && product.availability === 'available';
+  const selection =
+    product && checkQuantitySelection(quantity, product.stock, product.unit.quantityScale);
+
+  async function change(remove: boolean) {
+    if (busy || !session || (!remove && !selection?.valid)) return;
+    setBusy(true);
+    setError('');
+    try {
+      await apiRequest(
+        `/customer/cart/items/${item.productId}`,
+        remove ? {} : { quantity },
+        session.meta.csrfToken,
+        remove ? 'DELETE' : 'PUT',
+      );
+      reload();
+    } catch (failure) {
+      setError(
+        failure instanceof ApiError && [400, 404].includes(failure.status)
+          ? 'Cambió la disponibilidad. Actualiza el carrito y revisa la cantidad.'
+          : 'No pudimos actualizar el carrito. Comprueba tu sesión e inténtalo de nuevo.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <article className="public-card">
+      <h3>
+        {product ? (
+          <PixelLink icon="view" href={`/productos/${product.id}`}>
+            {product.name}
+          </PixelLink>
+        ) : (
+          'Producto fuera del catálogo'
+        )}
+      </h3>
+      {product && (
+        <p>
+          DOP {product.price} / {product.unit.label}
+        </p>
+      )}
+      {available ? (
+        <div className="field">
+          <label htmlFor={`cart-${item.productId}`}>
+            Cantidad de {product.name} ({product.unit.label})
+          </label>
+          <input
+            id={`cart-${item.productId}`}
+            value={quantity}
+            onChange={(event) => setQuantity(event.target.value)}
+            inputMode={product.unit.quantityScale === 0 ? 'numeric' : 'decimal'}
+            maxLength={15}
+            disabled={busy}
+            aria-invalid={!selection?.valid}
+          />
+          {!selection?.valid && (
+            <p role="status">
+              Usa una cantidad válida para esta unidad. Hay {product.stock} disponible.
+            </p>
+          )}
+        </div>
+      ) : (
+        <p>
+          {product ? 'Agotado' : 'No disponible'} · Cantidad guardada: {item.quantity}
+        </p>
+      )}
+      <div className="workspace-actions">
+        {available && (
+          <PixelButton
+            icon="save"
+            disabled={busy || !selection?.valid || selection.quantity === item.quantity}
+            onClick={() => void change(false)}
+          >
+            Guardar cantidad
+          </PixelButton>
+        )}
+        <PixelButton
+          icon="remove-product"
+          className="secondary"
+          disabled={busy}
+          onClick={() => void change(true)}
+        >
+          Quitar del carrito
+        </PixelButton>
+      </div>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+    </article>
+  );
+}
+
+export function CartWorkspace() {
+  const { data, error, reload } = useRemote('/customer/cart', cartSchema);
+  return (
+    <>
+      <h1>Mi carrito</h1>
+      <p>
+        Las cantidades se guardan en tu cuenta. Revisa y confirma la compra de cada productor por
+        separado.
+      </p>
+      <div className="workspace-actions">
+        <PixelLink icon="catalog" href="/productos">
+          Explorar productos
+        </PixelLink>
+        <PixelButton icon="refresh" className="secondary" onClick={reload}>
+          Actualizar carrito
+        </PixelButton>
+      </div>
+      {error ? (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      ) : !data ? (
+        <p role="status">Cargando carrito…</p>
+      ) : data.data.length === 0 ? (
+        <p role="status">Tu carrito está vacío.</p>
+      ) : (
+        data.data.map((group) => (
+          <section className="account-card" key={group.producerId}>
+            <h2>{group.businessName ?? 'Catálogo no disponible'}</h2>
+            <div className="catalog-grid">
+              {group.items.map((item) => (
+                <CartLine key={item.productId} item={item} reload={reload} />
+              ))}
+            </div>
+            <div className="workspace-actions">
+              {group.items.every(
+                ({ product, quantity }) =>
+                  product &&
+                  checkQuantitySelection(quantity, product.stock, product.unit.quantityScale).valid,
+              ) ? (
+                <PixelLink
+                  icon="confirm-state"
+                  className="button"
+                  href={`/checkout/${group.producerId}`}
+                >
+                  Revisar compra
+                </PixelLink>
+              ) : (
+                <p>Corrige las cantidades o quita los productos no disponibles para continuar.</p>
+              )}
+            </div>
+          </section>
+        ))
+      )}
+    </>
+  );
+}

@@ -5,15 +5,26 @@ IDs únicos. Cada tarea tiene hecho: y verif:. No marcar hecha sin evidencia. --
 
 Las tareas T-001 a T-005 son preparación documental; T-006 a T-012 implementan B0 a B6 por petición del usuario. El backlog de producto y sus estados iniciales permanecen en las secciones 5 a 7 del Word enlazado en PROJECT.md. No se duplican las 38 entradas ni se reasignan responsables del equipo.
 
-Alcance vigente: prototipo para presentar la idea, con lo básico funcionando (specs/alcance-prototipo.md). No iniciar módulos avanzados o comprobaciones de producción sin petición. Conservar evidencia/DoD original sin darla por aceptada ni usar garantías de producción pendientes para frenar mejoras autorizadas de la demo. T-024 está integrada y en el preview; la revisión estética del usuario permanece pendiente.
+Alcance vigente: prototipo para presentar la idea, con lo básico funcionando (specs/alcance-prototipo.md). No iniciar módulos avanzados o comprobaciones de producción sin petición. Conservar evidencia/DoD original sin darla por aceptada ni usar garantías de producción pendientes para frenar mejoras autorizadas de la demo. T-024 está desplegada en Cloud Run para el enlace principal. La revisión estética y la corrección de caché en Hosting siguen pendientes de comprobación en vivo.
 
 ## En curso
 
 
 
-- [~] T-016 Preparar B8: entrega y Definition of Done · depende: T-015/T-020 · hecho: PR hacia develop, CI y preview accesible con documentación; completar aceptación/revisión humana antes de DoD · avance: PR #1 borrador; commit 6800fbe con fondo B y T-023; CI push 42068450093 y PR 42068460568 aprobadas; Cloud Build aa286509-aa23-407f-8250-5427aabc2998 SUCCESS, digest sha256:61b1ce481e14d5de7d4a583b46f9a71ff0c6d644a152885b4d21e6ecf1d242cb; preview agroconecta-b8-review-00004-8pv, Hosting 5b6650754d609e78 al 2026-11-12 13:02:27 UTC; comprobación HTTPS 360/768/1280 aprobada. Live conserva Hosting 704f4e919215e67b · queda: revisión humana de la demo, revisión de otro integrante/merge a develop, PO por confirmar/aceptación y brechas B7/B8; no DoD/Sprint terminado · evidencia: evidence/b8-entrega.md, b8-pixel-preview.json y docs/entrega-sprint-1.md · iniciada: 2026-11-04; actualizada: 2026-11-05.
+
+
+
+
+
+
+
+
+- [~] T-016 Preparar B8: entrega y Definition of Done · depende: T-015/T-020 · hecho: PR hacia develop, CI y preview accesible con documentación; completar aceptación/revisión humana antes de DoD · avance: PR #1 borrador; commit 6800fbe con fondo B y T-023; CI push 42068450093 y PR 42068460568 aprobadas; Cloud Build aa286509-aa23-407f-8250-5427aabc2998 SUCCESS, digest sha256:61b1ce481e14d5de7d4a583b46f9a71ff0c6d644a152885b4d21e6ecf1d242cb; preview agroconecta-b8-review-00004-8pv, Hosting 5b6650754d609e78 al 2026-11-12 13:02:27 UTC; comprobación HTTPS 360/768/1280 aprobada. Live sirve 6800fbe desde agroconecta-00005-nwc con Hosting 704f4e919215e67b. Verificación 2026-11-05: URL canónica sirvió portada anterior con caché anual, URL con parámetro sirvió B; corrección local no-store y comprobación canónica en lanzador · queda: publicar y comprobar corrección de caché en URL principal, revisión humana de la demo, revisión de otro integrante/merge a develop, PO por confirmar/aceptación y brechas B7/B8; no DoD/Sprint terminado · evidencia: evidence/b8-entrega.md, b8-pixel-preview.json y docs/entrega-sprint-1.md · iniciada: 2026-11-04; actualizada: 2026-11-05.
 
 ## Pendiente
+
+
+
 
 
 
@@ -25,6 +36,18 @@ B8 pendiente: entrega, revisión ajena/PR según política, aceptación del PO y
 Ninguna. Las propuestas y dependencias externas están explícitas en la especificación; no se ha iniciado una implementación bloqueada.
 
 ## Hecho
+
+- [x] T-031 Gestión de pedidos y seguimiento de retiro · depende: T-030 · hecho: listados y detalles privados, historial, nota de retiro, transiciones y cancelación pendiente con reposición única · verif: tipos/lint, build, Firestore 17/17 y Edge 48 comprobaciones/14 auditorías · evidencia: evidence/t031-pedidos.md · revisión visual pendiente · completada: 2026-11-05.
+
+- [x] T-030 Checkout simulado y creación de pedidos · depende: T-029 · hecho: resumen DOP por productor, retiro, simulación, pedido y stock/cart atómicos e idempotencia · verif: tipos/lint, build, Firestore 17/17 y Edge 41 comprobaciones/12 auditorías · evidencia: evidence/t030-checkout.md · queda para T-031: gestión, seguimiento y cancelación · completada: 2026-11-05.
+
+- [x] T-029 Panel de productor, búsqueda pública y carrito · depende: T-028 · hecho: panel con estado e inventario, catálogo con filtros y carrito persistente por cliente y productor en modo demo · verif: tipos/lint, build, Firestore 16/16 y Edge 37 comprobaciones/11 auditorías; evidence/t029-panel-carrito.md · límite: checkout T-030 y pedidos T-031; revisión visual pendiente · completada: 2026-11-05.
+
+- [x] T-028 Especificar panel y compras de demostración · hecho: recorrido, rutas, reglas y tareas por dependencia documentados · verif: acuerdos de pago simulado y retiro confirmados por el usuario, revisión del Word, rutas y transacciones Firestore existentes · evidencia: specs/panel-productores-y-compras.md · completada: 2026-11-05.
+
+- [x] T-027 Implementar actualizacion con doble clic · depende: T-026 · hecho: tres lanzadores Windows, commit/push filtrado, CI por SHA, snapshot aislado, imagen por digest, revision concreta, Hosting sin reglas y guia de uso · verif: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-delivery.ps1 salida 0; 44 comprobaciones (Git temporal real, nube/HTTP/login simulados, lanzadores con espacios y parser PS 5.1); evidence/t027-delivery.md y JSON · limite: sin nuevo despliegue o login real por probar; cambios locales conservados · completada: 2026-11-05.
+
+- [x] T-026 Especificar actualización con doble clic · hecho: dos operaciones solicitadas, preparación inicial, requisitos, orden, destinos y manejo de fallos definidos · verif: lectura de deploy.ps1, deploy-preview.ps1, ci.yml, Dockerfile, ignores y estado Git; specs/actualizacion-doble-clic.md · completada: 2026-11-05; sin crear lanzadores o desplegar.
 
 - [x] T-024 Integrar fondo B Valle al amanecer · depende: T-022; B sustituye A por petición del usuario · hecho: inicio con paisaje responsive estático, derivados WebP 73.120/27.178 bytes y panel opaco; árbol/controles conservados; publicado en preview 5b6650754d609e78 y revisión 00004-8pv · verif: build/lint sin errores, Edge local 360/768/1280 y HTTPS remoto 360/768/1280, zoom CSS 200 %, contraste de textos de portada >=4,5:1, fondo bloqueado, JS ausente y movimiento reducido; evidence/t024-fondo.md y capturas · límite: revisión estética del usuario pendiente; live no alterado; sin prueba 4G/dispositivo real · completada técnicamente: 2026-11-05.
 

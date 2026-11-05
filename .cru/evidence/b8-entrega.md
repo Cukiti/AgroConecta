@@ -92,3 +92,11 @@ responsables y fuentes oficiales de la investigación inicial de pagos de Sprint
 - Parser PowerShell de ambos scripts y `git diff --check` correctos. Consulta HTTPS de `/iniciar-sesion`: 200 y enlace de salto con tabindex 0. Una consulta inicial a `/login` dio 404: esa ruta no existe y no se contó como prueba aprobada.
 - Consulta de tráfico confirma nuevamente producción al 100 % en `agroconecta-00002-vsb`. La PR #1 conserva estado borrador, abierta hacia develop, sin fusión.
 - Esta anotación posterior solo añade evidencia documental; no cambia la aplicación, el digest desplegado ni la configuración validada en e9295e2.
+
+## 2026-11-05 · T-016 · Portada pública y caché de Hosting
+
+- PR #1 abierto como borrador hacia develop, head c8e9c82 con solo seguimiento sobre el código 6800fbe. CI de push 42068450093 verificada como success para 6800fbe. Cloud Run: agroconecta-00005-nwc con 100 % del tráfico y digest sha256:61b1ce481e14d5de7d4a583b46f9a71ff0c6d644a152885b4d21e6ecf1d242cb.
+- Reproducción de lectura: GET https://agroconecta-2026.web.app/ devuelve 200 y s-maxage=31536000, con título correcto pero sin valley-landscape. La misma ruta con parámetro nuevo y la URL directa de Cloud Run devuelven 200 con valley-landscape. WebP escritorio y móvil, 200 con 73.120 y 27.178 bytes. El smoke previo con parámetro no probaba el enlace canónico.
+- Corrección local: serve-production.cjs establece private, no-store solo para la raíz. El lanzador comprueba la URL principal sin parámetros y exige no-store. La simulación de caché antigua no reporta éxito ni abre el navegador. scripts/test-delivery.ps1 en Windows PowerShell 5.1, salida 0, 49 comprobaciones. Evidencia t027-delivery.json.
+- Queda: publicar la corrección mediante el flujo GitHub y página principal y comprobar la URL canónica real. T-016 sigue en curso por esta verificación y la revisión/aceptación humanas.
+- Integración local recompilada con Edge, Firestore emulado y SMTP en memoria: npm run test:integration, salida 0. La portada pasó la aserción Cache-Control private, no-store y terminó el recorrido. El primer ensayo con build reutilizado había pasado la portada pero falló en registro. Informe de la repetición en .local/t016-integracion.json.
