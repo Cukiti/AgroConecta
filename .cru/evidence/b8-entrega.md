@@ -1,5 +1,13 @@
 # B8: candidato técnico disponible, DoD pendiente
 
+## Corrección administrativa vigente · 2026-11-05
+
+Código a0abc9ca2e8c56cd960c78c3a7e7c0f0fa099887, CI PR 42031021866/push 42031013004 SUCCESS y Cloud Build e4161297-ff8f-448b-8185-29780be893b6 SUCCESS. Imagen 13d8218066daa9125a9a826d069fe7b3cb622ca10f130926053b1f1956c99830, revisión preview agroconecta-b8-review-00003-xld, Hosting d57c95a71f36a5ac; caducidad 2026-11-12 09:02:40 -04. La PR sigue borrador.
+
+T-023 reproduce y corrige la revisión que no reabría al cambiar secciones; también filtro/reapertura por teclado e historial. 108 checks/32 axe y cuatro motores locales aprobados; CI Linux nueva aprobada. HTTPS de lectura confirma bundle actualizado, salud y protección de rutas; sin usar credenciales de administrador real o crear datos en el proyecto. Referencias secretas, live 100 % agroconecta-00002-vsb y Hosting 704f4e919215e67b conservados. Ver t023-navegacion.md, t023-integracion.json y t023-preview.json.
+
+T-022 entrega tres imágenes conceptuales; el usuario eligió A jardín en márgenes. Fondo no aplicado en este candidato: integración/optimización T-024 posterior. Originales y prompts preservados en design/backgrounds, excluidos de la imagen de despliegue. Resto de este archivo es historia de entregas previas; no se elimina evidencia o se infiere aceptación humana de B8.
+
 ## Actualización visual vigente · 2026-11-05
 
 - Código `8d9697cad1f5531943a743f5a3cf17bc0537d6bf`, misma PR #1 abierta en borrador hacia develop. Árbol V3 aceptado por el usuario, kit/controles integrados T-020 y fuentes Aseprite preservadas en el repositorio privado. No se infiere aceptación del layout o DoD.

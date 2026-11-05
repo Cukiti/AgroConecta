@@ -2,6 +2,8 @@
 
 2026-11-05 · Real Use spec. Relacionada: T-023, corrección administrativa expresamente solicitada en la misma petición.
 
+**Elección confirmada:** el usuario seleccionó «A · Jardín en los márgenes (recomendado)». A pasa a ser la dirección acordada. La pregunta aclaró que esta fase solo elegía propuesta; T-024 integrará y optimizará A en una continuación, sin interpretar esta respuesta como publicación o activación inmediata.
+
 ## Objetivo y alcance
 
 Dar más vida al inicio y explorar un fondo agrícola que acompañe el árbol V3 y el kit pixel art. Entrega de esta fase: tres imágenes generadas, recomendación y reglas observables para futura integración. La corrección de bugs sí se implementa por petición expresa; la elección de un fondo no se presupone ni se activa durante la especificación.
@@ -18,7 +20,7 @@ Las tres imágenes son fondos sin texto o interfaz, creados con image_gen integr
 | B · Valle agrícola al amanecer | `design/backgrounds/b-valle-amanecer.png` | Paisaje con profundidad, cultivos y luz cálida; mayor sensación de lugar. Adecuado como portada o franja inferior del inicio | Mantener el paisaje bajo los textos o cubrirlo con una superficie opaca; su detalle/color no debe reducir contraste |
 | C · Papel con trazos de cultivo | `design/backgrounds/c-papel-surcos.png` | Textura cálida y trazos agrícolas discretos; alternativa sobria para superficies exteriores a formularios | El árbol de línea del margen es secundario: neutralizarlo/evitarlo cerca de la marca al adaptar la composición; no duplicar un punto focal |
 
-Pesos originales: A 1.900.684 bytes, B 1.618.777 bytes y C 2.024.379 bytes. Son conceptos de revisión, no recursos optimizados para publicar. La recomendación A no equivale a elección del usuario. Se presenta una pregunta opcional de preferencia mientras se corrige T-023.
+Pesos originales: A 1.900.684 bytes, B 1.618.777 bytes y C 2.024.379 bytes. Son conceptos de revisión, no recursos optimizados para publicar. La recomendación inicial A fue posteriormente elegida por el usuario mientras se corregía T-023; B/C se conservan como alternativas exploradas.
 
 ## Composición propuesta
 

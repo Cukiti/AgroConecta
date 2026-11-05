@@ -29,3 +29,11 @@ La vista cambiaba pestañas y limpiaba selected en estado local sin navegar a la
 - Salida actual configurable mediante AGRO_INTEGRATION_REPORT, por defecto t023-integracion.json, para preservar los reportes históricos de T-020/B7. No se borran esos archivos.
 
 Revisión de otros bugs acotada a navegación/selección/teclado/historial relacionados; no se afirma que el proyecto esté libre de errores. Sin cuentas/datos reales, cambios de API/schema/.env/secretos o creación administrativa interactiva. Publicación del arreglo al preview B8 se documentará en su evidencia de entrega; los fondos no se activan por este arreglo.
+
+## Entrega remota comprobada
+
+Código a0abc9ca2e8c56cd960c78c3a7e7c0f0fa099887 en PR #1. CI 42031021866 y 42031013004 SUCCESS; Cloud Build e4161297-ff8f-448b-8185-29780be893b6 SUCCESS. Imagen `sha256:13d8218066daa9125a9a826d069fe7b3cb622ca10f130926053b1f1956c99830`, revisión agroconecta-b8-review-00003-xld, Hosting d57c95a71f36a5ac. Misma URL b8-review, vence 2026-11-12 09:02:40 -04.
+
+`t023-preview.json`: comprobación HTTPS de lectura aprobada; bundle nuevo de navegación servido, salud Firestore OK, endpoints administrativos anónimos 401 y navegador sin sesión pide entrar, árbol foreground idéntico por hash, ningún fondo propuesto activado. No se usó la sesión o contraseña del administrador real para repetir la operación: el recorrido autenticado completo se verificó en el entorno aislado de los cuatro motores.
+
+Referencias de secretos de ambos servicios idénticas antes/después; live 100 % en agroconecta-00002-vsb y Hosting 704f4e919215e67b conservados. Sin escrituras de prueba en datos reales en esta entrega. Aviso conocido de sincronización Firebase Auth conservado; la aplicación utiliza sus sesiones propias. Selección posterior A registrada en documentación, no cambia esta imagen de aplicación.

@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-05T13:03:03.178Z",
+  "code": "a0abc9ca2e8c56cd960c78c3a7e7c0f0fa099887",
+  "origin": "https://agroconecta-2026--b8-review-rlfg6i2f.web.app",
+  "scope": "Read-only HTTPS checks; authenticated navigation regression was exercised in isolated Firestore/SMTP, not using the real admin session",
+  "checks": [
+    "Health Firestore OK; anonymous admin endpoints reject access",
+    "New administration navigation bundle served over HTTPS",
+    "Unauthenticated browser still requires login; no JS errors",
+    "Approved foreground tree unchanged; proposed background not activated"
+  ],
+  "bundle": {
+    "url": "https://agroconecta-2026--b8-review-rlfg6i2f.web.app/_next/static/chunks/1-i3fa4dh6nyf.js",
+    "sha256": "908e7583c3ef2b5e9a5ee6d14c53bbb8f67877ba5518997c876ce9b192dc0d0e"
+  },
+  "status": "passed"
+}

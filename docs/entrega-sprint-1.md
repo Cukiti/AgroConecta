@@ -4,15 +4,16 @@
 
 - Repositorio privado: [Cukiti/AgroConecta](https://github.com/Cukiti/AgroConecta).
 - PR borrador hacia `develop`: [PR #1](https://github.com/Cukiti/AgroConecta/pull/1).
-- Candidato visual vigente: `8d9697cad1f5531943a743f5a3cf17bc0537d6bf`, rama `feature/entrega-sprint-1`. Incluye árbol V3/kit Aseprite e integración de controles; historial inicial d1c7b20 conservado.
+- Candidato vigente: `a0abc9ca2e8c56cd960c78c3a7e7c0f0fa099887`, rama `feature/entrega-sprint-1`. Incluye árbol V3/kit, controles y corrección de navegación administrativa; historial visual 8d9697c e inicial d1c7b20 conservado.
 - Vista de revisión desplegada y verificada por HTTPS:
   [b8-review](https://agroconecta-2026--b8-review-rlfg6i2f.web.app).
-  Código de aplicación `8d9697c`, revisión `agroconecta-b8-review-00002-hb7`.
-- Imagen comprobada: `sha256:205e8aabff6653ae041880302999c315c2fdf6b4d83bc7cee70e08bd38f1dda3`.
+  Código de aplicación `a0abc9c`, revisión `agroconecta-b8-review-00003-xld`.
+- Imagen comprobada: `sha256:13d8218066daa9125a9a826d069fe7b3cb622ca10f130926053b1f1956c99830`.
+- [CI de la corrección administrativa aprobada](https://github.com/Cukiti/AgroConecta/actions/runs/42031021866), más push 42031013004. Regresión de revisión tras cambiar sección, filtro/Enter y Atrás/Adelante incluida.
 - [CI Linux visual aprobada](https://github.com/Cukiti/AgroConecta/actions/runs/42024661496), más push 42024654439; tipos/lint, regresiones, Firestore, build y Chromium integrado de 8d9697c.
 - [CI Linux del candidato aprobada](https://github.com/Cukiti/AgroConecta/actions/runs/41915024272): tipos/lint, regresiones, emulador Firestore, build y recorrido Chromium.
 - [CI de configuración final e9295e2 aprobada](https://github.com/Cukiti/AgroConecta/actions/runs/42015564548), comprobada el 5 de noviembre de 2026. La aplicación desplegada conserva el código y digest anteriores; la anotación posterior solo registra evidencia.
-- Canal actualizado hasta el **12 de noviembre de 2026, 08:15** (Santo Domingo), Hosting `f32d4970f4f42578` fijado a la revisión nueva.
+- Canal actualizado hasta el **12 de noviembre de 2026, 09:02** (Santo Domingo), Hosting `d57c95a71f36a5ac` fijado a la revisión nueva.
 - Canal temporal de siete días. La revisión usa Firestore/Storage del proyecto
   existente: **no es una copia aislada de datos**. Sus operaciones autenticadas
   pueden cambiar los mismos registros; usar datos de ensayo controlados.
@@ -36,6 +37,8 @@ requiere una revisión con WEB_ORIGIN canónico y promoción explícita de tráf
 y [canales de revisión](https://firebase.google.com/docs/hosting/test-preview-deploy).
 
 ## Alcance entregable
+
+Actualización T-023: Revisar funciona tras Usuarios/Productores y tras filtrar; secciones con URL/historial coherentes, manteniendo aspecto de botón. Preview leído por HTTPS y límites de acceso anónimo comprobados; recorrido autenticado probado con Firestore demo/SMTP RAM en cuatro motores. Tres fondos generados y opción A jardín en márgenes elegida; solo propuesta/spec, sin activar fondos ni enviarlos al cliente. Véanse specs/fondos-y-vida-visual.md y evidence/t023-navegacion.md en .cru.
 
 HU-01 a HU-09 implementadas en código según las decisiones de Sprint 1; la
 aceptación de historias requiere sus criterios y DoD, no solo esta frase.
