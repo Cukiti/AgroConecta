@@ -223,4 +223,4 @@ Actualización de R-002: consultas resueltas mediante D-005 a D-007; T-003 compl
 
 - Usuario solicita siguiente y expresa que prefiere B. Se registra el cambio sin volver a preguntar; la selección anterior A permanece en D-028 como historia.
 - T-024 integra B solo en portada, con WebP por viewport, panel opaco y paisaje estático. Se conserva el árbol V3 y la funcionalidad básica acordada en D-029.
-- Verificación técnica local aprobada; aceptación estética del usuario y publicación no se presuponen. Sin infraestructura o módulos nuevos.
+- Verificación técnica local aprobada; no se presupone aceptación estética. Posteriormente, por petición del usuario, se desplegó el preview sin alterar live (evidencia T-024).

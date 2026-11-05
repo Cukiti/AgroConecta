@@ -5,13 +5,13 @@ IDs únicos. Cada tarea tiene hecho: y verif:. No marcar hecha sin evidencia. --
 
 Las tareas T-001 a T-005 son preparación documental; T-006 a T-012 implementan B0 a B6 por petición del usuario. El backlog de producto y sus estados iniciales permanecen en las secciones 5 a 7 del Word enlazado en PROJECT.md. No se duplican las 38 entradas ni se reasignan responsables del equipo.
 
-Alcance vigente: prototipo para presentar la idea, con lo básico funcionando (specs/alcance-prototipo.md). No iniciar módulos avanzados, infraestructura o comprobaciones de producción sin petición. Conservar evidencia/DoD original sin darla por aceptada ni usar garantías de producción pendientes para frenar mejoras autorizadas de la demo. T-024 continúa como siguiente mejora visual; este recordatorio no autoriza implementarla en la operación spec.
+Alcance vigente: prototipo para presentar la idea, con lo básico funcionando (specs/alcance-prototipo.md). No iniciar módulos avanzados o comprobaciones de producción sin petición. Conservar evidencia/DoD original sin darla por aceptada ni usar garantías de producción pendientes para frenar mejoras autorizadas de la demo. T-024 está integrada y en el preview; la revisión estética del usuario permanece pendiente.
 
 ## En curso
 
 
 
-- [~] T-016 Preparar B8: entrega y Definition of Done · depende: T-015/T-020 · hecho: PR hacia develop, CI y preview accesible con documentación; completar aceptación/revisión humana antes de DoD · avance: PR #1 borrador, código a0abc9c con bug administrativo corregido, CI Linux 42031021866 aprobada, imagen y preview agroconecta-b8-review-00003-xld / Hosting d57c95a71f36a5ac verificados; vence 2026-11-12 09:02 Santo Domingo · verif: smoke HTTPS/Firestore/Storage/sesión/CSRF/stock y limpieza, arte SHA256/foco/anchuras/reducido aprobados; live agroconecta-00002-vsb 100 % / Hosting 704f4e919215e67b y secretos conservados · queda: revisión visual del layout y contraste fuera del inicio comprobado, revisión de otro integrante/merge a develop, PO por confirmar/aceptación y brechas B7/B8; no DoD/Sprint terminado · evidencia: evidence/b8-entrega.md, b8-pixel-preview.json y docs/entrega-sprint-1.md · iniciada: 2026-11-04; actualizada: 2026-11-05.
+- [~] T-016 Preparar B8: entrega y Definition of Done · depende: T-015/T-020 · hecho: PR hacia develop, CI y preview accesible con documentación; completar aceptación/revisión humana antes de DoD · avance: PR #1 borrador; commit 6800fbe con fondo B y T-023; CI push 42068450093 y PR 42068460568 aprobadas; Cloud Build aa286509-aa23-407f-8250-5427aabc2998 SUCCESS, digest sha256:61b1ce481e14d5de7d4a583b46f9a71ff0c6d644a152885b4d21e6ecf1d242cb; preview agroconecta-b8-review-00004-8pv, Hosting 5b6650754d609e78 al 2026-11-12 13:02:27 UTC; comprobación HTTPS 360/768/1280 aprobada. Live conserva Hosting 704f4e919215e67b · queda: revisión humana de la demo, revisión de otro integrante/merge a develop, PO por confirmar/aceptación y brechas B7/B8; no DoD/Sprint terminado · evidencia: evidence/b8-entrega.md, b8-pixel-preview.json y docs/entrega-sprint-1.md · iniciada: 2026-11-04; actualizada: 2026-11-05.
 
 ## Pendiente
 
@@ -26,7 +26,7 @@ Ninguna. Las propuestas y dependencias externas están explícitas en la especif
 
 ## Hecho
 
-- [x] T-024 Integrar fondo B Valle al amanecer · depende: T-022; B sustituye A por petición del usuario · hecho: inicio con paisaje responsive estático, derivados WebP 73.120/27.178 bytes y panel opaco; árbol/controles conservados · verif: build/lint sin errores, Edge local 360/768/1280, zoom CSS 200 %, contraste de textos de portada >=4,5:1, fondo bloqueado, JS ausente y movimiento reducido; evidence/t024-fondo.md y capturas · límite: revisión estética del usuario pendiente; sin prueba 4G/dispositivo real ni publicación · completada técnicamente: 2026-11-05.
+- [x] T-024 Integrar fondo B Valle al amanecer · depende: T-022; B sustituye A por petición del usuario · hecho: inicio con paisaje responsive estático, derivados WebP 73.120/27.178 bytes y panel opaco; árbol/controles conservados; publicado en preview 5b6650754d609e78 y revisión 00004-8pv · verif: build/lint sin errores, Edge local 360/768/1280 y HTTPS remoto 360/768/1280, zoom CSS 200 %, contraste de textos de portada >=4,5:1, fondo bloqueado, JS ausente y movimiento reducido; evidence/t024-fondo.md y capturas · límite: revisión estética del usuario pendiente; live no alterado; sin prueba 4G/dispositivo real · completada técnicamente: 2026-11-05.
 
 - [x] T-025 Registrar alcance de prototipo de presentación · hecho: criterio explícito de funcionalidad básica, continuidad de lo construido, prioridades visuales/demo y límites de ampliación/producción registrados · verif: acuerdo directo del usuario, PROJECT/DECISIONS/LOG y specs/alcance-prototipo.md coherentes; sin cambios de aplicación o recursos · completada: 2026-11-05.
 

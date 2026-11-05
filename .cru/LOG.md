@@ -347,6 +347,7 @@
 - Petición: siguiente, cambiando la elección A por B. Aplicada la skill Real Use y retomada T-024 dentro del alcance de prototipo D-029.
 - Hecho: paisaje responsive estático en inicio con panel opaco; móvil recortado para mostrar valle detrás del árbol. Originales y árbol conservados. WebP escritorio 73.120 bytes y móvil 27.178 bytes; generador reproducible con Sharp existente.
 - Verificación: build web y lint salida 0, Edge local 360/768/1280, contraste de textos de portada >=4,5:1, zoom CSS 200 %, variantes, fallback con imagen bloqueada, JS ausente y movimiento reducido aprobados. Capturas inspeccionadas por el agente; evidence/t024-fondo.md y t024-pixel-web.json.
-- Decisión D-030: B sustituye A; historia previa conservada. Sin API/datos/nube o funciones avanzadas nuevas. No se hizo publicación ni se presume aceptación visual del usuario.
-- Queda: revisión visual del usuario a partir de las capturas y, si procede, entrega al preview existente. T-016 conserva sus pendientes históricos sin bloquear esta mejora de demo.
+- Decisión D-030: B sustituye A; historia previa conservada. Sin API/datos o funciones avanzadas nuevas. Posteriormente el usuario solicita actualizar la página; commit 6800fbe y preview publicados/verificados, sin alterar live.
+- Entrega: CI push/PR success, Cloud Build aa286509 success y digest en evidence/t024-fondo.md; Cloud Run 00004-8pv; Hosting 5b6650754d609e78, vence 2026-11-12 09:02 Santo Domingo. Smoke remoto Edge 360/768/1280 HTTP 200; live version 704f4e919215e67b.
+- Queda: revisión estética del usuario. T-016 conserva sus pendientes históricos sin frenar esta mejora de demo.
 - Prompt para retomar: "$real-use siguiente: lee T-024 y su evidencia; continúa desde la revisión visual del Valle al amanecer, conservando el alcance de prototipo."

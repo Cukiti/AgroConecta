@@ -9,4 +9,12 @@
 - `node scripts/test-pixel-web.mjs`: salida 0. Informe [JSON](t024-pixel-web.json): textos de portada >=4,5:1 sobre superficies opacas, variantes correctas y sin overflow/solape a 360/768/1280; zoom CSS 200 %, controles/fallback, movimiento reducido sin atlas y SSR con JS deshabilitado. Capturas inspeccionadas por el agente, no aprobación del usuario.
 - Revisión visual: [móvil](t024-home-360.png), [tablet](t024-home-768.png), [escritorio](t024-home-1280.png). Fondos/paneles revisados; árbol e iconos conservados.
 
-Límites: contraste medido de textos de portada, no certificación WCAG global; zoom CSS no sustituye zoom nativo/dispositivos reales. No ensayo nuevo de red 4G/carga lenta o SLA. El fondo es estático; no añade movimiento a la brisa existente. No cambios de API/negocio, por lo que no se repite la suite de datos. Revisión estética del usuario pendiente. Preview remoto conserva T-023 hasta una entrega posterior.
+## Entrega del preview · 2026-11-05
+
+- Código `6800fbea9605dd1bebe33fea707bcc04c05da193`, rama `feature/entrega-sprint-1`; GitHub Actions push `42068450093` y PR `42068460568` SUCCESS.
+- Cloud Build `aa286509-aa23-407f-8250-5427aabc2998` SUCCESS. Imagen `us-east1-docker.pkg.dev/agroconecta-2026/agroconecta/app@sha256:61b1ce481e14d5de7d4a583b46f9a71ff0c6d644a152885b4d21e6ecf1d242cb`.
+- Preview: [agroconecta-2026--b8-review-rlfg6i2f.web.app](https://agroconecta-2026--b8-review-rlfg6i2f.web.app), Cloud Run `agroconecta-b8-review-00004-8pv`, Hosting version `5b6650754d609e78`, expira 2026-11-12 09:02 hora de Santo Domingo.
+- Smoke HTTPS Edge headless, 360/768/1280: HTTP 200, selección correcta del WebP móvil/escritorio, imagen cargada, panel opaco, título presente, sin overflow horizontal ni errores JS. Captura remota: [preview escritorio](t024-preview-1280.png).
+- Canal live continúa en Hosting `704f4e919215e67b` y servicio `agroconecta`; no se desplegó la página pública. No se tocaron secretos o datos.
+
+Límites: contraste medido de textos de portada, no certificación WCAG global; zoom CSS no sustituye zoom nativo/dispositivos reales. No ensayo nuevo de red 4G/carga lenta o SLA. El fondo es estático; no añade movimiento a la brisa existente. No cambios de API/negocio, por lo que no se repite la suite de datos. Revisión estética del usuario pendiente.
