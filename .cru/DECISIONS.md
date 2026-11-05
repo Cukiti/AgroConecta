@@ -199,3 +199,8 @@ Actualización de R-002: consultas resueltas mediante D-005 a D-007; T-003 compl
 - PNG estático primero, atlas diferido con éxito de carga; movimiento reducido evita atlas/animación, visibilidad pausa movimiento. Guardar/subir separados, éxito/error solo desde operaciones reales; selección administrativa y confirmación tienen semánticas distintas.
 - Incidencia reproducida WebKit en precarga RSC: PixelLink usa prefetch=false por defecto según la documentación Next local; la repetición completa pasó sin excluir errores. No se habilitan rutas anticipadas o se cambia autenticación por mejorar iconos.
 - T-020 termina en alcance técnico local; revisión visual del usuario y pendientes humanos de T-016 siguen explícitos. No publicación o aceptación de DoD inferida.
+
+## D-027 · 2026-11-05 · Creación interactiva de administradores descartada
+
+- Tras preguntar por una alternativa sin comandos, el usuario indica «olvidalo mejor continuemos» y pide siguiente. Solo se habían leído archivos; no existía implementación o tarea nueva que conservar como funcionalidad activa. No se crea/promociona una cuenta ni se envían invitaciones.
+- Se retoma T-016, sin convertir la propuesta en backlog autorizado. La creación interna existente y las credenciales/permisos vigentes se conservan.

@@ -65,6 +65,8 @@ La DoD del Sprint **no está cerrada**. Ocho resultados incompletos de contraste
 Safari/versiones adicionales, usabilidad representativa, perfil 4G/carga, medición
 mensual y entrega duradera de correo conservan sus límites en la matriz B7.
 
+Actualización de contraste del inicio visual: el diagnóstico T-020 produjo cuatro incompletos (uno por motor) sobre el mismo punto decorativo aria-hidden. La revisión técnica de lectura en los cuatro motores confirma ese carácter ornamental y ratios de textos >=4,70:1, foco 4,21:1 y hover correcto. Se resuelve ese caso concreto, sin borrar la evidencia histórica B7, certificar todo el sitio o sustituir aceptación visual. Véanse `.cru/evidence/b8-contraste.md` y JSON; el script de comprobación no modifica cuentas o datos.
+
 ## Operación y vuelta a la versión anterior
 
 - Identificar una entrega por commit de código, digest de imagen y revisión Cloud
