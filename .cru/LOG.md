@@ -524,3 +524,24 @@ En el detalle del pedido, el cliente y el productor ven el mismo hilo, con autor
 - Queda: el plan queda en un commit local de `feature/entrega-sprint-1`, sin publicar. No hay stash ni otro worktree. La demo pública sigue en el alta de T-035.
 - Decisiones: ninguna nueva. El pago sigue simulado y el chat es solo texto dentro del pedido.
 - Prompt para retomar: "/real-use:siguiente — el plan de mercado T-036 a T-041 está revisado en local y sin publicar; no hay tarea pendiente. Lee la última entrada de .cru/LOG.md."
+
+## 2026-11-10 · T-043 · Mercado publicado en la demo
+
+El usuario pidió siguiente. No había tarea en curso ni pendiente. Eligió publicar el mercado. `scripts/publicar-github.ps1` salió 0 y subió `94ec7f6` (`acb01a8..94ec7f6`). `scripts/publicar-principal.ps1` salió 0: CI 42842703998 aprobada, Cloud Build `858ff311-c133-4e1e-bf55-5d82cfd36bb5`, imagen `sha256:e5143eede0664091f3af192ddcfb171d8ab72bc176d8c0db976ff842d8ae141b`, tráfico 100 % en `agroconecta-click-94ec7f6-77d0871e`.
+
+La portada respondió 200 con `private, no-store`. El HTML trae «Conoce a quienes cultivan» y el JavaScript de la portada trae «Ya tengo cuenta». No aparecen «Conexión del entorno» ni «Comprobar conexión». `/api/v1/shopping` respondió `enabled: true`. `/productos` y `/productor` respondieron 200, y el JavaScript de `/productor` incluye «Publicar producto». No se inició sesión de productor ni de cliente en la demo. La Definition of Done no se cierra. El seguimiento de esta entrada queda en local.
+
+- El usuario dio el visto bueno de esta demo el 2026-11-10. No hay otra tarea pendiente.
+- Decisiones: D-037.
+- Prompt para retomar: "/real-use:siguiente — el mercado T-036 a T-041 está publicado en 94ec7f6; no hay tarea pendiente. Lee la última entrada de .cru/LOG.md."
+
+## 2026-11-10 · T-044 · Pantallas que se entienden al verlas
+
+El usuario pidió que las pantallas se entiendan por inspección y que los botones queden más a mano. No hizo falta abrir sesiones: el cambio es de lectura y de posición, sobre la identidad que ya existe.
+
+La portada dice que el productor publica por presentación y el cliente pide y coordina el retiro. El botón principal es «Ver el mercado»; «Explorar productores» sigue. El registro distingue cliente y productor en la propia opción. El mercado vacío explica que hace falta publicar y que lo pendiente no se ve. El panel, mis productos, los pedidos, el carrito, la compra, la administración y la cuenta ponen la acción principal junto al título. En el teléfono, guardar, confirmar, agregar y entrar al panel se quedan visibles al bajar.
+
+`npm run typecheck` en la web salió 0. En local, inicio y registro a 360 px tuvieron desborde 0. La portada de escritorio muestra el valle, «Ver el mercado» y «Explorar productores». El catálogo local no se pudo recorrer con datos porque la API de esta máquina no estaba encendida; la demo publicada no incluye este cambio.
+
+- El usuario dio el visto bueno el 2026-11-10. Publicar solo si se pide.
+- Decisiones: D-038.

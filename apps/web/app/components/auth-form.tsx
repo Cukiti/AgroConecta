@@ -130,8 +130,8 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       <h1>{register ? 'Crea tu cuenta' : 'Inicia sesión'}</h1>
       <p className="muted">
         {register
-          ? 'Elige cómo quieres participar en AgroConecta.'
-          : 'Accede de forma segura a tu cuenta.'}
+          ? 'Productor publica. Cliente pide. El pago de esta demo es simulado.'
+          : 'Entra para publicar, pedir o revisar, según tu cuenta.'}
       </p>
       <form onSubmit={submit} noValidate aria-busy={busy}>
         {register && (
@@ -147,7 +147,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               />
               <span>
                 <strong>Cliente</strong>
-                <small>Conecta con productores</small>
+                <small>Pide en el mercado y sigue el retiro</small>
               </span>
             </label>
             <label className={role === 'producer' ? 'selected' : ''}>
@@ -160,7 +160,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               />
               <span>
                 <strong>Productor</strong>
-                <small>Da a conocer tu negocio</small>
+                <small>Publica caja, saco, docena o unidad</small>
               </span>
             </label>
           </fieldset>

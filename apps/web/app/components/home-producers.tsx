@@ -39,7 +39,7 @@ export function HomeProducers() {
           </div>
         ) : (
           <p className="notice" role="status">
-            Pronto podrás conocer a nuestros productores.
+            Aún no hay fincas públicas. Aparecen aquí cuando un administrador aprueba al productor.
           </p>
         ))}
       <PixelLink icon="producers" className="secondary" href="/productores">

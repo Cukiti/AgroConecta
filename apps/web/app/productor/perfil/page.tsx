@@ -130,6 +130,10 @@ function ProfileEditor() {
     <section className="account-card profile-editor">
       <div className="account-heading">
         <h1>Perfil de productor</h1>
+        <p>
+          Este texto y la foto son lo que verá un cliente cuando tu cuenta esté aprobada. El correo
+          de acceso no se publica.
+        </p>
         <span className="badge">{producerStates[profile.approvalStatus]}</span>
       </div>
       <p className="notice">
@@ -234,7 +238,13 @@ function ProfileEditor() {
           </p>
         )}
         {allowed && (
-          <PixelButton icon="save" pixelState={saveIconState} disabled={busy} type="submit">
+          <PixelButton
+            icon="save"
+            className="screen-save"
+            pixelState={saveIconState}
+            disabled={busy}
+            type="submit"
+          >
             {busy ? 'Procesando…' : 'Guardar perfil'}
           </PixelButton>
         )}

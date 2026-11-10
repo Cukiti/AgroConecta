@@ -17,17 +17,25 @@ export function SiteHeader() {
         AgroConecta
       </Link>
       <nav aria-label="Navegación principal">
+        <PixelLink icon="catalog" href="/productos">
+          Productos
+        </PixelLink>
         <PixelLink icon="producers" href="/productores">
           Productores
         </PixelLink>
-        {shopping && (
-          <PixelLink icon="catalog" href="/productos">
-            Productos
-          </PixelLink>
-        )}
         {shopping && session?.data.role === 'client' && (
           <PixelLink icon="catalog" href="/carrito">
             Carrito
+          </PixelLink>
+        )}
+        {session?.data.role === 'producer' && (
+          <PixelLink icon="account" href="/productor">
+            Mi panel
+          </PixelLink>
+        )}
+        {session?.data.role === 'admin' && (
+          <PixelLink icon="administration" href="/admin/productores">
+            Revisar
           </PixelLink>
         )}
         {session ? (

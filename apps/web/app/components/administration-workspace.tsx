@@ -11,6 +11,7 @@ import {
   type ProducerPrivate,
 } from '@agroconecta/contracts';
 import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
+import { ScreenLead } from './screen-lead';
 import { WorkspaceAccess, producerStates, useRemote } from './workspace-access';
 import { PixelIcon } from './pixel-icon';
 const meta = z.object({
@@ -211,12 +212,14 @@ function Administration({
   const [selected, setSelected] = useState(initialId);
   return (
     <>
-      <div className="account-heading">
-        <h1>Administración</h1>
-        <PixelLink icon="account" href="/cuenta">
+      <ScreenLead
+        title="Administración"
+        lead="Aprueba a un productor para que su finca y su mercancía salgan al mercado. Rechazar o suspender las oculta."
+      >
+        <PixelLink icon="account" className="secondary" href="/cuenta">
           Mi cuenta
         </PixelLink>
-      </div>
+      </ScreenLead>
       <nav className="workspace-actions" aria-label="Secciones de administración">
         <PixelLink
           icon="producers"

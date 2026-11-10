@@ -22,6 +22,7 @@ import { useRemote } from './workspace-access';
 import { useShopping } from './shopping-access';
 import { usePublicResource } from './use-public-resource';
 import { ProducerCard } from './producer-card';
+import { ScreenLead } from './screen-lead';
 const metaSchema = z.object({
   page: z.number(),
   pageSize: z.number(),
@@ -168,7 +169,10 @@ export function ProductSearch() {
 
   return (
     <>
-      <h1>Explorar productos</h1>
+      <ScreenLead
+        title="Explorar productos"
+        lead="Cada tarjeta muestra el precio, la presentación y si se puede pedir. Elige una para armar el pedido."
+      />
       <form className="account-card" onSubmit={search}>
         <div className="field">
           <label htmlFor="catalog-search">Producto o productor</label>
@@ -220,6 +224,13 @@ export function ProductSearch() {
         ) : (
           <div className="notice">
             <p role="status">Todavía no hay productos.</p>
+            <p>
+              Un productor los publica desde su panel. Si su cuenta está pendiente, se ven en
+              privado hasta que un administrador la apruebe.
+            </p>
+            <PixelLink icon="register" className="button" href="/registro">
+              Crear cuenta de productor
+            </PixelLink>
             <PixelLink icon="producers" href="/productores">
               Ver productores
             </PixelLink>
@@ -253,7 +264,7 @@ function AddToCart({ productId, quantity }: { productId: string; quantity?: stri
   if (!shopping || loading) return null;
   if (!session)
     return (
-      <PixelLink icon="login" href="/iniciar-sesion">
+      <PixelLink icon="login" className="button" href="/iniciar-sesion">
         Inicia sesión para usar el carrito
       </PixelLink>
     );
@@ -283,7 +294,7 @@ function AddToCart({ productId, quantity }: { productId: string; quantity?: stri
     <div className="workspace-actions">
       <PixelButton
         icon="add-product"
-        className="button"
+        className="screen-save"
         disabled={!quantity || busy}
         onClick={() => void save()}
       >
@@ -307,16 +318,14 @@ export function PublicProducers() {
   const resource = usePublicResource(`/producers?page=${page}&pageSize=20`, producersSchema);
   return (
     <>
-      <div className="account-heading">
-        <div>
-          <p className="eyebrow">DEL CAMPO A TU MESA</p>
-          <h1>Conoce a los productores</h1>
-          <p>Explora negocios agrícolas aprobados y sus productos.</p>
-        </div>
-        <PixelLink icon="brand-tree" href="/">
+      <ScreenLead
+        title="Conoce a los productores"
+        lead="Aquí solo aparecen fincas ya aprobadas. Entra a una para ver su mercancía."
+      >
+        <PixelLink icon="brand-tree" className="secondary" href="/">
           Inicio
         </PixelLink>
-      </div>
+      </ScreenLead>
       <Status status={resource.status} />
       <PixelButton
         icon="producers"
@@ -330,7 +339,10 @@ export function PublicProducers() {
         <>
           <p>{resource.data.meta.total} productores disponibles.</p>
           {!resource.data.data.length && (
-            <p className="notice">No hay productores disponibles en esta página.</p>
+            <p className="notice">
+              No hay productores disponibles en esta página. Una finca aparece cuando un
+              administrador aprueba su cuenta.
+            </p>
           )}
           <div className="catalog-grid">
             {resource.data.data.map((producer) => (
@@ -419,7 +431,10 @@ export function PublicProducer({ id }: { id: string }) {
       {catalog.data && (
         <>
           {!catalog.data.data.length && (
-            <p className="notice">Este productor no tiene productos disponibles en esta página.</p>
+            <p className="notice">
+              Este productor no tiene productos disponibles en esta página. La mercancía pendiente
+              de aprobación no sale al mercado.
+            </p>
           )}
           <div className="catalog-grid">
             {catalog.data.data.map((product) => (
@@ -509,6 +524,7 @@ export function PublicProduct({ id }: { id: string }) {
       {product && (
         <section className="account-card">
           <h1>{product.name}</h1>
+          <p>Elige una cantidad entera y agrégala al carrito. Confirmas el pago, simulado, por productor.</p>
           <p>
             <PixelLink icon="producers" href={`/productores/${product.producer.id}`}>
               {product.producer.businessName}

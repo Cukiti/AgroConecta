@@ -60,9 +60,14 @@ export default function AccountPage() {
     <main id="contenido" tabIndex={-1} className="account-main">
       <div className="account-heading">
         <div>
-          <p className="eyebrow">MI CUENTA</p>
           <h1>Hola, {user.name}</h1>
-          <p className="muted">Este es tu espacio en AgroConecta.</p>
+          <p className="muted">
+            {user.role === 'producer'
+              ? 'Tu siguiente paso está en el panel: publicar y atender pedidos.'
+              : user.role === 'admin'
+                ? 'Tu siguiente paso es revisar las cuentas que esperan aprobación.'
+                : 'Tu siguiente paso es el mercado o el seguimiento de tus pedidos.'}
+          </p>
         </div>
         <span className="badge">{role}</span>
       </div>
@@ -105,21 +110,28 @@ export default function AccountPage() {
         <p>
           {user.role === 'producer'
             ? user.producerStatus === 'pending'
-              ? 'Tu perfil está pendiente de aprobación. Puedes prepararlo de forma privada para su revisión.'
+              ? 'Tu cuenta está pendiente. Puedes publicar, pero el mercado no muestra esa mercancía hasta que te aprueben.'
               : user.producerStatus === 'suspended' || user.producerStatus === 'rejected'
-                ? 'Tu cuenta tiene restricciones de publicación. Puedes consultar su estado aquí.'
-                : 'Tu cuenta está aprobada. Puedes actualizar la información de tu perfil.'
+                ? 'Tu cuenta no puede publicar ahora. Puedes consultar lo que ya guardaste.'
+                : 'Tu cuenta está aprobada. Lo que publiques como público sale al mercado.'
             : user.role === 'admin'
-              ? 'Puedes listar usuarios y revisar, aprobar, rechazar o suspender productores.'
-              : 'Tu cuenta está lista. Ya puedes explorar productores y sus productos.'}
+              ? 'Aprueba productores para que sus fincas y productos se vean. También puedes ocultar un producto.'
+              : 'Puedes mirar el mercado sin publicar. Tus pedidos y el chat quedan en tu cuenta.'}
         </p>
-        {user.role === 'producer' && (
-          <PixelLink icon="account" className="button" href="/productor/perfil">
-            Consultar mi perfil
+        {shopping && user.role === 'producer' && (
+          <PixelLink icon="account" className="button screen-save" href="/productor">
+            Panel del productor
           </PixelLink>
         )}
+        {user.role === 'producer' && (
+          <p>
+            <PixelLink icon="account" href="/productor/perfil">
+              Consultar mi perfil
+            </PixelLink>
+          </p>
+        )}
         {user.role === 'admin' && (
-          <PixelLink icon="administration" className="button" href="/admin/productores">
+          <PixelLink icon="administration" className="button screen-save" href="/admin/productores">
             Administrar usuarios y productores
           </PixelLink>
         )}
@@ -130,19 +142,10 @@ export default function AccountPage() {
             </PixelLink>
           </p>
         )}
-        {shopping && user.role === 'producer' && (
-          <p>
-            <PixelLink icon="account" href="/productor">
-              Panel del productor
-            </PixelLink>
-          </p>
-        )}
         {shopping && user.role === 'client' && (
-          <p>
-            <PixelLink icon="view" href="/cuenta/pedidos">
-              Mis pedidos
-            </PixelLink>
-          </p>
+          <PixelLink icon="view" className="button screen-save" href="/cuenta/pedidos">
+            Mis pedidos
+          </PixelLink>
         )}
         {user.role === 'admin' && (
           <p>

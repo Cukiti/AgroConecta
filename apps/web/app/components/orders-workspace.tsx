@@ -12,6 +12,7 @@ import {
 import { apiRequest, ApiError, useAuth } from './auth-provider';
 import { PixelButton, PixelLink } from './pixel-controls';
 import { ShoppingAccess } from './shopping-access';
+import { ScreenLead } from './screen-lead';
 import { useRemote, WorkspaceAccess } from './workspace-access';
 
 type Role = 'client' | 'producer';
@@ -62,7 +63,14 @@ function OrdersList({ role }: { role: Role }) {
   );
   return (
     <>
-      <h1>{route.title}</h1>
+      <ScreenLead
+        title={route.title}
+        lead={
+          role === 'client'
+            ? 'Cada compra pasa de pendiente a listo para retiro. Abre el pedido para ver el lugar y escribirle al productor.'
+            : 'Abre un pedido para confirmarlo, prepararlo y marcar el retiro. El cliente ve el mismo estado.'
+        }
+      />
       <div className="workspace-actions">
         <PixelLink icon="previous" href={route.parent}>
           {role === 'client' ? 'Volver a mi cuenta' : 'Volver al panel'}
@@ -76,7 +84,9 @@ function OrdersList({ role }: { role: Role }) {
       ) : !data ? (
         <p role="status">Cargando pedidos…</p>
       ) : data.data.length === 0 ? (
-        <p role="status">Aún no hay pedidos en esta página.</p>
+        <p role="status">
+          Aún no hay pedidos en esta página. Un pedido aparece cuando un cliente confirma la compra.
+        </p>
       ) : (
         <div className="catalog-grid">
           {data.data.map((order) => (
@@ -299,7 +309,10 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
 
   return (
     <>
-      <h1>Detalle del pedido</h1>
+      <ScreenLead
+        title="Detalle del pedido"
+        lead="El chat está más abajo y no cambia el estado. Al entregar o cancelar, se puede leer y ya no escribir."
+      />
       <div className="workspace-actions">
         <PixelLink icon="previous" href={route.web}>
           Volver a pedidos
@@ -371,7 +384,7 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
             {next && (
               <PixelButton
                 icon="confirm-state"
-                className="button"
+                className="button screen-save"
                 disabled={busy || (next === 'READY_FOR_PICKUP' && !note.trim())}
                 onClick={() => void change(next)}
               >

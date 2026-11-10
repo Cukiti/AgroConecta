@@ -34,11 +34,14 @@ export default function Home() {
                 <em>Conectemos.</em>
               </h1>
               <p>
-                Un espacio para acercar a quienes cultivan con quienes buscan productos agrícolas.
-                Empieza explorando productores y sus catálogos.
+                Los productores publican por caja, saco, docena o unidad. Los clientes piden
+                cantidades enteras y coordinan el retiro dentro del pedido.
               </p>
               <div className="hero-actions">
-                <PixelLink icon="producers" className="button" href="/productores">
+                <PixelLink icon="catalog" className="button" href="/productos">
+                  Ver el mercado
+                </PixelLink>
+                <PixelLink icon="producers" href="/productores">
                   Explorar productores
                 </PixelLink>
                 <HomeAccountAction />
@@ -51,18 +54,17 @@ export default function Home() {
         <HomeProducers />
         <div className="home-cards">
           <section className="intro-card">
-            <span className="card-number">01 / PRODUCTORES</span>
-            <h2>Haz crecer tus conexiones</h2>
+            <h2>Si cultivas</h2>
             <p>
-              Crea una cuenta para tu finca o negocio. Tu perfil pasará por una revisión antes de
-              mostrarse públicamente.
+              Crea una cuenta de productor y pulsa Publicar producto. Si la cuenta sigue pendiente,
+              la mercancía queda en privado hasta que la aprueben.
             </p>
           </section>
           <section className="intro-card">
-            <span className="card-number">02 / CLIENTES</span>
-            <h2>Acércate al origen</h2>
+            <h2>Si compras</h2>
             <p>
-              Conoce a los productores y consulta sus productos sin necesidad de crear una cuenta.
+              Entra al mercado sin cuenta. Pide cantidades enteras, confirma un pago simulado y
+              habla con el productor dentro del pedido.
             </p>
           </section>
         </div>

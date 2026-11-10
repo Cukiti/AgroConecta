@@ -18,7 +18,12 @@ export function WorkspaceAccess({ role, children }: { role: UserRole; children: 
     return (
       <section className="account-card">
         <h1>{!session ? 'Inicia sesión para continuar' : 'Acceso restringido'}</h1>
-        <p>{error || 'Esta sección requiere una cuenta con el rol correspondiente.'}</p>
+        <p>
+          {error ||
+            (!session
+              ? 'Entra para publicar, pedir o revisar. Esta pantalla no se abre sin sesión.'
+              : 'Esta sección requiere una cuenta con el rol correspondiente.')}
+        </p>
         {error && (
           <PixelButton icon="refresh" onClick={() => void refresh()}>
             Comprobar sesión

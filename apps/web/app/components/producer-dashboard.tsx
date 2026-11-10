@@ -3,6 +3,7 @@
 import { z, approvalStatusSchema } from '@agroconecta/contracts';
 import { useAuth } from './auth-provider';
 import { PixelButton, PixelLink } from './pixel-controls';
+import { ScreenLead } from './screen-lead';
 import { producerStates, useRemote } from './workspace-access';
 
 const overviewSchema = z.object({
@@ -23,13 +24,17 @@ export function ProducerDashboard() {
   const canAdd = status === 'pending' || status === 'approved';
   return (
     <>
-      <h1>Panel del productor</h1>
-      <nav className="workspace-actions" aria-label="Panel del productor">
+      <ScreenLead
+        title="Panel del productor"
+        lead="Publica la mercancía, revisa si está pública o en privado y atiende los pedidos de retiro."
+      >
         {canAdd && (
           <PixelLink icon="add-product" className="button" href="/productor/productos/nuevo">
             Publicar producto
           </PixelLink>
         )}
+      </ScreenLead>
+      <nav className="workspace-actions" aria-label="Panel del productor">
         <PixelLink icon="account" href="/productor/perfil">
           Mi perfil
         </PixelLink>

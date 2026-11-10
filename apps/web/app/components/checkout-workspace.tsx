@@ -11,6 +11,7 @@ import {
 } from '@agroconecta/contracts';
 import { apiRequest, ApiError, useAuth } from './auth-provider';
 import { PixelButton, PixelLink } from './pixel-controls';
+import { ScreenLead } from './screen-lead';
 import { useRemote } from './workspace-access';
 
 const messages: Record<string, string> = {
@@ -99,7 +100,10 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
 
   return (
     <>
-      <h1>Confirmar compra</h1>
+      <ScreenLead
+        title="Confirmar compra"
+        lead="Revisa el total y pulsa el botón verde. El pago es simulado: no se realiza ningún cobro."
+      />
       <p className="notice">Pago simulado · no se realizará ningún cobro.</p>
       <PixelLink icon="previous" href="/carrito">
         Volver al carrito
@@ -163,7 +167,7 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
               <div className="workspace-actions">
                 <PixelButton
                   icon="confirm-state"
-                  className="button"
+                  className="button screen-save"
                   disabled={requiresReview}
                   onClick={() => simulate('approve')}
                 >

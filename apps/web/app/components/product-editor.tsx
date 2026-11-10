@@ -12,6 +12,7 @@ import {
   type ProductPrivate,
 } from '@agroconecta/contracts';
 import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
+import { ScreenLead } from './screen-lead';
 import { producerStates, useRemote } from './workspace-access';
 import { PixelIcon, type PixelState } from './pixel-icon';
 const categoriesSchema = z.object({
@@ -209,7 +210,10 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   const blockedStatus = status === 'rejected' || status === 'suspended';
   return (
     <section className="account-card">
-      <h1>{saved ? 'Editar producto' : 'Nuevo producto'}</h1>
+      <ScreenLead
+        title={saved ? 'Editar producto' : 'Nuevo producto'}
+        lead="Elige una presentación, el precio y el stock. Antes de guardar ves la tarjeta como saldrá en el mercado."
+      />
       {saved && <p className="badge">{productStates[saved.derivedVisibility]}</p>}
       {restricted && saved?.deletedAt && (
         <p className="notice">Este producto está dado de baja. Puedes consultarlo, no editarlo.</p>
@@ -522,6 +526,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
           <PixelButton
             icon="save"
             pixelState={saveIconState}
+            className="screen-save"
             type="submit"
             disabled={busy || !categories.data}
           >

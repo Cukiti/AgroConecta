@@ -109,7 +109,7 @@ export function PasswordResetForm({ mode }: { mode: 'request' | 'confirm' }) {
           <p className="muted">
             {confirm
               ? 'Elige una contraseña de 15 a 128 caracteres. Puedes usar espacios.'
-              : 'Introduce el correo con el que creaste tu cuenta para solicitar un enlace de recuperación.'}
+              : 'Escribe el correo de tu cuenta. Si existe, te llega un enlace para elegir otra contraseña.'}
           </p>
           <form onSubmit={submit} noValidate aria-busy={busy}>
             {confirm ? (

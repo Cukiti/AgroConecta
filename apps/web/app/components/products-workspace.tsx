@@ -10,6 +10,7 @@ import {
   type ProductPrivate,
 } from '@agroconecta/contracts';
 import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
+import { ScreenLead } from './screen-lead';
 import { WorkspaceAccess, producerStates, useRemote } from './workspace-access';
 import { ProductEditor, productStates } from './product-editor';
 const detailSchema = z.object({ data: productPrivateSchema });
@@ -358,17 +359,24 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
   }
   return (
     <>
-      <div className="account-heading">
-        <h1>{admin ? 'Moderación de productos' : 'Mis productos'}</h1>
-        <PixelLink icon="account" href="/cuenta">
-          Mi cuenta
-        </PixelLink>
-      </div>
-      {!admin && canWrite && (
-        <PixelLink icon="add-product" className="button" href="/productor/productos/nuevo">
-          Nuevo producto
-        </PixelLink>
-      )}
+      <ScreenLead
+        title={admin ? 'Moderación de productos' : 'Mis productos'}
+        lead={
+          admin
+            ? 'Oculta un producto para sacarlo del mercado. El pedido ya hecho se conserva.'
+            : 'Cada tarjeta dice si está pública, en privado o agotada. Desde aquí editas, ocultas o corriges el stock.'
+        }
+      >
+        {!admin && canWrite ? (
+          <PixelLink icon="add-product" className="button" href="/productor/productos/nuevo">
+            Nuevo producto
+          </PixelLink>
+        ) : (
+          <PixelLink icon="account" className="secondary" href="/cuenta">
+            Mi cuenta
+          </PixelLink>
+        )}
+      </ScreenLead>
       {!admin && !canWrite && (
         <p className="notice" role="status">
           {session!.data.producerStatus && session!.data.producerStatus in producerStates

@@ -261,3 +261,14 @@ El usuario confirma pago simulado y retiro acordado con el productor. El pedido 
 - El Word de BackUpFront y sus asignaciones quedan como fuente histórica. No se reescriben la bitácora ni ese documento.
 - T-016 deja de estar bloqueada por esa puerta. Las brechas de Safari, dispositivos reales y 4G no frenan el prototipo. La Definition of Done original de equipo no se da por cumplida.
 - La siguiente tarea de producto sigue siendo T-039.
+
+## D-037 · 2026-11-10 · Publicar el mercado al por mayor en la demo
+
+- El usuario eligió publicar T-036 a T-041. No había otra tarea pendiente.
+- Se subió `94ec7f6` y la página principal pasó a la revisión `agroconecta-click-94ec7f6-77d0871e` con el 100 % del tráfico. Compras de demostración siguen habilitadas. El pago sigue simulado. La Definition of Done no se cierra.
+
+## D-038 · 2026-11-10 · Las pantallas explican el paso y acercan el botón
+
+- El usuario pidió que, al mirar una pantalla, se entienda cómo funciona el mercado y que los botones queden en una zona cómoda.
+- Se conserva el valle, los iconos pixel y la paleta. No se cambia la marca. Cada pantalla de trabajo lleva una frase con el paso siguiente. La acción principal queda junto al título. En pantallas estrechas, guardar, confirmar, agregar y el acceso al panel se mantienen visibles al bajar.
+- No se publica por este cambio. La demo sigue en `94ec7f6` hasta que se pida.

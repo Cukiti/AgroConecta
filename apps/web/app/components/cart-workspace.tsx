@@ -10,6 +10,7 @@ import {
 } from '@agroconecta/contracts';
 import { apiRequest, ApiError, useAuth } from './auth-provider';
 import { PixelButton, PixelLink } from './pixel-controls';
+import { ScreenLead } from './screen-lead';
 import { useRemote } from './workspace-access';
 
 type CartItem = z.output<typeof cartSchema>['data'][number]['items'][number];
@@ -135,14 +136,17 @@ export function CartWorkspace() {
   const { data, error, reload } = useRemote('/customer/cart', cartSchema);
   return (
     <>
-      <h1>Mi carrito</h1>
-      <p>
-        Las cantidades se guardan en tu cuenta. Revisa y confirma la compra de cada productor por
-        separado.
-      </p>
+      <ScreenLead
+        title="Mi carrito"
+        lead="Las cantidades se guardan en tu cuenta. Confirma la compra de cada productor por separado."
+      >
+        <PixelLink icon="catalog" className="button" href="/productos">
+          Ver el mercado
+        </PixelLink>
+      </ScreenLead>
       <div className="workspace-actions">
         <PixelLink icon="catalog" href="/productos">
-          Explorar productos
+          Seguir mirando
         </PixelLink>
         <PixelButton icon="refresh" className="secondary" onClick={reload}>
           Actualizar carrito
@@ -155,7 +159,7 @@ export function CartWorkspace() {
       ) : !data ? (
         <p role="status">Cargando carrito…</p>
       ) : data.data.length === 0 ? (
-        <p role="status">Tu carrito está vacío.</p>
+        <p role="status">Tu carrito está vacío. Elige un producto en el mercado y agrega una cantidad.</p>
       ) : (
         data.data.map((group) => (
           <section className="account-card" key={group.producerId}>
@@ -178,7 +182,7 @@ export function CartWorkspace() {
               ) ? (
                 <PixelLink
                   icon="confirm-state"
-                  className="button"
+                  className="button screen-save"
                   href={`/checkout/${group.producerId}`}
                 >
                   Revisar compra
