@@ -16,7 +16,7 @@
 
 Evaluar la entrega del prototipo por si la idea se entiende, los recorridos elegidos funcionan, los controles responden y la presentación se ve correctamente. La revisión visual sigue siendo del usuario, sin Cowork. Documentar brevemente qué funciona y qué queda para el futuro.
 
-El Word, backlog, evidencias y DoD históricos se conservan. No se declaran aceptados o cumplidos los requisitos originales por cambiar el enfoque. Las garantías de producción (SLA, alta disponibilidad, medición mensual, cargas extensas, operaciones duraderas, etc.) no son prerrequisitos para continuar la demo básica si no se solicitan. Las revisiones/aceptaciones históricas no se inventan ni deben provocar entrevistas repetidas o bloquear nuevas mejoras autorizadas del prototipo.
+El Word, backlog, evidencias y DoD históricos se conservan. No se declaran aceptados o cumplidos los requisitos originales por cambiar el enfoque. Desde el 2026-11-10 el prototipo se continúa en solitario: otro integrante, un Product Owner y el merge a develop no son requisito para seguir. Las garantías de producción (SLA, alta disponibilidad, medición mensual, cargas extensas, operaciones duraderas, etc.) no son prerrequisitos para continuar la demo básica si no se solicitan. Las revisiones históricas no se inventan ni deben provocar entrevistas repetidas o bloquear nuevas mejoras autorizadas del prototipo.
 
 No cambia el stack, hosting, facturación, cuentas, permisos o despliegues existentes. No se elimina código, se desactiva ningún servicio o se publica una versión por este recordatorio.
 

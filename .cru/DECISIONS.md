@@ -242,3 +242,22 @@ El usuario confirma pago simulado y retiro acordado con el productor. El pedido 
 - El usuario aceptó la portada publicada y el alta de mercancía. Eligió no cerrar la Definition of Done desde el agente.
 - T-016 queda bloqueada hasta la revisión de otro integrante, el merge a develop y la aceptación. Las brechas de Safari, dispositivos reales y 4G siguen abiertas.
 - `/siguiente` no retoma T-016. T-035 está hecha y revisada en local, sin publicar.
+
+## D-034 · 2026-11-10 · Publicar el alta de mercancía en la demo
+
+- El usuario eligió publicar T-035. No había otra tarea pendiente. T-016 sigue bloqueada por la revisión de otro integrante, el merge a develop y la aceptación.
+- Se subió `acb01a8` y la página principal pasó a la revisión `agroconecta-click-acb01a8-9a88abe4` con el 100 % del tráfico. Compras de demostración siguen habilitadas. La Definition of Done no se cierra.
+
+## D-035 · 2026-11-10 · Mercado al por mayor por presentaciones
+
+- El usuario pidió un mercado profesional: publicar visible, explorar productos, pedir a gran escala y hablar con el cliente. Eligió presentaciones (caja, saco, docena o unidad, con piezas, precio y mínimo), cuadrícula de productos más pantalla de productores, chat de texto solo dentro del pedido, y hacerlo por partes.
+- Cada producto nuevo tiene una sola presentación. Caja y saco piden las piezas; la docena muestra 12; la unidad es 1. Libra y Quintal ya guardados siguen hasta que el productor los edite. El pago sigue simulado. El chat no cambia el estado y, al entregar o cancelar, queda de solo lectura.
+- «Conexión del entorno» sale de la portada. El plan está en specs/mercado-mayorista.md y en T-036 a T-041.
+
+## D-036 · 2026-11-10 · El prototipo sigue en solitario
+
+- El usuario pidió quitar del proyecto la idea de que se trabaja en grupo y de que otros integrantes participan, para seguir el desarrollo con normalidad.
+- Anderson continúa solo. No se espera revisión de otro integrante, confirmación de un Product Owner ni merge a `develop` para implementar, revisar o publicar el prototipo.
+- El Word de BackUpFront y sus asignaciones quedan como fuente histórica. No se reescriben la bitácora ni ese documento.
+- T-016 deja de estar bloqueada por esa puerta. Las brechas de Safari, dispositivos reales y 4G no frenan el prototipo. La Definition of Done original de equipo no se da por cumplida.
+- La siguiente tarea de producto sigue siendo T-039.

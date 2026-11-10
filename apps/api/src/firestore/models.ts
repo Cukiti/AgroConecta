@@ -67,6 +67,9 @@ export interface Product {
   categoryCode: string;
   unitCode: string;
   quantityScale: 0 | 3;
+  presentation?: 'unidad' | 'docena' | 'caja' | 'saco';
+  piecesPerPresentation?: string;
+  minimumQuantity?: string;
   imageAssetIds: string[];
   hiddenAt: number | null;
   hiddenReason: string | null;
@@ -88,6 +91,14 @@ export interface Order extends CheckoutSummary {
   history: { status: OrderStatus; actorId: string; at: number }[];
   createdAt: number;
   updatedAt: number;
+}
+export interface OrderMessage {
+  id: string;
+  orderId: string;
+  authorName: string;
+  role: 'client' | 'producer';
+  text: string;
+  createdAt: number;
 }
 export interface CheckoutAttempt {
   id: string;

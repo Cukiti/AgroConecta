@@ -28,6 +28,7 @@ import {
   productCreateInputSchema,
   productUpdateInputSchema,
   productDeleteInputSchema,
+  producerListingInputSchema,
   productVisibilityInputSchema,
   mediaUploadFieldsSchema,
   mediaQuerySchema,
@@ -36,6 +37,7 @@ import {
   cartItemInputSchema,
   checkoutInputSchema,
   orderStatusUpdateSchema,
+  orderMessageInputSchema,
   adminProducerQuerySchema,
   adminProductQuerySchema,
   uuidSchema,
@@ -48,6 +50,7 @@ import {
   type ProductCreateInput,
   type ProductUpdateInput,
   type ProductDeleteInput,
+  type ProducerListingInput,
   type ProductVisibilityInput,
   type MediaUploadFields,
   type MediaQuery,
@@ -55,6 +58,7 @@ import {
   type ProductSearchQuery,
   type CheckoutInput,
   type OrderStatusUpdate,
+  type OrderMessageInput,
   type AdminProducerQuery,
   type AdminProductQuery,
 } from '@agroconecta/contracts';
@@ -245,6 +249,15 @@ export class FireController {
   ) {
     return this.domain.remove(req.fire!, id, input.version);
   }
+  @Patch('producer/products/:id/visibility')
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  withdraw(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(producerListingInputSchema)) input: ProducerListingInput,
+  ) {
+    return this.domain.withdraw(req.fire!, id, input);
+  }
   @Get('admin/products') @UseGuards(FireSessionGuard) adminProducts(
     @Req() req: FireRequest,
     @Query(new V(adminProductQuerySchema)) query: AdminProductQuery,
@@ -332,6 +345,21 @@ export class FireController {
   cancelOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
     return this.domain.changeOrder(req.fire!, 'client', id, { status: 'CANCELLED' });
   }
+  @Get('customer/orders/:id/messages')
+  @UseGuards(FireSessionGuard)
+  customerMessages(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.orderMessages(req.fire!, 'client', id);
+  }
+  @Post('customer/orders/:id/messages')
+  @HttpCode(201)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  createCustomerMessage(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(orderMessageInputSchema)) input: OrderMessageInput,
+  ) {
+    return this.domain.createOrderMessage(req.fire!, 'client', id, input.text);
+  }
   @Get('producer/orders')
   @UseGuards(FireSessionGuard)
   producerOrders(
@@ -353,6 +381,21 @@ export class FireController {
     @Body(new V(orderStatusUpdateSchema)) input: OrderStatusUpdate,
   ) {
     return this.domain.changeOrder(req.fire!, 'producer', id, input);
+  }
+  @Get('producer/orders/:id/messages')
+  @UseGuards(FireSessionGuard)
+  producerMessages(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.orderMessages(req.fire!, 'producer', id);
+  }
+  @Post('producer/orders/:id/messages')
+  @HttpCode(201)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  createProducerMessage(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(orderMessageInputSchema)) input: OrderMessageInput,
+  ) {
+    return this.domain.createOrderMessage(req.fire!, 'producer', id, input.text);
   }
   @Get('products/:id') publicDetail(@Param('id', new V(uuidSchema)) id: string) {
     return this.domain.publicDetail(id);

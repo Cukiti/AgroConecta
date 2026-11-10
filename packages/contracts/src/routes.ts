@@ -20,6 +20,7 @@ export const apiRoutes = {
   createProduct: ['POST', '/producer/products', 201],
   ownProduct: ['GET', '/producer/products/:id', 200],
   updateProduct: ['PATCH', '/producer/products/:id', 200],
+  withdrawProduct: ['PATCH', '/producer/products/:id/visibility', 200],
   deleteProduct: ['DELETE', '/producer/products/:id', 204],
   uploadMedia: ['POST', '/producer/media', 201],
   media: ['GET', '/media/:id', 200],
@@ -29,4 +30,8 @@ export const apiRoutes = {
   adminProducts: ['GET', '/admin/products', 200],
   producerStatus: ['PATCH', '/admin/producers/:id/status', 200],
   productVisibility: ['PATCH', '/admin/products/:id/visibility', 200],
+  customerOrderMessages: ['GET', '/customer/orders/:id/messages', 200],
+  createCustomerOrderMessage: ['POST', '/customer/orders/:id/messages', 201],
+  producerOrderMessages: ['GET', '/producer/orders/:id/messages', 200],
+  createProducerOrderMessage: ['POST', '/producer/orders/:id/messages', 201],
 } as const;

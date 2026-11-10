@@ -6,6 +6,7 @@ import {
   priceSchema,
   stockSchema,
   versionSchema,
+  presentationSchema,
 } from './inputs';
 import {
   deriveProductVisibility,
@@ -43,6 +44,9 @@ export const productSummarySchema = z.object({
   category: categorySchema,
   coverImage: mediaSchema,
   availability: z.enum(['available', 'sold_out']),
+  presentation: presentationSchema.optional(),
+  piecesPerPresentation: z.string().optional(),
+  minimumQuantity: z.string().optional(),
 });
 export const productPublicSchema = productSummarySchema.extend({
   images: z.array(mediaSchema).min(1).max(5),
@@ -110,6 +114,7 @@ export const errorResponseSchema = z.object({
     code: errorCodeSchema,
     message: z.string(),
     fieldErrors: z.record(z.string(), z.array(z.string())).optional(),
+    available: stockSchema.optional(),
     requestId: uuidSchema,
   }),
 });
@@ -202,6 +207,9 @@ type ProductRecord = ProductVisibility & {
   producer: ProducerVisibility & { id: string; businessName: string };
   version: number;
   hiddenReason: string | null;
+  presentation?: z.output<typeof presentationSchema>;
+  piecesPerPresentation?: string;
+  minimumQuantity?: string;
 };
 function productFields(row: ProductRecord) {
   if (row.producerId !== row.producer.id) throw new Error('Productor inconsistente');
@@ -223,6 +231,13 @@ function productFields(row: ProductRecord) {
     images,
     producer: { id: row.producer.id, businessName: row.producer.businessName },
     availability: stock === '0' ? 'sold_out' : 'available',
+    ...(row.presentation
+      ? {
+          presentation: row.presentation,
+          piecesPerPresentation: row.piecesPerPresentation,
+          minimumQuantity: row.minimumQuantity,
+        }
+      : {}),
   };
 }
 export function toProductPublic(row: ProductRecord) {

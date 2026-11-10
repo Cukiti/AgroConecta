@@ -188,18 +188,6 @@ h2 {
   font-size: 0.95rem;
   max-width: 390px;
 }
-.connection-check {
-  margin: 30px 0 0;
-  font-size: 0.85rem;
-  color: #526450;
-}
-.connection-check summary {
-  cursor: pointer;
-  padding: 10px 0;
-}
-.connection-check p {
-  margin: 8px 0;
-}
 .site-footer {
   margin: 38px auto 0;
   max-width: 1200px;
@@ -301,6 +289,11 @@ legend {
   gap: 22px;
   margin: 24px 0;
 }
+@media (max-width: 700px) {
+  .catalog-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .public-card {
   padding: 20px;
   border: 1px solid #dce3d6;
@@ -316,6 +309,15 @@ legend {
 }
 .public-card > p {
   line-height: 1.6;
+}
+.public-card .workspace-actions,
+.public-card form {
+  width: 100%;
+}
+.public-card .pixel-control {
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
 }
 .catalog-photo {
   object-fit: contain;

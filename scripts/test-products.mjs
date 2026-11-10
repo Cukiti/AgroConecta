@@ -146,7 +146,7 @@ test(
           async () => {
             assert.deepEqual(await syncInitialCatalog(prisma), {
               categoriesAdded: 4,
-              unitsAdded: 4,
+              unitsAdded: 6,
             });
             assert.deepEqual(await syncInitialCatalog(prisma), {
               categoriesAdded: 0,

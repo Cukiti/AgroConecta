@@ -16,6 +16,7 @@ export type Table =
   | 'products'
   | 'carts'
   | 'orders'
+  | 'orderMessages'
   | 'checkoutAttempts'
   | 'media'
   | 'categories'

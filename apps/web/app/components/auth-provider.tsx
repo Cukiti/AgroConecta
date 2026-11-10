@@ -11,6 +11,7 @@ export class ApiError extends Error {
     public status: number,
     public code: string,
     public fieldErrors?: Record<string, string[]>,
+    public available?: string,
   ) {
     super(code);
   }
@@ -41,6 +42,7 @@ export async function apiRequest(
       response.status,
       result.error?.code ?? 'INTERNAL_ERROR',
       result.error?.fieldErrors,
+      typeof result.error?.available === 'string' ? result.error.available : undefined,
     );
   return result;
 }

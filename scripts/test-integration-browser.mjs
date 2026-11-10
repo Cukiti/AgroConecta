@@ -444,7 +444,7 @@ test(
             );
             const producerId = (await ownProfile.json()).data.id;
             await owner.goto(origin + '/productor');
-            const addGoods = owner.getByRole('link', { name: 'Añadir mercancía', exact: true });
+            const addGoods = owner.getByRole('link', { name: 'Publicar producto', exact: true });
             await expect(addGoods).toBeVisible();
             await owner.setViewportSize({ width: 360, height: 900 });
             await expect(addGoods).toBeVisible();
@@ -473,14 +473,16 @@ test(
             report.checks.push(
               `${scenario.name}: panel móvil abre el alta, explica la foto privada y conserva el formulario sin foto`,
             );
-            await owner.getByLabel('Nombre', { exact: true }).fill('Mangos B7');
+            await owner.getByLabel('Nombre', { exact: true }).fill('Cajas B7');
             await owner
               .getByLabel('Descripción', { exact: true })
               .fill('Cosecha ' + 'a'.repeat(150));
-            await owner.getByLabel('Precio DOP por unidad').fill('100.50');
-            await owner.getByLabel('Cantidad disponible').fill('12.125');
+            await owner.getByLabel('Precio DOP por presentación').fill('100.50');
+            await owner.getByLabel('Cantidad disponible').fill('24');
+            await owner.getByLabel('Mínimo para pedir').fill('5');
             await owner.getByLabel('Categoría', { exact: true }).selectOption('frutas');
-            await owner.getByLabel('Unidad de venta').selectOption('libra');
+            await owner.getByLabel('Presentación', { exact: true }).selectOption('caja');
+            await owner.getByLabel('Piezas dentro').fill('24');
             const png = await require('sharp')({
               create: { width: 20, height: 12, channels: 3, background: '#547735' },
             })
@@ -503,7 +505,7 @@ test(
               .getByLabel('Imágenes (una a cinco)')
               .setInputFiles({ name: 'mango-fallo.png', mimeType: 'image/png', buffer: png });
             await expect(owner.getByText(/No se pudo cargar la foto/)).toBeVisible();
-            await expect(owner.getByLabel('Nombre', { exact: true })).toHaveValue('Mangos B7');
+            await expect(owner.getByLabel('Nombre', { exact: true })).toHaveValue('Cajas B7');
             await owner.unroute('**/api/v1/producer/media');
             await owner
               .getByLabel('Imágenes (una a cinco)')
@@ -523,9 +525,47 @@ test(
             const products = await producerContext.request.get(
               origin + '/api/v1/producer/products',
             );
-            const product = (await products.json()).data[0];
-            assert.equal(product.stock, '12.125');
-            await visitor.goto(origin + `/productos/${product.id}`);
+            const caja = (await products.json()).data[0];
+            assert.equal(caja.stock, '24');
+            assert.equal(caja.presentation, 'caja');
+            assert.equal(caja.piecesPerPresentation, '24');
+            assert.equal(caja.minimumQuantity, '5');
+            await owner.goto(origin + '/productor/productos');
+            const privateCard = owner.locator('article', {
+              has: owner.getByRole('heading', { name: 'Cajas B7', exact: true }),
+            });
+            await expect(privateCard.getByText('Privado', { exact: true })).toBeVisible();
+            await expect(privateCard.getByText('Presentación: Caja · 24 piezas')).toBeVisible();
+            await expect(privateCard.getByText('DOP 100.50')).toBeVisible();
+            await expect(privateCard.getByText('Stock: 24')).toBeVisible();
+            await audit(owner, `${scenario.name}: mis productos`);
+            await responsive(owner, `${scenario.name}: mis productos`);
+            report.checks.push(
+              `${scenario.name}: tarjeta privada con presentación, precio y stock`,
+            );
+            const libraId = randomUUID();
+            await store.run(async (tx) => {
+              const item = await tx.get('products', caja.id);
+              const photo = await tx.get('media', item.imageAssetIds[0]);
+              const photoId = randomUUID();
+              const { presentation: _presentation, piecesPerPresentation: _pieces, minimumQuantity: _minimum, ...legacy } = item;
+              tx.put('media', {
+                ...photo,
+                id: photoId,
+                association: { kind: 'product', id: libraId },
+              });
+              tx.put('products', {
+                ...legacy,
+                id: libraId,
+                name: 'Mangos B7',
+                unitCode: 'libra',
+                quantityScale: 3,
+                stock: '12.125',
+                imageAssetIds: [photoId],
+              });
+            });
+            const product = { id: libraId };
+            await visitor.goto(origin + `/productos/${caja.id}`);
             await expect(
               visitor.getByRole('heading', { name: 'Producto no disponible' }),
             ).toBeVisible();
@@ -585,15 +625,211 @@ test(
             await expect(
               admin.getByRole('status').filter({ hasText: 'Estado actualizado y registrado.' }),
             ).toBeVisible();
+            await visitor.goto(origin + '/productos');
+            await expect(visitor.getByRole('heading', { name: 'Cajas B7' })).toBeVisible();
+            await expect(visitor.getByText('Presentación: Caja · 24 piezas')).toBeVisible();
+            await expect(visitor.getByRole('heading', { name: 'Mangos B7' })).toBeVisible();
+            const buyerContext = await browser.newContext();
+            try {
+              const buyerEmail = `${randomUUID()}@example.test`;
+              const buyerRegistered = await buyerContext.request.post(origin + '/api/v1/auth/register', {
+                headers: { Origin: origin, 'Content-Type': 'application/json' },
+                data: {
+                  role: 'client',
+                  name: 'Cliente de cajas',
+                  email: buyerEmail,
+                  password,
+                },
+              });
+              assert.equal(buyerRegistered.status(), 201);
+              const buyer = await buyerContext.newPage();
+              buyer.on('pageerror', (error) => errors.push(error.message));
+              await login(buyer, buyerEmail);
+              await buyer.goto(origin + `/productos/${caja.id}`);
+              const amount = buyer.getByLabel('Cantidad en cajas');
+              await amount.fill('4');
+              await expect(buyer.getByRole('status')).toContainText('El mínimo es 5 cajas');
+              await expect(buyer.getByRole('button', { name: 'Agregar al carrito' })).toBeDisabled();
+              await amount.fill('5.5');
+              await expect(buyer.getByRole('status')).toContainText(/cantidad entera/i);
+              await amount.fill('25');
+              await expect(buyer.getByRole('status')).toContainText('Quedan 24 cajas');
+              await amount.fill('5');
+              await buyer.getByRole('button', { name: 'Agregar al carrito' }).click();
+              await expect(buyer.getByText('Cantidad guardada en tu carrito.')).toBeVisible();
+              await buyer.getByRole('link', { name: 'Ver carrito', exact: true }).click();
+              await expect(buyer.getByText('5 cajas · DOP 100.50')).toBeVisible();
+              await buyer.getByRole('link', { name: 'Revisar compra' }).click();
+              await expect(buyer.getByText('5 cajas · DOP 502.50')).toBeVisible();
+              await expect(
+                buyer.getByText('Pago simulado · no se realizará ningún cobro.', { exact: true }),
+              ).toBeVisible();
+              await buyer.getByRole('button', { name: 'Simular pago aprobado' }).click();
+              await expect(
+                buyer.getByRole('heading', { name: 'Pedido de demostración creado' }),
+              ).toBeVisible();
+              await buyer.getByRole('link', { name: 'Ver mi pedido' }).click();
+              await expect(buyer.getByText('5 cajas · DOP 502.50')).toBeVisible();
+              await owner.goto(origin + '/productor/pedidos');
+              await expect(owner.getByText('5 cajas · DOP 502.50')).toBeVisible();
+              const orderId = new URL(buyer.url()).pathname.split('/').at(-1);
+              await buyer.getByRole('textbox', { name: 'Mensaje', exact: true }).fill('¿A qué hora retiro?');
+              await buyer.getByRole('button', { name: 'Enviar mensaje' }).click();
+              await expect(buyer.getByText('¿A qué hora retiro?')).toBeVisible();
+              const pending = await buyerContext.request.get(
+                origin + `/api/v1/customer/orders/${orderId}`,
+              );
+              assert.equal((await pending.json()).data.status, 'PENDING');
+              await owner.getByRole('link', { name: `Ver pedido ${orderId}` }).click();
+              await expect(owner.getByText('¿A qué hora retiro?')).toBeVisible();
+              await owner.getByRole('textbox', { name: 'Mensaje', exact: true }).fill('Sábado a las 9');
+              const send = owner.getByRole('button', { name: 'Enviar mensaje' });
+              await expect(send).toBeEnabled();
+              await send.click();
+              await expect(owner.getByRole('listitem').filter({ hasText: 'Sábado a las 9' })).toBeVisible();
+              await expect(owner.getByRole('textbox', { name: 'Mensaje', exact: true })).toHaveValue('');
+              await buyer.getByRole('button', { name: 'Actualizar mensajes' }).click();
+              await expect(buyer.getByRole('listitem').filter({ hasText: 'Sábado a las 9' })).toBeVisible();
+              const strangerContext = await browser.newContext();
+              try {
+                const strangerEmail = `${randomUUID()}@example.test`;
+                assert.equal(
+                  (
+                    await strangerContext.request.post(origin + '/api/v1/auth/register', {
+                      headers: { Origin: origin, 'Content-Type': 'application/json' },
+                      data: {
+                        role: 'client',
+                        name: 'Cliente ajeno',
+                        email: strangerEmail,
+                        password,
+                      },
+                    })
+                  ).status(),
+                  201,
+                );
+                const strangerPage = await strangerContext.newPage();
+                strangerPage.on('pageerror', (error) => errors.push(error.message));
+                await login(strangerPage, strangerEmail);
+                await strangerPage.goto(origin + `/cuenta/pedidos/${orderId}`);
+                await expect(strangerPage.getByText('Pedido no disponible.')).toBeVisible();
+                assert.equal(
+                  (
+                    await strangerContext.request.get(
+                      origin + `/api/v1/customer/orders/${orderId}/messages`,
+                    )
+                  ).status(),
+                  404,
+                );
+              } finally {
+                await strangerContext.close();
+              }
+              await store.run(async (tx) => {
+                const order = await tx.get('orders', orderId);
+                tx.put('orders', { ...order, status: 'DELIVERED' });
+              });
+              await buyer.getByRole('button', { name: 'Actualizar pedido' }).click();
+              await expect(
+                buyer.getByText('Este pedido está cerrado. El hilo se conserva y ya no se puede escribir.'),
+              ).toBeVisible();
+              await expect(buyer.getByText('¿A qué hora retiro?')).toBeVisible();
+              await expect(buyer.getByRole('textbox', { name: 'Mensaje', exact: true })).toHaveCount(0);
+              const buyerSession = await buyerContext.request.get(origin + '/api/v1/auth/me');
+              const closed = await buyerContext.request.post(
+                origin + `/api/v1/customer/orders/${orderId}/messages`,
+                {
+                  headers: {
+                    Origin: origin,
+                    'X-CSRF-Token': (await buyerSession.json()).meta.csrfToken,
+                  },
+                  data: { text: 'Tarde' },
+                },
+              );
+              assert.equal(closed.status(), 409);
+            } finally {
+              await buyerContext.close();
+            }
+            report.checks.push(
+              `${scenario.name}: pedido de 5 cajas con chat compartido; un ajeno no entra y el pedido entregado conserva el hilo`,
+            );
+            await owner.goto(origin + '/productor/productos');
+            const ownCard = owner.locator('article', {
+              has: owner.getByRole('heading', { name: 'Cajas B7', exact: true }),
+            });
+            await expect(ownCard.getByText('Público', { exact: true })).toBeVisible();
+            const stock = ownCard.getByRole('textbox', { name: 'Stock de Cajas B7', exact: true });
+            await stock.fill('1.5');
+            await ownCard
+              .getByRole('button', { name: 'Corregir stock de Cajas B7', exact: true })
+              .click();
+            await expect(ownCard.getByRole('alert')).toContainText(/entero/);
+            await expect(stock).toHaveValue('1.5');
+            await stock.fill('0');
+            await ownCard
+              .getByRole('button', { name: 'Corregir stock de Cajas B7', exact: true })
+              .click();
+            await expect(ownCard.getByText('Agotado', { exact: true })).toBeVisible();
+            await expect(ownCard.getByText('Stock: 0')).toBeVisible();
+            await visitor.goto(origin + '/productos');
+            await expect(visitor.getByRole('heading', { name: 'Cajas B7', exact: true })).toBeVisible();
+            owner.once('dialog', (dialog) => dialog.accept());
+            await ownCard.getByRole('button', { name: 'Ocultar Cajas B7' }).click();
+            await expect(
+              owner.getByRole('status').filter({ hasText: /salió del mercado/ }),
+            ).toBeVisible();
+            await expect(ownCard.getByText('Privado', { exact: true })).toBeVisible();
+            await expect(ownCard.getByRole('button', { name: 'Ocultar Cajas B7' })).toHaveCount(0);
+            await visitor.goto(origin + '/productos');
+            await expect(visitor.getByRole('heading', { name: 'Cajas B7', exact: true })).toHaveCount(0);
+            await expect(visitor.getByRole('heading', { name: 'Mangos B7', exact: true })).toBeVisible();
+            const rivalContext = await browser.newContext();
+            try {
+              const rivalEmail = `${randomUUID()}@example.test`;
+              const rivalRegistered = await rivalContext.request.post(origin + '/api/v1/auth/register', {
+                headers: { Origin: origin, 'Content-Type': 'application/json' },
+                data: {
+                  role: 'producer',
+                  name: 'Otro productor',
+                  email: rivalEmail,
+                  password,
+                  producer: { businessName: 'Finca ajena', location: 'Azua' },
+                },
+              });
+              assert.equal(rivalRegistered.status(), 201);
+              const rivalPage = await rivalContext.newPage();
+              rivalPage.on('pageerror', (error) => errors.push(error.message));
+              await login(rivalPage, rivalEmail);
+              await rivalPage.goto(origin + `/productor/productos/${caja.id}/editar`);
+              await expect(rivalPage.getByText('No pudimos cargar los datos')).toBeVisible();
+              await rivalPage.goto(origin + '/productor/productos');
+              await expect(rivalPage.getByRole('heading', { name: 'Cajas B7' })).toHaveCount(0);
+              const rivalSession = await rivalContext.request.get(origin + '/api/v1/auth/me');
+              const rivalEdit = await rivalContext.request.patch(
+                origin + `/api/v1/producer/products/${caja.id}`,
+                {
+                  headers: {
+                    Origin: origin,
+                    'X-CSRF-Token': (await rivalSession.json()).meta.csrfToken,
+                  },
+                  data: { version: 1, stock: '1' },
+                },
+              );
+              assert.equal(rivalEdit.status(), 404);
+            } finally {
+              await rivalContext.close();
+            }
+            report.checks.push(
+              `${scenario.name}: ocultar saca la caja del mercado y otro productor no la edita`,
+            );
             await owner.goto(origin + '/productor');
-            await owner.getByRole('link', { name: 'Añadir mercancía', exact: true }).click();
+            await owner.getByRole('link', { name: 'Publicar producto', exact: true }).click();
             await expect(owner.getByText(/catálogo público/)).toBeVisible();
             await owner.getByLabel('Nombre', { exact: true }).fill('Guineos T035');
             await owner.getByLabel('Descripción', { exact: true }).fill('Cosecha aprobada');
-            await owner.getByLabel('Precio DOP por unidad').fill('80.00');
+            await owner.getByLabel('Precio DOP por presentación').fill('80.00');
             await owner.getByLabel('Cantidad disponible').fill('4');
+            await owner.getByLabel('Mínimo para pedir').fill('1');
             await owner.getByLabel('Categoría', { exact: true }).selectOption('frutas');
-            await owner.getByLabel('Unidad de venta').selectOption('docena');
+            await owner.getByLabel('Presentación', { exact: true }).selectOption('docena');
             await owner
               .getByLabel('Imágenes (una a cinco)')
               .setInputFiles({ name: 'guineo.png', mimeType: 'image/png', buffer: png });
@@ -612,17 +848,28 @@ test(
             await visitor.goto(origin + `/productos/${guineo.id}`);
             await expect(visitor.getByRole('heading', { name: 'Guineos T035' })).toBeVisible();
             const producerSession = await producerContext.request.get(origin + '/api/v1/auth/me');
+            const csrfToken = (await producerSession.json()).meta.csrfToken;
+            const listed = await (
+              await producerContext.request.get(origin + '/api/v1/producer/products')
+            ).json();
+            const currentGuineo = listed.data.find((item) => item.id === guineo.id);
+            const currentCaja = listed.data.find((item) => item.id === caja.id);
             const removed = await producerContext.request.delete(
               origin + `/api/v1/producer/products/${guineo.id}`,
               {
-                headers: {
-                  Origin: origin,
-                  'X-CSRF-Token': (await producerSession.json()).meta.csrfToken,
-                },
-                data: { version: guineo.version },
+                headers: { Origin: origin, 'X-CSRF-Token': csrfToken },
+                data: { version: currentGuineo.version },
               },
             );
             assert.equal(removed.status(), 204);
+            const removedCaja = await producerContext.request.delete(
+              origin + `/api/v1/producer/products/${caja.id}`,
+              {
+                headers: { Origin: origin, 'X-CSRF-Token': csrfToken },
+                data: { version: currentCaja.version },
+              },
+            );
+            assert.equal(removedCaja.status(), 204);
             await visitor.reload();
             await expect(
               visitor.getByRole('heading', { name: 'Producto no disponible' }),
@@ -696,7 +943,7 @@ test(
               visitor.getByRole('heading', { name: 'Producto no disponible' }),
             ).toBeVisible();
             await owner.goto(origin + '/productor');
-            await expect(owner.getByRole('link', { name: 'Añadir mercancía' })).toHaveCount(0);
+            await expect(owner.getByRole('link', { name: 'Publicar producto' })).toHaveCount(0);
             await expect(owner.getByText(/El estado de tu cuenta es Suspendido/)).toBeVisible();
             await owner.goto(origin + '/productor/productos/nuevo');
             await expect(owner.getByText(/No puedes añadir ni editar mercancía/)).toBeVisible();

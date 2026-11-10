@@ -8,7 +8,7 @@ El 5 de noviembre se comprobó por HTTPS que la portada principal sin parámetro
 
 Para la revisión visual de la portada nueva, consultar T-033 y T-034 en local. T-033 adapta la acción a la sesión. T-034 añade la cuadrícula de productores debajo del valle. La captura de escritorio se hizo con perfiles de ensayo. [Especificación del inicio](../.cru/specs/inicio-productores.md)
 
-La entrega técnica sigue abierta por la revisión visual del usuario, la revisión de otro integrante y la aceptación del Product Owner. La tabla de DoD conserva los requisitos originales.
+La entrega técnica del Sprint 1 ya no espera la revisión de otro integrante ni la aceptación de un Product Owner. Desde el 2026-11-10 el prototipo sigue en solitario. La tabla de DoD de abajo conserva los requisitos originales como historia; no bloquea el desarrollo.
 
 ## Historial del candidato y la vista previa
 

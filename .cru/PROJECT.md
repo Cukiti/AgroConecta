@@ -1,6 +1,8 @@
 # AgroConecta
 
-**Demo (2026-11-09):** la página principal sirve `cf0d8a2` en la revisión `agroconecta-click-cf0d8a2-982c94d0`. La portada publicada incluye la acción según la sesión y la sección de productores. El directorio público devolvió cero perfiles. El usuario dio el visto bueno de esta portada el 2026-11-09. T-016 queda bloqueada por la revisión de otro integrante, el merge a develop y la aceptación. T-035 quedó hecha en local el 2026-11-09 y el usuario dio el visto bueno ese mismo día. El panel ofrece Añadir mercancía y el formulario explica foto, privacidad y fallos. Ese cambio no está publicado.
+**Demo (2026-11-10):** la página principal sirve `acb01a8` en la revisión `agroconecta-click-acb01a8-9a88abe4`, con el 100 % del tráfico. Incluye la portada aceptada el 2026-11-09 y el alta de mercancía (T-035). El desarrollo continúa en solitario. No hace falta otro integrante, un Product Owner ni un merge a `develop` para seguir o publicar el prototipo. [Decisión](DECISIONS.md).
+
+**Siguiente (2026-11-10):** mercado al por mayor, por partes. T-036 a T-041 están hechas en local. El pedido tiene un hilo de texto para el cliente y el productor; un tercero no entra y, al entregarse, queda de solo lectura. Lo revisó el 2026-11-10. No está publicado. [Plan](specs/mercado-mayorista.md). No hay otra tarea pendiente de ese plan.
 
 **Compras del prototipo (2026-11-05):** T-029 a T-031 publicadas con el modo demo habilitado. El recorrido abarca panel del productor, catálogo, carrito, pago simulado y seguimiento hasta el retiro. Se verificó de extremo a extremo con Firestore de ensayo y Edge. [Especificación de compras](specs/panel-productores-y-compras.md) · [Evidencia de pedidos](evidence/t031-pedidos.md)
 
@@ -54,9 +56,9 @@ La base original tenía solo `/`, `GET /health` y `DevelopmentMarker`. T-006 añ
 
 ## Alcance documentado y responsables
 
-Asignaciones de la fuente, conservadas sin reasignación: KP (Karolyn Paulino), HU-01 a HU-05; AC (Anderson Carrasco), HU-06 a HU-10 y HU-22; DS (Daniela Soriano), HU-11 a HU-15; FR (Frainer Ruíz), HU-16 a HU-20; JS (Joenny Soriano), configuración, administración HU-21, GitHub y despliegue.
+Asignaciones de la fuente, solo como historia del documento: KP (Karolyn Paulino), HU-01 a HU-05; AC (Anderson Carrasco), HU-06 a HU-10 y HU-22; DS (Daniela Soriano), HU-11 a HU-15; FR (Frainer Ruíz), HU-16 a HU-20; JS (Joenny Soriano), configuración, administración HU-21, GitHub y despliegue.
 
-JS figura como Scrum Master en la sección 2, pero el anexo pide confirmar ese rol. El Product Owner figura por confirmar. No se infiere que este chat esté limitado al módulo de AC por el nombre del usuario o la ubicación de la carpeta.
+Desde el 2026-11-10 esas asignaciones no gobiernan el trabajo. Anderson continúa el prototipo solo. Otro integrante, un Product Owner y el merge a `develop` no son requisito para implementar, revisar ni publicar.
 
 ## Hitos del producto según el documento
 

@@ -12,6 +12,9 @@ import {
   productSummarySchema,
   productPublicSchema,
   checkQuantitySelection,
+  presentationCount,
+  presentationMoney,
+  presentationPlural,
   type ProductSummary,
 } from '@agroconecta/contracts';
 import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
@@ -86,6 +89,29 @@ function Pagination({
     </nav>
   );
 }
+function presentationText(product: ProductSummary) {
+  const name = product.presentation
+    ? { unidad: 'Unidad', docena: 'Docena', caja: 'Caja', saco: 'Saco' }[product.presentation]
+    : product.unit.label;
+  return product.piecesPerPresentation
+    ? `Presentación: ${name} · ${product.piecesPerPresentation} piezas`
+    : `Presentación: ${name}`;
+}
+function canOrder(product: ProductSummary) {
+  return (
+    product.availability !== 'sold_out' &&
+    !(
+      product.minimumQuantity &&
+      /^[0-9]+$/.test(product.stock) &&
+      BigInt(product.stock) < BigInt(product.minimumQuantity)
+    )
+  );
+}
+function orderText(product: ProductSummary) {
+  if (product.availability === 'sold_out') return 'Agotado. No se puede pedir';
+  if (!canOrder(product)) return 'No alcanza el mínimo. No se puede pedir';
+  return `Se puede pedir. Disponible: ${product.stock} ${product.unit.label}`;
+}
 function ProductCard({
   product,
   businessName,
@@ -112,15 +138,10 @@ function ProductCard({
       <p>{product.description}</p>
       {businessName && <p>{businessName}</p>}
       <p>
-        <strong>
-          DOP {product.price} / {product.unit.label}
-        </strong>
+        <strong>DOP {product.price}</strong>
       </p>
-      <p>
-        {product.availability === 'sold_out'
-          ? 'Agotado'
-          : `Disponible: ${product.stock} ${product.unit.label}`}
-      </p>
+      <p>{presentationText(product)}</p>
+      <p>{orderText(product)}</p>
     </article>
   );
 }
@@ -194,7 +215,16 @@ export function ProductSearch() {
       ) : !result.data ? (
         <p role="status">Buscando productos…</p>
       ) : !result.data.data.length ? (
-        <p role="status">No hay productos para estos filtros.</p>
+        filters.q || filters.categoryId || filters.availability ? (
+          <p role="status">No hay productos para estos filtros.</p>
+        ) : (
+          <div className="notice">
+            <p role="status">Todavía no hay productos.</p>
+            <PixelLink icon="producers" href="/productores">
+              Ver productores
+            </PixelLink>
+          </div>
+        )
       ) : (
         <>
           <p role="status">{result.data.meta.total} productos</p>
@@ -419,17 +449,39 @@ export function PublicProduct({ id }: { id: string }) {
       </section>
     );
   const product = resource.data?.data;
+  const blocked =
+    !!product &&
+    (product.availability === 'sold_out' ||
+      (!!product.minimumQuantity &&
+        /^[0-9]+$/.test(product.stock) &&
+        BigInt(product.stock) < BigInt(product.minimumQuantity)));
   const selection = product
-    ? checkQuantitySelection(quantity, product.stock, product.unit.quantityScale)
+    ? checkQuantitySelection(
+        quantity,
+        product.stock,
+        product.unit.quantityScale,
+        product.minimumQuantity,
+      )
     : undefined;
   const current = resource.status === 'ready';
-  const message = selection?.valid
-    ? `Cantidad válida: ${selection.quantity} ${product!.unit.label}.`
-    : selection?.reason === 'sold_out'
+  const counted = product?.presentation ? presentationPlural(product.presentation) : undefined;
+  const message = blocked
+    ? product?.availability === 'sold_out'
       ? 'Este producto está agotado.'
-      : selection?.reason === 'exceeds_stock'
-        ? 'La cantidad supera el inventario mostrado. Corrígela; tu selección se conserva.'
-        : 'Introduce una cantidad positiva, sin separadores de miles, usando punto decimal cuando corresponda.';
+      : 'No alcanza el mínimo para pedirlo.'
+    : selection?.valid
+      ? product!.presentation
+        ? `Cantidad válida: ${presentationMoney(selection.quantity, product!.presentation, product!.price)}.`
+        : `Cantidad válida: ${selection.quantity} ${product!.unit.label}.`
+      : selection?.reason === 'sold_out'
+        ? 'Este producto está agotado.'
+        : selection?.reason === 'below_minimum' && product?.presentation
+          ? `El mínimo es ${presentationCount(product.minimumQuantity ?? '1', product.presentation)}.`
+          : selection?.reason === 'exceeds_stock'
+            ? `Quedan ${product!.stock} ${counted ?? product!.unit.label}. Corrígela; tu selección se conserva.`
+            : product?.presentation
+              ? 'Pide una cantidad entera.'
+              : 'Introduce una cantidad positiva, sin separadores de miles, usando punto decimal cuando corresponda.';
   return (
     <>
       <nav className="workspace-actions" aria-label="Ruta de navegación">
@@ -482,13 +534,14 @@ export function PublicProduct({ id }: { id: string }) {
               DOP {product.price} / {product.unit.label}
             </strong>
           </p>
+          <p>{presentationText(product)}</p>
           <p data-testid="product-stock" data-stock={product.stock}>
-            {product.availability === 'sold_out'
-              ? 'Agotado'
-              : `Disponible: ${product.stock} ${product.unit.label}`}
+            {orderText(product)}
           </p>
           <div className="field">
-            <label htmlFor="quantity">Cantidad en {product.unit.label}</label>
+            <label htmlFor="quantity">
+              Cantidad en {counted ?? product.unit.label}
+            </label>
             <input
               id="quantity"
               type="text"
@@ -496,14 +549,16 @@ export function PublicProduct({ id }: { id: string }) {
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
               maxLength={15}
-              disabled={!current || product.availability === 'sold_out'}
+              disabled={!current || blocked}
               aria-invalid={current && !!quantity && !selection?.valid}
               aria-describedby="quantity-help quantity-status"
             />
             <small id="quantity-help">
-              {product.unit.quantityScale === 0
-                ? 'Esta unidad admite cantidades enteras.'
-                : 'Esta unidad por peso admite hasta tres decimales.'}{' '}
+              {product.presentation
+                ? `Pide de ${product.minimumQuantity} a ${product.stock} ${counted}, en enteros.`
+                : product.unit.quantityScale === 0
+                  ? 'Esta unidad admite cantidades enteras.'
+                  : 'Esta unidad por peso admite hasta tres decimales.'}{' '}
               La selección es local; no reserva inventario.
             </small>
             <p id="quantity-status" role="status">
@@ -513,7 +568,7 @@ export function PublicProduct({ id }: { id: string }) {
           <AddToCart
             key={product.id}
             productId={product.id}
-            quantity={current && selection?.valid ? selection.quantity : undefined}
+            quantity={current && !blocked && selection?.valid ? selection.quantity : undefined}
           />
         </section>
       )}

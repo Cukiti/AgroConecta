@@ -27,7 +27,7 @@ export function ProducerDashboard() {
       <nav className="workspace-actions" aria-label="Panel del productor">
         {canAdd && (
           <PixelLink icon="add-product" className="button" href="/productor/productos/nuevo">
-            Añadir mercancía
+            Publicar producto
           </PixelLink>
         )}
         <PixelLink icon="account" href="/productor/perfil">

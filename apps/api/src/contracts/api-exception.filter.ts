@@ -68,6 +68,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
       );
     }
     const fieldErrors = details.code === 'VALIDATION_ERROR' ? details.fieldErrors : undefined;
+    const available = typeof details.available === 'string' ? details.available : undefined;
     adapter.reply(
       response,
       {
@@ -75,6 +76,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
           code: code.success ? code.data : fallbackCode,
           message,
           ...(fieldErrors ? { fieldErrors } : {}),
+          ...(available ? { available } : {}),
           requestId,
         },
       },

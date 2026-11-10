@@ -1,7 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { cartSchema, checkQuantitySelection, type z } from '@agroconecta/contracts';
+import {
+  cartSchema,
+  checkQuantitySelection,
+  presentationMoney,
+  presentationPlural,
+  type z,
+} from '@agroconecta/contracts';
 import { apiRequest, ApiError, useAuth } from './auth-provider';
 import { PixelButton, PixelLink } from './pixel-controls';
 import { useRemote } from './workspace-access';
@@ -15,8 +21,14 @@ function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
   const [error, setError] = useState('');
   const product = item.product;
   const available = product && product.availability === 'available';
-  const selection =
-    product && checkQuantitySelection(quantity, product.stock, product.unit.quantityScale);
+  const selection = product
+    ? checkQuantitySelection(
+        quantity,
+        product.stock,
+        product.unit.quantityScale,
+        product.minimumQuantity,
+      )
+    : undefined;
 
   async function change(remove: boolean) {
     if (busy || !session || (!remove && !selection?.valid)) return;
@@ -54,13 +66,16 @@ function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
       </h3>
       {product && (
         <p>
-          DOP {product.price} / {product.unit.label}
+          {product.presentation
+            ? presentationMoney(item.quantity, product.presentation, product.price)
+            : `DOP ${product.price} / ${product.unit.label}`}
         </p>
       )}
       {available ? (
         <div className="field">
           <label htmlFor={`cart-${item.productId}`}>
-            Cantidad de {product.name} ({product.unit.label})
+            Cantidad de {product.name} (
+            {product.presentation ? presentationPlural(product.presentation) : product.unit.label})
           </label>
           <input
             id={`cart-${item.productId}`}
@@ -73,7 +88,13 @@ function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
           />
           {!selection?.valid && (
             <p role="status">
-              Usa una cantidad válida para esta unidad. Hay {product.stock} disponible.
+              {selection?.reason === 'below_minimum'
+                ? `El mínimo es ${product.minimumQuantity}.`
+                : selection?.reason === 'exceeds_stock'
+                  ? `Quedan ${product.stock}.`
+                  : product.presentation
+                    ? 'Pide una cantidad entera.'
+                    : `Usa una cantidad válida para esta unidad. Hay ${product.stock} disponible.`}
             </p>
           )}
         </div>
@@ -148,7 +169,12 @@ export function CartWorkspace() {
               {group.items.every(
                 ({ product, quantity }) =>
                   product &&
-                  checkQuantitySelection(quantity, product.stock, product.unit.quantityScale).valid,
+                  checkQuantitySelection(
+                    quantity,
+                    product.stock,
+                    product.unit.quantityScale,
+                    product.minimumQuantity,
+                  ).valid,
               ) ? (
                 <PixelLink
                   icon="confirm-state"

@@ -29,6 +29,12 @@ test('selección local exacta: positiva, escala por unidad, agotado y reducción
   assert.equal(c.checkQuantitySelection(selection, '6', 3).valid, true);
   assert.equal(c.checkQuantitySelection(selection, '5', 3).reason, 'exceeds_stock');
   assert.equal(c.checkQuantitySelection('1', '0', 0).reason, 'sold_out');
+  assert.equal(c.checkQuantitySelection('4', '24', 0, '5').reason, 'below_minimum');
+  assert.equal(c.checkQuantitySelection('5.5', '24', 0, '5').reason, 'invalid');
+  assert.equal(c.checkQuantitySelection('25', '24', 0, '5').available, '24');
+  assert.equal(c.checkQuantitySelection('5', '24', 0, '5').valid, true);
+  assert.equal(c.presentationMoney('5', 'caja', '502.50'), '5 cajas · DOP 502.50');
+  assert.equal(c.checkQuantitySelection('1.5', '12.125', 3).valid, true);
 });
 
 test('recuperación exige token opaco exacto, contraseña sin transformar y DTO sin escalada', () => {
@@ -238,5 +244,8 @@ test('serialización pública no filtra secretos y visibilidad se deriva del est
     c.deriveProductVisibility({ ...product, deletedAt: 'date', hiddenAt: 'date' }),
     'deleted',
   );
-  assert.equal(Object.keys(c.apiRoutes).length, 28);
+  assert.equal(Object.keys(c.apiRoutes).length, 33);
+  assert.equal(c.orderMessageInputSchema.safeParse({ text: '  Hola  ' }).data.text, 'Hola');
+  assert.equal(c.orderMessageInputSchema.safeParse({ text: '<b>Hola</b>' }).success, false);
+  assert.equal(c.orderMessageInputSchema.safeParse({ text: '' }).success, false);
 });

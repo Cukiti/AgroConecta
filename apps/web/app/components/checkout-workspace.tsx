@@ -5,6 +5,7 @@ import {
   checkoutInputSchema,
   checkoutQuoteSchema,
   checkoutResultSchema,
+  presentationMoney,
   type CheckoutInput,
   type CheckoutResult,
 } from '@agroconecta/contracts';
@@ -67,7 +68,11 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
       setResult(response.data);
       saveAttempt(null);
     } catch (failure) {
-      if (failure instanceof ApiError && messages[failure.code]) {
+      if (failure instanceof ApiError && failure.code === 'CHECKOUT_STOCK' && failure.available) {
+        setError(`Quedan ${failure.available}. No se confirmó el pedido.`);
+        setRequiresReview(true);
+        saveAttempt(null);
+      } else if (failure instanceof ApiError && messages[failure.code]) {
         setError(messages[failure.code]);
         setRequiresReview(true);
         saveAttempt(null);
@@ -130,7 +135,11 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
             <p role="status">Pago simulado rechazado. Los productos siguen en tu carrito.</p>
           )}
           {quote.error ? (
-            <p role="alert">{(quote.code && messages[quote.code]) || quote.error}</p>
+            <p role="alert">
+              {quote.code === 'CHECKOUT_STOCK' && quote.available
+                ? `Quedan ${quote.available}. No se confirmó el pedido.`
+                : (quote.code && messages[quote.code]) || quote.error}
+            </p>
           ) : !summary ? (
             <p role="status">Consultando resumen…</p>
           ) : (
@@ -139,8 +148,10 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
               <ul>
                 {summary.lines.map((line) => (
                   <li key={line.productId}>
-                    <strong>{line.name}</strong> · {line.quantity} {line.unit.label} × DOP{' '}
-                    {line.unitPrice} = DOP {line.subtotal}
+                    <strong>{line.name}</strong> ·{' '}
+                    {line.presentation
+                      ? presentationMoney(line.quantity, line.presentation, line.subtotal)
+                      : `${line.quantity} ${line.unit.label} × DOP ${line.unitPrice} = DOP ${line.subtotal}`}
                   </li>
                 ))}
               </ul>

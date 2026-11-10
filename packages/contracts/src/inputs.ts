@@ -74,16 +74,52 @@ const images = z
   .min(1)
   .max(5)
   .refine((ids) => new Set(ids).size === ids.length, 'Imágenes duplicadas');
-export const productCreateInputSchema = z.strictObject({
-  name: text(160),
-  description: text(5000),
-  price: priceSchema,
-  currency: z.literal('DOP'),
-  stock: stockInputSchema,
-  categoryCode: code,
-  unitCode: code,
-  imageAssetIds: images,
-});
+export const presentationSchema = z.enum(['unidad', 'docena', 'caja', 'saco']);
+const positiveWhole = z.string().regex(/^[1-9][0-9]{0,10}$/);
+export const productCreateInputSchema = z
+  .strictObject({
+    name: text(160),
+    description: text(5000),
+    price: priceSchema,
+    currency: z.literal('DOP'),
+    stock: stockInputSchema,
+    categoryCode: code,
+    unitCode: code.optional(),
+    imageAssetIds: images,
+    presentation: presentationSchema.optional(),
+    piecesPerPresentation: positiveWhole.optional(),
+    minimumQuantity: positiveWhole.optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (!value.presentation) {
+      if (!value.unitCode)
+        ctx.addIssue({ code: 'custom', path: ['unitCode'], message: 'Elige una unidad' });
+      return;
+    }
+    const fixed =
+      value.presentation === 'unidad' ? '1' : value.presentation === 'docena' ? '12' : undefined;
+    if (fixed) {
+      if (value.piecesPerPresentation && value.piecesPerPresentation !== fixed)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['piecesPerPresentation'],
+          message: 'Esta presentación tiene las piezas fijas',
+        });
+    } else if (!value.piecesPerPresentation)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['piecesPerPresentation'],
+        message: 'Indica las piezas',
+      });
+    if (!value.minimumQuantity)
+      ctx.addIssue({ code: 'custom', path: ['minimumQuantity'], message: 'Indica el mínimo' });
+    if (value.stock.includes('.'))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['stock'],
+        message: 'El stock de una presentación es entero',
+      });
+  });
 export const productUpdateInputSchema = z
   .strictObject({
     version: versionSchema,
@@ -96,6 +132,18 @@ export const productUpdateInputSchema = z
   })
   .refine(nonemptyPatch, 'Indica al menos un cambio');
 export const productDeleteInputSchema = z.strictObject({ version: versionSchema });
+export const producerListingInputSchema = z.strictObject({
+  version: versionSchema,
+  hidden: z.literal(true),
+});
+export const orderMessageInputSchema = z.strictObject({
+  text: z
+    .string()
+    .trim()
+    .min(1)
+    .max(1000)
+    .refine((value) => !/[<>]/.test(value), 'Sin HTML'),
+});
 export const producerStatusInputSchema = z
   .strictObject({
     version: versionSchema,
@@ -148,6 +196,8 @@ export type ResetConfirmInput = z.output<typeof resetConfirmInputSchema>;
 export type ProfileUpdateInput = z.output<typeof profileUpdateInputSchema>;
 export type ProductCreateInput = z.output<typeof productCreateInputSchema>;
 export type ProductUpdateInput = z.output<typeof productUpdateInputSchema>;
+export type ProducerListingInput = z.output<typeof producerListingInputSchema>;
+export type OrderMessageInput = z.output<typeof orderMessageInputSchema>;
 export type ProducerStatusInput = z.output<typeof producerStatusInputSchema>;
 export type ProductVisibilityInput = z.output<typeof productVisibilityInputSchema>;
 export type ApprovalStatus = z.output<typeof approvalStatusSchema>;

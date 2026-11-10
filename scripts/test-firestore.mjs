@@ -127,7 +127,7 @@ test(
         await domain.syncCatalog();
         await domain.syncCatalog();
         assert.equal((await data('/categories')).length, 4);
-        assert.equal((await data('/units')).length, 4);
+        assert.equal((await data('/units')).length, 6);
         const rest = await fetch(
           `http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/demo-agroconecta/databases/(default)/documents/users`,
         );
@@ -529,6 +529,212 @@ test(
           }
         },
       );
+      await t.test('el productor oculta su mercancía y el pedido sigue', async () => {
+        const orders = await store.db.collection('orders').get();
+        assert.ok(orders.size >= 1);
+        const beforeOrders = orders.docs
+          .map((doc) => doc.data())
+          .sort((a, b) => a.id.localeCompare(b.id));
+        const productId = beforeOrders[0].lines[0].productId;
+        const before = await data(`/producer/products/${productId}`, owner);
+        assert.equal(before.hiddenAt, null);
+        const hidden = await patch(`/producer/products/${productId}/visibility`, owner, {
+          version: before.version,
+          hidden: true,
+        });
+        assert.equal(hidden.status, 200, await hidden.clone().text());
+        const view = (await hidden.json()).data;
+        assert.equal(view.derivedVisibility, 'hidden');
+        assert.equal(view.hiddenReason, null);
+        assert.equal((await request(`/products/${productId}`)).status, 404);
+        assert.ok(
+          !(await data(`/producers/${profile.id}/products`)).some((item) => item.id === productId),
+        );
+        assert.equal(
+          (
+            await patch(`/producer/products/${productId}`, other, {
+              version: view.version,
+              stock: '1',
+            })
+          ).status,
+          404,
+        );
+        assert.equal(
+          (
+            await patch(`/producer/products/${productId}/visibility`, other, {
+              version: view.version,
+              hidden: true,
+            })
+          ).status,
+          404,
+        );
+        assert.equal(
+          (
+            await patch(`/producer/products/${productId}/visibility`, owner, {
+              version: view.version,
+              hidden: true,
+            })
+          ).status,
+          409,
+        );
+        const savedOrders = (await store.db.collection('orders').get()).docs
+          .map((doc) => doc.data())
+          .sort((a, b) => a.id.localeCompare(b.id));
+        assert.deepEqual(savedOrders, beforeOrders);
+        assert.equal(
+          (await store.db.collection('moderation').where('productId', '==', productId).get()).size,
+          0,
+        );
+      });
+      await t.test('pedido por presentación: mínimo, decimal, stock y última existencia', async () => {
+        process.env.SHOPPING_DEMO_ENABLED = 'true';
+        try {
+          const cajaId = randomUUID();
+          await store.run(async (tx) => {
+            const source = await tx.get('products', product.id);
+            const sourceImage = await tx.get('media', asset);
+            const imageId = randomUUID();
+            tx.put('media', {
+              ...sourceImage,
+              id: imageId,
+              association: { kind: 'product', id: cajaId },
+            });
+            tx.put('products', {
+              ...source,
+              id: cajaId,
+              name: 'Cajas T040',
+              price: '10.00',
+              stock: '6',
+              unitCode: 'caja',
+              quantityScale: 0,
+              presentation: 'caja',
+              piecesPerPresentation: '24',
+              minimumQuantity: '5',
+              imageAssetIds: [imageId],
+              version: 1,
+              hiddenAt: null,
+              deletedAt: null,
+            });
+          });
+          const firstMail = email();
+          const secondMail = email();
+          assert.equal((await register(firstMail, 'client')).status, 201);
+          assert.equal((await register(secondMail, 'client')).status, 201);
+          const buyer = await login(firstMail);
+          const second = await login(secondMail);
+          const put = (who, quantity) =>
+            request(`/customer/cart/items/${cajaId}`, { ...who, method: 'PUT', body: { quantity } });
+          assert.equal((await put(buyer, '4')).status, 400);
+          assert.equal((await put(buyer, '4.5')).status, 400);
+          assert.equal((await put(buyer, '7')).status, 400);
+          assert.equal((await put(buyer, '5')).status, 204);
+          assert.equal((await put(second, '5')).status, 204);
+          const quote = checkoutQuoteSchema.parse(
+            await (await request(`/customer/checkout/${profile.id}`, buyer)).json(),
+          ).data;
+          assert.equal(quote.lines[0].presentation, 'caja');
+          assert.equal(quote.lines[0].quantity, '5');
+          const paid = checkoutResultSchema.parse(
+            await (
+              await request('/customer/checkout', {
+                ...buyer,
+                body: {
+                  producerId: profile.id,
+                  summaryVersion: quote.summaryVersion,
+                  idempotencyKey: randomUUID(),
+                  paymentAction: 'approve',
+                },
+              })
+            ).json(),
+          ).data;
+          assert.equal(paid.outcome, 'approved');
+          assert.equal((await data(`/customer/orders/${paid.orderId}`, buyer)).lines[0].presentation, 'caja');
+          assert.equal(
+            (await data(`/producer/orders/${paid.orderId}`, owner)).lines[0].quantity,
+            '5',
+          );
+          const rejected = await request(`/customer/checkout/${profile.id}`, second);
+          assert.equal(rejected.status, 409);
+          const failure = await rejected.json();
+          assert.equal(failure.error.code, 'CHECKOUT_STOCK');
+          assert.equal(failure.error.available, '1');
+          assert.equal(
+            (await store.db.collection('orders').where('customerId', '==', second.user.id).get()).size,
+            0,
+          );
+          const libra = await request(`/customer/cart/items/${product.id}`, {
+            ...buyer,
+            method: 'PUT',
+            body: { quantity: '1.5' },
+          });
+          assert.equal(libra.status, 204, await libra.clone().text());
+        } finally {
+          process.env.SHOPPING_DEMO_ENABLED = 'false';
+        }
+      });
+      await t.test('chat del pedido: mismo hilo, ajeno rechazado y cerrado de solo lectura', async () => {
+        process.env.SHOPPING_DEMO_ENABLED = 'true';
+        const savedProfile = await store.run((tx) => tx.get('profiles', profile.id));
+        try {
+          const clientMail = email();
+          const strangerMail = email();
+          assert.equal((await register(clientMail, 'client')).status, 201);
+          assert.equal((await register(strangerMail, 'client')).status, 201);
+          const client = await login(clientMail);
+          const stranger = await login(strangerMail);
+          const orderId = randomUUID();
+          await store.run(async (tx) => {
+            const sample = (await tx.list('orders'))[0];
+            tx.put('orders', {
+              ...sample,
+              id: orderId,
+              customerId: client.user.id,
+              producerId: profile.id,
+              status: 'PENDING',
+              history: [{ status: 'PENDING', actorId: client.user.id, at: Date.now() }],
+              createdAt: Date.now(),
+              updatedAt: Date.now(),
+            });
+          });
+          const post = (who, scope, text) =>
+            request(`/${scope}/orders/${orderId}/messages`, { ...who, method: 'POST', body: { text } });
+          const list = (who, scope) => request(`/${scope}/orders/${orderId}/messages`, who);
+          assert.equal((await post(client, 'customer', '<b>Hola</b>')).status, 400);
+          assert.equal((await post(client, 'customer', '¿A qué hora retiro?')).status, 201);
+          assert.equal((await post(owner, 'producer', 'Sábado a las 9')).status, 201);
+          const clientThread = await (await list(client, 'customer')).json();
+          const producerThread = await (await list(owner, 'producer')).json();
+          assert.deepEqual(
+            clientThread.data.map((message) => message.text),
+            producerThread.data.map((message) => message.text),
+          );
+          assert.deepEqual(clientThread.data.map((message) => message.text), [
+            '¿A qué hora retiro?',
+            'Sábado a las 9',
+          ]);
+          assert.equal((await list(stranger, 'customer')).status, 404);
+          assert.equal((await post(stranger, 'customer', 'Ajeno')).status, 404);
+          assert.equal((await list(other, 'producer')).status, 404);
+          assert.equal((await store.run((tx) => tx.get('orders', orderId))).status, 'PENDING');
+          await store.run(async (tx) => {
+            const order = await tx.get('orders', orderId);
+            tx.put('orders', { ...order, status: 'DELIVERED' });
+          });
+          assert.equal((await post(client, 'customer', 'Tarde')).status, 409);
+          assert.deepEqual(
+            (await (await list(client, 'customer')).json()).data.map((message) => message.text),
+            ['¿A qué hora retiro?', 'Sábado a las 9'],
+          );
+          await store.run(async (tx) =>
+            tx.put('profiles', { ...savedProfile, approvalStatus: 'suspended' }),
+          );
+          assert.equal((await list(owner, 'producer')).status, 200);
+          assert.equal((await post(owner, 'producer', 'No debo escribir')).status, 403);
+        } finally {
+          await store.run(async (tx) => tx.put('profiles', savedProfile));
+          process.env.SHOPPING_DEMO_ENABLED = 'false';
+        }
+      });
       await t.test('inventario concurrente evita pérdida de actualizaciones', async () => {
         const rows = await Promise.all([
           patch(`/producer/products/${product.id}`, owner, { version: 1, stock: '0' }),

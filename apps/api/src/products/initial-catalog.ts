@@ -10,6 +10,8 @@ export const initialUnits = [
   { code: 'quintal', label: 'Quintal', kind: 'weight', quantityScale: 3 },
   { code: 'docena', label: 'Docena', kind: 'count', quantityScale: 0 },
   { code: 'saco', label: 'Saco', kind: 'count', quantityScale: 0 },
+  { code: 'unidad', label: 'Unidad', kind: 'count', quantityScale: 0 },
+  { code: 'caja', label: 'Caja', kind: 'count', quantityScale: 0 },
 ] as const;
 /** Add agreed options, preserving existing labels/active flags and rejecting incompatible units. */
 export async function syncInitialCatalog(db: PrismaService) {

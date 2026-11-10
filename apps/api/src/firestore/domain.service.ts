@@ -15,6 +15,8 @@ import {
   nextOrderStatus,
   orderDetailSchema,
   orderListSchema,
+  orderMessageListSchema,
+  orderMessageSchema,
   type OrderStatusUpdate,
   type CheckoutInput,
   type CheckoutResult,
@@ -26,6 +28,7 @@ import {
   type ProductCreateInput,
   type ProductUpdateInput,
   type ProductVisibilityInput,
+  type ProducerListingInput,
   type PaginationQuery,
   type AdminProducerQuery,
   type AdminProductQuery,
@@ -43,6 +46,7 @@ import type {
   Context,
   Cart,
   Order,
+  OrderMessage,
   CheckoutAttempt,
 } from './models';
 import { AuthError } from '../auth/auth.error';
@@ -295,18 +299,39 @@ export class FireDomain {
     return this.auth.store.run(async (tx) => {
       const actor = await this.auth.actor(tx, context, 'producer', true),
         category = await tx.get<Category>('categories', input.categoryCode),
-        unit = await tx.get<Unit>('units', input.unitCode);
+        unitCode = input.presentation ?? input.unitCode,
+        unit = unitCode ? await tx.get<Unit>('units', unitCode) : null;
       if (!category?.active) throw this.invalid('categoryCode');
-      if (!unit?.active) throw this.invalid('unitCode');
-      const stock = this.stock(input.stock, unit.quantityScale);
+      if (!unit?.active || !unitCode) throw this.invalid(input.presentation ? 'presentation' : 'unitCode');
+      const stock = this.stock(input.stock, input.presentation ? 0 : unit.quantityScale);
       await this.associations(tx, actor.user.id, input.imageAssetIds);
       const now = this.auth.now(),
+        pieces = !input.presentation
+          ? undefined
+          : input.presentation === 'unidad'
+            ? '1'
+            : input.presentation === 'docena'
+              ? '12'
+              : input.piecesPerPresentation,
         p: Product = {
-          ...input,
           id: randomUUID(),
           producerId: actor.profile!.id,
-          quantityScale: unit.quantityScale,
+          name: input.name,
+          description: input.description,
+          price: input.price,
+          currency: input.currency,
           stock,
+          categoryCode: input.categoryCode,
+          unitCode,
+          quantityScale: input.presentation ? 0 : unit.quantityScale,
+          imageAssetIds: input.imageAssetIds,
+          ...(input.presentation
+            ? {
+                presentation: input.presentation,
+                piecesPerPresentation: pieces,
+                minimumQuantity: input.minimumQuantity,
+              }
+            : {}),
           version: 1,
           hiddenAt: null,
           hiddenReason: null,
@@ -405,6 +430,25 @@ export class FireDomain {
         version: p.version + 1,
         updatedAt: this.auth.now(),
       });
+    });
+  }
+  async withdraw(context: Context, id: string, input: ProducerListingInput) {
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, 'producer', true),
+        p = await tx.get<Product>('products', id);
+      if (!p || p.producerId !== actor.profile!.id) throw new AuthError('NOT_FOUND', 404);
+      if (p.deletedAt !== null) throw new AuthError('RESOURCE_DELETED', 409);
+      if (p.version !== input.version) throw new AuthError('VERSION_CONFLICT', 409);
+      if (p.hiddenAt !== null) throw new AuthError('INVALID_TRANSITION', 409);
+      const next = {
+        ...p,
+        hiddenAt: this.auth.now(),
+        hiddenReason: null,
+        version: p.version + 1,
+        updatedAt: this.auth.now(),
+      };
+      tx.put('products', next);
+      return { data: toProductPrivate(await this.productRecord(tx, next)) };
     });
   }
   async adminProducts(context: Context, query: AdminProductQuery) {
@@ -593,7 +637,12 @@ export class FireDomain {
       const product = await tx.get<Product>('products', productId);
       const row = product ? await this.publicProduct(tx, product) : null;
       if (!row) throw new AuthError('NOT_FOUND', 404);
-      const selection = checkQuantitySelection(quantity, row.stock, row.unit.quantityScale);
+      const selection = checkQuantitySelection(
+        quantity,
+        row.stock,
+        row.unit.quantityScale,
+        row.minimumQuantity,
+      );
       if (!selection.valid) throw this.invalid('quantity');
       const index = items.findIndex((item) => item.productId === productId);
       if (index < 0 && items.length >= 50) throw this.invalid('cart');
@@ -618,8 +667,13 @@ export class FireDomain {
       const product = await tx.get<Product>('products', item.productId);
       const row = product?.producerId === producerId ? await this.publicProduct(tx, product) : null;
       if (!row || !product) throw new AuthError('CHECKOUT_UNAVAILABLE', 409);
-      const selection = checkQuantitySelection(item.quantity, row.stock, row.unit.quantityScale);
-      if (!selection.valid) throw new AuthError('CHECKOUT_STOCK', 409);
+      const selection = checkQuantitySelection(
+        item.quantity,
+        row.stock,
+        row.unit.quantityScale,
+        row.minimumQuantity,
+      );
+      if (!selection.valid) throw new AuthError('CHECKOUT_STOCK', 409, undefined, row.stock);
       const quantity = scaled(selection.quantity, 3);
       // Half up per line. Prices are centavos and quantities are thousandths.
       const cents = (scaled(row.price, 2) * quantity + 500n) / 1000n;
@@ -632,6 +686,7 @@ export class FireDomain {
         quantity: selection.quantity,
         unitPrice: row.price,
         subtotal: decimalString(cents, 2),
+        ...(row.presentation ? { presentation: row.presentation } : {}),
       });
       stockUpdates.push({
         product,
@@ -841,5 +896,52 @@ export class FireDomain {
       tx.put<Order>('orders', next);
       return this.orderDetail(next);
     });
+  }
+
+  async orderMessages(context: Context, role: 'client' | 'producer', id: string) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, role);
+      await this.ownedOrder(tx, actor, role, id);
+      const rows = (await tx.list<OrderMessage>('orderMessages', [['orderId', id]])).sort(
+        (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id),
+      );
+      return orderMessageListSchema.parse({
+        data: rows.map((message) => this.messageView(message)),
+      });
+    });
+  }
+
+  async createOrderMessage(
+    context: Context,
+    role: 'client' | 'producer',
+    id: string,
+    text: string,
+  ) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, role);
+      if (role === 'producer' && actor.profile!.approvalStatus !== 'approved')
+        throw new AuthError('PRODUCER_NOT_ALLOWED', 403);
+      const order = await this.ownedOrder(tx, actor, role, id);
+      if (order.status === 'DELIVERED' || order.status === 'CANCELLED')
+        throw new AuthError('INVALID_TRANSITION', 409);
+      const existing = await tx.list<OrderMessage>('orderMessages', [['orderId', id]]);
+      const latest = existing.reduce((max, message) => Math.max(max, message.createdAt), 0);
+      const message: OrderMessage = {
+        id: randomUUID(),
+        orderId: id,
+        authorName: actor.user.name,
+        role,
+        text,
+        createdAt: Math.max(this.auth.now(), latest + 1),
+      };
+      tx.put('orderMessages', message);
+      return { data: orderMessageSchema.parse(this.messageView(message)) };
+    });
+  }
+
+  private messageView(message: OrderMessage) {
+    return { ...message, createdAt: new Date(message.createdAt).toISOString() };
   }
 }

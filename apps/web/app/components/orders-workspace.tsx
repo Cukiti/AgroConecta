@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import {
   nextOrderStatus,
   orderDetailSchema,
   orderListSchema,
+  orderMessageListSchema,
+  presentationMoney,
   type OrderStatus,
 } from '@agroconecta/contracts';
 import { apiRequest, ApiError, useAuth } from './auth-provider';
@@ -87,7 +89,10 @@ function OrdersList({ role }: { role: Role }) {
               <ul>
                 {order.lines.map((line) => (
                   <li key={line.productId}>
-                    {line.name} · {line.quantity} {line.unit.label}
+                    {line.name} ·{' '}
+                    {line.presentation
+                      ? presentationMoney(line.quantity, line.presentation, line.subtotal)
+                      : `${line.quantity} ${line.unit.label}`}
                   </li>
                 ))}
               </ul>
@@ -129,6 +134,115 @@ function OrdersList({ role }: { role: Role }) {
         </nav>
       )}
     </>
+  );
+}
+
+function OrderThread({
+  role,
+  orderId,
+  closed,
+  canWrite,
+}: {
+  role: Role;
+  orderId: string;
+  closed: boolean;
+  canWrite: boolean;
+}) {
+  const { session } = useAuth();
+  const { data, error, reload } = useRemote(
+    `${routes[role].api}/${orderId}/messages`,
+    orderMessageListSchema,
+  );
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState('');
+  async function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!session || busy || !canWrite) return;
+    const message = text.trim();
+    if (!message || message.length > 1000 || /[<>]/.test(message)) {
+      setFailure('Escribe un mensaje de hasta 1000 caracteres, sin HTML.');
+      return;
+    }
+    setBusy(true);
+    setFailure('');
+    try {
+      await apiRequest(
+        `${routes[role].api}/${orderId}/messages`,
+        { text: message },
+        session.meta.csrfToken,
+        'POST',
+      );
+      setText('');
+      reload();
+    } catch (err) {
+      setFailure(
+        err instanceof ApiError && err.status === 409
+          ? 'Este pedido ya no admite mensajes.'
+          : err instanceof ApiError && err.status === 403
+            ? 'Tu cuenta no puede escribir en este pedido.'
+            : 'No pudimos enviar el mensaje. Actualiza el hilo e inténtalo de nuevo.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section aria-label="Hilo del pedido">
+      <h3>Mensajes del pedido</h3>
+      {closed && (
+        <p>Este pedido está cerrado. El hilo se conserva y ya no se puede escribir.</p>
+      )}
+      {!closed && !canWrite && (
+        <p>Puedes leer el hilo, pero no escribir.</p>
+      )}
+      {error ? (
+        <p role="alert">{error}</p>
+      ) : !data ? (
+        <p role="status">Cargando mensajes…</p>
+      ) : data.data.length === 0 ? (
+        <p>Todavía no hay mensajes. El pedido puede avanzar igual.</p>
+      ) : (
+        <ol>
+          {data.data.map((message) => (
+            <li key={message.id}>
+              <p>
+                <strong>{message.authorName}</strong> ·{' '}
+                {message.role === 'client' ? 'Cliente' : 'Productor'} ·{' '}
+                <OrderDate value={message.createdAt} />
+              </p>
+              <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{message.text}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+      <PixelButton icon="refresh" className="secondary" disabled={busy} onClick={reload}>
+        Actualizar mensajes
+      </PixelButton>
+      {canWrite && (
+        <form onSubmit={(event) => void send(event)}>
+          <div className="field">
+            <label htmlFor={`message-${orderId}`}>Mensaje</label>
+            <textarea
+              id={`message-${orderId}`}
+              maxLength={1000}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              disabled={busy}
+              required
+            />
+          </div>
+          {failure && (
+            <p role="alert" className="form-error">
+              {failure}
+            </p>
+          )}
+          <PixelButton icon="edit" type="submit" disabled={busy || !text.trim()}>
+            Enviar mensaje
+          </PixelButton>
+        </form>
+      )}
+    </section>
   );
 }
 
@@ -214,8 +328,10 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
           <ul>
             {order.lines.map((line) => (
               <li key={line.productId}>
-                {line.name} · {line.quantity} {line.unit.label} × DOP {line.unitPrice} = DOP{' '}
-                {line.subtotal}
+                {line.name} ·{' '}
+                {line.presentation
+                  ? presentationMoney(line.quantity, line.presentation, line.subtotal)
+                  : `${line.quantity} ${line.unit.label} × DOP ${line.unitPrice} = DOP ${line.subtotal}`}
               </li>
             ))}
           </ul>
@@ -273,6 +389,16 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
               </PixelButton>
             )}
           </div>
+          <OrderThread
+            role={role}
+            orderId={order.id}
+            closed={order.status === 'DELIVERED' || order.status === 'CANCELLED'}
+            canWrite={
+              order.status !== 'DELIVERED' &&
+              order.status !== 'CANCELLED' &&
+              (role === 'client' || session?.data.producerStatus === 'approved')
+            }
+          />
         </section>
       )}
     </>

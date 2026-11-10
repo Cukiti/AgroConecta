@@ -1,5 +1,4 @@
 import { PixelLink } from './components/pixel-controls';
-import { ConnectionCheck } from './components/connection-check';
 import { BrandTree } from './components/brand-tree';
 import { HomeAccountAction } from './components/home-account-action';
 import { HomeProducers } from './components/home-producers';
@@ -67,7 +66,6 @@ export default function Home() {
             </p>
           </section>
         </div>
-        <ConnectionCheck />
       </div>
     </main>
   );

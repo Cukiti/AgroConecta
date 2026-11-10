@@ -467,3 +467,60 @@ El usuario dio el visto bueno del alta el 2026-11-09. El cambio sigue solo en lo
 - Queda: revisión de otro integrante, merge a develop, aceptación y brechas B7/B8. El alta no está en la demo. Los cambios siguen sin commit en `feature/entrega-sprint-1`. No hay stash ni otro worktree.
 - Decisiones: D-033.
 - Prompt para retomar: "/real-use:siguiente — T-016 sigue bloqueada por revisión ajena, merge y aceptación; el alta T-035 está en local sin publicar. Lee la última entrada de .cru/LOG.md."
+
+## 2026-11-10 · T-035 publicada en la demo
+
+El usuario pidió siguiente. No había tarea en curso ni pendiente, y T-016 seguía bloqueada. Eligió publicar el alta. El commit `acb01a8` ya existía en local, un commit por delante de GitHub. `scripts/publicar-github.ps1` salió 0 y subió ese commit. `scripts/publicar-principal.ps1` salió 0: CI 42817243667 aprobada, Cloud Build `966ef436-b70c-488e-9743-4866dfa86804`, imagen `sha256:6e9aa80e841b51a36760a0401bbaba62f3a28a76c5332a68c0917e1bd1cc7c1d`, tráfico 100 % en `agroconecta-click-acb01a8-9a88abe4`.
+
+La portada respondió 200 con `private, no-store`. Un invitado ve «Ya tengo cuenta» y «Conoce a quienes cultivan» en estado vacío. `/api/v1/shopping` respondió `enabled: true`. El JavaScript publicado de `/productor` incluye «Añadir mercancía». No se inició sesión de productor en la demo. T-016 no se cierra. El seguimiento de esta entrada queda en local.
+
+## 2026-11-10 · Spec del mercado al por mayor
+
+El usuario pidió definir, sin programar todavía, la publicación, el mercado, los pedidos a gran escala y el chat. Eligió presentaciones, productos y productores por separado, chat dentro del pedido y construcción por partes. Quedó en specs/mercado-mayorista.md, D-035 y las tareas T-036 a T-041. No se modificó la aplicación. T-016 sigue bloqueada. Prompt para implementar: `/real-use:siguiente T-036`.
+
+## 2026-11-10 · T-036 · Diagnóstico fuera de la portada
+
+La portada ya no muestra «Conexión del entorno» ni «Comprobar conexión». Siguen el valle, la acción de sesión y «Conoce a quienes cultivan». `connection-check.tsx` deja de usarse. La guía de depuración abre `/health` en lugar de ese bloque.
+
+Typecheck y lint de web salieron 0. `next build` salió 0. Edge headless, con invitado y directorio vacío simulados, pasó a 360 y 1280: esos textos no aparecen, el desborde es 0 y «Explorar productores» abre `/productores`. Evidencia en evidence/t036-portada.json y las capturas t036-home-360.png y t036-home-1280.png. No se publicó. T-016 sigue bloqueada. El usuario dio el visto bueno de esta portada el 2026-11-10. Siguiente: T-037.
+
+## 2026-11-10 · T-037 · Cuadrícula del mercado
+
+`/productos` muestra cada producto con foto, precio en DOP, presentación (la unidad ya guardada: libra, quintal, docena o saco), productor y si se puede pedir. Si no hay ninguno y no hay filtros, dice que todavía no hay productos y enlaza a productores. `/productores` sigue siendo la pantalla de fincas. A menos de 700 px la cuadrícula es una columna. Un agotado se ve y no se puede agregar.
+
+`npm run test:integration` con `B7_BROWSER=Edge` salió 0: 51 comprobaciones y 14 auditorías. La búsqueda pública no desborda a 360 ni a 1280, y el stock en cero muestra que está agotado. Evidencia en evidence/t037-integracion.json. No se publicó. T-016 sigue bloqueada. El usuario dio el visto bueno de esta cuadrícula el 2026-11-10. Caja y unidad llegan con T-038.
+
+## 2026-11-10 · T-038 · Publicar por presentación
+
+El botón principal del panel es **Publicar producto**. El formulario pide foto, nombre, categoría, presentación (unidad, docena, caja o saco), piezas, precio, stock y mínimo. Antes de guardar muestra la tarjeta y dice si quedará privado o público. Libra y quintal no salen en el alta nueva. Una libra ya guardada sigue en el mercado y se pide por peso.
+
+`npm run test:firestore` salió 0: 17 pruebas. `npm run test:integration` con `B7_BROWSER=Edge` salió 0: 51 comprobaciones y 14 auditorías. El recorrido cubrió el alta pendiente en privado, la caja visible tras aprobar, el fallo de foto que conserva el nombre y la libra antigua listada. Evidencia en evidence/t038-integracion.json. No se publicó. T-016 sigue bloqueada. El usuario dio el visto bueno de este formulario el 2026-11-10. Siguiente: T-039.
+
+## 2026-11-10 · Trabajo en solitario
+
+El usuario pidió quitar la idea de que el proyecto se hace en grupo y de que otros integrantes participan. Quedó en D-036. Anderson sigue solo. Otro integrante, un Product Owner y el merge a develop ya no bloquean implementar, revisar ni publicar. T-016 sale de bloqueada por esa puerta. La bitácora anterior y el Word no se reescribieron. El usuario dio el visto bueno el 2026-11-10. La siguiente tarea de producto sigue siendo T-039.
+
+## 2026-11-10 · T-039 · Tarjetas del productor
+
+En Productos e inventario cada producto es una tarjeta con foto, presentación, precio, stock y el estado público, privado o agotado. El productor puede editar, corregir el stock y ocultar. Ocultar saca la mercancía del mercado y no borra los pedidos ya hechos. Otro productor no la ve ni la cambia. Un stock decimal en una presentación no se guarda.
+
+`npm run test:firestore` salió 0: 18 pruebas. `npm run test:integration` con `B7_BROWSER=Edge` salió 0: 56 comprobaciones y 15 auditorías. La caja pendiente se ve privada; al aprobar, pública; con stock 0, agotada y aún en el mercado; al ocultarla, sale del mercado. Evidencia en evidence/t039-integracion.json. No se publicó. El usuario dio el visto bueno el 2026-11-10. Siguiente: T-040.
+
+## 2026-11-10 · T-040 · Pedido por presentación
+
+La ficha pide cajas, sacos, docenas o unidades enteras, desde el mínimo hasta el stock. El carrito, el checkout y los pedidos del cliente y del productor dicen la presentación, por ejemplo «5 cajas · DOP 502.50». Un mínimo no cumplido, un decimal o una cantidad mayor que el stock no se confirman. Si falta mercancía, se muestra lo que queda. Libra y quintal siguen con su regla de peso. El pago sigue simulado.
+
+`npm run test:firestore` salió 0: 19 pruebas. `npm run test:integration` con `B7_BROWSER=Edge` salió 0: 57 comprobaciones y 15 auditorías. Evidencia en evidence/t040-integracion.json. No se publicó. El usuario dio el visto bueno el 2026-11-10. Siguiente: T-041.
+
+## 2026-11-10 · T-041 · Chat dentro del pedido
+
+En el detalle del pedido, el cliente y el productor ven el mismo hilo, con autor, rol y hora. Escribir no cambia el estado. Un tercero no lo lee ni lo escribe. Si el pedido está entregado o cancelado, el hilo se lee y ya no se escribe. Un productor suspendido puede leer y no escribir. El texto admite hasta 1000 caracteres y rechaza HTML.
+
+`npm run test:firestore` salió 0: 20 pruebas. `npm run test:integration` con `B7_BROWSER=Edge` salió 0: 57 comprobaciones y 15 auditorías. Las dos sesiones intercambiaron «¿A qué hora retiro?» y «Sábado a las 9»; el ajeno vio «Pedido no disponible»; al marcar entregado, el mensaje nuevo fue rechazado y el historial siguió visible. Evidencia en evidence/t041-integracion.json. No se publicó. El usuario dio el visto bueno el 2026-11-10. No queda otra tarea del plan de mercado.
+
+## 2026-11-10 · Cierre de sesión
+
+- Hecho: T-039, T-040 y T-041 quedaron implementadas, verificadas y revisadas. El plan de mercado T-036 a T-041 está completo en local. No hay tarea en curso, pendiente ni bloqueada. No hay visto bueno pendiente.
+- Queda: el plan queda en un commit local de `feature/entrega-sprint-1`, sin publicar. No hay stash ni otro worktree. La demo pública sigue en el alta de T-035.
+- Decisiones: ninguna nueva. El pago sigue simulado y el chat es solo texto dentro del pedido.
+- Prompt para retomar: "/real-use:siguiente — el plan de mercado T-036 a T-041 está revisado en local y sin publicar; no hay tarea pendiente. Lee la última entrada de .cru/LOG.md."

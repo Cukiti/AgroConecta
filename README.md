@@ -49,10 +49,10 @@ Aplicación local Next.js + NestJS + PostgreSQL/Prisma. B0 aporta persistencia y
 ## Debug en Visual Studio Code
 
 1. Abre esta carpeta raíz en VS Code.
-2. Coloca un breakpoint en `apps/web/app/components/connection-check.tsx`, dentro de `checkConnection`, y otro en `apps/api/src/health.controller.ts`, en la consulta `developmentMarker.count()`.
+2. Coloca un breakpoint en `apps/api/src/health.controller.ts`, en la consulta `developmentMarker.count()`.
 3. En **Ejecutar y depurar** (`Ctrl+Shift+D`), selecciona **AgroConecta: debug completo** y pulsa **F5**.
 4. Se inicia PostgreSQL, se genera Prisma, se aplican las migraciones y se compila la API. Next.js abre Edge con el depurador del navegador.
-5. En el inicio, despliega **Conexión del entorno** y pulsa **Comprobar conexión**. El recorrido permite detenerte primero en el navegador y después en la API. Continúa con F5; F10 pasa a la siguiente línea y F11 entra en una función.
+5. Abre http://127.0.0.1:3001/health. El recorrido se detiene en la API. Continúa con F5; F10 pasa a la siguiente línea y F11 entra en una función.
 
 La API se compila antes de cada sesión de debug. Tras cambiar código de API, detén y vuelve a iniciar F5. Next.js actualiza el frontend durante el desarrollo. También hay perfiles individuales para API, web y navegador.
 

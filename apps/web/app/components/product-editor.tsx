@@ -17,16 +17,13 @@ import { PixelIcon, type PixelState } from './pixel-icon';
 const categoriesSchema = z.object({
   data: z.array(z.object({ code: z.string(), label: z.string() })),
 });
-const unitsSchema = z.object({
-  data: z.array(
-    z.object({
-      code: z.string(),
-      label: z.string(),
-      quantityScale: z.union([z.literal(0), z.literal(3)]),
-    }),
-  ),
-});
 const detailSchema = z.object({ data: productPrivateSchema });
+const presentationLabels = {
+  unidad: 'Unidad',
+  docena: 'Docena',
+  caja: 'Caja',
+  saco: 'Saco',
+} as const;
 export const productStates = {
   public: 'Habilitado para catálogo',
   producer_unavailable: 'Privado por estado del productor',
@@ -37,10 +34,14 @@ export const productStates = {
 export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   const { session, refresh } = useAuth();
   const categories = useRemote('/categories', categoriesSchema);
-  const units = useRemote('/units', unitsSchema);
   const [saved, setSaved] = useState<ProductPrivate | undefined>(initial);
   const [images, setImages] = useState<string[]>(initial?.images.map((image) => image.id) ?? []);
-  const [unit, setUnit] = useState(initial?.unit.code ?? '');
+  const [presentation, setPresentation] = useState('');
+  const [pieces, setPieces] = useState('');
+  const [minimum, setMinimum] = useState('');
+  const [previewName, setPreviewName] = useState(initial?.name ?? '');
+  const [previewPrice, setPreviewPrice] = useState(initial?.price ?? '');
+  const [previewStock, setPreviewStock] = useState(initial?.stock ?? '');
   const [category, setCategory] = useState(initial?.category.code ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -118,7 +119,14 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
     };
     const parsed = saved
       ? productUpdateInputSchema.safeParse({ ...common, version: saved.version })
-      : productCreateInputSchema.safeParse({ ...common, currency: 'DOP', unitCode: unit });
+      : productCreateInputSchema.safeParse({
+          ...common,
+          currency: 'DOP',
+          presentation,
+          piecesPerPresentation: pieces || undefined,
+          minimumQuantity: minimum || undefined,
+          unitCode: presentation || undefined,
+        });
     setError('');
     setNotice('');
     setFields({});
@@ -139,9 +147,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
       (form.elements.namedItem(Object.keys(errors)[0]) as HTMLElement)?.focus();
       return;
     }
-    const scale =
-      saved?.unit.quantityScale ??
-      units.data?.data.find((value) => value.code === unit)?.quantityScale;
+    const scale = saved?.unit.quantityScale ?? (presentation ? 0 : undefined);
     try {
       if (scale === undefined) throw new Error();
       validateQuantityForScale(String(values.get('stock')), scale);
@@ -199,7 +205,6 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
     }
   }
   const currentCategories = categories.data?.data ?? [];
-  const currentUnits = units.data?.data ?? [];
   const status = session?.data.producerStatus;
   const blockedStatus = status === 'rejected' || status === 'suspended';
   return (
@@ -227,7 +232,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
           en el catálogo público.
         </p>
       )}
-      <p className="notice">Moneda DOP. Precio por unidad elegida, sin conversiones.</p>
+      <p className="notice">Moneda DOP. El precio es el de una presentación, sin conversiones.</p>
       {categories.error && (
         <p role="alert" className="form-error">
           No pudimos cargar las categorías. Pulsa reintentar para poder elegir una.{' '}
@@ -236,15 +241,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
           </PixelButton>
         </p>
       )}
-      {units.error && (
-        <p role="alert" className="form-error">
-          No pudimos cargar las unidades de venta. Pulsa reintentar para poder elegir una.{' '}
-          <PixelButton icon="refresh" onClick={() => units.reload()}>
-            Reintentar unidades
-          </PixelButton>
-        </p>
-      )}
-      {categories.data && units.data && (!currentCategories.length || !currentUnits.length) && (
+      {categories.data && !currentCategories.length && (
         <p role="status" className="notice">
           No hay opciones activas suficientes. Solicita al operador que prepare el catálogo inicial.
         </p>
@@ -252,7 +249,13 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
       <form
         key={`${saved?.version ?? 'new'}:${reloadKey}`}
         onSubmit={submit}
-        onChange={() => setSaveIconState('idle')}
+        onChange={(event) => {
+          setSaveIconState('idle');
+          const data = new FormData(event.currentTarget);
+          setPreviewName(String(data.get('name') ?? ''));
+          setPreviewPrice(String(data.get('price') ?? ''));
+          setPreviewStock(String(data.get('stock') ?? ''));
+        }}
         noValidate
         aria-busy={busy}
       >
@@ -264,7 +267,10 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                   {
                     name: 'Nombre',
                     description: 'Descripción',
-                    price: 'Precio DOP por unidad',
+                    price:
+                      !saved || saved.presentation
+                        ? 'Precio DOP por presentación'
+                        : 'Precio DOP por unidad',
                     stock: 'Cantidad disponible',
                   }[name]
                 }
@@ -326,31 +332,86 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             )}
           </div>
           <div className="field">
-            <label htmlFor="unitCode">Unidad de venta</label>
+            <label htmlFor="presentation">Presentación</label>
             {saved ? (
               <p>
-                {saved.unit.label} ·{' '}
-                {saved.unit.quantityScale === 0 ? 'Cantidades enteras' : 'Hasta tres decimales'}. La
-                unidad se conserva al editar.
+                {saved.presentation
+                  ? `${presentationLabels[saved.presentation]}${
+                      saved.piecesPerPresentation ? ` · ${saved.piecesPerPresentation} piezas` : ''
+                    }`
+                  : saved.unit.label}{' '}
+                · {saved.unit.quantityScale === 0 ? 'Cantidades enteras' : 'Hasta tres decimales'}.
+                La unidad ya guardada se conserva al editar.
               </p>
             ) : (
               <select
-                id="unitCode"
-                name="unitCode"
-                value={unit}
-                onChange={(event) => setUnit(event.target.value)}
+                id="presentation"
+                name="presentation"
+                value={presentation}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setPresentation(value);
+                  setPieces(value === 'unidad' ? '1' : value === 'docena' ? '12' : '');
+                }}
                 required
-                aria-invalid={!!fields.unitCode}
+                aria-invalid={!!fields.presentation}
               >
-                <option value="">Selecciona unidad</option>
-                {currentUnits.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.label} · {item.quantityScale === 0 ? 'enteros' : 'peso decimal'}
-                  </option>
-                ))}
+                <option value="">Selecciona presentación</option>
+                <option value="unidad">Unidad · 1 pieza</option>
+                <option value="docena">Docena · 12 piezas</option>
+                <option value="caja">Caja</option>
+                <option value="saco">Saco</option>
               </select>
             )}
+            {fields.presentation && (
+              <p className="field-error" id="presentation-error">
+                {fields.presentation}
+              </p>
+            )}
           </div>
+          {!saved && (presentation === 'caja' || presentation === 'saco') && (
+            <div className="field">
+              <label htmlFor="piecesPerPresentation">Piezas dentro</label>
+              <input
+                id="piecesPerPresentation"
+                name="piecesPerPresentation"
+                type="text"
+                inputMode="numeric"
+                value={pieces}
+                onChange={(event) => setPieces(event.target.value)}
+                maxLength={11}
+                required
+                aria-invalid={!!fields.piecesPerPresentation}
+              />
+              {fields.piecesPerPresentation && (
+                <p className="field-error">{fields.piecesPerPresentation}</p>
+              )}
+            </div>
+          )}
+          {!saved && (presentation === 'unidad' || presentation === 'docena') && (
+            <p>
+              {presentation === 'unidad'
+                ? '1 pieza. No se pregunta.'
+                : '12 piezas. Se muestra y no se edita.'}
+            </p>
+          )}
+          {!saved && (
+            <div className="field">
+              <label htmlFor="minimumQuantity">Mínimo para pedir</label>
+              <input
+                id="minimumQuantity"
+                name="minimumQuantity"
+                type="text"
+                inputMode="numeric"
+                value={minimum}
+                onChange={(event) => setMinimum(event.target.value)}
+                maxLength={11}
+                required
+                aria-invalid={!!fields.minimumQuantity}
+              />
+              {fields.minimumQuantity && <p className="field-error">{fields.minimumQuantity}</p>}
+            </div>
+          )}
           <div className="field">
             <label htmlFor="images" className="pixel-file-label">
               <PixelIcon name="upload" state={uploadIconState} />
@@ -412,6 +473,41 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             )}
           </div>
         </fieldset>
+        {!saved && (
+          <article className="public-card" aria-label="Vista previa del producto">
+            <h2>Así se verá en el mercado</h2>
+            <p>{previewName || 'Nombre del producto'}</p>
+            <p>
+              <strong>DOP {previewPrice || '—'}</strong>
+            </p>
+            <p>
+              Presentación:{' '}
+              {presentation
+                ? `${presentationLabels[presentation as keyof typeof presentationLabels]}${
+                    pieces ? ` · ${pieces} piezas` : ''
+                  }`
+                : '—'}
+            </p>
+            <p>
+              {!previewStock || !minimum
+                ? 'Indica el stock y el mínimo para saber si se puede pedir.'
+                : !/^(0|[1-9][0-9]*)$/.test(previewStock) || !/^[1-9][0-9]*$/.test(minimum)
+                  ? 'El stock y el mínimo son enteros.'
+                  : BigInt(previewStock) === BigInt(0)
+                    ? 'Agotado. No se puede pedir'
+                    : BigInt(previewStock) < BigInt(minimum)
+                      ? 'No alcanza el mínimo. No se puede pedir'
+                      : 'Se puede pedir'}
+            </p>
+            <p>
+              {status === 'pending'
+                ? 'Quedará privado hasta que aprueben tu cuenta.'
+                : status === 'approved'
+                  ? 'Quedará público en el catálogo.'
+                  : 'Al guardar se indicará si queda privado o público.'}
+            </p>
+          </article>
+        )}
         {error && (
           <p role="alert" className="form-error">
             {error}
@@ -427,7 +523,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             icon="save"
             pixelState={saveIconState}
             type="submit"
-            disabled={busy || !categories.data || !units.data}
+            disabled={busy || !categories.data}
           >
             {busy ? 'Procesando…' : 'Guardar producto'}
           </PixelButton>
@@ -453,7 +549,6 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                 );
                 setSaved(result.data);
                 setImages(result.data.images.map((image) => image.id));
-                setUnit(result.data.unit.code);
                 setCategory(result.data.category.code);
                 setFields({});
                 setError('');

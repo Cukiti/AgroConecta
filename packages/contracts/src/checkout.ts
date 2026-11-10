@@ -1,4 +1,4 @@
-import { priceSchema, stockSchema, uuidSchema, z } from './inputs';
+import { presentationSchema, priceSchema, stockSchema, uuidSchema, z } from './inputs';
 
 const summaryVersionSchema = z.string().regex(/^[0-9a-f]{64}$/);
 const amountSchema = z.string().regex(/^(0|[1-9][0-9]{0,23})\.[0-9]{2}$/);
@@ -21,6 +21,7 @@ const checkoutLineSchema = z.object({
   quantity: stockSchema,
   unitPrice: priceSchema,
   subtotal: amountSchema,
+  presentation: presentationSchema.optional(),
 });
 
 const checkoutSummarySchema = z.object({
@@ -88,12 +89,28 @@ export const orderDetailSchema = z.object({
     history: z.array(z.object({ status: orderStatusSchema, at: z.iso.datetime() })),
   }),
 });
+export const orderMessageSchema = z.object({
+  id: uuidSchema,
+  orderId: uuidSchema,
+  authorName: z.string(),
+  role: z.enum(['client', 'producer']),
+  text: z.string(),
+  createdAt: z.iso.datetime(),
+});
+export const orderMessageListSchema = z.object({ data: z.array(orderMessageSchema) });
 export const orderListSchema = z.object({
   data: z.array(
     checkoutSummarySchema.pick({ businessName: true, currency: true, total: true }).extend({
       ...orderFields,
       lines: z.array(
-        checkoutLineSchema.pick({ productId: true, name: true, quantity: true, unit: true }),
+        checkoutLineSchema.pick({
+          productId: true,
+          name: true,
+          quantity: true,
+          unit: true,
+          subtotal: true,
+          presentation: true,
+        }),
       ),
     }),
   ),

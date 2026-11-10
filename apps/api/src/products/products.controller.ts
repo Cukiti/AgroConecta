@@ -15,6 +15,7 @@ import {
   productCreateInputSchema,
   productUpdateInputSchema,
   productDeleteInputSchema,
+  producerListingInputSchema,
   productVisibilityInputSchema,
   paginationQuerySchema,
   adminProductQuerySchema,
@@ -22,6 +23,7 @@ import {
   type ProductCreateInput,
   type ProductUpdateInput,
   type ProductDeleteInput,
+  type ProducerListingInput,
   type ProductVisibilityInput,
   type PaginationQuery,
   type AdminProductQuery,
@@ -89,6 +91,16 @@ export class OwnProductsController {
     @Body(new V(productDeleteInputSchema)) input: ProductDeleteInput,
   ) {
     return this.products.remove(request.auth!, id, input.version);
+  }
+  @Patch(':id/visibility')
+  @ProducerWrite()
+  @UseGuards(OriginGuard, CsrfGuard)
+  withdraw(
+    @Req() request: AuthRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(producerListingInputSchema)) input: ProducerListingInput,
+  ) {
+    return this.products.withdraw(request.auth!, id, input);
   }
 }
 @Controller('api/v1/admin/products')

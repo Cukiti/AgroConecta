@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-10T13:05:13.158Z",
+  "environment": "Windows Edge headless, Next compilado, sin API. Invitado simulado (401) y directorio vacío.",
+  "origin": "http://127.0.0.1:61654",
+  "viewports": [
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "shot": ".cru/evidence/t036-home-360.png",
+      "productores": "http://127.0.0.1:61654/productores"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "overflow": 0,
+      "shot": ".cru/evidence/t036-home-1280.png",
+      "productores": "http://127.0.0.1:61654/productores"
+    }
+  ]
+}
