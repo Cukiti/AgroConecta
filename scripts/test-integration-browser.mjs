@@ -443,7 +443,36 @@ test(
               origin + '/api/v1/producer/profile',
             );
             const producerId = (await ownProfile.json()).data.id;
-            await owner.goto(origin + '/productor/productos/nuevo');
+            await owner.goto(origin + '/productor');
+            const addGoods = owner.getByRole('link', { name: 'Añadir mercancía', exact: true });
+            await expect(addGoods).toBeVisible();
+            await owner.setViewportSize({ width: 360, height: 900 });
+            await expect(addGoods).toBeVisible();
+            await expect
+              .poll(() => owner.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+              .toBe(true);
+            await owner.setViewportSize({ width: 1280, height: 900 });
+            await owner.route('**/api/v1/categories', (route) =>
+              route.fulfill({
+                status: 500,
+                contentType: 'application/json',
+                body: JSON.stringify({ error: { code: 'INTERNAL_ERROR' } }),
+              }),
+            );
+            await addGoods.click();
+            await expect(owner).toHaveURL(origin + '/productor/productos/nuevo');
+            await expect(owner.getByText(/No pudimos cargar las categorías/)).toBeVisible();
+            await owner.unroute('**/api/v1/categories');
+            await owner.getByRole('button', { name: 'Reintentar categorías' }).click();
+            await expect(owner.locator('#categoryCode option[value="frutas"]')).toHaveCount(1);
+            await expect(owner.getByText(/quedará privado/)).toBeVisible();
+            await owner.getByLabel('Nombre', { exact: true }).fill('Sin foto');
+            await owner.getByRole('button', { name: 'Guardar producto', exact: true }).click();
+            await expect(owner.getByRole('main').getByRole('alert')).toContainText(/al menos una foto/i);
+            await expect(owner.getByLabel('Nombre', { exact: true })).toHaveValue('Sin foto');
+            report.checks.push(
+              `${scenario.name}: panel móvil abre el alta, explica la foto privada y conserva el formulario sin foto`,
+            );
             await owner.getByLabel('Nombre', { exact: true }).fill('Mangos B7');
             await owner
               .getByLabel('Descripción', { exact: true })
@@ -457,6 +486,25 @@ test(
             })
               .png()
               .toBuffer();
+            let mediaFailed = false;
+            await owner.route('**/api/v1/producer/media', async (route) => {
+              if (!mediaFailed) {
+                mediaFailed = true;
+                await route.fulfill({
+                  status: 500,
+                  contentType: 'application/json',
+                  body: JSON.stringify({ error: { code: 'INTERNAL_ERROR' } }),
+                });
+                return;
+              }
+              await route.fallback();
+            });
+            await owner
+              .getByLabel('Imágenes (una a cinco)')
+              .setInputFiles({ name: 'mango-fallo.png', mimeType: 'image/png', buffer: png });
+            await expect(owner.getByText(/No se pudo cargar la foto/)).toBeVisible();
+            await expect(owner.getByLabel('Nombre', { exact: true })).toHaveValue('Mangos B7');
+            await owner.unroute('**/api/v1/producer/media');
             await owner
               .getByLabel('Imágenes (una a cinco)')
               .setInputFiles({ name: 'mango.png', mimeType: 'image/png', buffer: png });
@@ -537,6 +585,51 @@ test(
             await expect(
               admin.getByRole('status').filter({ hasText: 'Estado actualizado y registrado.' }),
             ).toBeVisible();
+            await owner.goto(origin + '/productor');
+            await owner.getByRole('link', { name: 'Añadir mercancía', exact: true }).click();
+            await expect(owner.getByText(/catálogo público/)).toBeVisible();
+            await owner.getByLabel('Nombre', { exact: true }).fill('Guineos T035');
+            await owner.getByLabel('Descripción', { exact: true }).fill('Cosecha aprobada');
+            await owner.getByLabel('Precio DOP por unidad').fill('80.00');
+            await owner.getByLabel('Cantidad disponible').fill('4');
+            await owner.getByLabel('Categoría', { exact: true }).selectOption('frutas');
+            await owner.getByLabel('Unidad de venta').selectOption('docena');
+            await owner
+              .getByLabel('Imágenes (una a cinco)')
+              .setInputFiles({ name: 'guineo.png', mimeType: 'image/png', buffer: png });
+            await expect(owner.getByRole('button', { name: 'Quitar imagen 1' })).toBeVisible();
+            await owner.getByRole('button', { name: 'Guardar producto', exact: true }).click();
+            await expect(
+              owner.getByRole('status').filter({ hasText: /habilitado para su catálogo/ }),
+            ).toBeVisible();
+            const approvedProducts = await producerContext.request.get(
+              origin + '/api/v1/producer/products',
+            );
+            const guineo = (await approvedProducts.json()).data.find(
+              (item) => item.name === 'Guineos T035',
+            );
+            assert.ok(guineo);
+            await visitor.goto(origin + `/productos/${guineo.id}`);
+            await expect(visitor.getByRole('heading', { name: 'Guineos T035' })).toBeVisible();
+            const producerSession = await producerContext.request.get(origin + '/api/v1/auth/me');
+            const removed = await producerContext.request.delete(
+              origin + `/api/v1/producer/products/${guineo.id}`,
+              {
+                headers: {
+                  Origin: origin,
+                  'X-CSRF-Token': (await producerSession.json()).meta.csrfToken,
+                },
+                data: { version: guineo.version },
+              },
+            );
+            assert.equal(removed.status(), 204);
+            await visitor.reload();
+            await expect(
+              visitor.getByRole('heading', { name: 'Producto no disponible' }),
+            ).toBeVisible();
+            report.checks.push(
+              `${scenario.name}: alta aprobada con foto queda visible en el catálogo público`,
+            );
             await shoppingJourney({
               browser,
               owner,
@@ -602,6 +695,63 @@ test(
             await expect(
               visitor.getByRole('heading', { name: 'Producto no disponible' }),
             ).toBeVisible();
+            await owner.goto(origin + '/productor');
+            await expect(owner.getByRole('link', { name: 'Añadir mercancía' })).toHaveCount(0);
+            await expect(owner.getByText(/El estado de tu cuenta es Suspendido/)).toBeVisible();
+            await owner.goto(origin + '/productor/productos/nuevo');
+            await expect(owner.getByText(/No puedes añadir ni editar mercancía/)).toBeVisible();
+            await expect(owner.getByRole('button', { name: 'Guardar producto', exact: true })).toHaveCount(
+              0,
+            );
+            const rejectedContext = await browser.newContext();
+            const rejectedEmail = `${randomUUID()}@example.test`;
+            const registered = await rejectedContext.request.post(origin + '/api/v1/auth/register', {
+              headers: { Origin: origin, 'Content-Type': 'application/json' },
+              data: {
+                role: 'producer',
+                name: 'Productor rechazado',
+                email: rejectedEmail,
+                password,
+                producer: { businessName: 'Finca rechazada', location: 'La Vega' },
+              },
+            });
+            assert.equal(registered.status(), 201);
+            const rejectedLogin = await rejectedContext.request.post(origin + '/api/v1/auth/login', {
+              headers: { Origin: origin, 'Content-Type': 'application/json' },
+              data: { email: rejectedEmail, password },
+            });
+            assert.equal(rejectedLogin.status(), 200);
+            const rejectedProfile = await rejectedContext.request.get(
+              origin + '/api/v1/producer/profile',
+            );
+            const rejectedBody = await rejectedProfile.json();
+            const adminSession = await adminContext.request.get(origin + '/api/v1/auth/me');
+            const rejection = await adminContext.request.patch(
+              origin + `/api/v1/admin/producers/${rejectedBody.data.id}/status`,
+              {
+                headers: {
+                  Origin: origin,
+                  'X-CSRF-Token': (await adminSession.json()).meta.csrfToken,
+                },
+                data: {
+                  version: rejectedBody.data.version,
+                  status: 'rejected',
+                  reason: 'Ensayo de rechazo',
+                },
+              },
+            );
+            assert.equal(rejection.status(), 200);
+            const rejectedPage = await rejectedContext.newPage();
+            await rejectedPage.goto(origin + '/productor');
+            await expect(rejectedPage.getByText(/El estado de tu cuenta es Rechazado/)).toBeVisible();
+            await rejectedPage.goto(origin + '/productor/productos/nuevo');
+            await expect(
+              rejectedPage.getByText(/No puedes añadir ni editar mercancía/),
+            ).toBeVisible();
+            await rejectedContext.close();
+            report.checks.push(
+              `${scenario.name}: suspensión y rechazo explican la restricción y ocultan el alta`,
+            );
             const forbidden = await producerContext.request.get(origin + '/api/v1/admin/users');
             assert.equal(forbidden.status(), 403);
             report.checks.push(
@@ -633,6 +783,10 @@ test(
                 if (count) await owner.getByRole('button', { name: 'Cerrar sesión' }).click();
               });
             await publicContext.clearCookies();
+            await visitor.goto(origin + '/productor/productos/nuevo');
+            await expect(
+              visitor.getByRole('heading', { name: 'Inicia sesión para continuar' }),
+            ).toBeVisible();
             await visitor.goto(origin + '/iniciar-sesion');
             await visitor.keyboard.press('Tab');
             await expect(visitor.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
@@ -654,6 +808,10 @@ test(
               visitor.getByRole('heading', { name: 'Tu cuenta está creada' }),
             ).toBeVisible();
             await login(visitor, clientEmail);
+            await visitor.goto(origin + '/productor/productos/nuevo');
+            await expect(
+              visitor.getByRole('heading', { name: 'Acceso restringido' }),
+            ).toBeVisible();
             await visitor.goto(origin + '/admin/usuarios');
             await expect(
               visitor.getByRole('heading', { name: 'Acceso restringido' }),

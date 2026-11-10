@@ -236,3 +236,9 @@ Actualización de R-002: consultas resueltas mediante D-005 a D-007; T-003 compl
 ## D-032 · 2026-11-05 · Primera entrega de compras de demostración
 
 El usuario confirma pago simulado y retiro acordado con el productor. El pedido y el stock se guardan en el entorno de demo. El pago se identifica como simulado. La especificación propone carrito agrupado y confirmación por productor, descuento transaccional al confirmar y reposición al cancelar un pedido pendiente. Los criterios del Word que requieren pago real y reserva temporal siguen pendientes. La etapa comienza en T-029.
+
+## D-033 · 2026-11-09 · T-016 queda en la puerta humana
+
+- El usuario aceptó la portada publicada y el alta de mercancía. Eligió no cerrar la Definition of Done desde el agente.
+- T-016 queda bloqueada hasta la revisión de otro integrante, el merge a develop y la aceptación. Las brechas de Safari, dispositivos reales y 4G siguen abiertas.
+- `/siguiente` no retoma T-016. T-035 está hecha y revisada en local, sin publicar.

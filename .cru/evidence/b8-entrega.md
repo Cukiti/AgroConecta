@@ -1,5 +1,13 @@
 # B8: candidato técnico disponible, DoD pendiente
 
+## Portada principal · 2026-11-09
+
+Commit `cf0d8a2a350e36e5f85a21c0a5b108d0253405a9`. CI push [42121385982](https://github.com/Cukiti/AgroConecta/actions/runs/42121385982) SUCCESS. Cloud Build `565e5585-29d4-4c4b-b21f-f91da97f3224` SUCCESS. Revisión `agroconecta-click-cf0d8a2-982c94d0` al 100 %. Imagen `us-east1-docker.pkg.dev/agroconecta-2026/agroconecta/app@sha256:740a6a4d5c1de74cd1377a6bfdffeb39c2e638c4e39c3de48d3b205db3ab7fc2`.
+
+https://agroconecta-2026.web.app/ devolvió 200 y `private, no-store`. Invitado: «Ya tengo cuenta». Sección «Conoce a quienes cultivan» visible; `/api/v1/producers?page=1&pageSize=4` devolvió total 0 y la portada mostró el estado vacío. `/api/v1/shopping` devolvió `enabled: true`. `scripts/publicar-principal.ps1` salió 0. El usuario aceptó esta portada el 2026-11-09. T-016 permanece abierta: faltan la revisión de otro integrante, el merge y la aceptación del PO.
+
+El resto del archivo conserva entregas anteriores.
+
 ## Corrección administrativa vigente · 2026-11-05
 
 Código a0abc9ca2e8c56cd960c78c3a7e7c0f0fa099887, CI PR 42031021866/push 42031013004 SUCCESS y Cloud Build e4161297-ff8f-448b-8185-29780be893b6 SUCCESS. Imagen 13d8218066daa9125a9a826d069fe7b3cb622ca10f130926053b1f1956c99830, revisión preview agroconecta-b8-review-00003-xld, Hosting d57c95a71f36a5ac; caducidad 2026-11-12 09:02:40 -04. La PR sigue borrador.

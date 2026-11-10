@@ -433,3 +433,37 @@ Build web y lint de archivos modificados pasaron. Firestore aprobó 17 pruebas, 
 ## 2026-11-05 · T-016 · Verificación de la entrega pública
 
 La portada canónica devuelve 200 con Valle al amanecer y private, no-store. La API confirma compras habilitadas y el carrito exige sesión. Se registraron Hosting 40385c0081544ffc, el commit publicado 51d0d18 y la CI del PR #1 en 9268d82. T-016 sigue en curso por la revisión y aceptación humanas. T-033/T-034 siguen en local para revisión visual. Evidencia en .cru/evidence/b8-entrega.md.
+
+## 2026-11-05 · T-035 · Alta de mercancía del productor
+
+La revisión de código encontró el alta dentro de Productos e inventario y confirmó que los productores pendientes pueden guardar en privado. La ruta pública del formulario y ambas listas de opciones respondieron HTTP 200. Falta reproducir el síntoma autenticado. Se registró el acceso directo y la mejora de mensajes en specs/alta-mercancia-productor.md para retomar con siguiente T-035.
+
+## 2026-11-09 · Reanudación de Real Use
+
+- Petición: `$real-use iniciar`. Ya existía `.cru/` con PROJECT, TASKS, LOG, DECISIONS, especificaciones y evidencia. No se creó otro seguimiento ni se implementó código.
+- Estado comprobado: 33 tareas hechas, T-016 en curso y T-035 pendiente. El resumen de `scripts/resume.cjs` coincide con TASKS.md. La última entrada previa es la especificación de T-035 del 2026-11-05.
+- Sin commit desde `cf0d8a2` (2026-11-05 18:25:28): `.cru/LOG.md`, `.cru/TASKS.md`, `.cru/specs/alta-mercancia-productor.md` y `apps/web/next-env.d.ts`. Este último apunta a tipos de `.next/dev` y lo reescribe Next; no forma parte del producto.
+- Queda: `$real-use siguiente T-035`. T-016 sigue esperando revisión visual del usuario, revisión de otro integrante y aceptación. No hay `AGENTS.md` en la raíz; `apps/web/AGENTS.md` es el aviso automático de Next.js y no se modificó.
+
+## 2026-11-09 · T-016 · Portada publicada, DoD abierta
+
+El usuario eligió publicar en la demo lo que T-033 y T-034 tenían fuera del enlace principal. Ese código ya estaba en GitHub, commit `cf0d8a2`, con CI push 42121385982 en verde. `scripts/publicar-principal.ps1` salió 0. Cloud Build `565e5585-29d4-4c4b-b21f-f91da97f3224` construyó la imagen `sha256:740a6a4d5c1de74cd1377a6bfdffeb39c2e638c4e39c3de48d3b205db3ab7fc2` y el tráfico quedó al 100 % en `agroconecta-click-cf0d8a2-982c94d0`. Los cambios locales de seguimiento no entraron en la publicación.
+
+La portada https://agroconecta-2026.web.app/ respondió 200 con `private, no-store`. Un invitado ve «Ya tengo cuenta». La sección «Conoce a quienes cultivan» carga y, con el directorio público en cero perfiles, muestra el estado vacío y el enlace a todos los productores. `/api/v1/shopping` respondió `enabled: true`. No se cierra la Definition of Done.
+
+El usuario dio el visto bueno de esta portada el 2026-11-09. Quedan la revisión de otro integrante, el merge a develop y la aceptación del PO.
+
+## 2026-11-09 · T-035 · Alta de mercancía
+
+El panel `/productor` muestra **Añadir mercancía** cuando la cuenta está pendiente o aprobada, y reutiliza `/productor/productos/nuevo`. El inventario conserva su acceso. Antes de guardar, el formulario dice que hace falta una foto y si el producto quedará privado o saldrá al catálogo. Rechazo y suspensión explican el estado y no ofrecen guardar. Un fallo de categorías o de foto dice qué reintentar y conserva lo ya escrito.
+
+`npm run test:integration` con `B7_BROWSER=Edge` salió 0: Edge 157, 51 comprobaciones y 14 auditorías sin infracciones. El recorrido cubrió el panel a 360 px, el alta pendiente privada, el alta aprobada visible en el catálogo, el fallo recuperable de categorías y de foto, la cuenta rechazada, la suspendida, el acceso sin sesión y el de un cliente. Evidencia en evidence/t035-integracion.json. La revisión visual queda pendiente. No se publicó este cambio. T-016 sigue bloqueada por la puerta humana.
+
+El usuario dio el visto bueno del alta el 2026-11-09. El cambio sigue solo en local.
+
+## 2026-11-09 · Cierre de sesión
+
+- Hecho: la portada `cf0d8a2` quedó publicada y aceptada. T-035, el alta de mercancía, quedó implementada, comprobada en Edge y aceptada. T-016 pasó a bloqueada.
+- Queda: revisión de otro integrante, merge a develop, aceptación y brechas B7/B8. El alta no está en la demo. Los cambios siguen sin commit en `feature/entrega-sprint-1`. No hay stash ni otro worktree.
+- Decisiones: D-033.
+- Prompt para retomar: "/real-use:siguiente — T-016 sigue bloqueada por revisión ajena, merge y aceptación; el alta T-035 está en local sin publicar. Lee la última entrada de .cru/LOG.md."

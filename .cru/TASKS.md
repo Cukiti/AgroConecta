@@ -9,36 +9,21 @@ Alcance vigente: prototipo para presentar la idea, con lo básico funcionando (s
 
 ## En curso
 
-
-
-
-
-
-
-
-
-
-
-
-
-- [~] T-016 Preparar B8: entrega y Definition of Done · depende: T-015/T-020 · hecho: PR hacia develop, CI y preview accesible con documentación; completar aceptación/revisión humana antes de DoD · avance: PR #1 borrador hacia develop; CI push 42110361412 y PR 42110377554 aprobadas para 9268d82; demo pública 51d0d18 desde agroconecta-click-51d0d18-384931c3 y Hosting 40385c0081544ffc; portada canónica HTTPS 200 con private, no-store; compras habilitadas y carrito protegido; preview HTTPS 200 con Hosting 5b6650754d609e78; T-033/T-034 comprobadas en local · queda: revisión visual del usuario, revisión de otro integrante y merge a develop, confirmar PO y registrar aceptación, brechas B7/B8 · evidencia: evidence/b8-entrega.md, evidence/b8-pixel-preview.json y docs/entrega-sprint-1.md · iniciada: 2026-11-04; actualizada: 2026-11-05.
+Ninguna.
 
 ## Pendiente
 
-
-
-
-
-
-
-
-B8 pendiente: entrega, revisión ajena/PR según política, aceptación del PO y verificaciones externas. B7 tiene evidencia automatizada local; revisión visual del usuario, Safari/dispositivos reales, versiones adicionales y 4G/carga siguen explícitos en evidence/b7-matriz.md. No se consideran realizados ni se elimina su requisito.
+Ninguna.
 
 ## Bloqueado
 
-Ninguna. Las propuestas y dependencias externas están explícitas en la especificación; no se ha iniciado una implementación bloqueada.
+- [!] T-016 Preparar B8: entrega y Definition of Done · depende: T-015/T-020 · hecho: PR hacia develop, CI y preview accesible con documentación; completar aceptación/revisión humana antes de DoD · avance: demo publica cf0d8a2 en agroconecta-click-cf0d8a2-982c94d0; CI push 42121385982 aprobada; portada 200 private, no-store; invitado ve Ya tengo cuenta; seccion Conoce a quienes cultivan con directorio publico vacio (0 productores); compras /api/v1/shopping enabled true; PR #1 sigue borrador · bloqueado por: revisión de otro integrante, merge a develop, confirmación del PO y brechas B7/B8 · revisión visual de la portada publicada: revisado ✔ 2026-11-09 · evidencia: evidence/b8-entrega.md · iniciada: 2026-11-04; actualizada: 2026-11-09.
+
+B8 pendiente: entrega, revisión ajena/PR según política, aceptación del PO y verificaciones externas. B7 tiene evidencia automatizada local; revisión visual del usuario, Safari/dispositivos reales, versiones adicionales y 4G/carga siguen explícitos en evidence/b7-matriz.md. No se consideran realizados ni se elimina su requisito.
 
 ## Hecho
+
+- [x] T-035 Aclarar y facilitar el alta de mercancía · depende: T-010/T-029 · hecho: acceso directo desde el panel y mensajes claros de estado, foto y guardado, con visibilidad privada para pendientes y pública para productos elegibles de aprobados · verif: Edge con Firestore de ensayo, 51 comprobaciones y 14 auditorías sin infracciones; panel a 360 px, alta pendiente privada, alta aprobada pública, fallo de categorías y de foto, rechazo, suspensión, sin sesión y otro rol · evidencia: evidence/t035-integracion.json · ✔ 2026-11-09 · revisado ✔ 2026-11-09
 
 - [x] T-034 Mostrar productores públicos en el inicio · depende: T-033 · hecho: sección bajo el valle con hasta cuatro perfiles, tarjetas compartidas y acceso al directorio · verif: build y lint, Firestore 17/17, Edge con API simulada y revisión de capturas a 360 y 1280 px, cuadrícula a 360/768/1280 px · evidencia: LOG.md, entrada T-034 · completada: 2026-11-05 en local.
 

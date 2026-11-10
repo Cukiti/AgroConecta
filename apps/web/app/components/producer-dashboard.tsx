@@ -1,6 +1,7 @@
 'use client';
 
 import { z, approvalStatusSchema } from '@agroconecta/contracts';
+import { useAuth } from './auth-provider';
 import { PixelButton, PixelLink } from './pixel-controls';
 import { producerStates, useRemote } from './workspace-access';
 
@@ -15,12 +16,20 @@ const overviewSchema = z.object({
 });
 
 export function ProducerDashboard() {
+  const { session } = useAuth();
   const { data, error, reload } = useRemote('/producer/overview', overviewSchema);
   const overview = data?.data;
+  const status = session?.data.producerStatus;
+  const canAdd = status === 'pending' || status === 'approved';
   return (
     <>
       <h1>Panel del productor</h1>
       <nav className="workspace-actions" aria-label="Panel del productor">
+        {canAdd && (
+          <PixelLink icon="add-product" className="button" href="/productor/productos/nuevo">
+            Añadir mercancía
+          </PixelLink>
+        )}
         <PixelLink icon="account" href="/productor/perfil">
           Mi perfil
         </PixelLink>
@@ -31,6 +40,12 @@ export function ProducerDashboard() {
           Pedidos
         </PixelLink>
       </nav>
+      {status && !canAdd && (
+        <p className="notice" role="status">
+          El estado de tu cuenta es {producerStates[status]}. No puedes añadir ni editar mercancía.
+          Puedes consultar lo que ya guardaste en Productos e inventario.
+        </p>
+      )}
       {error ? (
         <p role="alert">
           {error}{' '}

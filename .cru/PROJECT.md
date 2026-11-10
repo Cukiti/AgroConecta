@@ -1,5 +1,7 @@
 # AgroConecta
 
+**Demo (2026-11-09):** la página principal sirve `cf0d8a2` en la revisión `agroconecta-click-cf0d8a2-982c94d0`. La portada publicada incluye la acción según la sesión y la sección de productores. El directorio público devolvió cero perfiles. El usuario dio el visto bueno de esta portada el 2026-11-09. T-016 queda bloqueada por la revisión de otro integrante, el merge a develop y la aceptación. T-035 quedó hecha en local el 2026-11-09 y el usuario dio el visto bueno ese mismo día. El panel ofrece Añadir mercancía y el formulario explica foto, privacidad y fallos. Ese cambio no está publicado.
+
 **Compras del prototipo (2026-11-05):** T-029 a T-031 publicadas con el modo demo habilitado. El recorrido abarca panel del productor, catálogo, carrito, pago simulado y seguimiento hasta el retiro. Se verificó de extremo a extremo con Firestore de ensayo y Edge. [Especificación de compras](specs/panel-productores-y-compras.md) · [Evidencia de pedidos](evidence/t031-pedidos.md)
 
 **Estado de la demo (2026-11-05):** la revisión pública `agroconecta-click-51d0d18-384931c3` recibe todo el tráfico. La portada canónica devuelve 200 y `private, no-store`. T-033 y T-034 están comprobadas en local. T-016 sigue abierta para revisión visual, revisión de otro integrante y aceptación. Los candidatos anteriores que se describen más abajo forman parte del historial. [Entrega técnica](../docs/entrega-sprint-1.md)

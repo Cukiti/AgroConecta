@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useState, type FormEvent } from 'react';
 import { productPrivateSchema, z, type ProductPrivate } from '@agroconecta/contracts';
 import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
-import { WorkspaceAccess, useRemote } from './workspace-access';
+import { WorkspaceAccess, producerStates, useRemote } from './workspace-access';
 import { ProductEditor, productStates } from './product-editor';
 const detailSchema = z.object({ data: productPrivateSchema });
 const listSchema = z.object({
@@ -165,8 +165,11 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
         </PixelLink>
       )}
       {!admin && !canWrite && (
-        <p className="notice">
-          Puedes consultar tus productos. La edición está restringida por el estado del productor.
+        <p className="notice" role="status">
+          {session!.data.producerStatus && session!.data.producerStatus in producerStates
+            ? `El estado de tu cuenta es ${producerStates[session!.data.producerStatus]}. `
+            : ''}
+          No puedes añadir ni editar mercancía. Puedes consultar los productos que ya guardaste.
         </p>
       )}
       {admin && (

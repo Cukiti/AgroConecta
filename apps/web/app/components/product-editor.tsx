@@ -12,7 +12,7 @@ import {
   type ProductPrivate,
 } from '@agroconecta/contracts';
 import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
-import { useRemote } from './workspace-access';
+import { producerStates, useRemote } from './workspace-access';
 import { PixelIcon, type PixelState } from './pixel-icon';
 const categoriesSchema = z.object({
   data: z.array(z.object({ code: z.string(), label: z.string() })),
@@ -89,8 +89,12 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
       setUploadIconState('error');
       setError(
         failure instanceof ApiError && failure.status === 415
-          ? 'Una imagen no es válida. Usa JPG, PNG o WebP sin animación, hasta 20 megapíxeles.'
-          : 'No se completó la carga. Las imágenes recibidas y tus campos se conservan; puedes reintentar.',
+          ? 'Una imagen no es válida. Usa JPG, PNG o WebP sin animación, hasta 20 megapíxeles. Los campos y las fotos que sí se cargaron se conservan.'
+          : failure instanceof ApiError && failure.status === 401
+            ? 'La sesión venció al cargar la foto. Vuelve a iniciar sesión. Los campos y las fotos que sí se cargaron se conservan en esta página.'
+            : failure instanceof ApiError && failure.status === 403
+              ? 'Tu estado no permite cargar fotos de mercancía. Los campos escritos se conservan.'
+              : 'No se pudo cargar la foto. Elige el archivo otra vez. Los campos y las fotos que sí se cargaron se conservan.',
       );
     } finally {
       setImages((current) => [...current, ...loaded]);
@@ -123,7 +127,15 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
       for (const issue of parsed.error.issues)
         errors[String(issue.path[0])] = 'Revisa este valor y sus límites.';
       setFields(errors);
-      setError('Revisa los campos. Se requiere al menos una imagen.');
+      const onlyPhoto = parsed.error.issues.every((issue) => issue.path[0] === 'imageAssetIds');
+      const missingPhoto = parsed.error.issues.some((issue) => issue.path[0] === 'imageAssetIds');
+      setError(
+        onlyPhoto
+          ? 'Hace falta al menos una foto cargada antes de guardar. El resto del formulario se conserva.'
+          : missingPhoto
+            ? 'Revisa los campos señalados. Hace falta al menos una foto cargada. Las fotos que sí se cargaron se conservan.'
+            : 'Revisa los campos señalados. Las fotos ya cargadas se conservan.',
+      );
       (form.elements.namedItem(Object.keys(errors)[0]) as HTMLElement)?.focus();
       return;
     }
@@ -163,11 +175,17 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
     } catch (failure) {
       setSaveIconState('error');
       setError(
-        failure instanceof ApiError && failure.status === 409
-          ? 'El producto cambió o fue dado de baja. Tus campos se conservan. Recarga y revisa la versión antes de guardar.'
-          : failure instanceof ApiError && failure.status === 404
-            ? 'Alguna imagen ya no puede asociarse. Revisa las imágenes o vuelve a cargarlas.'
-            : 'No se guardaron los cambios. Revisa los datos, tu sesión y el estado del productor.',
+        failure instanceof ApiError && failure.status === 401
+          ? 'La sesión venció. Vuelve a iniciar sesión. Los campos y las fotos ya cargadas se conservan en esta página.'
+          : failure instanceof ApiError && failure.status === 403
+            ? 'Tu estado o tu permiso no permiten guardar esta mercancía. Los campos y las fotos ya cargadas se conservan.'
+            : failure instanceof ApiError && failure.status === 409
+              ? 'El producto cambió o fue dado de baja. Tus campos se conservan. Recarga y revisa la versión antes de guardar.'
+              : failure instanceof ApiError && failure.status === 404
+                ? 'Alguna imagen ya no puede asociarse. Revisa las imágenes o vuelve a cargarlas. El resto del formulario se conserva.'
+                : failure instanceof ApiError && (failure.status === 422 || failure.fieldErrors)
+                  ? 'Hay un dato que no cumple las reglas. Revisa el campo señalado. Las fotos ya cargadas se conservan.'
+                  : 'No se guardaron los cambios. Revisa los datos, tu sesión y el estado del productor. Los campos y las fotos ya cargadas se conservan.',
       );
       if (failure instanceof ApiError && failure.fieldErrors)
         setFields(
@@ -182,28 +200,47 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   }
   const currentCategories = categories.data?.data ?? [];
   const currentUnits = units.data?.data ?? [];
+  const status = session?.data.producerStatus;
+  const blockedStatus = status === 'rejected' || status === 'suspended';
   return (
     <section className="account-card">
       <h1>{saved ? 'Editar producto' : 'Nuevo producto'}</h1>
       {saved && <p className="badge">{productStates[saved.derivedVisibility]}</p>}
-      {restricted && (
-        <p className="notice">Producto disponible en modo de consulta por su estado actual.</p>
+      {restricted && saved?.deletedAt && (
+        <p className="notice">Este producto está dado de baja. Puedes consultarlo, no editarlo.</p>
       )}
-      <p className="notice">
-        Moneda DOP. Precio por unidad elegida, sin conversiones. Los productores pendientes guardan
-        productos privados.
-      </p>
-      {(categories.error || units.error) && (
+      {blockedStatus && (
+        <p className="notice" role="status">
+          El estado de tu cuenta es {producerStates[status]}. No puedes añadir ni editar mercancía.
+          Si llegaste aquí directamente, solo puedes consultar.
+        </p>
+      )}
+      {!saved && status === 'pending' && (
+        <p className="notice">
+          Hace falta al menos una foto antes de guardar. Este producto quedará privado: lo verás en
+          tu inventario y pasará al catálogo cuando aprueben tu cuenta.
+        </p>
+      )}
+      {!saved && status === 'approved' && (
+        <p className="notice">
+          Hace falta al menos una foto antes de guardar. Al guardar, un producto elegible se muestra
+          en el catálogo público.
+        </p>
+      )}
+      <p className="notice">Moneda DOP. Precio por unidad elegida, sin conversiones.</p>
+      {categories.error && (
         <p role="alert" className="form-error">
-          No pudimos cargar las opciones.{' '}
-          <PixelButton
-            icon="refresh"
-            onClick={() => {
-              categories.reload();
-              units.reload();
-            }}
-          >
-            Reintentar
+          No pudimos cargar las categorías. Pulsa reintentar para poder elegir una.{' '}
+          <PixelButton icon="refresh" onClick={() => categories.reload()}>
+            Reintentar categorías
+          </PixelButton>
+        </p>
+      )}
+      {units.error && (
+        <p role="alert" className="form-error">
+          No pudimos cargar las unidades de venta. Pulsa reintentar para poder elegir una.{' '}
+          <PixelButton icon="refresh" onClick={() => units.reload()}>
+            Reintentar unidades
           </PixelButton>
         </p>
       )}
