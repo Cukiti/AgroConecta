@@ -207,7 +207,8 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               aria-controls="password"
               onClick={() => setShowPassword((current) => !current)}
             >
-              {showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+              <PixelIcon name="password" variant="on-light" />
+              <span>{showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}</span>
             </button>
           </div>
           <input
