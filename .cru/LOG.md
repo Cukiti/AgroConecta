@@ -545,3 +545,22 @@ La portada dice que el productor publica por presentación y el cliente pide y c
 
 - El usuario dio el visto bueno el 2026-11-10. Publicar solo si se pide.
 - Decisiones: D-038.
+
+## 2026-11-10 · T-044 publicada en la demo
+
+El usuario pidió publicar porque no había más cambios. `scripts/publicar-github.ps1` salió 0 y subió `74dd7fd` (`94ec7f6..74dd7fd`). `scripts/publicar-principal.ps1` salió 0: CI 42872853905 aprobada, Cloud Build `a2667f9a-eae9-4ca3-bd40-d5f6764e16a5`, imagen `sha256:96dd130791cc94016d396abf8efe617e012f719575756a936e002536c7b3a15d`, tráfico 100 % en `agroconecta-click-74dd7fd-0e8819fe`.
+
+La portada respondió 200 con `private, no-store`. El JavaScript publicado trae «Ver el mercado», «Explorar productores» y «Si cultivas». No se inició sesión en la demo. El seguimiento de esta entrada queda en local.
+
+- Decisiones: D-039.
+- Prompt para retomar: "/real-use:siguiente — T-044 está publicada en 74dd7fd; no hay tarea pendiente. Lee la última entrada de .cru/LOG.md."
+
+## 2026-11-11 · T-045 · Categorías al publicar un producto
+
+Al crear un producto, el selector de categoría no tenía opciones. La demo respondía `{"data":[]}` en categorías y en unidades, y en Firestore no existían esas colecciones. Se cargó el catálogo ya acordado, sin cambiar productos ni usuarios: Frutas, Vegetales, Granos y Tubérculos, y Libra, Quintal, Docena, Saco, Unidad y Caja.
+
+La demo ahora devuelve las cuatro categorías y las seis unidades. Anderson recargó Nuevo producto y confirmó que ya puede elegir la categoría. No se publicó código.
+
+## 2026-11-11 · T-046 · Ver la contraseña
+
+En crear cuenta y en iniciar sesión, junto a Contraseña, hay **Ver contraseña**. Al pulsarlo el texto se lee y el botón pasa a **Ocultar contraseña**. No envía el formulario. En local, el registro reveló y volvió a ocultar una frase; el inicio de sesión mostró la frase escrita. A 360 px el desborde fue 0. Anderson dio el visto bueno. No está en la demo.

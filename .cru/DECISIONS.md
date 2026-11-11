@@ -272,3 +272,8 @@ El usuario confirma pago simulado y retiro acordado con el productor. El pedido 
 - El usuario pidió que, al mirar una pantalla, se entienda cómo funciona el mercado y que los botones queden en una zona cómoda.
 - Se conserva el valle, los iconos pixel y la paleta. No se cambia la marca. Cada pantalla de trabajo lleva una frase con el paso siguiente. La acción principal queda junto al título. En pantallas estrechas, guardar, confirmar, agregar y el acceso al panel se mantienen visibles al bajar.
 - No se publica por este cambio. La demo sigue en `94ec7f6` hasta que se pida.
+
+## D-039 · 2026-11-10 · Publicar las pantallas que explican el paso
+
+- El usuario pidió publicar porque no había más cambios que implementar. T-044 ya tenía su visto bueno.
+- Se subió `74dd7fd` y la página principal pasó a `agroconecta-click-74dd7fd-0e8819fe` con el 100 % del tráfico. La portada muestra «Ver el mercado» y conserva «Explorar productores».

@@ -16,6 +16,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [created, setCreated] = useState(false);
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Record<string, string>>({});
+  const [showPassword, setShowPassword] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -197,11 +198,22 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           {fieldError('email')}
         </div>
         <div className="field">
-          <label htmlFor="password">Contraseña</label>
+          <div className="field-heading">
+            <label htmlFor="password">Contraseña</label>
+            <button
+              type="button"
+              className="password-toggle"
+              aria-pressed={showPassword}
+              aria-controls="password"
+              onClick={() => setShowPassword((current) => !current)}
+            >
+              {showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+            </button>
+          </div>
           <input
             id="password"
             name="password"
-            type="password"
+            type={showPassword ? 'text' : 'password'}
             autoComplete={register ? 'new-password' : 'current-password'}
             required
             aria-invalid={!!fields.password}

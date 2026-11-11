@@ -260,6 +260,33 @@ legend {
   font-size: 0.88rem;
   font-weight: 600;
 }
+.field-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.password-toggle {
+  min-height: 44px;
+  margin: -8px 0;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #245c40;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.password-toggle:hover {
+  background: transparent;
+  color: #18462f;
+}
+.field input[type='password']::-ms-reveal,
+.field input[type='password']::-ms-clear {
+  display: none;
+}
 .field input {
   border: 1px solid #b7c3b4;
   background: #fff;
