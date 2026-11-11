@@ -47,6 +47,7 @@
 .open {
   grid-template-columns: minmax(140px, 1fr) minmax(280px, 520px) minmax(140px, 1fr);
   max-width: 1240px;
+  align-items: center;
 }
 
 .slot {
@@ -191,6 +192,7 @@ div.person {
   .open {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     max-width: 100%;
+    align-items: start;
   }
 
   .slot {

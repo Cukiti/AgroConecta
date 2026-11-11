@@ -1,6 +1,6 @@
 # AgroConecta
 
-**Demo (2026-11-11):** la página principal sirve `bd99496` en la revisión `agroconecta-click-bd99496-b84c44c6`, con el 100 % del tráfico. Incluye ver y ocultar la contraseña al crear la cuenta y al iniciar sesión (T-046). El desarrollo continúa en solitario. No hace falta otro integrante, un Product Owner ni un merge a `develop` para seguir o publicar el prototipo. [Decisión](DECISIONS.md).
+**Demo (2026-11-11):** la página principal sirve `9ef396b` en la revisión `agroconecta-click-9ef396b-0a372586`, con el 100 % del tráfico. Crear cuenta se elige en los personajes y sigue por pasos. El inicio de sesión no muestra personajes.
 
 **Siguiente (2026-11-11):** T-053 afina la flotación y el resalte de los personajes. Spec: `specs/escenario-roles.md`.
 

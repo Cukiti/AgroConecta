@@ -601,3 +601,9 @@ En crear cuenta, el productor y el cliente de reposo flanquean el formulario. En
 ## 2026-11-11 · T-057 · Elegir el rol en el personaje
 
 En crear cuenta ya no está «Quiero registrarme como». Primero se elige el personaje y después aparece el formulario. Productor muestra la finca y la ubicación. A 360 px el desborde fue 0. En iniciar sesión el formulario se ve de entrada y los personajes no son botones. No se publicó.
+
+## 2026-11-11 · Publicada la elección por personajes
+
+El código quedó en `9ef396b`. La primera CI, `43102354823`, falló por un efecto de React. La segunda, `43103333294`, falló porque la prueba aún buscaba el radio Productor. La tercera, `43112298181`, falló porque los botones nuevos no tenían icono. `43113000814` salió bien. Cloud Build `13671793-0b01-4c06-9484-2a7c4af0aa05`. La página principal pasó a `agroconecta-click-9ef396b-0a372586` con el 100 % del tráfico: https://agroconecta-2026.web.app
+
+El seguimiento de esta entrada queda en local. T-054 y T-056 siguen abiertas.
