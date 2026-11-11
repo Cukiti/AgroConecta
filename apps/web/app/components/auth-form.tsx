@@ -25,11 +25,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     role === 'producer'
       ? (['name', 'email', 'password', 'businessName', 'location'] as const)
       : (['name', 'email', 'password'] as const);
-  const current = steps[Math.min(step, steps.length - 1)];
+  const currentIndex = Math.min(step, steps.length - 1);
+  const current = steps[currentIndex];
   const visible = (id: (typeof steps)[number]) => !register || current === id;
-  useEffect(() => {
-    if (step >= steps.length) setStep(steps.length - 1);
-  }, [step, steps.length]);
   useEffect(() => {
     if (!register || !role) return;
     document.getElementById(current)?.focus();
@@ -63,7 +61,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     }
     setFields({});
     setError('');
-    setStep((value) => value + 1);
+    setStep(currentIndex + 1);
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -185,7 +183,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       <form ref={formRef} onSubmit={submit} noValidate aria-busy={busy}>
         {register && (
           <p className="muted" aria-live="polite">
-            Paso {Math.min(step, steps.length - 1) + 1} de {steps.length}. Te registras como{' '}
+            Paso {currentIndex + 1} de {steps.length}. Te registras como{' '}
             {role === 'producer' ? 'productor' : 'cliente'}.
           </p>
         )}
@@ -298,12 +296,12 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             {error}
           </p>
         )}
-        {register && step > 0 && step < steps.length && (
-          <button type="button" className="secondary" onClick={() => setStep((value) => value - 1)}>
+        {register && currentIndex > 0 && (
+          <button type="button" className="secondary" onClick={() => setStep(currentIndex - 1)}>
             Atrás
           </button>
         )}
-        {register && step < steps.length - 1 ? (
+        {register && currentIndex < steps.length - 1 ? (
           <button type="button" className="button full" onClick={nextStep}>
             Siguiente
           </button>
