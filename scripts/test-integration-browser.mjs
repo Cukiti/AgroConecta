@@ -24,6 +24,26 @@ const { syncFireCatalog } = require('../apps/api/dist/firestore/catalog.js');
 const { provisionFireAdmin } = require('../apps/api/dist/firestore/provision-admin.js');
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
+async function completeRegistration(page, role, values) {
+  const steps = [
+    ['Nombre completo', values.name],
+    ['Correo electrónico', values.email],
+    ['Contraseña', values.password, true],
+  ];
+  if (role === 'Productor') {
+    steps.push(['Nombre de tu negocio o finca', values.business]);
+    steps.push(['Ubicación', values.location, true]);
+  }
+  for (let index = 0; index < steps.length; index += 1) {
+    const [label, value, exact] = steps[index];
+    await page.getByLabel(label, exact ? { exact: true } : undefined).fill(value);
+    const last = index === steps.length - 1;
+    await page
+      .getByRole('button', { name: last ? 'Crear cuenta' : 'Siguiente', exact: true })
+      .click();
+  }
+}
+
 test(
   'B7: integración real Firestore/SMTP/DOM, accesibilidad y compatibilidad',
   { timeout: 600000 },
@@ -417,15 +437,18 @@ test(
             const mail = `${randomUUID()}@example.test`,
               business = `Finca ${scenario.name}`;
             await owner.goto(origin + '/registro');
-            await owner.getByRole('radio', { name: /Productor/ }).check();
+            await owner.getByRole('button', { name: /^Productor/ }).click();
             await audit(owner, `${scenario.name}: registro`);
             await responsive(owner, `${scenario.name}: registro`);
-            await owner.getByLabel('Nombre completo').fill('Productor de ensayo');
-            await owner.getByLabel('Correo electrónico').fill(mail);
-            await owner.getByLabel('Contraseña', { exact: true }).fill(password);
-            await owner.getByLabel('Nombre de tu negocio o finca').fill(business);
-            await owner.getByLabel('Ubicación', { exact: true }).fill('Santiago');
-            await owner.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+            await completeRegistration(owner, 'Productor', {
+              name: 'Productor de ensayo',
+              email: mail,
+              password,
+              business,
+              location: 'Santiago',
+            });
+            await audit(owner, `${scenario.name}: registro`);
+            await responsive(owner, `${scenario.name}: registro`);
             await expect(
               owner.getByRole('heading', { name: 'Tu cuenta está creada' }),
             ).toBeVisible();
@@ -1047,10 +1070,12 @@ test(
             await audit(visitor, `${scenario.name}: errores de acceso`);
             await visitor.goto(origin + '/registro');
             const clientEmail = `${randomUUID()}@example.test`;
-            await visitor.getByLabel('Nombre completo').fill('Cliente de ensayo');
-            await visitor.getByLabel('Correo electrónico').fill(clientEmail);
-            await visitor.getByLabel('Contraseña', { exact: true }).fill(password);
-            await visitor.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+            await visitor.getByRole('button', { name: /^Cliente/ }).click();
+            await completeRegistration(visitor, 'Cliente', {
+              name: 'Cliente de ensayo',
+              email: clientEmail,
+              password,
+            });
             await expect(
               visitor.getByRole('heading', { name: 'Tu cuenta está creada' }),
             ).toBeVisible();
