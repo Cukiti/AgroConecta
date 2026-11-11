@@ -225,11 +225,60 @@ h2 {
   color: #657362;
   font-size: 0.8rem;
 }
-.auth-main {
-  max-width: 560px;
-  margin: 48px auto 0;
-  padding: 0 24px;
-  min-height: 56vh;
+.auth-with-figures {
+  max-width: 1280px;
+}
+.auth-figures {
+  display: grid;
+  grid-template-columns: minmax(150px, 240px) minmax(0, 560px) minmax(150px, 240px);
+  gap: 18px;
+  align-items: end;
+  justify-content: center;
+}
+.auth-figure {
+  margin: 0;
+  min-width: 0;
+}
+button.auth-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 0 0 10px;
+  border: 3px solid transparent;
+  border-radius: 18px;
+  background: transparent;
+  color: #193d30;
+  font-size: 0.95rem;
+}
+button.auth-figure:hover {
+  background: transparent;
+  border-color: #c9d7c4;
+}
+button.auth-figure.selected {
+  border-color: #245c40;
+}
+.auth-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+.auth-figure .pixel-icon {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 860px) {
+  .auth-figures {
+    grid-template-columns: 1fr 1fr;
+  }
+  .auth-figures .auth-card {
+    grid-column: 1 / -1;
+    order: 2;
+  }
 }
 .auth-card {
   background: #fff;
@@ -254,6 +303,11 @@ h2 {
   flex-direction: column;
   gap: 8px;
   margin-bottom: 20px;
+}
+.field[hidden],
+.notice[hidden],
+.form-divider[hidden] {
+  display: none;
 }
 .field label,
 legend {

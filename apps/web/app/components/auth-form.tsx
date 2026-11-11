@@ -2,24 +2,72 @@
 import { PixelLink, PixelButton } from './pixel-controls';
 
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import { loginInputSchema, registerInputSchema } from '@agroconecta/contracts';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { emailSchema, loginInputSchema, registerInputSchema } from '@agroconecta/contracts';
 import { ApiError, apiRequest, useAuth } from './auth-provider';
 import { PixelIcon } from './pixel-icon';
+import { RoleStage, type Role } from './personajes/role-stage';
+import stageStyles from './personajes/role-stage.module.css';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const register = mode === 'register';
   const router = useRouter();
   const { session, accept } = useAuth();
-  const [role, setRole] = useState<'client' | 'producer'>('client');
+  const [role, setRole] = useState<Role | null>(null);
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState(false);
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Record<string, string>>({});
   const [showPassword, setShowPassword] = useState(false);
+  const [step, setStep] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+  const steps =
+    role === 'producer'
+      ? (['name', 'email', 'password', 'businessName', 'location'] as const)
+      : (['name', 'email', 'password'] as const);
+  const current = steps[Math.min(step, steps.length - 1)];
+  const visible = (id: (typeof steps)[number]) => !register || current === id;
+  useEffect(() => {
+    if (step >= steps.length) setStep(steps.length - 1);
+  }, [step, steps.length]);
+  useEffect(() => {
+    if (!register || !role) return;
+    document.getElementById(current)?.focus();
+  }, [current, register, role]);
+  function nextStep() {
+    const form = formRef.current;
+    if (!form) return;
+    const raw = String(new FormData(form).get(current) ?? '');
+    const message =
+      current === 'password'
+        ? raw.length < 15 || raw.length > 128
+          ? 'Usa entre 15 y 128 caracteres.'
+          : ''
+        : current === 'email'
+          ? emailSchema.safeParse(raw.trim()).success
+            ? ''
+            : 'Introduce un correo electrónico válido.'
+          : raw.trim()
+            ? ''
+            : 'Completa este campo con un valor válido.';
+    const key =
+      current === 'businessName'
+        ? 'producer.businessName'
+        : current === 'location'
+          ? 'producer.location'
+          : current;
+    if (message) {
+      setFields({ [key]: message });
+      document.getElementById(current)?.focus();
+      return;
+    }
+    setFields({});
+    setError('');
+    setStep((value) => value + 1);
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || (register && !role)) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const input = {
@@ -125,49 +173,24 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         {fields[key]}
       </span>
     ) : null;
-  return (
+  const card = (
     <section className="auth-card">
-      <p className="eyebrow">{register ? 'CRECE CON TU COMUNIDAD' : 'BIENVENIDO DE NUEVO'}</p>
-      <h1>{register ? 'Crea tu cuenta' : 'Inicia sesión'}</h1>
-      <p className="muted">
-        {register
-          ? 'Productor publica. Cliente pide. El pago de esta demo es simulado.'
-          : 'Entra para publicar, pedir o revisar, según tu cuenta.'}
-      </p>
-      <form onSubmit={submit} noValidate aria-busy={busy}>
+      {!register && (
+        <>
+          <p className="eyebrow">BIENVENIDO DE NUEVO</p>
+          <h1>Inicia sesión</h1>
+          <p className="muted">Entra para publicar, pedir o revisar, según tu cuenta.</p>
+        </>
+      )}
+      <form ref={formRef} onSubmit={submit} noValidate aria-busy={busy}>
         {register && (
-          <fieldset className="role-choice" disabled={busy}>
-            <legend>Quiero registrarme como</legend>
-            <label className={role === 'client' ? 'selected' : ''}>
-              <input
-                type="radio"
-                name="role"
-                value="client"
-                checked={role === 'client'}
-                onChange={() => setRole('client')}
-              />
-              <span>
-                <strong>Cliente</strong>
-                <small>Pide en el mercado y sigue el retiro</small>
-              </span>
-            </label>
-            <label className={role === 'producer' ? 'selected' : ''}>
-              <input
-                type="radio"
-                name="role"
-                value="producer"
-                checked={role === 'producer'}
-                onChange={() => setRole('producer')}
-              />
-              <span>
-                <strong>Productor</strong>
-                <small>Publica caja, saco, docena o unidad</small>
-              </span>
-            </label>
-          </fieldset>
+          <p className="muted" aria-live="polite">
+            Paso {Math.min(step, steps.length - 1) + 1} de {steps.length}. Te registras como{' '}
+            {role === 'producer' ? 'productor' : 'cliente'}.
+          </p>
         )}
         {register && (
-          <div className="field">
+          <div className="field" hidden={!visible('name')}>
             <label htmlFor="name">Nombre completo</label>
             <input
               id="name"
@@ -182,7 +205,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             {fieldError('name')}
           </div>
         )}
-        <div className="field">
+        <div className="field" hidden={!visible('email')}>
           <label htmlFor="email">Correo electrónico</label>
           <input
             id="email"
@@ -197,7 +220,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           />
           {fieldError('email')}
         </div>
-        <div className="field">
+        <div className="field" hidden={!visible('password')}>
           <div className="field-heading">
             <label htmlFor="password">Contraseña</label>
             <button
@@ -232,8 +255,8 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         </div>
         {register && role === 'producer' && (
           <>
-            <div className="form-divider" />
-            <div className="field">
+            <div className="form-divider" hidden={!visible('businessName')} />
+            <div className="field" hidden={!visible('businessName')}>
               <label htmlFor="businessName">Nombre de tu negocio o finca</label>
               <input
                 id="businessName"
@@ -248,7 +271,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               />
               {fieldError('producer.businessName')}
             </div>
-            <div className="field">
+            <div className="field" hidden={!visible('location')}>
               <label htmlFor="location">Ubicación</label>
               <input
                 id="location"
@@ -265,7 +288,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               {fieldError('producer.location')}
               <small>Indica tu comunidad, municipio o provincia.</small>
             </div>
-            <p className="notice">
+            <p className="notice" hidden={!visible('location')}>
               Tu perfil permanecerá privado hasta que un administrador lo apruebe.
             </p>
           </>
@@ -275,15 +298,26 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             {error}
           </p>
         )}
-        <PixelButton
-          icon={register ? 'register' : 'login'}
-          pixelState={busy ? 'pending' : error ? 'error' : 'idle'}
-          className="full"
-          disabled={busy}
-          type="submit"
-        >
-          {busy ? 'Procesando…' : register ? 'Crear cuenta' : 'Iniciar sesión'}
-        </PixelButton>
+        {register && step > 0 && step < steps.length && (
+          <button type="button" className="secondary" onClick={() => setStep((value) => value - 1)}>
+            Atrás
+          </button>
+        )}
+        {register && step < steps.length - 1 ? (
+          <button type="button" className="button full" onClick={nextStep}>
+            Siguiente
+          </button>
+        ) : (
+          <PixelButton
+            icon={register ? 'register' : 'login'}
+            pixelState={busy ? 'pending' : error ? 'error' : 'idle'}
+            className="full"
+            disabled={busy}
+            type="submit"
+          >
+            {busy ? 'Procesando…' : register ? 'Crear cuenta' : 'Iniciar sesión'}
+          </PixelButton>
+        )}
       </form>
       <p className="auth-switch">
         {register ? '¿Ya tienes una cuenta?' : '¿Aún no tienes cuenta?'}{' '}
@@ -302,5 +336,28 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         </p>
       )}
     </section>
+  );
+  if (!register) return <div className={stageStyles.login}>{card}</div>;
+  return (
+    <div className={stageStyles.intro}>
+      <p className="eyebrow">CRECE CON TU COMUNIDAD</p>
+      <h1>Crea tu cuenta</h1>
+      <p>
+        {role
+          ? `Te registras como ${role === 'producer' ? 'productor' : 'cliente'}. Si quieres cambiar, elige el otro personaje.`
+          : 'Elige si vas a pedir en el mercado o a publicar tu cosecha.'}
+      </p>
+      <RoleStage
+        hoveredRole={null}
+        selectedRole={role}
+        onSelect={(next) => {
+          setRole(next);
+          setError('');
+          setFields({});
+        }}
+      >
+        {role ? card : null}
+      </RoleStage>
+    </div>
   );
 }

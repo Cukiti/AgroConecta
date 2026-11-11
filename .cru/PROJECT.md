@@ -1,8 +1,8 @@
 # AgroConecta
 
-**Demo (2026-11-10):** la página principal sirve `74dd7fd` en la revisión `agroconecta-click-74dd7fd-0e8819fe`, con el 100 % del tráfico. Incluye el mercado al por mayor y las pantallas que explican el paso siguiente (T-044). El desarrollo continúa en solitario. No hace falta otro integrante, un Product Owner ni un merge a `develop` para seguir o publicar el prototipo. [Decisión](DECISIONS.md).
+**Demo (2026-11-11):** la página principal sirve `bd99496` en la revisión `agroconecta-click-bd99496-b84c44c6`, con el 100 % del tráfico. Incluye ver y ocultar la contraseña al crear la cuenta y al iniciar sesión (T-046). El desarrollo continúa en solitario. No hace falta otro integrante, un Product Owner ni un merge a `develop` para seguir o publicar el prototipo. [Decisión](DECISIONS.md).
 
-**Siguiente (2026-11-10):** no hay tarea pendiente. T-044 está publicada.
+**Siguiente (2026-11-11):** T-053 afina la flotación y el resalte de los personajes. Spec: `specs/escenario-roles.md`.
 
 **Compras del prototipo (2026-11-05):** T-029 a T-031 publicadas con el modo demo habilitado. El recorrido abarca panel del productor, catálogo, carrito, pago simulado y seguimiento hasta el retiro. Se verificó de extremo a extremo con Firestore de ensayo y Edge. [Especificación de compras](specs/panel-productores-y-compras.md) · [Evidencia de pedidos](evidence/t031-pedidos.md)
 

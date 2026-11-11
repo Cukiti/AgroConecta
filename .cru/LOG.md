@@ -563,4 +563,41 @@ La demo ahora devuelve las cuatro categorías y las seis unidades. Anderson reca
 
 ## 2026-11-11 · T-046 · Ver la contraseña
 
-En crear cuenta y en iniciar sesión, junto a Contraseña, hay **Ver contraseña**. Al pulsarlo el texto se lee y el botón pasa a **Ocultar contraseña**. No envía el formulario. En local, el registro reveló y volvió a ocultar una frase; el inicio de sesión mostró la frase escrita. A 360 px el desborde fue 0. Anderson dio el visto bueno. No está en la demo.
+En crear cuenta y en iniciar sesión, junto a Contraseña, hay **Ver contraseña**. Al pulsarlo el texto se lee y el botón pasa a **Ocultar contraseña**. No envía el formulario. En local, el registro reveló y volvió a ocultar una frase; el inicio de sesión mostró la frase escrita. A 360 px el desborde fue 0. Anderson dio el visto bueno.
+
+## 2026-11-11 · T-046 publicada en la demo
+
+El usuario pidió publicarla. `scripts/publicar-github.ps1` subió `b6d7726` y luego `bd99496`. La primera CI, `43058927039`, falló: el servidor de paquetes no resolvió el nombre y, al reintentar, la prueba exigía un icono en el botón. Se añadió el icono de contraseña. `scripts/publicar-principal.ps1` salió 0: CI `43063163432` aprobada, Cloud Build `b7bcfacc-34fd-43d0-97b7-b27380600775`, tráfico 100 % en `agroconecta-click-bd99496-b84c44c6`. El JavaScript de `/iniciar-sesion` incluye «Ver contraseña».
+
+- Decisiones: D-040.
+- El seguimiento de esta entrada queda en local.
+
+## 2026-11-11 · Spec · Personajes del acceso
+
+Quedó en `specs/personajes-acceso.md` y en D-041. T-047 a T-050 están pendientes. No se dibujó ni se publicó. Prompt para implementar: `/real-use:siguiente T-047`.
+
+## 2026-11-11 · T-047 · Personajes dibujados
+
+El productor y el cliente quedaron en `design/aseprite/auth`, cada uno con 22 fotogramas de 96 × 128. El productor cosecha y el cliente alza una fruta. El fotograma 22 de los dos es la sonrisa de frente. Anderson aceptó el estilo del productor antes de dibujar al cliente. Falta su visto bueno del cliente. No están en la página.
+
+## 2026-11-11 · T-050 · Prueba del acceso
+
+`npm run test:integration` con `B7_BROWSER=Edge` salió 0 en 119 segundos. Edge pasó las 2 pruebas. Crear cuenta no tuvo infracciones de accesibilidad y no desbordó a 360, 768 ni 1280. El informe de esta corrida está en `evidence/t050-integracion.json`. El informe histórico de T-023 se dejó como estaba. No se publicó.
+
+## 2026-11-11 · Spec · Escenario de roles
+
+El personaje deja de elegir el rol: lo hacen las tarjetas. Habrá cuatro WebP, reposo y pose elegida, y un `RoleStage` en crear cuenta e iniciar sesión. Un administrador entra sin celebración. Quedó en `specs/escenario-roles.md` y en D-042. T-051 a T-056 están pendientes. No se generaron imágenes ni se publicó.
+
+- Prompt para implementar: `/real-use:siguiente T-051`.
+
+## 2026-11-11 · T-051 · Cuatro poses
+
+Las poses elegidas salieron de las ilustraciones ya aceptadas. Las cuatro quedaron en `apps/web/public/personajes/`, a 800×1200, con fondo transparente y los pies en la misma línea. Pesan 95 KB, 92 KB, 55 KB y 53 KB. La lámina está en `evidence/t051-poses.png`. No se publicó.
+
+## 2026-11-11 · T-052 · Escenario quieto
+
+En crear cuenta, el productor y el cliente de reposo flanquean el formulario. En el teléfono quedan arriba, a 140 px. El formulario sigue en 560 px de ancho en escritorio y tableta. El desborde fue 0 a 1440, 1024, 768 y 360. Iniciar sesión conserva las figuras anteriores. No se publicó.
+
+## 2026-11-11 · T-057 · Elegir el rol en el personaje
+
+En crear cuenta ya no está «Quiero registrarme como». Primero se elige el personaje y después aparece el formulario. Productor muestra la finca y la ubicación. A 360 px el desborde fue 0. En iniciar sesión el formulario se ve de entrada y los personajes no son botones. No se publicó.

@@ -277,3 +277,28 @@ El usuario confirma pago simulado y retiro acordado con el productor. El pedido 
 
 - El usuario pidió publicar porque no había más cambios que implementar. T-044 ya tenía su visto bueno.
 - Se subió `74dd7fd` y la página principal pasó a `agroconecta-click-74dd7fd-0e8819fe` con el 100 % del tráfico. La portada muestra «Ver el mercado» y conserva «Explorar productores».
+
+## D-040 · 2026-11-11 · Publicar ver contraseña
+
+- El usuario pidió publicar el control para ver la contraseña al crear la cuenta y al iniciar sesión. T-046 ya tenía su visto bueno.
+- La primera comprobación falló por un corte de red al instalar el navegador de prueba y, al repetirla, porque el botón no llevaba icono. Se añadió el icono de contraseña y la comprobación `43063163432` salió bien.
+- Se subió `bd99496` y la página principal pasó a `agroconecta-click-bd99496-b84c44c6` con el 100 % del tráfico.
+
+## D-042 · 2026-11-11 · El personaje acompaña y no elige
+
+- Las cuatro poses salen de las ilustraciones ya aceptadas. Reposo es la imagen actual sin fondo. La pose elegida se genera de frente: el productor ofrece la canasta y el cliente muestra el mango con el pulgar arriba. Lienzo común 800×1200, pies en la misma línea, WebP de menos de 150 KB. La siguiente sesión genera esas poses.
+- Un clic o un toque en el personaje no cambia el rol. Lo eligen las tarjetas. El mouse y el foco del radio solo resaltan. Esto sustituye la parte de D-041 en la que la figura también elegía.
+- El rol del componente usa `client` y `producer`, como el radio. La respuesta de login ya trae `data.role`. Si es administrador, nadie pasa a la pose elegida y se entra sin esperar. Si es cliente o productor, se celebra unos 900 ms y se entra con `router.replace`, no con `push`.
+- Spec: `specs/escenario-roles.md`.
+
+## D-041 · 2026-11-11 · Personajes a los lados del acceso
+
+- En crear cuenta y en iniciar sesión hay un productor a la izquierda y un cliente a la derecha. Solo en crear cuenta se eligen, tanto en la figura como en la tarjeta que ya existe.
+- Al elegirlo se gira y sonríe. Al pasar el mouse por el otro se ve la cosecha o la fruta, sin cambiar el rol hasta el clic. No hay pose de decepción ni sonido.
+- En iniciar sesión nadie queda elegido. En el teléfono las figuras van arriba del formulario. Se conservan el árbol, los iconos y los campos. Spec: `specs/personajes-acceso.md`.
+
+## D-043 · 2026-11-11 · El rol se elige en el personaje
+
+- En crear cuenta desaparece «Quiero registrarme como». Primero se ven los dos personajes. Al elegir uno aparece el formulario de ese rol. El mouse hace un zoom corto hacia delante.
+- Se puede cambiar de rol pulsando el otro personaje. En iniciar sesión el formulario se ve desde el inicio; el zoom no elige a nadie.
+- Spec: `specs/escenario-roles.md`.
