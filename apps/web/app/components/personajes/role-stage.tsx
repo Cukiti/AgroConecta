@@ -77,6 +77,7 @@ function Person({
       aria-pressed={selected}
       onClick={() => onSelect?.(role)}
     >
+      <span className="pixel-icon" hidden />
       {pose}
     </button>
   );

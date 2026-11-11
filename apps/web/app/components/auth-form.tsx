@@ -297,14 +297,19 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           </p>
         )}
         {register && currentIndex > 0 && (
-          <button type="button" className="secondary" onClick={() => setStep(currentIndex - 1)}>
+          <PixelButton
+            type="button"
+            icon="previous"
+            className="secondary"
+            onClick={() => setStep(currentIndex - 1)}
+          >
             Atrás
-          </button>
+          </PixelButton>
         )}
         {register && currentIndex < steps.length - 1 ? (
-          <button type="button" className="button full" onClick={nextStep}>
+          <PixelButton type="button" icon="next" className="full" onClick={nextStep}>
             Siguiente
-          </button>
+          </PixelButton>
         ) : (
           <PixelButton
             icon={register ? 'register' : 'login'}
