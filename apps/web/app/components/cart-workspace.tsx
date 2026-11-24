@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   cartSchema,
   checkQuantitySelection,
@@ -20,11 +20,15 @@ type CartItem = z.output<typeof cartSchema>['data'][number]['items'][number];
 function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
   const { session } = useAuth();
   const [quantity, setQuantity] = useState(item.quantity);
+  const [syncedQuantity, setSyncedQuantity] = useState(item.quantity);
+  if (syncedQuantity !== item.quantity) {
+    setSyncedQuantity(item.quantity);
+    setQuantity(item.quantity);
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const product = item.product;
   const available = product && product.availability === 'available';
-  useEffect(() => setQuantity(item.quantity), [item.quantity]);
   const selection = product
     ? checkQuantitySelection(
         quantity,

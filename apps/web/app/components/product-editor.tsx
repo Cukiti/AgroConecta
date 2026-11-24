@@ -2,7 +2,7 @@
 import { PixelButton, PixelLink } from './pixel-controls';
 
 import Image from 'next/image';
-import { useEffect, useState, type FormEvent, type ChangeEvent } from 'react';
+import { useState, type FormEvent, type ChangeEvent } from 'react';
 import {
   productPrivateSchema,
   productCreateInputSchema,
@@ -52,10 +52,13 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   const [reloadKey, setReloadKey] = useState(0);
   const [saveIconState, setSaveIconState] = useState<PixelState>('idle');
   const [uploadIconState, setUploadIconState] = useState<PixelState>('idle');
-  useEffect(() => {
+  const stockKey = `${saved?.id ?? ''}:${saved?.version ?? ''}:${saved?.stock ?? ''}`;
+  const [appliedStock, setAppliedStock] = useState(stockKey);
+  if (appliedStock !== stockKey) {
+    setAppliedStock(stockKey);
     setStockDraft(saved?.stock ?? '');
     setPreviewStock(saved?.stock ?? '');
-  }, [saved?.id, saved?.version, saved?.stock]);
+  }
   const restricted =
     !['pending', 'approved'].includes(session!.data.producerStatus ?? '') || !!saved?.deletedAt;
   async function upload(event: ChangeEvent<HTMLInputElement>) {

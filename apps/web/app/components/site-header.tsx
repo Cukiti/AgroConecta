@@ -2,12 +2,13 @@
 import { PixelLink } from './pixel-controls';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore, useState } from 'react';
 import { cartSchema } from '@agroconecta/contracts';
 import { useAuth } from './auth-provider';
 import { cartSnapshot, subscribeCart } from './cart-cue';
 import { PixelIcon } from './pixel-icon';
 import { useShopping } from './shopping-access';
+import { useClientReady } from './use-client-ready';
 import { MessageCue } from './inbox-workspace';
 import { useRemote } from './workspace-access';
 
@@ -15,20 +16,19 @@ function CartCue() {
   const revision = useSyncExternalStore(subscribeCart, cartSnapshot, () => 0);
   const { data, reload } = useRemote('/customer/cart', cartSchema);
   const reloadRef = useRef(reload);
-  const shown = useRef(0);
-  reloadRef.current = reload;
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  const ready = useClientReady();
+  const [shown, setShown] = useState(0);
+  const live = data ? data.data.reduce((total, group) => total + group.items.length, 0) : shown;
+  if (data && live !== shown) setShown(live);
+  useEffect(() => {
+    reloadRef.current = reload;
+  });
   useEffect(() => {
     if (revision === 0) return;
     reloadRef.current();
   }, [revision]);
-  const count = data
-    ? data.data.reduce((total, group) => total + group.items.length, 0)
-    : shown.current;
-  if (data) shown.current = count;
-  if (!ready || count < 1) return null;
-  return <span className="cue">{count}</span>;
+  if (!ready || live < 1) return null;
+  return <span className="cue">{live}</span>;
 }
 
 export function SiteHeader() {

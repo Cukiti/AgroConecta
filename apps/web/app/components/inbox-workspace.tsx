@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { inboxSchema, type OrderStatus } from '@agroconecta/contracts';
 import { PixelButton, PixelLink } from './pixel-controls';
 import { ShoppingAccess } from './shopping-access';
 import { ScreenLead } from './screen-lead';
 import { LIVE_REFRESH_MS, useRemote, WorkspaceAccess } from './workspace-access';
 import { isFresh, subscribeSeen, seenSnapshot } from './chat-seen';
+import { useClientReady } from './use-client-ready';
 
 type Role = 'client' | 'producer';
 const routes = {
@@ -38,8 +39,7 @@ function freshThreads(
 export function MessageCue({ role }: { role: Role }) {
   const { data } = useRemote(routes[role].api, inboxSchema, LIVE_REFRESH_MS);
   const seen = useSyncExternalStore(subscribeSeen, seenSnapshot, () => 0);
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  const ready = useClientReady();
   if (!ready || !data) return null;
   const count = freshThreads(role, data.data, seen).length;
   if (!count) return null;
@@ -50,8 +50,7 @@ export function InboxWorkspace({ role }: { role: Role }) {
   const route = routes[role];
   const { data, error, reload } = useRemote(route.api, inboxSchema, LIVE_REFRESH_MS);
   const seen = useSyncExternalStore(subscribeSeen, seenSnapshot, () => 0);
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  const ready = useClientReady();
   const fresh = new Set(
     ready && data ? freshThreads(role, data.data, seen).map((thread) => thread.orderId) : [],
   );
