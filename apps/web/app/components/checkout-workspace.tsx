@@ -10,6 +10,7 @@ import {
   type CheckoutResult,
 } from '@agroconecta/contracts';
 import { apiRequest, ApiError, useAuth } from './auth-provider';
+import { touchCart } from './cart-cue';
 import { PixelButton, PixelLink } from './pixel-controls';
 import { ScreenLead } from './screen-lead';
 import { useRemote } from './workspace-access';
@@ -67,6 +68,7 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
         await apiRequest('/customer/checkout', input, session.meta.csrfToken),
       );
       setResult(response.data);
+      if (response.data.outcome === 'approved') touchCart();
       saveAttempt(null);
     } catch (failure) {
       if (failure instanceof ApiError && failure.code === 'CHECKOUT_STOCK' && failure.available) {
@@ -100,10 +102,7 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
 
   return (
     <>
-      <ScreenLead
-        title="Confirmar compra"
-        lead="Revisa el total y pulsa el botón verde. El pago es simulado: no se realiza ningún cobro."
-      />
+      <ScreenLead title="Confirmar compra" />
       <p className="notice">Pago simulado · no se realizará ningún cobro.</p>
       <PixelLink icon="previous" href="/carrito">
         Volver al carrito
@@ -116,10 +115,10 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
       {result?.outcome === 'approved' ? (
         <section className="account-card">
           <h2>Pedido de demostración creado</h2>
-          <p style={{ overflowWrap: 'anywhere' }}>Número de pedido: {result.orderId}</p>
-          <p>Total simulado: DOP {result.total}.</p>
-          <p>El retiro se coordina con el productor.</p>
-          <PixelLink icon="view" href={`/cuenta/pedidos/${result.orderId}`}>
+          <p>
+            <strong>DOP {result.total}</strong>
+          </p>
+          <PixelLink icon="view" className="button" href={`/cuenta/pedidos/${result.orderId}`}>
             Ver mi pedido
           </PixelLink>
         </section>

@@ -47,3 +47,42 @@ export function checkQuantitySelection(
     return { valid: false, reason: 'exceeds_stock', available } as const;
   return { valid: true, quantity: parsed } as const;
 }
+
+function milli(value: string) {
+  const [whole, fraction = ''] = value.split('.');
+  return BigInt(whole) * 1000n + BigInt(fraction.padEnd(3, '0').slice(0, 3));
+}
+
+function fromMilli(value: bigint, scale: 0 | 3) {
+  if (value < 0n) value = 0n;
+  const whole = value / 1000n;
+  const fraction = value % 1000n;
+  if (scale === 0 || fraction === 0n) return whole.toString();
+  return `${whole}.${fraction.toString().padStart(3, '0').replace(/0+$/, '')}`;
+}
+
+/** Moves one whole unit up or down, staying inside the minimum and the stock. */
+export function stepQuantity(
+  current: string,
+  direction: 1 | -1,
+  stock: string,
+  scale: 0 | 3,
+  minimum?: string,
+) {
+  const trimmed = current.trim();
+  if (!trimmed) {
+    if (direction < 0) return current;
+    const start = minimum && minimum !== '0' ? minimum : '1';
+    const check = checkQuantitySelection(start, stock, scale, minimum);
+    return check.valid ? check.quantity : current;
+  }
+  let next = trimmed;
+  try {
+    const parsed = stockSchema.parse(trimmed);
+    next = fromMilli(milli(parsed) + BigInt(direction) * 1000n, scale);
+  } catch {
+    next = minimum && minimum !== '0' ? minimum : '1';
+  }
+  const check = checkQuantitySelection(next, stock, scale, minimum);
+  return check.valid ? check.quantity : current;
+}

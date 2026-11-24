@@ -23,6 +23,8 @@ export const producerSummarySchema = z.object({
   businessName: z.string(),
   location: z.string(),
   photo: mediaSchema.nullable(),
+  ratingAverage: z.number().min(1).max(5).nullable().optional(),
+  ratingCount: z.number().int().nonnegative().optional(),
 });
 export const producerPublicSchema = producerSummarySchema.extend({
   description: z.string(),
@@ -52,6 +54,7 @@ export const productPublicSchema = productSummarySchema.extend({
   images: z.array(mediaSchema).min(1).max(5),
   producer: z.object({ id: uuidSchema, businessName: z.string() }),
 });
+export const favoriteListSchema = z.object({ data: z.array(productPublicSchema) });
 export const productPrivateSchema = productPublicSchema.extend({
   version: versionSchema,
   hiddenAt: z.iso.datetime().nullable(),

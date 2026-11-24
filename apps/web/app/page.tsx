@@ -33,10 +33,7 @@ export default function Home() {
                 <br />
                 <em>Conectemos.</em>
               </h1>
-              <p>
-                Los productores publican por caja, saco, docena o unidad. Los clientes piden
-                cantidades enteras y coordinan el retiro dentro del pedido.
-              </p>
+              <p>Publica o pide directo al productor. El retiro se coordina en el pedido.</p>
               <div className="hero-actions">
                 <PixelLink icon="catalog" className="button" href="/productos">
                   Ver el mercado
@@ -55,17 +52,11 @@ export default function Home() {
         <div className="home-cards">
           <section className="intro-card">
             <h2>Si cultivas</h2>
-            <p>
-              Crea una cuenta de productor y pulsa Publicar producto. Si la cuenta sigue pendiente,
-              la mercancía queda en privado hasta que la aprueben.
-            </p>
+            <p>Publica por caja, saco, docena o unidad.</p>
           </section>
           <section className="intro-card">
             <h2>Si compras</h2>
-            <p>
-              Entra al mercado sin cuenta. Pide cantidades enteras, confirma un pago simulado y
-              habla con el productor dentro del pedido.
-            </p>
+            <p>Entra al mercado, pide y habla en el pedido.</p>
           </section>
         </div>
       </div>

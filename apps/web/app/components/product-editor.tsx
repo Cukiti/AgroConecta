@@ -2,7 +2,7 @@
 import { PixelButton, PixelLink } from './pixel-controls';
 
 import Image from 'next/image';
-import { useState, type FormEvent, type ChangeEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ChangeEvent } from 'react';
 import {
   productPrivateSchema,
   productCreateInputSchema,
@@ -43,6 +43,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   const [previewName, setPreviewName] = useState(initial?.name ?? '');
   const [previewPrice, setPreviewPrice] = useState(initial?.price ?? '');
   const [previewStock, setPreviewStock] = useState(initial?.stock ?? '');
+  const [stockDraft, setStockDraft] = useState(initial?.stock ?? '');
   const [category, setCategory] = useState(initial?.category.code ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -51,6 +52,10 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   const [reloadKey, setReloadKey] = useState(0);
   const [saveIconState, setSaveIconState] = useState<PixelState>('idle');
   const [uploadIconState, setUploadIconState] = useState<PixelState>('idle');
+  useEffect(() => {
+    setStockDraft(saved?.stock ?? '');
+    setPreviewStock(saved?.stock ?? '');
+  }, [saved?.id, saved?.version, saved?.stock]);
   const restricted =
     !['pending', 'approved'].includes(session!.data.producerStatus ?? '') || !!saved?.deletedAt;
   async function upload(event: ChangeEvent<HTMLInputElement>) {
@@ -206,13 +211,34 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
     }
   }
   const currentCategories = categories.data?.data ?? [];
+  const stockScale: 0 | 3 = saved ? (saved.presentation ? 0 : saved.unit.quantityScale) : 0;
+  function changeStock(direction: 1 | -1) {
+    const trimmed = stockDraft.trim() || '0';
+    const match = /^(\d+)(?:\.(\d{1,3}))?$/.exec(trimmed);
+    let next = direction > 0 ? '1' : '0';
+    if (match) {
+      const milli =
+        Number(match[1]) * 1000 +
+        Number((match[2] ?? '').padEnd(3, '0')) +
+        direction * 1000;
+      const bounded = Math.max(0, milli);
+      const whole = Math.floor(bounded / 1000);
+      const fraction = bounded % 1000;
+      next =
+        stockScale === 0 || fraction === 0
+          ? String(whole)
+          : `${whole}.${String(fraction).padStart(3, '0').replace(/0+$/, '')}`;
+    }
+    setStockDraft(next);
+    setPreviewStock(next);
+  }
   const status = session?.data.producerStatus;
   const blockedStatus = status === 'rejected' || status === 'suspended';
   return (
     <section className="account-card">
       <ScreenLead
         title={saved ? 'Editar producto' : 'Nuevo producto'}
-        lead="Elige una presentación, el precio y el stock. Antes de guardar ves la tarjeta como saldrá en el mercado."
+        lead="Presentación, precio y stock."
       />
       {saved && <p className="badge">{productStates[saved.derivedVisibility]}</p>}
       {restricted && saved?.deletedAt && (
@@ -279,7 +305,45 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                   }[name]
                 }
               </label>
-              {name === 'description' ? (
+              {name === 'stock' ? (
+                <div className="quantity-step">
+                  <PixelButton
+                    icon="previous"
+                    type="button"
+                    className="secondary"
+                    aria-label="Restar"
+                    disabled={busy || restricted || stockDraft.trim() === '0'}
+                    onClick={() => changeStock(-1)}
+                  >
+                    −
+                  </PixelButton>
+                  <input
+                    name="stock"
+                    id="stock"
+                    type="text"
+                    inputMode={stockScale === 0 ? 'numeric' : 'decimal'}
+                    maxLength={30}
+                    value={stockDraft}
+                    onChange={(event) => {
+                      setStockDraft(event.target.value);
+                      setPreviewStock(event.target.value);
+                    }}
+                    aria-invalid={!!fields.stock}
+                    aria-describedby={fields.stock ? 'stock-error' : undefined}
+                    required
+                  />
+                  <PixelButton
+                    icon="next"
+                    type="button"
+                    className="secondary"
+                    aria-label="Sumar"
+                    disabled={busy || restricted}
+                    onClick={() => changeStock(1)}
+                  >
+                    +
+                  </PixelButton>
+                </div>
+              ) : name === 'description' ? (
                 <textarea
                   name={name}
                   id={name}
@@ -293,7 +357,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                   name={name}
                   id={name}
                   type="text"
-                  inputMode={name === 'price' || name === 'stock' ? 'decimal' : undefined}
+                  inputMode={name === 'price' ? 'decimal' : undefined}
                   maxLength={name === 'name' ? 160 : 30}
                   defaultValue={saved?.[name] ?? ''}
                   aria-invalid={!!fields[name]}

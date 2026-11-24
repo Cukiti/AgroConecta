@@ -130,16 +130,9 @@ function ProfileEditor() {
     <section className="account-card profile-editor">
       <div className="account-heading">
         <h1>Perfil de productor</h1>
-        <p>
-          Este texto y la foto son lo que verá un cliente cuando tu cuenta esté aprobada. El correo
-          de acceso no se publica.
-        </p>
         <span className="badge">{producerStates[profile.approvalStatus]}</span>
       </div>
-      <p className="notice">
-        El nombre del negocio, descripción, ubicación, contacto y foto serán públicos al aprobarse
-        tu perfil. El correo de acceso no se publica como contacto.
-      </p>
+      <p className="notice">Visible al aprobar la finca. El correo no se publica.</p>
       {!allowed && (
         <p className="notice">
           Tu perfil está disponible en modo de consulta por su estado actual.
@@ -197,7 +190,7 @@ function ProfileEditor() {
               <PixelIcon name="upload" state={uploadIconState} />
               Foto del perfil (opcional)
             </label>
-            <p id="photo-help">JPG, PNG o WebP, hasta 5 MiB y 20 megapíxeles; sin animación.</p>
+            <p id="photo-help">JPG, PNG o WebP. Hasta 5 MiB.</p>
             {photoUrl && (
               <Image
                 className="profile-photo"

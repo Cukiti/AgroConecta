@@ -1,23 +1,24 @@
 'use client';
 import { PixelButton, PixelLink } from './pixel-controls';
-import { PixelIcon } from './pixel-icon';
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   z,
   producerSummarySchema,
   producerPublicSchema,
   productSummarySchema,
   productPublicSchema,
+  favoriteListSchema,
   checkQuantitySelection,
   presentationCount,
-  presentationMoney,
   presentationPlural,
+  stepQuantity,
   type ProductSummary,
 } from '@agroconecta/contracts';
 import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
+import { touchCart } from './cart-cue';
 import { useRemote } from './workspace-access';
 import { useShopping } from './shopping-access';
 import { usePublicResource } from './use-public-resource';
@@ -116,33 +117,54 @@ function orderText(product: ProductSummary) {
 function ProductCard({
   product,
   businessName,
+  onRemove,
+  removing,
 }: {
   product: ProductSummary;
   businessName?: string;
+  onRemove?: () => void;
+  removing?: boolean;
 }) {
   return (
     <article className="public-card" data-product-id={product.id} data-stock={product.stock}>
-      <Link href={`/productos/${product.id}`} className="pixel-control">
+      <Link href={`/productos/${product.id}`} className="pixel-control catalog-hit">
         <Image
           src={`${apiBase}${product.coverImage.url}?variant=thumbnail`}
-          alt={product.name}
+          alt=""
           width={280}
           height={200}
           unoptimized
           className="catalog-photo"
         />
-        <h3 className="catalog-title">
-          <PixelIcon name="view" />
-          {product.name}
-        </h3>
+        <h3 className="catalog-title">{product.name}</h3>
+        <p className="catalog-blurb">{product.description}</p>
+        {businessName ? <p>{businessName}</p> : null}
+        <p>
+          <strong>DOP {product.price}</strong>
+        </p>
+        <p>{presentationText(product)}</p>
+        <p>
+          <span className="badge">
+            {product.availability === 'sold_out'
+              ? 'Agotado'
+              : canOrder(product)
+                ? 'Disponible'
+                : 'Mínimo'}
+          </span>
+        </p>
       </Link>
-      <p>{product.description}</p>
-      {businessName && <p>{businessName}</p>}
-      <p>
-        <strong>DOP {product.price}</strong>
-      </p>
-      <p>{presentationText(product)}</p>
-      <p>{orderText(product)}</p>
+      {onRemove ? (
+        <PixelButton
+          icon="remove-product"
+          type="button"
+          className="secondary"
+          disabled={removing}
+          aria-label={`Quitar ${product.name}`}
+          onClick={onRemove}
+        >
+          Quitar
+        </PixelButton>
+      ) : null}
     </article>
   );
 }
@@ -154,33 +176,51 @@ export function ProductSearch() {
   for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
   const result = useRemote(`/products?${query}`, searchSchema);
   const categories = useRemote('/categories', categoriesSchema);
+  const formRef = useRef<HTMLFormElement>(null);
+  const filtering = Boolean(filters.q || filters.categoryId || filters.availability);
+
+  function apply(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const next = {
+      q: String(data.get('q') ?? '').trim(),
+      categoryId: String(data.get('categoryId') ?? ''),
+      availability: String(data.get('availability') ?? ''),
+    };
+    const same =
+      page === 1 &&
+      next.q === filters.q &&
+      next.categoryId === filters.categoryId &&
+      next.availability === filters.availability;
+    setPage(1);
+    setFilters(next);
+    if (same) result.reload();
+  }
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    apply(event.currentTarget);
+  }
+
+  function clearFilters() {
+    formRef.current?.reset();
     setPage(1);
-    setFilters({
-      q: String(form.get('q') ?? '').trim(),
-      categoryId: String(form.get('categoryId') ?? ''),
-      availability: String(form.get('availability') ?? ''),
-    });
-    result.reload();
+    setFilters({ q: '', categoryId: '', availability: '' });
   }
 
   return (
     <>
       <ScreenLead
         title="Explorar productos"
-        lead="Cada tarjeta muestra el precio, la presentación y si se puede pedir. Elige una para armar el pedido."
+        lead="Elige una tarjeta para pedir."
       />
-      <form className="account-card" onSubmit={search}>
+      <form className="account-card catalog-filters" ref={formRef} onSubmit={search}>
         <div className="field">
           <label htmlFor="catalog-search">Producto o productor</label>
           <input id="catalog-search" name="q" type="search" maxLength={120} />
         </div>
         <div className="field">
           <label htmlFor="catalog-category">Categoría</label>
-          <select id="catalog-category" name="categoryId">
+          <select id="catalog-category" name="categoryId" onChange={() => formRef.current && apply(formRef.current)}>
             <option value="">Todas</option>
             {categories.data?.data.map((category) => (
               <option key={category.code} value={category.code}>
@@ -190,7 +230,7 @@ export function ProductSearch() {
           </select>
         </div>
         {categories.error && (
-          <p role="alert">
+          <p className="catalog-filter-note" role="alert">
             No se pudieron cargar las categorías.{' '}
             <PixelButton icon="refresh" type="button" onClick={categories.reload}>
               Reintentar
@@ -199,15 +239,31 @@ export function ProductSearch() {
         )}
         <div className="field">
           <label htmlFor="catalog-availability">Disponibilidad</label>
-          <select id="catalog-availability" name="availability">
+          <select
+            id="catalog-availability"
+            name="availability"
+            onChange={() => formRef.current && apply(formRef.current)}
+          >
             <option value="">Todas</option>
             <option value="available">Disponible</option>
             <option value="sold_out">Agotado</option>
           </select>
         </div>
-        <PixelButton icon="catalog" className="button">
-          Buscar
-        </PixelButton>
+        <div className="workspace-actions">
+          <PixelButton icon="catalog" className="button">
+            Buscar
+          </PixelButton>
+          {filtering ? (
+            <PixelButton
+              icon="refresh"
+              type="button"
+              className="secondary"
+              onClick={clearFilters}
+            >
+              Limpiar
+            </PixelButton>
+          ) : null}
+        </div>
       </form>
       {result.error ? (
         <p role="alert">
@@ -255,6 +311,51 @@ export function ProductSearch() {
   );
 }
 
+function FavoriteButton({ productId }: { productId: string }) {
+  const { session } = useAuth();
+  const { data, error, reload } = useRemote('/customer/favorites', favoriteListSchema);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState('');
+  const saved = data?.data.some((product) => product.id === productId) ?? false;
+  async function toggle() {
+    if (!session || busy) return;
+    setBusy(true);
+    setFailure('');
+    try {
+      await apiRequest(
+        `/customer/favorites/${productId}`,
+        {},
+        session.meta.csrfToken,
+        saved ? 'DELETE' : 'PUT',
+      );
+      reload();
+    } catch {
+      setFailure('No se pudo guardar.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <PixelButton
+        icon="save"
+        type="button"
+        className="secondary"
+        disabled={busy}
+        onClick={() => void toggle()}
+      >
+        {saved ? 'Quitar' : 'Guardar'}
+      </PixelButton>
+      {failure ? <p role="alert">{failure}</p> : null}
+      {error ? (
+        <PixelButton icon="refresh" type="button" className="secondary" onClick={reload}>
+          Reintentar
+        </PixelButton>
+      ) : null}
+    </>
+  );
+}
+
 function AddToCart({ productId, quantity }: { productId: string; quantity?: string }) {
   const { session, loading } = useAuth();
   const shopping = useShopping().data?.data.enabled;
@@ -278,6 +379,7 @@ function AddToCart({ productId, quantity }: { productId: string; quantity?: stri
     setError('');
     try {
       await apiRequest(`/customer/cart/items/${productId}`, { quantity }, csrf, 'PUT');
+      touchCart();
       setNotice('Cantidad guardada en tu carrito.');
     } catch (failure) {
       setError(
@@ -300,9 +402,10 @@ function AddToCart({ productId, quantity }: { productId: string; quantity?: stri
       >
         {busy ? 'Guardando…' : 'Agregar al carrito'}
       </PixelButton>
-      <PixelLink icon="catalog" href="/carrito">
+      <PixelLink icon="catalog" className="button" href="/carrito">
         Ver carrito
       </PixelLink>
+      <FavoriteButton productId={productId} />
       {notice && <p role="status">{notice}</p>}
       {error && (
         <p role="alert" className="form-error">
@@ -313,6 +416,62 @@ function AddToCart({ productId, quantity }: { productId: string; quantity?: stri
   );
 }
 
+export function SavedProducts() {
+  const { session } = useAuth();
+  const { data, error, reload } = useRemote('/customer/favorites', favoriteListSchema);
+  const [busy, setBusy] = useState('');
+  const [failure, setFailure] = useState('');
+  async function remove(id: string) {
+    if (!session || busy) return;
+    setBusy(id);
+    setFailure('');
+    try {
+      await apiRequest(`/customer/favorites/${id}`, {}, session.meta.csrfToken, 'DELETE');
+      reload();
+    } catch {
+      setFailure('No se pudo quitar.');
+    } finally {
+      setBusy('');
+    }
+  }
+  return (
+    <>
+      <ScreenLead title="Guardados" />
+      <div className="workspace-actions">
+        <PixelLink icon="previous" href="/cuenta">
+          Volver a mi cuenta
+        </PixelLink>
+        <PixelLink icon="catalog" href="/productos">
+          Mercado
+        </PixelLink>
+      </div>
+      {failure ? <p role="alert">{failure}</p> : null}
+      {error ? (
+        <p role="alert">{error}</p>
+      ) : !data ? (
+        <p role="status">Cargando guardados…</p>
+      ) : data.data.length === 0 ? (
+        <p role="status">Nada guardado.</p>
+      ) : (
+        <div className="catalog-grid">
+          {data.data.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              businessName={product.producer.businessName}
+              removing={busy === product.id}
+              onRemove={() => void remove(product.id)}
+            />
+          ))}
+        </div>
+      )}
+      <PixelButton icon="refresh" className="secondary" onClick={reload}>
+        Actualizar
+      </PixelButton>
+    </>
+  );
+}
+
 export function PublicProducers() {
   const [page, setPage] = useState(1);
   const resource = usePublicResource(`/producers?page=${page}&pageSize=20`, producersSchema);
@@ -320,7 +479,7 @@ export function PublicProducers() {
     <>
       <ScreenLead
         title="Conoce a los productores"
-        lead="Aquí solo aparecen fincas ya aprobadas. Entra a una para ver su mercancía."
+        lead="Fincas aprobadas."
       >
         <PixelLink icon="brand-tree" className="secondary" href="/">
           Inicio
@@ -339,10 +498,7 @@ export function PublicProducers() {
         <>
           <p>{resource.data.meta.total} productores disponibles.</p>
           {!resource.data.data.length && (
-            <p className="notice">
-              No hay productores disponibles en esta página. Una finca aparece cuando un
-              administrador aprueba su cuenta.
-            </p>
+            <p className="notice">No hay fincas aprobadas en esta página.</p>
           )}
           <div className="catalog-grid">
             {resource.data.data.map((producer) => (
@@ -409,8 +565,11 @@ export function PublicProducer({ id }: { id: string }) {
           <p className="public-description">
             {profile.data.data.description || 'Este productor aún no añadió una descripción.'}
           </p>
-          <p>Ubicación: {profile.data.data.location}</p>
-          <p>Contacto público: {profile.data.data.publicContact || 'No indicado'}</p>
+          <p>{profile.data.data.location}</p>
+          {profile.data.data.publicContact ? <p>{profile.data.data.publicContact}</p> : null}
+          {profile.data.data.ratingCount ? (
+            <p>Valoración {profile.data.data.ratingAverage}/5</p>
+          ) : null}
         </section>
       )}
       <div className="account-heading">
@@ -450,6 +609,21 @@ export function PublicProducer({ id }: { id: string }) {
 export function PublicProduct({ id }: { id: string }) {
   const resource = usePublicResource(`/products/${id}`, productSchema);
   const [quantity, setQuantity] = useState('');
+  const seeded = useRef('');
+  const loaded = resource.data?.data;
+  useEffect(() => {
+    if (!loaded || seeded.current === loaded.id) return;
+    seeded.current = loaded.id;
+    const start =
+      loaded.minimumQuantity && loaded.minimumQuantity !== '0' ? loaded.minimumQuantity : '1';
+    const picked = checkQuantitySelection(
+      start,
+      loaded.stock,
+      loaded.unit.quantityScale,
+      loaded.minimumQuantity,
+    );
+    setQuantity(picked.valid ? picked.quantity : '');
+  }, [loaded]);
   if (resource.status === 'not_found')
     return (
       <section className="account-card">
@@ -480,23 +654,37 @@ export function PublicProduct({ id }: { id: string }) {
     : undefined;
   const current = resource.status === 'ready';
   const counted = product?.presentation ? presentationPlural(product.presentation) : undefined;
-  const message = blocked
-    ? product?.availability === 'sold_out'
-      ? 'Este producto está agotado.'
-      : 'No alcanza el mínimo para pedirlo.'
-    : selection?.valid
-      ? product!.presentation
-        ? `Cantidad válida: ${presentationMoney(selection.quantity, product!.presentation, product!.price)}.`
-        : `Cantidad válida: ${selection.quantity} ${product!.unit.label}.`
-      : selection?.reason === 'sold_out'
+  const less =
+    product &&
+    stepQuantity(
+      quantity,
+      -1,
+      product.stock,
+      product.unit.quantityScale,
+      product.minimumQuantity,
+    );
+  const more =
+    product &&
+    stepQuantity(quantity, 1, product.stock, product.unit.quantityScale, product.minimumQuantity);
+  const message = !current
+    ? ''
+    : blocked
+      ? product?.availability === 'sold_out'
         ? 'Este producto está agotado.'
-        : selection?.reason === 'below_minimum' && product?.presentation
-          ? `El mínimo es ${presentationCount(product.minimumQuantity ?? '1', product.presentation)}.`
-          : selection?.reason === 'exceeds_stock'
-            ? `Quedan ${product!.stock} ${counted ?? product!.unit.label}. Corrígela; tu selección se conserva.`
-            : product?.presentation
-              ? 'Pide una cantidad entera.'
-              : 'Introduce una cantidad positiva, sin separadores de miles, usando punto decimal cuando corresponda.';
+        : 'No alcanza el mínimo para pedirlo.'
+      : selection?.valid
+        ? ''
+        : selection?.reason === 'sold_out'
+          ? 'Este producto está agotado.'
+          : selection?.reason === 'below_minimum' && product?.presentation
+            ? `El mínimo es ${presentationCount(product.minimumQuantity ?? '1', product.presentation)}.`
+            : selection?.reason === 'below_minimum'
+              ? `El mínimo es ${product!.minimumQuantity} ${product!.unit.label}.`
+              : selection?.reason === 'exceeds_stock'
+                ? `La cantidad supera el inventario. Quedan ${product!.stock} ${counted ?? product!.unit.label}.`
+                : product?.presentation
+                  ? 'Pide una cantidad entera.'
+                  : 'Hasta tres decimales.';
   return (
     <>
       <nav className="workspace-actions" aria-label="Ruta de navegación">
@@ -506,25 +694,21 @@ export function PublicProduct({ id }: { id: string }) {
         <PixelLink icon="producers" href="/productores">
           Productores
         </PixelLink>
-        {product && (
-          <PixelLink icon="producers" href={`/productores/${product.producer.id}`}>
-            {product.producer.businessName}
-          </PixelLink>
-        )}
       </nav>
       <Status status={resource.status} />
-      <PixelButton
-        icon="refresh"
-        className="secondary"
-        disabled={resource.status === 'pending'}
-        onClick={resource.reload}
-      >
-        Actualizar disponibilidad
-      </PixelButton>
+      {!product && (
+        <PixelButton
+          icon="refresh"
+          className="secondary"
+          disabled={resource.status === 'pending'}
+          onClick={resource.reload}
+        >
+          Actualizar disponibilidad
+        </PixelButton>
+      )}
       {product && (
         <section className="account-card">
           <h1>{product.name}</h1>
-          <p>Elige una cantidad entera y agrégala al carrito. Confirmas el pago, simulado, por productor.</p>
           <p>
             <PixelLink icon="producers" href={`/productores/${product.producer.id}`}>
               {product.producer.businessName}
@@ -551,35 +735,88 @@ export function PublicProduct({ id }: { id: string }) {
             </strong>
           </p>
           <p>{presentationText(product)}</p>
-          <p data-testid="product-stock" data-stock={product.stock}>
-            {orderText(product)}
-          </p>
+          <div className="stock-row">
+            <p data-testid="product-stock" data-stock={product.stock}>
+              {orderText(product)}
+            </p>
+            <PixelButton
+              icon="refresh"
+              className="secondary"
+              disabled={resource.status === 'pending'}
+              onClick={resource.reload}
+            >
+              Actualizar disponibilidad
+            </PixelButton>
+          </div>
           <div className="field">
             <label htmlFor="quantity">
               Cantidad en {counted ?? product.unit.label}
             </label>
-            <input
-              id="quantity"
-              type="text"
-              inputMode={product.unit.quantityScale === 0 ? 'numeric' : 'decimal'}
-              value={quantity}
-              onChange={(event) => setQuantity(event.target.value)}
-              maxLength={15}
-              disabled={!current || blocked}
-              aria-invalid={current && !!quantity && !selection?.valid}
-              aria-describedby="quantity-help quantity-status"
-            />
+            <div className="quantity-step">
+              <PixelButton
+                icon="previous"
+                type="button"
+                className="secondary"
+                aria-label="Restar"
+                disabled={!current || blocked || !less || less === quantity}
+                onClick={() =>
+                  setQuantity((value) =>
+                    stepQuantity(
+                      value,
+                      -1,
+                      product.stock,
+                      product.unit.quantityScale,
+                      product.minimumQuantity,
+                    ),
+                  )
+                }
+              >
+                −
+              </PixelButton>
+              <input
+                id="quantity"
+                type="text"
+                inputMode={product.unit.quantityScale === 0 ? 'numeric' : 'decimal'}
+                value={quantity}
+                onChange={(event) => setQuantity(event.target.value)}
+                maxLength={15}
+                disabled={!current || blocked}
+                aria-invalid={current && !!quantity && !selection?.valid}
+                aria-describedby={message ? 'quantity-help quantity-status' : 'quantity-help'}
+              />
+              <PixelButton
+                icon="next"
+                type="button"
+                className="secondary"
+                aria-label="Sumar"
+                disabled={!current || blocked || !more || more === quantity}
+                onClick={() =>
+                  setQuantity((value) =>
+                    stepQuantity(
+                      value,
+                      1,
+                      product.stock,
+                      product.unit.quantityScale,
+                      product.minimumQuantity,
+                    ),
+                  )
+                }
+              >
+                +
+              </PixelButton>
+            </div>
             <small id="quantity-help">
               {product.presentation
-                ? `Pide de ${product.minimumQuantity} a ${product.stock} ${counted}, en enteros.`
+                ? `De ${product.minimumQuantity} a ${product.stock} ${counted}.`
                 : product.unit.quantityScale === 0
-                  ? 'Esta unidad admite cantidades enteras.'
-                  : 'Esta unidad por peso admite hasta tres decimales.'}{' '}
-              La selección es local; no reserva inventario.
+                  ? 'Cantidades enteras.'
+                  : 'Hasta tres decimales.'}
             </small>
-            <p id="quantity-status" role="status">
-              {current ? message : 'Comprueba la disponibilidad antes de validar la cantidad.'}
-            </p>
+            {message ? (
+              <p id="quantity-status" role="status">
+                {message}
+              </p>
+            ) : null}
           </div>
           <AddToCart
             key={product.id}

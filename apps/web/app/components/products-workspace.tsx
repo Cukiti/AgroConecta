@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useState, type FormEvent } from 'react';
 import {
   productPrivateSchema,
+  stockSchema,
   validateQuantityForScale,
   z,
   type ProductPrivate,
@@ -129,18 +130,35 @@ function listingLabel(product: ProductPrivate) {
   if (product.availability === 'sold_out' || belowMinimum) return 'Agotado';
   return 'Público';
 }
+function bumpStock(current: string, direction: 1 | -1, scale: 0 | 3) {
+  const trimmed = current.trim() || '0';
+  try {
+    const parsed = stockSchema.parse(trimmed);
+    const [whole, fraction = ''] = parsed.split('.');
+    let milli = BigInt(whole) * BigInt(1000) + BigInt(fraction.padEnd(3, '0').slice(0, 3));
+    milli += BigInt(direction) * BigInt(1000);
+    if (milli < BigInt(0)) milli = BigInt(0);
+    const nextWhole = milli / BigInt(1000);
+    const nextFrac = milli % BigInt(1000);
+    if (scale === 0 || nextFrac === BigInt(0)) return nextWhole.toString();
+    return `${nextWhole}.${nextFrac.toString().padStart(3, '0').replace(/0+$/, '')}`;
+  } catch {
+    return direction > 0 ? '1' : '0';
+  }
+}
 function StockForm({ product, done }: { product: ProductPrivate; done: () => void }) {
   const { session, refresh } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [stock, setStock] = useState(product.stock);
   const scale = product.presentation ? 0 : product.unit.quantityScale;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    const stock = String(new FormData(event.currentTarget).get('stock') ?? '').trim();
+    const stockValue = stock.trim();
     setError('');
     try {
-      validateQuantityForScale(stock, scale);
+      validateQuantityForScale(stockValue, scale);
     } catch {
       setError(
         scale === 0
@@ -153,7 +171,7 @@ function StockForm({ product, done }: { product: ProductPrivate; done: () => voi
     try {
       await apiRequest(
         `/producer/products/${product.id}`,
-        { version: product.version, stock },
+        { version: product.version, stock: stockValue },
         session!.meta.csrfToken,
         'PATCH',
       );
@@ -173,15 +191,38 @@ function StockForm({ product, done }: { product: ProductPrivate; done: () => voi
     <form onSubmit={submit} aria-busy={busy}>
       <div className="field">
         <label htmlFor={`stock-${product.id}`}>Stock de {product.name}</label>
-        <input
-          id={`stock-${product.id}`}
-          name="stock"
-          defaultValue={product.stock}
-          inputMode={scale === 0 ? 'numeric' : 'decimal'}
-          required
-          disabled={busy}
-          aria-invalid={error ? true : undefined}
-        />
+        <div className="quantity-step">
+          <PixelButton
+            icon="previous"
+            type="button"
+            className="secondary"
+            aria-label={`Restar stock de ${product.name}`}
+            disabled={busy || stock.trim() === '0'}
+            onClick={() => setStock((value) => bumpStock(value, -1, scale))}
+          >
+            −
+          </PixelButton>
+          <input
+            id={`stock-${product.id}`}
+            name="stock"
+            value={stock}
+            onChange={(event) => setStock(event.target.value)}
+            inputMode={scale === 0 ? 'numeric' : 'decimal'}
+            required
+            disabled={busy}
+            aria-invalid={error ? true : undefined}
+          />
+          <PixelButton
+            icon="next"
+            type="button"
+            className="secondary"
+            aria-label={`Sumar stock de ${product.name}`}
+            disabled={busy}
+            onClick={() => setStock((value) => bumpStock(value, 1, scale))}
+          >
+            +
+          </PixelButton>
+        </div>
       </div>
       {error && (
         <p role="alert" className="form-error">
@@ -269,6 +310,15 @@ function ProducerCard({
         </p>
       )}
       <div className="workspace-actions">
+        {product.derivedVisibility === 'public' && (
+          <PixelLink
+            icon="view"
+            href={`/productos/${product.id}`}
+            aria-label={`Ver en el mercado, ${product.name}`}
+          >
+            Ver en el mercado
+          </PixelLink>
+        )}
         <PixelLink
           icon={writable ? 'edit' : 'view'}
           href={`/productor/productos/${product.id}/editar`}
@@ -361,11 +411,7 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
     <>
       <ScreenLead
         title={admin ? 'Moderación de productos' : 'Mis productos'}
-        lead={
-          admin
-            ? 'Oculta un producto para sacarlo del mercado. El pedido ya hecho se conserva.'
-            : 'Cada tarjeta dice si está pública, en privado o agotada. Desde aquí editas, ocultas o corriges el stock.'
-        }
+        lead={admin ? 'Oculta para sacarlo del mercado.' : 'Público, privado o agotado.'}
       >
         {!admin && canWrite ? (
           <PixelLink icon="add-product" className="button" href="/productor/productos/nuevo">

@@ -15,8 +15,10 @@ import {
   nextOrderStatus,
   orderDetailSchema,
   orderListSchema,
+  favoriteListSchema,
   orderMessageListSchema,
   orderMessageSchema,
+  inboxSchema,
   type OrderStatusUpdate,
   type CheckoutInput,
   type CheckoutResult,
@@ -30,6 +32,7 @@ import {
   type ProductVisibilityInput,
   type ProducerListingInput,
   type PaginationQuery,
+  type OrderListQuery,
   type AdminProducerQuery,
   type AdminProductQuery,
 } from '@agroconecta/contracts';
@@ -46,6 +49,8 @@ import type {
   Context,
   Cart,
   Order,
+  FavoriteList,
+  InboxCursor,
   OrderMessage,
   CheckoutAttempt,
 } from './models';
@@ -501,15 +506,39 @@ export class FireDomain {
       return { data: toProductPrivate(await this.productRecord(tx, next)) };
     });
   }
+  private ratingMap(orders: Order[]) {
+    const stats = new Map<string, { sum: number; count: number }>();
+    for (const order of orders) {
+      if (!order.rating) continue;
+      const current = stats.get(order.producerId) ?? { sum: 0, count: 0 };
+      current.sum += order.rating;
+      current.count += 1;
+      stats.set(order.producerId, current);
+    }
+    return stats;
+  }
+  private rated<T extends { id: string }>(
+    row: T,
+    stats: Map<string, { sum: number; count: number }>,
+  ) {
+    const stat = stats.get(row.id);
+    if (!stat?.count) return row;
+    return {
+      ...row,
+      ratingCount: stat.count,
+      ratingAverage: Math.round((stat.sum / stat.count) * 10) / 10,
+    };
+  }
   async producers(query: PaginationQuery) {
     return this.auth.store.run(async (tx) => {
+      const stats = this.ratingMap(await tx.list<Order>('orders'));
       const rows = (await tx.list<Profile>('profiles', [['approvalStatus', 'approved']])).sort(
         (a, b) => a.businessName.localeCompare(b.businessName, 'es') || a.id.localeCompare(b.id),
       );
       const views = [];
       for (const p of rows)
         if (this.visible(p, await tx.get<User>('users', p.userId)))
-          views.push(toProducerSummary(await this.profileRecord(tx, p)));
+          views.push(this.rated(toProducerSummary(await this.profileRecord(tx, p)), stats));
       return this.page(views, query);
     });
   }
@@ -518,7 +547,8 @@ export class FireDomain {
       const p = await tx.get<Profile>('profiles', id);
       if (!p || !this.visible(p, await tx.get<User>('users', p.userId)))
         throw new AuthError('NOT_FOUND', 404);
-      return { data: toProducerPublic(await this.profileRecord(tx, p)) };
+      const stats = this.ratingMap(await tx.list<Order>('orders', [['producerId', id]]));
+      return { data: this.rated(toProducerPublic(await this.profileRecord(tx, p)), stats) };
     });
   }
   async publicProducts(id: string, query: PaginationQuery) {
@@ -577,6 +607,8 @@ export class FireDomain {
       const rows = await tx.list<Product>('products', [['producerId', actor.profile!.id]]);
       const orders = await tx.list<Order>('orders', [['producerId', actor.profile!.id]]);
       const active = rows.filter((p) => p.deletedAt === null && p.hiddenAt === null);
+      const rated = orders.filter((order) => order.rating);
+      const ratingCount = rated.length;
       return {
         data: {
           businessName: actor.profile!.businessName,
@@ -584,10 +616,55 @@ export class FireDomain {
           active: active.length,
           soldOut: active.filter((p) => p.stock === '0').length,
           pendingOrders: orders.filter((order) => order.status === 'PENDING').length,
+          ratingCount,
+          ratingAverage: ratingCount
+            ? Math.round((rated.reduce((sum, order) => sum + (order.rating ?? 0), 0) / ratingCount) * 10) / 10
+            : null,
         },
       };
     });
   }
+  async favorites(context: Context) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const { user } = await this.auth.actor(tx, context, 'client');
+      const saved = await tx.get<FavoriteList>('favorites', user.id);
+      const data = [];
+      for (const id of saved?.productIds ?? []) {
+        const product = await tx.get<Product>('products', id);
+        const row = product ? await this.publicProduct(tx, product) : null;
+        if (row) data.push(toProductPublic(row));
+      }
+      return favoriteListSchema.parse({ data });
+    });
+  }
+
+  async saveFavorite(context: Context, productId: string, remove = false) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const { user } = await this.auth.actor(tx, context, 'client');
+      const saved = await tx.get<FavoriteList>('favorites', user.id);
+      const ids = saved?.productIds ?? [];
+      if (remove) {
+        tx.put<FavoriteList>('favorites', {
+          id: user.id,
+          productIds: ids.filter((id) => id !== productId),
+        });
+        return;
+      }
+      if (!ids.includes(productId)) {
+        const product = await tx.get<Product>('products', productId);
+        const row = product ? await this.publicProduct(tx, product) : null;
+        if (!row) throw new AuthError('NOT_FOUND', 404);
+        if (ids.length >= 50) throw new AuthError('INVALID_TRANSITION', 409);
+      }
+      tx.put<FavoriteList>('favorites', {
+        id: user.id,
+        productIds: ids.includes(productId) ? ids : [...ids, productId],
+      });
+    });
+  }
+
   async customerCart(context: Context) {
     this.requireShopping();
     return this.auth.store.run(async (tx) => {
@@ -798,12 +875,18 @@ export class FireDomain {
     return order;
   }
 
-  private orderDetail(order: Order) {
+  private async buyerName(tx: UnitOfWork, customerId: string) {
+    return (await tx.get<User>('users', customerId))?.name || 'Cliente';
+  }
+
+  private async orderDetail(tx: UnitOfWork, order: Order) {
     return orderDetailSchema.parse({
       data: {
         ...order,
+        customerName: await this.buyerName(tx, order.customerId),
         createdAt: new Date(order.createdAt).toISOString(),
         pickupNote: order.pickupNote ?? null,
+        rating: order.rating ?? null,
         history: order.history.map((event) => ({
           status: event.status,
           at: new Date(event.at).toISOString(),
@@ -812,21 +895,32 @@ export class FireDomain {
     });
   }
 
-  async orders(context: Context, role: 'client' | 'producer', query: PaginationQuery) {
+  async orders(context: Context, role: 'client' | 'producer', query: OrderListQuery) {
     this.requireShopping();
     return this.auth.store.run(async (tx) => {
       const actor = await this.auth.actor(tx, context, role);
       const filter: [string, string] =
         role === 'client' ? ['customerId', actor.user.id] : ['producerId', actor.profile!.id];
-      const orders = await tx.list<Order>('orders', [filter]);
+      const open = new Set(['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP']);
+      const orders = (await tx.list<Order>('orders', [filter])).filter((order) =>
+        query.view === 'open'
+          ? open.has(order.status)
+          : query.view === 'done'
+            ? !open.has(order.status)
+            : true,
+      );
       orders.sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));
       const page = this.page(orders, query);
       return orderListSchema.parse({
         ...page,
-        data: page.data.map((order) => ({
-          ...order,
-          createdAt: new Date(order.createdAt).toISOString(),
-        })),
+        data: await Promise.all(
+          page.data.map(async (order) => ({
+            ...order,
+            customerName: await this.buyerName(tx, order.customerId),
+            createdAt: new Date(order.createdAt).toISOString(),
+            rating: order.rating ?? null,
+          })),
+        ),
       });
     });
   }
@@ -835,7 +929,7 @@ export class FireDomain {
     this.requireShopping();
     return this.auth.store.run(async (tx) => {
       const actor = await this.auth.actor(tx, context, role);
-      return this.orderDetail(await this.ownedOrder(tx, actor, role, id));
+      return this.orderDetail(tx, await this.ownedOrder(tx, actor, role, id));
     });
   }
 
@@ -851,9 +945,14 @@ export class FireDomain {
       const order = await this.ownedOrder(tx, actor, role, id);
       if (role === 'producer' && actor.profile!.approvalStatus !== 'approved')
         throw new AuthError('PRODUCER_NOT_ALLOWED', 403);
-      const now = this.auth.now();
+      const messages = await tx.list<OrderMessage>('orderMessages', [['orderId', id]]);
+      const previous = Math.max(
+        order.history.reduce((max, event) => Math.max(max, event.at), 0),
+        messages.reduce((max, message) => Math.max(max, message.createdAt), 0),
+      );
+      const now = Math.max(this.auth.now(), previous + 1);
       const cancelling = input.status === 'CANCELLED';
-      if (cancelling && order.status === 'CANCELLED') return this.orderDetail(order);
+      if (cancelling && order.status === 'CANCELLED') return this.orderDetail(tx, order);
       if (
         cancelling
           ? order.status !== 'PENDING'
@@ -894,7 +993,101 @@ export class FireDomain {
         history: [...order.history, { status: input.status, actorId: actor.user.id, at: now }],
       };
       tx.put<Order>('orders', next);
-      return this.orderDetail(next);
+      return this.orderDetail(tx, next);
+    });
+  }
+
+  async rateOrder(context: Context, id: string, score: number) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, 'client');
+      const order = await this.ownedOrder(tx, actor, 'client', id);
+      if (order.status !== 'DELIVERED') throw new AuthError('INVALID_TRANSITION', 409);
+      if (order.rating) {
+        if (order.rating === score) return this.orderDetail(tx, order);
+        throw new AuthError('INVALID_TRANSITION', 409);
+      }
+      const next: Order = { ...order, rating: score, updatedAt: this.auth.now() };
+      tx.put<Order>('orders', next);
+      return this.orderDetail(tx, next);
+    });
+  }
+
+  async inbox(context: Context, role: 'client' | 'producer') {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, role);
+      const filter: [string, string] =
+        role === 'client' ? ['customerId', actor.user.id] : ['producerId', actor.profile!.id];
+      const orders = await tx.list<Order>('orders', [filter]);
+      const owned = new Set(orders.map((order) => order.id));
+      const latest = new Map<string, OrderMessage>();
+      for (const message of await tx.list<OrderMessage>('orderMessages')) {
+        if (!owned.has(message.orderId)) continue;
+        const current = latest.get(message.orderId);
+        if (
+          !current ||
+          message.createdAt > current.createdAt ||
+          (message.createdAt === current.createdAt && message.id > current.id)
+        )
+          latest.set(message.orderId, message);
+      }
+      const names = new Map<string, string>();
+      if (role === 'producer') {
+        for (const order of orders) {
+          if (names.has(order.customerId)) continue;
+          const customer = await tx.get<User>('users', order.customerId);
+          names.set(order.customerId, customer?.name || 'Cliente');
+        }
+      }
+      const cursor = await tx.get<InboxCursor>('inboxCursors', actor.user.id);
+      const seen = cursor?.seen ?? {};
+      const data = orders
+        .map((order) => {
+          const message = latest.get(order.id);
+          const text = message?.text ?? '';
+          const openedAt = seen[order.id] ?? 0;
+          const lastEvent = order.history.at(-1);
+          const chatUnseen = Boolean(
+            message && message.role !== role && openedAt < message.createdAt,
+          );
+          const statusUnseen = Boolean(
+            lastEvent && lastEvent.actorId !== actor.user.id && openedAt < lastEvent.at,
+          );
+          return {
+            orderId: order.id,
+            title:
+              role === 'client' ? order.businessName : (names.get(order.customerId) ?? 'Cliente'),
+            status: order.status,
+            closed: order.status === 'DELIVERED' || order.status === 'CANCELLED',
+            preview: message ? (text.length > 80 ? `${text.slice(0, 79)}…` : text) : null,
+            from: message?.role ?? null,
+            at: new Date(message?.createdAt ?? order.updatedAt).toISOString(),
+            unseen: chatUnseen || statusUnseen,
+          };
+        })
+        .sort((a, b) => b.at.localeCompare(a.at) || a.orderId.localeCompare(b.orderId));
+      return inboxSchema.parse({ data });
+    });
+  }
+
+  async markSeen(context: Context, role: 'client' | 'producer', id: string) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, role);
+      const order = await this.ownedOrder(tx, actor, role, id);
+      const rows = await tx.list<OrderMessage>('orderMessages', [['orderId', id]]);
+      const eventAt = order.history.reduce((max, event) => Math.max(max, event.at), 0);
+      const at = Math.max(
+        rows.reduce((max, message) => Math.max(max, message.createdAt), 0),
+        eventAt,
+        this.auth.now(),
+      );
+      const current = await tx.get<InboxCursor>('inboxCursors', actor.user.id);
+      const seen = { ...(current?.seen ?? {}) };
+      if ((seen[id] ?? 0) >= at) return;
+      seen[id] = at;
+      tx.put<InboxCursor>('inboxCursors', { id: actor.user.id, seen });
     });
   }
 

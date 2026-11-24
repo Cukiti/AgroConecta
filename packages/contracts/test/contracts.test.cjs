@@ -35,6 +35,12 @@ test('selección local exacta: positiva, escala por unidad, agotado y reducción
   assert.equal(c.checkQuantitySelection('5', '24', 0, '5').valid, true);
   assert.equal(c.presentationMoney('5', 'caja', '502.50'), '5 cajas · DOP 502.50');
   assert.equal(c.checkQuantitySelection('1.5', '12.125', 3).valid, true);
+  assert.equal(c.stepQuantity('', 1, '10', 0, '2'), '2');
+  assert.equal(c.stepQuantity('2', 1, '10', 0, '2'), '3');
+  assert.equal(c.stepQuantity('2', -1, '10', 0, '2'), '2');
+  assert.equal(c.stepQuantity('10', 1, '10', 0), '10');
+  assert.equal(c.stepQuantity('2.125', 1, '6', 3), '3.125');
+  assert.equal(c.stepQuantity('2.125', -1, '6', 3), '1.125');
 });
 
 test('recuperación exige token opaco exacto, contraseña sin transformar y DTO sin escalada', () => {
@@ -244,7 +250,10 @@ test('serialización pública no filtra secretos y visibilidad se deriva del est
     c.deriveProductVisibility({ ...product, deletedAt: 'date', hiddenAt: 'date' }),
     'deleted',
   );
-  assert.equal(Object.keys(c.apiRoutes).length, 33);
+  assert.equal(Object.keys(c.apiRoutes).length, 42);
+  assert.equal(c.accountNameInputSchema.safeParse({ name: '  Ana  ' }).data.name, 'Ana');
+  assert.equal(c.accountNameInputSchema.safeParse({ name: '<b>Ana</b>' }).success, false);
+  assert.equal(c.inboxSchema.safeParse({ data: [] }).success, true);
   assert.equal(c.orderMessageInputSchema.safeParse({ text: '  Hola  ' }).data.text, 'Hola');
   assert.equal(c.orderMessageInputSchema.safeParse({ text: '<b>Hola</b>' }).success, false);
   assert.equal(c.orderMessageInputSchema.safeParse({ text: '' }).success, false);

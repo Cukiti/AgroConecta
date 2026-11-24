@@ -325,7 +325,7 @@ test(
         const pickup = await pickupContext.newPage();
         await login(pickup, pickupProducerEmail);
         await pickup.getByRole('link', { name: 'Panel del productor' }).click();
-        await expect(pickup.locator('dl')).toContainText('Pedidos pendientes1');
+        await expect(pickup.locator('dl div').filter({ hasText: 'Pedidos pendientes' }).locator('dd')).toHaveText('1');
         await pickup.getByRole('link', { name: 'Pedidos', exact: true }).click();
         await expect(pickup.getByRole('heading', { name: 'Pedidos del productor' })).toBeVisible();
         await responsive(pickup, `${label}: lista de pedidos`);

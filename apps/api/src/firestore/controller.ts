@@ -23,6 +23,7 @@ import {
   loginInputSchema,
   resetRequestInputSchema,
   resetConfirmInputSchema,
+  accountNameInputSchema,
   profileUpdateInputSchema,
   producerStatusInputSchema,
   productCreateInputSchema,
@@ -33,10 +34,12 @@ import {
   mediaUploadFieldsSchema,
   mediaQuerySchema,
   paginationQuerySchema,
+  orderListQuerySchema,
   productSearchQuerySchema,
   cartItemInputSchema,
   checkoutInputSchema,
   orderStatusUpdateSchema,
+  orderRatingInputSchema,
   orderMessageInputSchema,
   adminProducerQuerySchema,
   adminProductQuerySchema,
@@ -45,6 +48,7 @@ import {
   type LoginInput,
   type ResetRequestInput,
   type ResetConfirmInput,
+  type AccountNameInput,
   type ProfileUpdateInput,
   type ProducerStatusInput,
   type ProductCreateInput,
@@ -55,9 +59,11 @@ import {
   type MediaUploadFields,
   type MediaQuery,
   type PaginationQuery,
+  type OrderListQuery,
   type ProductSearchQuery,
   type CheckoutInput,
   type OrderStatusUpdate,
+  type OrderRatingInput,
   type OrderMessageInput,
   type AdminProducerQuery,
   type AdminProductQuery,
@@ -132,6 +138,11 @@ export class FireController {
   @Get('auth/me') @UseGuards(FireSessionGuard) me(@Req() req: FireRequest) {
     const c = req.fire!;
     return this.auth.response(c.user, c.session, c.profile);
+  }
+  @Patch('auth/account')
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  rename(@Req() req: FireRequest, @Body(new V(accountNameInputSchema)) input: AccountNameInput) {
+    return this.auth.rename(req.fire!, input.name);
   }
   @Post('auth/session/activity')
   @HttpCode(204)
@@ -326,11 +337,33 @@ export class FireController {
   checkout(@Req() req: FireRequest, @Body(new V(checkoutInputSchema)) input: CheckoutInput) {
     return this.domain.checkout(req.fire!, input);
   }
+  @Get('customer/favorites')
+  @UseGuards(FireSessionGuard)
+  favorites(@Req() req: FireRequest) {
+    return this.domain.favorites(req.fire!);
+  }
+  @Put('customer/favorites/:id')
+  @HttpCode(204)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  saveFavorite(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.saveFavorite(req.fire!, id);
+  }
+  @Delete('customer/favorites/:id')
+  @HttpCode(204)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  removeFavorite(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.saveFavorite(req.fire!, id, true);
+  }
+  @Get('customer/messages')
+  @UseGuards(FireSessionGuard)
+  customerInbox(@Req() req: FireRequest) {
+    return this.domain.inbox(req.fire!, 'client');
+  }
   @Get('customer/orders')
   @UseGuards(FireSessionGuard)
   customerOrders(
     @Req() req: FireRequest,
-    @Query(new V(paginationQuerySchema)) query: PaginationQuery,
+    @Query(new V(orderListQuerySchema)) query: OrderListQuery,
   ) {
     return this.domain.orders(req.fire!, 'client', query);
   }
@@ -345,10 +378,26 @@ export class FireController {
   cancelOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
     return this.domain.changeOrder(req.fire!, 'client', id, { status: 'CANCELLED' });
   }
+  @Post('customer/orders/:id/rating')
+  @HttpCode(200)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  rateOrder(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(orderRatingInputSchema)) input: OrderRatingInput,
+  ) {
+    return this.domain.rateOrder(req.fire!, id, input.score);
+  }
   @Get('customer/orders/:id/messages')
   @UseGuards(FireSessionGuard)
   customerMessages(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
     return this.domain.orderMessages(req.fire!, 'client', id);
+  }
+  @Post('customer/orders/:id/seen')
+  @HttpCode(204)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  seeCustomerOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.markSeen(req.fire!, 'client', id);
   }
   @Post('customer/orders/:id/messages')
   @HttpCode(201)
@@ -360,11 +409,16 @@ export class FireController {
   ) {
     return this.domain.createOrderMessage(req.fire!, 'client', id, input.text);
   }
+  @Get('producer/messages')
+  @UseGuards(FireSessionGuard)
+  producerInbox(@Req() req: FireRequest) {
+    return this.domain.inbox(req.fire!, 'producer');
+  }
   @Get('producer/orders')
   @UseGuards(FireSessionGuard)
   producerOrders(
     @Req() req: FireRequest,
-    @Query(new V(paginationQuerySchema)) query: PaginationQuery,
+    @Query(new V(orderListQuerySchema)) query: OrderListQuery,
   ) {
     return this.domain.orders(req.fire!, 'producer', query);
   }
@@ -386,6 +440,12 @@ export class FireController {
   @UseGuards(FireSessionGuard)
   producerMessages(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
     return this.domain.orderMessages(req.fire!, 'producer', id);
+  }
+  @Post('producer/orders/:id/seen')
+  @HttpCode(204)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  seeProducerOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.markSeen(req.fire!, 'producer', id);
   }
   @Post('producer/orders/:id/messages')
   @HttpCode(201)

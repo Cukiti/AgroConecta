@@ -1,19 +1,23 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   nextOrderStatus,
   orderDetailSchema,
   orderListSchema,
   orderMessageListSchema,
+  inboxSchema,
   presentationMoney,
+  z,
   type OrderStatus,
 } from '@agroconecta/contracts';
 import { apiRequest, ApiError, useAuth } from './auth-provider';
+import Link from 'next/link';
 import { PixelButton, PixelLink } from './pixel-controls';
 import { ShoppingAccess } from './shopping-access';
 import { ScreenLead } from './screen-lead';
-import { useRemote, WorkspaceAccess } from './workspace-access';
+import { LIVE_REFRESH_MS, useRemote, WorkspaceAccess } from './workspace-access';
+import { markSeen, isFresh } from './chat-seen';
 
 type Role = 'client' | 'producer';
 const routes = {
@@ -50,6 +54,103 @@ const dateFormat = new Intl.DateTimeFormat('es-DO', {
   timeZone: 'America/Santo_Domingo',
 });
 
+const placeSchema = z.object({ data: z.object({ location: z.string() }) });
+
+function PickupPlace({ onUse, disabled }: { onUse: (value: string) => void; disabled: boolean }) {
+  const { data } = useRemote('/producer/profile', placeSchema);
+  const location = data?.data.location.trim();
+  if (!location) return null;
+  return (
+    <PixelButton
+      icon="producers"
+      type="button"
+      className="secondary pickup-place"
+      disabled={disabled}
+      onClick={() => onUse(location)}
+    >
+      Usar ubicación
+    </PixelButton>
+  );
+}
+
+function OrderRating({
+  role,
+  orderId,
+  rating,
+  onRated,
+}: {
+  role: Role;
+  orderId: string;
+  rating: number | null;
+  onRated: () => void;
+}) {
+  const { session } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState('');
+  if (rating) return <p>Valoración {rating}/5</p>;
+  if (role !== 'client') return null;
+  async function choose(score: number) {
+    if (!session || busy) return;
+    setBusy(true);
+    setFailure('');
+    try {
+      await apiRequest(
+        `/customer/orders/${orderId}/rating`,
+        { score },
+        session.meta.csrfToken,
+        'POST',
+      );
+      onRated();
+    } catch {
+      setFailure('No se guardó la valoración.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="rating-row" role="group" aria-label="Valoración">
+      {[1, 2, 3, 4, 5].map((score) => (
+        <PixelButton
+          key={score}
+          icon="confirm-state"
+          className="secondary"
+          disabled={busy}
+          aria-label={`Valorar con ${score}`}
+          onClick={() => void choose(score)}
+        >
+          {score}
+        </PixelButton>
+      ))}
+      {failure ? <p role="alert">{failure}</p> : null}
+    </div>
+  );
+}
+
+const flow = ['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'DELIVERED'] as const;
+
+function OrderSteps({ status }: { status: OrderStatus }) {
+  if (status === 'CANCELLED')
+    return (
+      <div className="order-steps" aria-label="Estado del pedido">
+        <span className="current">Cancelado</span>
+      </div>
+    );
+  const current = flow.indexOf(status);
+  return (
+    <div className="order-steps" aria-label="Estado del pedido">
+      {flow.map((step, index) => (
+        <span
+          key={step}
+          className={index === current ? 'current' : index < current ? 'done' : undefined}
+          aria-current={index === current ? 'step' : undefined}
+        >
+          {labels[step]}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function OrderDate({ value }: { value: string }) {
   return <time dateTime={value}>{dateFormat.format(new Date(value))}</time>;
 }
@@ -57,27 +158,62 @@ function OrderDate({ value }: { value: string }) {
 function OrdersList({ role }: { role: Role }) {
   const route = routes[role];
   const [page, setPage] = useState(1);
+  const [view, setView] = useState<'all' | 'open' | 'done'>('all');
+  const viewQuery = view === 'all' ? '' : `&view=${view}`;
   const { data, error, reload } = useRemote(
-    `${route.api}?page=${page}&pageSize=10`,
+    `${route.api}?page=${page}&pageSize=10${viewQuery}`,
     orderListSchema,
+    LIVE_REFRESH_MS,
   );
+  const inbox = useRemote(
+    role === 'client' ? '/customer/messages' : '/producer/messages',
+    inboxSchema,
+    LIVE_REFRESH_MS,
+  );
+  const fresh = new Set(
+    (inbox.data?.data ?? []).filter((thread) => isFresh(role, thread)).map((thread) => thread.orderId),
+  );
+  const views = [
+    ['all', 'Todos'],
+    ['open', 'En curso'],
+    ['done', 'Historial'],
+  ] as const;
   return (
     <>
-      <ScreenLead
-        title={route.title}
-        lead={
-          role === 'client'
-            ? 'Cada compra pasa de pendiente a listo para retiro. Abre el pedido para ver el lugar y escribirle al productor.'
-            : 'Abre un pedido para confirmarlo, prepararlo y marcar el retiro. El cliente ve el mismo estado.'
-        }
-      />
+      <ScreenLead title={route.title} />
       <div className="workspace-actions">
         <PixelLink icon="previous" href={route.parent}>
           {role === 'client' ? 'Volver a mi cuenta' : 'Volver al panel'}
         </PixelLink>
-        <PixelButton icon="refresh" className="secondary" onClick={reload}>
+        <PixelLink icon="edit" href={role === 'client' ? '/cuenta/mensajes' : '/productor/mensajes'}>
+          Mensajes
+        </PixelLink>
+        <PixelButton
+          icon="refresh"
+          className="secondary"
+          onClick={() => {
+            reload();
+            inbox.reload();
+          }}
+        >
           Actualizar pedidos
         </PixelButton>
+      </div>
+      <div className="view-switch" role="group" aria-label="Vista de pedidos">
+        {views.map(([id, label]) => (
+          <PixelButton
+            key={id}
+            icon="view"
+            className={view === id ? '' : 'secondary'}
+            aria-pressed={view === id}
+            onClick={() => {
+              setView(id);
+              setPage(1);
+            }}
+          >
+            {label}
+          </PixelButton>
+        ))}
       </div>
       {error ? (
         <p role="alert">{error}</p>
@@ -85,19 +221,26 @@ function OrdersList({ role }: { role: Role }) {
         <p role="status">Cargando pedidos…</p>
       ) : data.data.length === 0 ? (
         <p role="status">
-          Aún no hay pedidos en esta página. Un pedido aparece cuando un cliente confirma la compra.
+          {view === 'open'
+            ? 'Nada en curso.'
+            : view === 'done'
+              ? 'Nada en el historial.'
+              : 'Aún no hay pedidos.'}
         </p>
       ) : (
         <div className="catalog-grid">
           {data.data.map((order) => (
-            <article className="account-card" key={order.id}>
-              <h2>{order.businessName}</h2>
-              <p style={{ overflowWrap: 'anywhere' }}>Pedido {order.id}</p>
+            <article className="account-card order-card" key={order.id}>
+              <h2>{role === 'producer' ? order.customerName : order.businessName}</h2>
               <p>
-                <OrderDate value={order.createdAt} /> · {labels[order.status]}
+                <span className="badge">{labels[order.status]}</span>
+                {fresh.has(order.id) ? <span className="cue">Nuevo</span> : null}
+              </p>
+              <p>
+                <OrderDate value={order.createdAt} />
               </p>
               <ul>
-                {order.lines.map((line) => (
+                {order.lines.slice(0, 2).map((line) => (
                   <li key={line.productId}>
                     {line.name} ·{' '}
                     {line.presentation
@@ -106,11 +249,14 @@ function OrdersList({ role }: { role: Role }) {
                   </li>
                 ))}
               </ul>
+              {order.lines.length > 2 && <p>+{order.lines.length - 2}</p>}
               <p>
                 <strong>Total: DOP {order.total}</strong>
               </p>
+              {order.rating ? <p>Valoración {order.rating}/5</p> : null}
               <PixelLink
                 icon="view"
+                className="button"
                 href={`${route.web}/${order.id}`}
                 aria-label={`Ver pedido ${order.id}`}
               >
@@ -162,10 +308,25 @@ function OrderThread({
   const { data, error, reload } = useRemote(
     `${routes[role].api}/${orderId}/messages`,
     orderMessageListSchema,
+    LIVE_REFRESH_MS,
   );
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
+  const token = session?.meta.csrfToken;
+  const threadStamp = data ? `${data.data.length}:${data.data.at(-1)?.id ?? ''}` : '';
+  useEffect(() => {
+    if (!threadStamp || !token) return;
+    let alive = true;
+    void apiRequest(`${routes[role].api}/${orderId}/seen`, {}, token, 'POST')
+      .then(() => {
+        if (alive) markSeen(orderId);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [threadStamp, orderId, role, token]);
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!session || busy || !canWrite) return;
@@ -199,57 +360,57 @@ function OrderThread({
   }
   return (
     <section aria-label="Hilo del pedido">
-      <h3>Mensajes del pedido</h3>
+      <div className="chat-bar">
+        <h3>Chat</h3>
+        <PixelButton icon="refresh" className="secondary" disabled={busy} onClick={reload}>
+          Actualizar mensajes
+        </PixelButton>
+      </div>
       {closed && (
         <p>Este pedido está cerrado. El hilo se conserva y ya no se puede escribir.</p>
       )}
-      {!closed && !canWrite && (
-        <p>Puedes leer el hilo, pero no escribir.</p>
-      )}
+      {!closed && !canWrite && <p>Solo lectura.</p>}
       {error ? (
         <p role="alert">{error}</p>
       ) : !data ? (
         <p role="status">Cargando mensajes…</p>
       ) : data.data.length === 0 ? (
-        <p>Todavía no hay mensajes. El pedido puede avanzar igual.</p>
+        <p>Sin mensajes.</p>
       ) : (
-        <ol>
+        <ul className="chat-thread">
           {data.data.map((message) => (
-            <li key={message.id}>
+            <li key={message.id} className={message.role === role ? 'mine' : 'theirs'}>
               <p>
-                <strong>{message.authorName}</strong> ·{' '}
-                {message.role === 'client' ? 'Cliente' : 'Productor'} ·{' '}
-                <OrderDate value={message.createdAt} />
+                <strong>{message.authorName}</strong> · <OrderDate value={message.createdAt} />
               </p>
-              <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{message.text}</p>
+              <p>{message.text}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       )}
-      <PixelButton icon="refresh" className="secondary" disabled={busy} onClick={reload}>
-        Actualizar mensajes
-      </PixelButton>
       {canWrite && (
         <form onSubmit={(event) => void send(event)}>
-          <div className="field">
+          <div className="field chat-field">
             <label htmlFor={`message-${orderId}`}>Mensaje</label>
-            <textarea
-              id={`message-${orderId}`}
-              maxLength={1000}
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              disabled={busy}
-              required
-            />
+            <div className="chat-compose">
+              <textarea
+                id={`message-${orderId}`}
+                maxLength={1000}
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                disabled={busy}
+                required
+              />
+              <PixelButton icon="edit" type="submit" disabled={busy || !text.trim()}>
+                Enviar mensaje
+              </PixelButton>
+            </div>
           </div>
           {failure && (
             <p role="alert" className="form-error">
               {failure}
             </p>
           )}
-          <PixelButton icon="edit" type="submit" disabled={busy || !text.trim()}>
-            Enviar mensaje
-          </PixelButton>
         </form>
       )}
     </section>
@@ -259,7 +420,11 @@ function OrderThread({
 function OrderDetail({ role, id }: { role: Role; id: string }) {
   const route = routes[role];
   const { session, refresh } = useAuth();
-  const { data, error, code, reload } = useRemote(`${route.api}/${id}`, orderDetailSchema);
+  const { data, error, code, reload } = useRemote(
+    `${route.api}/${id}`,
+    orderDetailSchema,
+    LIVE_REFRESH_MS,
+  );
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
@@ -309,10 +474,7 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
 
   return (
     <>
-      <ScreenLead
-        title="Detalle del pedido"
-        lead="El chat está más abajo y no cambia el estado. Al entregar o cancelar, se puede leer y ya no escribir."
-      />
+      <ScreenLead title="Detalle del pedido" />
       <div className="workspace-actions">
         <PixelLink icon="previous" href={route.web}>
           Volver a pedidos
@@ -333,44 +495,23 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
         <p role="status">Cargando pedido…</p>
       ) : (
         <section className="account-card">
-          <h2>{order.businessName}</h2>
-          <p style={{ overflowWrap: 'anywhere' }}>Pedido {order.id}</p>
+          <h2>{role === 'producer' ? order.customerName : order.businessName}</h2>
           <p>
-            <OrderDate value={order.createdAt} /> · <strong>{labels[order.status]}</strong>
+            <OrderDate value={order.createdAt} />
           </p>
-          <ul>
-            {order.lines.map((line) => (
-              <li key={line.productId}>
-                {line.name} ·{' '}
-                {line.presentation
-                  ? presentationMoney(line.quantity, line.presentation, line.subtotal)
-                  : `${line.quantity} ${line.unit.label} × DOP ${line.unitPrice} = DOP ${line.subtotal}`}
-              </li>
-            ))}
-          </ul>
-          <p>
-            <strong>Total: DOP {order.total}</strong>
-          </p>
-          <p>
-            Pago simulado {order.payment.status === 'voided' ? 'anulado' : 'aprobado'} · Retiro DOP{' '}
-            {order.pickupCost}
-          </p>
-          <h3>Coordinación del retiro</h3>
-          <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-            {order.pickupNote ??
-              'El productor indicará el lugar y horario cuando el pedido esté listo.'}
-          </p>
-          <h3>Historial</h3>
-          <ol>
-            {order.history.map((event) => (
-              <li key={event.status}>
-                {labels[event.status]} · <OrderDate value={event.at} />
-              </li>
-            ))}
-          </ol>
+          <OrderSteps status={order.status} />
+          {order.status !== 'CANCELLED' && (order.pickupNote || next !== 'READY_FOR_PICKUP') && (
+            <p>
+              <strong>Retiro.</strong>{' '}
+              <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                {order.pickupNote ?? 'Por coordinar.'}
+              </span>
+            </p>
+          )}
           {next === 'READY_FOR_PICKUP' && (
             <div className="field">
               <label htmlFor="pickup-note">Lugar y horario de retiro</label>
+              <PickupPlace disabled={busy} onUse={setNote} />
               <textarea
                 id="pickup-note"
                 maxLength={500}
@@ -402,6 +543,32 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
               </PixelButton>
             )}
           </div>
+          <ul>
+            {order.lines.map((line) => (
+              <li key={line.productId}>
+                <Link href={`/productos/${line.productId}`}>{line.name}</Link>
+                {' · '}
+                {line.presentation
+                  ? presentationMoney(line.quantity, line.presentation, line.subtotal)
+                  : `${line.quantity} ${line.unit.label} × DOP ${line.unitPrice} = DOP ${line.subtotal}`}
+              </li>
+            ))}
+          </ul>
+          <p>
+            <strong>Total: DOP {order.total}</strong>
+          </p>
+          {order.status === 'DELIVERED' && (
+            <OrderRating
+              role={role}
+              orderId={order.id}
+              rating={order.rating}
+              onRated={reload}
+            />
+          )}
+          <p>
+            Pago simulado {order.payment.status === 'voided' ? 'anulado' : 'aprobado'} · Retiro DOP{' '}
+            {order.pickupCost}
+          </p>
           <OrderThread
             role={role}
             orderId={order.id}
@@ -412,6 +579,14 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
               (role === 'client' || session?.data.producerStatus === 'approved')
             }
           />
+          <h3>Historial</h3>
+          <ol>
+            {order.history.map((event) => (
+              <li key={event.status}>
+                {labels[event.status]} · <OrderDate value={event.at} />
+              </li>
+            ))}
+          </ol>
         </section>
       )}
     </>

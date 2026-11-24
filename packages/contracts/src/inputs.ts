@@ -57,6 +57,9 @@ export const resetConfirmInputSchema = z.strictObject({
   token: z.string().regex(/^[0-9a-f]{64}$/),
   password: passwordSchema,
 });
+export const accountNameInputSchema = z.strictObject({
+  name: text(120).refine((value) => !/[<>]/.test(value), 'Sin HTML'),
+});
 const profileFields = {
   businessName: text(160).optional(),
   description: z.string().trim().max(3000).optional(),
@@ -171,6 +174,9 @@ const queryInteger = (max: number, fallback: number) =>
     .default(fallback);
 const paginationFields = { page: queryInteger(2147483647, 1), pageSize: queryInteger(100, 20) };
 export const paginationQuerySchema = z.strictObject(paginationFields);
+export const orderListQuerySchema = paginationQuerySchema.extend({
+  view: z.enum(['open', 'done']).optional(),
+});
 export const productSearchQuerySchema = paginationQuerySchema.extend({
   q: text(120).optional(),
   categoryId: code.optional(),
@@ -193,6 +199,7 @@ export type RegisterInput = z.output<typeof registerInputSchema>;
 export type LoginInput = z.output<typeof loginInputSchema>;
 export type ResetRequestInput = z.output<typeof resetRequestInputSchema>;
 export type ResetConfirmInput = z.output<typeof resetConfirmInputSchema>;
+export type AccountNameInput = z.output<typeof accountNameInputSchema>;
 export type ProfileUpdateInput = z.output<typeof profileUpdateInputSchema>;
 export type ProductCreateInput = z.output<typeof productCreateInputSchema>;
 export type ProductUpdateInput = z.output<typeof productUpdateInputSchema>;
@@ -203,6 +210,7 @@ export type ProductVisibilityInput = z.output<typeof productVisibilityInputSchem
 export type ApprovalStatus = z.output<typeof approvalStatusSchema>;
 export type UserRole = z.output<typeof roleSchema>;
 export type PaginationQuery = z.output<typeof paginationQuerySchema>;
+export type OrderListQuery = z.output<typeof orderListQuerySchema>;
 export type ProductDeleteInput = z.output<typeof productDeleteInputSchema>;
 export type MediaUploadFields = z.output<typeof mediaUploadFieldsSchema>;
 export type MediaQuery = z.output<typeof mediaQuerySchema>;

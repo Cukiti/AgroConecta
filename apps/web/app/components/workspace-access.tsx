@@ -39,46 +39,56 @@ export function WorkspaceAccess({ role, children }: { role: UserRole; children: 
     );
   return <Fragment key={session.data.id}>{children}</Fragment>;
 }
-export function useRemote<T>(path: string, schema: z.ZodType<T>) {
+export const LIVE_REFRESH_MS = 5000;
+
+export function useRemote<T>(path: string, schema: z.ZodType<T>, refreshMs?: number) {
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{
-    key: string;
+    path: string;
     data?: T;
     error?: string;
     code?: string;
     available?: string;
-  }>({
-    key: '',
-  });
-  const key = `${path}:${revision}`;
+  } | null>(null);
   useEffect(() => {
     let active = true;
     apiRequest(path)
       .then((value) => {
-        const data = schema.parse(value);
-        if (active) setResult({ key, data });
+        if (!active) return;
+        setResult({ path, data: schema.parse(value) });
       })
       .catch((error) => {
-        if (active)
-          setResult({
-            key,
+        if (!active) return;
+        setResult((previous) => {
+          if (previous?.path === path && previous.data) return previous;
+          return {
+            path,
             code: error instanceof ApiError ? error.code : undefined,
             available: error instanceof ApiError ? error.available : undefined,
             error:
               error instanceof ApiError && [401, 403].includes(error.status)
                 ? 'Tu sesión o tus permisos han cambiado. Comprueba tu cuenta.'
                 : 'No pudimos cargar los datos. Inténtalo de nuevo.',
-          });
+          };
+        });
       });
     return () => {
       active = false;
     };
-  }, [path, key, schema]);
+  }, [path, revision, schema]);
+  useEffect(() => {
+    if (!refreshMs) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') setRevision((value) => value + 1);
+    }, refreshMs);
+    return () => window.clearInterval(timer);
+  }, [path, refreshMs]);
+  const current = result?.path === path ? result : null;
   return {
-    data: result.key === key ? result.data : undefined,
-    error: result.key === key ? result.error : undefined,
-    code: result.key === key ? result.code : undefined,
-    available: result.key === key ? result.available : undefined,
-    reload: () => setRevision((n) => n + 1),
+    data: current?.data,
+    error: current?.data ? undefined : current?.error,
+    code: current?.data ? undefined : current?.code,
+    available: current?.data ? undefined : current?.available,
+    reload: () => setRevision((value) => value + 1),
   };
 }

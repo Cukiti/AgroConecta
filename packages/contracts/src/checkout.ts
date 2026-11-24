@@ -75,11 +75,17 @@ export const orderStatusUpdateSchema = z.discriminatedUnion('status', [
   z.strictObject({ status: z.enum(['CONFIRMED', 'PREPARING', 'DELIVERED', 'CANCELLED']) }),
 ]);
 export type OrderStatusUpdate = z.output<typeof orderStatusUpdateSchema>;
+export const orderRatingInputSchema = z.strictObject({
+  score: z.number().int().min(1).max(5),
+});
+export type OrderRatingInput = z.output<typeof orderRatingInputSchema>;
 
 const orderFields = {
   id: uuidSchema,
   status: orderStatusSchema,
   createdAt: z.iso.datetime(),
+  rating: z.number().int().min(1).max(5).nullable(),
+  customerName: z.string(),
 };
 export const orderDetailSchema = z.object({
   data: checkoutSummarySchema.extend({
@@ -98,6 +104,17 @@ export const orderMessageSchema = z.object({
   createdAt: z.iso.datetime(),
 });
 export const orderMessageListSchema = z.object({ data: z.array(orderMessageSchema) });
+export const inboxThreadSchema = z.object({
+  orderId: uuidSchema,
+  title: z.string(),
+  status: orderStatusSchema,
+  closed: z.boolean(),
+  preview: z.string().nullable(),
+  from: z.enum(['client', 'producer']).nullable(),
+  at: z.iso.datetime(),
+  unseen: z.boolean(),
+});
+export const inboxSchema = z.object({ data: z.array(inboxThreadSchema) });
 export const orderListSchema = z.object({
   data: z.array(
     checkoutSummarySchema.pick({ businessName: true, currency: true, total: true }).extend({

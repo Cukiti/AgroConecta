@@ -214,7 +214,7 @@ function Administration({
     <>
       <ScreenLead
         title="Administración"
-        lead="Aprueba a un productor para que su finca y su mercancía salgan al mercado. Rechazar o suspender las oculta."
+        lead="Aprueba para publicar. Rechazar u ocultar saca la finca del mercado."
       >
         <PixelLink icon="account" className="secondary" href="/cuenta">
           Mi cuenta

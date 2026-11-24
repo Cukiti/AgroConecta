@@ -1,6 +1,6 @@
 {
-  "date": "2026-11-05T12:50:51.073Z",
-  "environment": "win32 10.0.26200 x64; loopback; Firestore demo; SMTP RAM; sin interfaz",
+  "date": "2026-11-23T22:55:20.374Z",
+  "environment": "win32 10.0.26300 x64; loopback; Firestore demo; SMTP RAM; sin interfaz",
   "checks": [
     "Edge: inicio con árbol: sin desbordamiento horizontal a 360px",
     "Edge: inicio con árbol: sin desbordamiento horizontal a 768px",
@@ -9,17 +9,49 @@
     "Edge: registro: sin desbordamiento horizontal a 360px",
     "Edge: registro: sin desbordamiento horizontal a 768px",
     "Edge: registro: sin desbordamiento horizontal a 1280px",
+    "Edge: registro: sin desbordamiento horizontal a 360px",
+    "Edge: registro: sin desbordamiento horizontal a 768px",
+    "Edge: registro: sin desbordamiento horizontal a 1280px",
     "Edge: perfil: sin desbordamiento horizontal a 360px",
     "Edge: perfil: sin desbordamiento horizontal a 768px",
     "Edge: perfil: sin desbordamiento horizontal a 1280px",
+    "Edge: panel móvil abre el alta, explica la foto privada y conserva el formulario sin foto",
     "Edge: editor: sin desbordamiento horizontal a 360px",
     "Edge: editor: sin desbordamiento horizontal a 768px",
     "Edge: editor: sin desbordamiento horizontal a 1280px",
+    "Edge: mis productos: sin desbordamiento horizontal a 360px",
+    "Edge: mis productos: sin desbordamiento horizontal a 768px",
+    "Edge: mis productos: sin desbordamiento horizontal a 1280px",
+    "Edge: tarjeta privada con presentación, precio y stock",
     "Edge: revisión → usuarios → productores → revisión del mismo productor",
     "Edge: filtro y reapertura por teclado, URLs de secciones y atrás/adelante",
     "Edge: revisión administrativa: sin desbordamiento horizontal a 360px",
     "Edge: revisión administrativa: sin desbordamiento horizontal a 768px",
     "Edge: revisión administrativa: sin desbordamiento horizontal a 1280px",
+    "Edge: pedido de 5 cajas con chat compartido; un ajeno no entra y el pedido entregado conserva el hilo",
+    "Edge: ocultar saca la caja del mercado y otro productor no la edita",
+    "Edge: alta aprobada con foto queda visible en el catálogo público",
+    "Edge: panel de productor: sin desbordamiento horizontal a 360px",
+    "Edge: panel de productor: sin desbordamiento horizontal a 768px",
+    "Edge: panel de productor: sin desbordamiento horizontal a 1280px",
+    "Edge: búsqueda pública: sin desbordamiento horizontal a 360px",
+    "Edge: búsqueda pública: sin desbordamiento horizontal a 768px",
+    "Edge: búsqueda pública: sin desbordamiento horizontal a 1280px",
+    "Edge: carrito: sin desbordamiento horizontal a 360px",
+    "Edge: carrito: sin desbordamiento horizontal a 768px",
+    "Edge: carrito: sin desbordamiento horizontal a 1280px",
+    "Edge: búsqueda antes de paginar, carrito persistente por cuenta, dos productores, unidades, CSRF, producto oculto y stock intacto",
+    "Edge: checkout: sin desbordamiento horizontal a 360px",
+    "Edge: checkout: sin desbordamiento horizontal a 768px",
+    "Edge: checkout: sin desbordamiento horizontal a 1280px",
+    "Edge: lista de pedidos: sin desbordamiento horizontal a 360px",
+    "Edge: lista de pedidos: sin desbordamiento horizontal a 768px",
+    "Edge: lista de pedidos: sin desbordamiento horizontal a 1280px",
+    "Edge: seguimiento del pedido: sin desbordamiento horizontal a 360px",
+    "Edge: seguimiento del pedido: sin desbordamiento horizontal a 768px",
+    "Edge: seguimiento del pedido: sin desbordamiento horizontal a 1280px",
+    "Edge: resumen DOP y retiro, rechazo simulado, aprobación, descuento de stock y conservación del otro grupo",
+    "Edge: comprador y productor siguen el pedido hasta retiro y cancelación repone inventario",
     "Edge: catálogo: sin desbordamiento horizontal a 360px",
     "Edge: catálogo: sin desbordamiento horizontal a 768px",
     "Edge: catálogo: sin desbordamiento horizontal a 1280px",
@@ -27,89 +59,9 @@
     "Edge: detalle: sin desbordamiento horizontal a 768px",
     "Edge: detalle: sin desbordamiento horizontal a 1280px",
     "Edge: alta UI → perfil → producto privado → aprobación UI → catálogo/detalle → sondeo stock cero",
+    "Edge: suspensión y rechazo explican la restricción y ocultan el alta",
     "Edge: conflicto conserva edición; suspensión retira detalle; rol productor no accede a admin",
-    "Edge: recuperación SMTP RAM/UI, reingreso, teclado y validación enfocada",
-    "Chrome: inicio con árbol: sin desbordamiento horizontal a 360px",
-    "Chrome: inicio con árbol: sin desbordamiento horizontal a 768px",
-    "Chrome: inicio con árbol: sin desbordamiento horizontal a 1280px",
-    "Chrome: árbol responsive, iconos decorativos y movimiento reducido",
-    "Chrome: registro: sin desbordamiento horizontal a 360px",
-    "Chrome: registro: sin desbordamiento horizontal a 768px",
-    "Chrome: registro: sin desbordamiento horizontal a 1280px",
-    "Chrome: perfil: sin desbordamiento horizontal a 360px",
-    "Chrome: perfil: sin desbordamiento horizontal a 768px",
-    "Chrome: perfil: sin desbordamiento horizontal a 1280px",
-    "Chrome: editor: sin desbordamiento horizontal a 360px",
-    "Chrome: editor: sin desbordamiento horizontal a 768px",
-    "Chrome: editor: sin desbordamiento horizontal a 1280px",
-    "Chrome: revisión → usuarios → productores → revisión del mismo productor",
-    "Chrome: filtro y reapertura por teclado, URLs de secciones y atrás/adelante",
-    "Chrome: revisión administrativa: sin desbordamiento horizontal a 360px",
-    "Chrome: revisión administrativa: sin desbordamiento horizontal a 768px",
-    "Chrome: revisión administrativa: sin desbordamiento horizontal a 1280px",
-    "Chrome: catálogo: sin desbordamiento horizontal a 360px",
-    "Chrome: catálogo: sin desbordamiento horizontal a 768px",
-    "Chrome: catálogo: sin desbordamiento horizontal a 1280px",
-    "Chrome: detalle: sin desbordamiento horizontal a 360px",
-    "Chrome: detalle: sin desbordamiento horizontal a 768px",
-    "Chrome: detalle: sin desbordamiento horizontal a 1280px",
-    "Chrome: alta UI → perfil → producto privado → aprobación UI → catálogo/detalle → sondeo stock cero",
-    "Chrome: conflicto conserva edición; suspensión retira detalle; rol productor no accede a admin",
-    "Chrome: recuperación SMTP RAM/UI, reingreso, teclado y validación enfocada",
-    "Firefox Playwright: inicio con árbol: sin desbordamiento horizontal a 360px",
-    "Firefox Playwright: inicio con árbol: sin desbordamiento horizontal a 768px",
-    "Firefox Playwright: inicio con árbol: sin desbordamiento horizontal a 1280px",
-    "Firefox Playwright: árbol responsive, iconos decorativos y movimiento reducido",
-    "Firefox Playwright: registro: sin desbordamiento horizontal a 360px",
-    "Firefox Playwright: registro: sin desbordamiento horizontal a 768px",
-    "Firefox Playwright: registro: sin desbordamiento horizontal a 1280px",
-    "Firefox Playwright: perfil: sin desbordamiento horizontal a 360px",
-    "Firefox Playwright: perfil: sin desbordamiento horizontal a 768px",
-    "Firefox Playwright: perfil: sin desbordamiento horizontal a 1280px",
-    "Firefox Playwright: editor: sin desbordamiento horizontal a 360px",
-    "Firefox Playwright: editor: sin desbordamiento horizontal a 768px",
-    "Firefox Playwright: editor: sin desbordamiento horizontal a 1280px",
-    "Firefox Playwright: revisión → usuarios → productores → revisión del mismo productor",
-    "Firefox Playwright: filtro y reapertura por teclado, URLs de secciones y atrás/adelante",
-    "Firefox Playwright: revisión administrativa: sin desbordamiento horizontal a 360px",
-    "Firefox Playwright: revisión administrativa: sin desbordamiento horizontal a 768px",
-    "Firefox Playwright: revisión administrativa: sin desbordamiento horizontal a 1280px",
-    "Firefox Playwright: catálogo: sin desbordamiento horizontal a 360px",
-    "Firefox Playwright: catálogo: sin desbordamiento horizontal a 768px",
-    "Firefox Playwright: catálogo: sin desbordamiento horizontal a 1280px",
-    "Firefox Playwright: detalle: sin desbordamiento horizontal a 360px",
-    "Firefox Playwright: detalle: sin desbordamiento horizontal a 768px",
-    "Firefox Playwright: detalle: sin desbordamiento horizontal a 1280px",
-    "Firefox Playwright: alta UI → perfil → producto privado → aprobación UI → catálogo/detalle → sondeo stock cero",
-    "Firefox Playwright: conflicto conserva edición; suspensión retira detalle; rol productor no accede a admin",
-    "Firefox Playwright: recuperación SMTP RAM/UI, reingreso, teclado y validación enfocada",
-    "WebKit Playwright Windows: inicio con árbol: sin desbordamiento horizontal a 360px",
-    "WebKit Playwright Windows: inicio con árbol: sin desbordamiento horizontal a 768px",
-    "WebKit Playwright Windows: inicio con árbol: sin desbordamiento horizontal a 1280px",
-    "WebKit Playwright Windows: árbol responsive, iconos decorativos y movimiento reducido",
-    "WebKit Playwright Windows: registro: sin desbordamiento horizontal a 360px",
-    "WebKit Playwright Windows: registro: sin desbordamiento horizontal a 768px",
-    "WebKit Playwright Windows: registro: sin desbordamiento horizontal a 1280px",
-    "WebKit Playwright Windows: perfil: sin desbordamiento horizontal a 360px",
-    "WebKit Playwright Windows: perfil: sin desbordamiento horizontal a 768px",
-    "WebKit Playwright Windows: perfil: sin desbordamiento horizontal a 1280px",
-    "WebKit Playwright Windows: editor: sin desbordamiento horizontal a 360px",
-    "WebKit Playwright Windows: editor: sin desbordamiento horizontal a 768px",
-    "WebKit Playwright Windows: editor: sin desbordamiento horizontal a 1280px",
-    "WebKit Playwright Windows: revisión → usuarios → productores → revisión del mismo productor",
-    "WebKit Playwright Windows: filtro y reapertura por teclado, URLs de secciones y atrás/adelante",
-    "WebKit Playwright Windows: revisión administrativa: sin desbordamiento horizontal a 360px",
-    "WebKit Playwright Windows: revisión administrativa: sin desbordamiento horizontal a 768px",
-    "WebKit Playwright Windows: revisión administrativa: sin desbordamiento horizontal a 1280px",
-    "WebKit Playwright Windows: catálogo: sin desbordamiento horizontal a 360px",
-    "WebKit Playwright Windows: catálogo: sin desbordamiento horizontal a 768px",
-    "WebKit Playwright Windows: catálogo: sin desbordamiento horizontal a 1280px",
-    "WebKit Playwright Windows: detalle: sin desbordamiento horizontal a 360px",
-    "WebKit Playwright Windows: detalle: sin desbordamiento horizontal a 768px",
-    "WebKit Playwright Windows: detalle: sin desbordamiento horizontal a 1280px",
-    "WebKit Playwright Windows: alta UI → perfil → producto privado → aprobación UI → catálogo/detalle → sondeo stock cero",
-    "WebKit Playwright Windows: conflicto conserva edición; suspensión retira detalle; rol productor no accede a admin",
-    "WebKit Playwright Windows: recuperación SMTP RAM/UI, reingreso, teclado y validación enfocada"
+    "Edge: recuperación SMTP RAM/UI, reingreso, teclado y validación enfocada"
   ],
   "axe": [
     {
@@ -125,6 +77,11 @@
       "incomplete": []
     },
     {
+      "label": "Edge: registro",
+      "violations": [],
+      "incomplete": []
+    },
+    {
       "label": "Edge: perfil",
       "violations": [],
       "incomplete": []
@@ -132,12 +89,58 @@
     {
       "label": "Edge: editor",
       "violations": [],
-      "incomplete": []
+      "incomplete": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ]
+    },
+    {
+      "label": "Edge: mis productos",
+      "violations": [],
+      "incomplete": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ]
     },
     {
       "label": "Edge: revisión administrativa",
       "violations": [],
       "incomplete": []
+    },
+    {
+      "label": "Edge: panel de productor",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: búsqueda pública",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: carrito",
+      "violations": [],
+      "incomplete": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ]
+    },
+    {
+      "label": "Edge: checkout",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: lista de pedidos",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: seguimiento del pedido",
+      "violations": [],
+      "incomplete": [
+        "aria-prohibited-attr"
+      ]
     },
     {
       "label": "Edge: catálogo",
@@ -147,136 +150,13 @@
     {
       "label": "Edge: detalle",
       "violations": [],
-      "incomplete": []
+      "incomplete": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ]
     },
     {
       "label": "Edge: errores de acceso",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Chrome: inicio pixel art",
-      "violations": [],
-      "incomplete": [
-        "color-contrast"
-      ]
-    },
-    {
-      "label": "Chrome: registro",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Chrome: perfil",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Chrome: editor",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Chrome: revisión administrativa",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Chrome: catálogo",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Chrome: detalle",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Chrome: errores de acceso",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Firefox Playwright: inicio pixel art",
-      "violations": [],
-      "incomplete": [
-        "color-contrast"
-      ]
-    },
-    {
-      "label": "Firefox Playwright: registro",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Firefox Playwright: perfil",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Firefox Playwright: editor",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Firefox Playwright: revisión administrativa",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Firefox Playwright: catálogo",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Firefox Playwright: detalle",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "Firefox Playwright: errores de acceso",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "WebKit Playwright Windows: inicio pixel art",
-      "violations": [],
-      "incomplete": [
-        "color-contrast"
-      ]
-    },
-    {
-      "label": "WebKit Playwright Windows: registro",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "WebKit Playwright Windows: perfil",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "WebKit Playwright Windows: editor",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "WebKit Playwright Windows: revisión administrativa",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "WebKit Playwright Windows: catálogo",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "WebKit Playwright Windows: detalle",
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "label": "WebKit Playwright Windows: errores de acceso",
       "violations": [],
       "incomplete": []
     }
@@ -284,22 +164,7 @@
   "browsers": [
     {
       "name": "Edge",
-      "version": "156.0.4314.58",
-      "outcome": "passed"
-    },
-    {
-      "name": "Chrome",
-      "version": "156.0.8078.80",
-      "outcome": "passed"
-    },
-    {
-      "name": "Firefox Playwright",
-      "version": "157.0",
-      "outcome": "passed"
-    },
-    {
-      "name": "WebKit Playwright Windows",
-      "version": "27.2",
+      "version": "158.0.4370.33",
       "outcome": "passed"
     }
   ],

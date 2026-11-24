@@ -439,6 +439,8 @@ test(
             assert.deepEqual(await data('/producer/orders', other), []);
             const view = await data(customerOrder, winner);
             assert.equal(view.pickupNote, null);
+            assert.equal(view.customerName, winner.user.name);
+            assert.equal((await data('/producer/orders', owner))[0].customerName, winner.user.name);
             assert.equal(view.customerId, undefined);
             assert.equal(view.history[0].actorId, undefined);
             await expectCode(await advance(owner, 'DELIVERED'), 'INVALID_TRANSITION');
@@ -682,6 +684,54 @@ test(
           assert.equal((await register(strangerMail, 'client')).status, 201);
           const client = await login(clientMail);
           const stranger = await login(strangerMail);
+          assert.equal(
+            (
+              await request(`/customer/favorites/${product.id}`, {
+                ...client,
+                method: 'PUT',
+                body: {},
+              })
+            ).status,
+            204,
+          );
+          assert.equal(
+            (await data('/customer/favorites', client)).some((row) => row.id === product.id),
+            true,
+          );
+          assert.equal(
+            (
+              await request(`/customer/favorites/${randomUUID()}`, {
+                ...client,
+                method: 'PUT',
+                body: {},
+              })
+            ).status,
+            404,
+          );
+          assert.equal(
+            (
+              await request(`/customer/favorites/${product.id}`, {
+                ...owner,
+                method: 'PUT',
+                body: {},
+              })
+            ).status,
+            403,
+          );
+          assert.equal(
+            (
+              await request(`/customer/favorites/${product.id}`, {
+                ...client,
+                method: 'DELETE',
+                body: {},
+              })
+            ).status,
+            204,
+          );
+          assert.equal(
+            (await data('/customer/favorites', client)).some((row) => row.id === product.id),
+            false,
+          );
           const orderId = randomUUID();
           await store.run(async (tx) => {
             const sample = (await tx.list('orders'))[0];
@@ -699,6 +749,28 @@ test(
           const post = (who, scope, text) =>
             request(`/${scope}/orders/${orderId}/messages`, { ...who, method: 'POST', body: { text } });
           const list = (who, scope) => request(`/${scope}/orders/${orderId}/messages`, who);
+          assert.equal(
+            (await data('/producer/messages', owner)).find((row) => row.orderId === orderId).unseen,
+            true,
+          );
+          assert.equal(
+            (await data('/customer/messages', client)).find((row) => row.orderId === orderId).unseen,
+            false,
+          );
+          assert.equal(
+            (
+              await request(`/producer/orders/${orderId}/seen`, {
+                ...owner,
+                method: 'POST',
+                body: {},
+              })
+            ).status,
+            204,
+          );
+          assert.equal(
+            (await data('/producer/messages', owner)).find((row) => row.orderId === orderId).unseen,
+            false,
+          );
           assert.equal((await post(client, 'customer', '<b>Hola</b>')).status, 400);
           assert.equal((await post(client, 'customer', '¿A qué hora retiro?')).status, 201);
           assert.equal((await post(owner, 'producer', 'Sábado a las 9')).status, 201);
@@ -712,10 +784,76 @@ test(
             '¿A qué hora retiro?',
             'Sábado a las 9',
           ]);
+          const clientInbox = await (await request('/customer/messages', client)).json();
+          const producerInbox = await (await request('/producer/messages', owner)).json();
+          const clientRow = clientInbox.data.find((row) => row.orderId === orderId);
+          const producerRow = producerInbox.data.find((row) => row.orderId === orderId);
+          assert.equal(clientRow.preview, 'Sábado a las 9');
+          assert.equal(clientRow.from, 'producer');
+          assert.equal(clientRow.unseen, true);
+          assert.equal(producerRow.unseen, false);
+          assert.equal(
+            (
+              await request(`/customer/orders/${orderId}/seen`, {
+                ...client,
+                method: 'POST',
+                body: {},
+              })
+            ).status,
+            204,
+          );
+          assert.equal(
+            (await data('/customer/messages', client)).find((row) => row.orderId === orderId).unseen,
+            false,
+          );
+          assert.equal(
+            (
+              await request(`/customer/orders/${orderId}/seen`, {
+                ...stranger,
+                method: 'POST',
+                body: {},
+              })
+            ).status,
+            404,
+          );
+          assert.equal(clientRow.closed, false);
+          assert.equal(producerRow.title, 'Identidad privada');
+          assert.equal(producerRow.preview, 'Sábado a las 9');
+          assert.equal(
+            (await (await request('/customer/messages', stranger)).json()).data.some(
+              (row) => row.orderId === orderId,
+            ),
+            false,
+          );
+          assert.equal(
+            (await (await request('/producer/messages', other)).json()).data.some(
+              (row) => row.orderId === orderId,
+            ),
+            false,
+          );
+          assert.equal((await request('/producer/messages', client)).status, 403);
           assert.equal((await list(stranger, 'customer')).status, 404);
           assert.equal((await post(stranger, 'customer', 'Ajeno')).status, 404);
           assert.equal((await list(other, 'producer')).status, 404);
           assert.equal((await store.run((tx) => tx.get('orders', orderId))).status, 'PENDING');
+          assert.equal(
+            (await patch(`/producer/orders/${orderId}/status`, owner, { status: 'CONFIRMED' })).status,
+            200,
+          );
+          assert.equal(
+            (await data('/customer/messages', client)).find((row) => row.orderId === orderId).unseen,
+            true,
+          );
+          assert.equal(
+            (
+              await request(`/customer/orders/${orderId}/rating`, {
+                ...client,
+                method: 'POST',
+                body: { score: 4 },
+              })
+            ).status,
+            409,
+          );
           await store.run(async (tx) => {
             const order = await tx.get('orders', orderId);
             tx.put('orders', { ...order, status: 'DELIVERED' });
@@ -725,11 +863,61 @@ test(
             (await (await list(client, 'customer')).json()).data.map((message) => message.text),
             ['¿A qué hora retiro?', 'Sábado a las 9'],
           );
+          const closedInbox = await (await request('/customer/messages', client)).json();
+          const closedRow = closedInbox.data.find((row) => row.orderId === orderId);
+          assert.equal(closedRow.closed, true);
+          assert.equal(closedRow.preview, 'Sábado a las 9');
+          const rated = await request(`/customer/orders/${orderId}/rating`, {
+            ...client,
+            method: 'POST',
+            body: { score: 4 },
+          });
+          assert.equal(rated.status, 200, await rated.clone().text());
+          assert.equal((await data(`/customer/orders/${orderId}`, client)).rating, 4);
+          assert.equal((await data(`/producer/orders/${orderId}`, owner)).rating, 4);
+          const published = await data(`/producers/${profile.id}`);
+          assert.equal(published.ratingCount, 1);
+          assert.equal(published.ratingAverage, 4);
+          const overview = await data('/producer/overview', owner);
+          assert.equal(overview.ratingCount, 1);
+          assert.equal(overview.ratingAverage, 4);
+          assert.equal(
+            (
+              await request(`/customer/orders/${orderId}/rating`, {
+                ...client,
+                method: 'POST',
+                body: { score: 1 },
+              })
+            ).status,
+            409,
+          );
+          assert.equal(
+            (
+              await request(`/customer/orders/${orderId}/rating`, {
+                ...stranger,
+                method: 'POST',
+                body: { score: 5 },
+              })
+            ).status,
+            404,
+          );
           await store.run(async (tx) =>
             tx.put('profiles', { ...savedProfile, approvalStatus: 'suspended' }),
           );
           assert.equal((await list(owner, 'producer')).status, 200);
           assert.equal((await post(owner, 'producer', 'No debo escribir')).status, 403);
+          const renamed = await request('/auth/account', {
+            ...client,
+            method: 'PATCH',
+            body: { name: 'Ana Cliente' },
+          });
+          assert.equal(renamed.status, 200, await renamed.clone().text());
+          assert.equal((await data('/auth/me', client)).name, 'Ana Cliente');
+          assert.equal(
+            (await request('/auth/account', { ...client, method: 'PATCH', body: { name: '<b>' } }))
+              .status,
+            400,
+          );
         } finally {
           await store.run(async (tx) => tx.put('profiles', savedProfile));
           process.env.SHOPPING_DEMO_ENABLED = 'false';

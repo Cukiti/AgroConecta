@@ -1,14 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   cartSchema,
   checkQuantitySelection,
   presentationMoney,
   presentationPlural,
+  stepQuantity,
   type z,
 } from '@agroconecta/contracts';
 import { apiRequest, ApiError, useAuth } from './auth-provider';
+import { touchCart } from './cart-cue';
 import { PixelButton, PixelLink } from './pixel-controls';
 import { ScreenLead } from './screen-lead';
 import { useRemote } from './workspace-access';
@@ -22,6 +24,7 @@ function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
   const [error, setError] = useState('');
   const product = item.product;
   const available = product && product.availability === 'available';
+  useEffect(() => setQuantity(item.quantity), [item.quantity]);
   const selection = product
     ? checkQuantitySelection(
         quantity,
@@ -30,18 +33,43 @@ function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
         product.minimumQuantity,
       )
     : undefined;
+  const less =
+    product &&
+    stepQuantity(quantity, -1, product.stock, product.unit.quantityScale, product.minimumQuantity);
+  const more =
+    product &&
+    stepQuantity(quantity, 1, product.stock, product.unit.quantityScale, product.minimumQuantity);
 
-  async function change(remove: boolean) {
-    if (busy || !session || (!remove && !selection?.valid)) return;
+  async function change(remove: boolean, next = quantity) {
+    if (busy || !session) return;
+    if (!remove) {
+      if (!product) return;
+      const picked = checkQuantitySelection(
+        next,
+        product.stock,
+        product.unit.quantityScale,
+        product.minimumQuantity,
+      );
+      if (!picked.valid) {
+        setQuantity(next);
+        return;
+      }
+      next = picked.quantity;
+      if (next === item.quantity) {
+        setQuantity(next);
+        return;
+      }
+    }
     setBusy(true);
     setError('');
     try {
       await apiRequest(
         `/customer/cart/items/${item.productId}`,
-        remove ? {} : { quantity },
+        remove ? {} : { quantity: next },
         session.meta.csrfToken,
         remove ? 'DELETE' : 'PUT',
       );
+      touchCart();
       reload();
     } catch (failure) {
       setError(
@@ -78,15 +106,37 @@ function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
             Cantidad de {product.name} (
             {product.presentation ? presentationPlural(product.presentation) : product.unit.label})
           </label>
-          <input
-            id={`cart-${item.productId}`}
-            value={quantity}
-            onChange={(event) => setQuantity(event.target.value)}
-            inputMode={product.unit.quantityScale === 0 ? 'numeric' : 'decimal'}
-            maxLength={15}
-            disabled={busy}
-            aria-invalid={!selection?.valid}
-          />
+          <div className="quantity-step">
+            <PixelButton
+              icon="previous"
+              type="button"
+              className="secondary"
+              aria-label="Restar"
+              disabled={busy || less === quantity}
+              onClick={() => less && void change(false, less)}
+            >
+              −
+            </PixelButton>
+            <input
+              id={`cart-${item.productId}`}
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
+              inputMode={product.unit.quantityScale === 0 ? 'numeric' : 'decimal'}
+              maxLength={15}
+              disabled={busy}
+              aria-invalid={!selection?.valid}
+            />
+            <PixelButton
+              icon="next"
+              type="button"
+              className="secondary"
+              aria-label="Sumar"
+              disabled={busy || more === quantity}
+              onClick={() => more && void change(false, more)}
+            >
+              +
+            </PixelButton>
+          </div>
           {!selection?.valid && (
             <p role="status">
               {selection?.reason === 'below_minimum'
@@ -138,16 +188,13 @@ export function CartWorkspace() {
     <>
       <ScreenLead
         title="Mi carrito"
-        lead="Las cantidades se guardan en tu cuenta. Confirma la compra de cada productor por separado."
+        lead="Confirma cada productor por separado."
       >
         <PixelLink icon="catalog" className="button" href="/productos">
           Ver el mercado
         </PixelLink>
       </ScreenLead>
       <div className="workspace-actions">
-        <PixelLink icon="catalog" href="/productos">
-          Seguir mirando
-        </PixelLink>
         <PixelButton icon="refresh" className="secondary" onClick={reload}>
           Actualizar carrito
         </PixelButton>

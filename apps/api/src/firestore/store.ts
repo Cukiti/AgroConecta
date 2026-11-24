@@ -18,6 +18,8 @@ export type Table =
   | 'orders'
   | 'orderMessages'
   | 'checkoutAttempts'
+  | 'inboxCursors'
+  | 'favorites'
   | 'media'
   | 'categories'
   | 'units'

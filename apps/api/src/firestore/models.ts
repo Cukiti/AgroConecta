@@ -88,6 +88,7 @@ export interface Order extends CheckoutSummary {
   status: OrderStatus;
   payment: { mode: 'simulated'; status: 'approved' | 'voided' };
   pickupNote?: string;
+  rating?: number;
   history: { status: OrderStatus; actorId: string; at: number }[];
   createdAt: number;
   updatedAt: number;
@@ -99,6 +100,14 @@ export interface OrderMessage {
   role: 'client' | 'producer';
   text: string;
   createdAt: number;
+}
+export interface InboxCursor {
+  id: string;
+  seen: Record<string, number>;
+}
+export interface FavoriteList {
+  id: string;
+  productIds: string[];
 }
 export interface CheckoutAttempt {
   id: string;

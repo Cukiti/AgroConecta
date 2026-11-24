@@ -2,7 +2,6 @@ import type { ProducerSummary } from '@agroconecta/contracts';
 import Image from 'next/image';
 import Link from 'next/link';
 import { apiBase } from './auth-provider';
-import { PixelLink } from './pixel-controls';
 import { PixelIcon } from './pixel-icon';
 
 export function ProducerCard({
@@ -15,14 +14,14 @@ export function ProducerCard({
   const href = `/productores/${producer.id}`;
   return (
     <article className="public-card producer-card">
-      <Link href={href}>
+      <Link href={href} className="pixel-control catalog-hit">
         {producer.photo ? (
           <Image
             src={`${apiBase}${producer.photo.url}?variant=thumbnail`}
             width={280}
             height={200}
             unoptimized
-            alt={`Foto de ${producer.businessName}`}
+            alt=""
             className="catalog-photo"
           />
         ) : (
@@ -32,11 +31,10 @@ export function ProducerCard({
           </div>
         )}
         <Heading>{producer.businessName}</Heading>
+        <p>{producer.location}</p>
+        {producer.ratingCount ? <p>Valoración {producer.ratingAverage}/5</p> : null}
+        <span className="catalog-action">Ver perfil y catálogo</span>
       </Link>
-      <p>{producer.location}</p>
-      <PixelLink icon="catalog" href={href}>
-        Ver perfil y catálogo
-      </PixelLink>
     </article>
   );
 }

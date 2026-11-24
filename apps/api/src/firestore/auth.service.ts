@@ -33,6 +33,14 @@ export class FireAuth {
     )
       throw new AuthError('FORBIDDEN', 403);
   }
+  async rename(context: Context, name: string) {
+    return this.store.run(async (tx) => {
+      const actor = await this.actor(tx, context);
+      const user: User = { ...actor.user, name, updatedAt: this.now() };
+      tx.put('users', user);
+      return this.response(user, actor.session, actor.profile);
+    });
+  }
   response(user: User, session: Session, profile: Profile | null) {
     return {
       data: currentUserSchema.parse({

@@ -2,9 +2,35 @@
 import { PixelLink } from './pixel-controls';
 
 import Link from 'next/link';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { cartSchema } from '@agroconecta/contracts';
 import { useAuth } from './auth-provider';
+import { cartSnapshot, subscribeCart } from './cart-cue';
 import { PixelIcon } from './pixel-icon';
 import { useShopping } from './shopping-access';
+import { MessageCue } from './inbox-workspace';
+import { useRemote } from './workspace-access';
+
+function CartCue() {
+  const revision = useSyncExternalStore(subscribeCart, cartSnapshot, () => 0);
+  const { data, reload } = useRemote('/customer/cart', cartSchema);
+  const reloadRef = useRef(reload);
+  const shown = useRef(0);
+  reloadRef.current = reload;
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    if (revision === 0) return;
+    reloadRef.current();
+  }, [revision]);
+  const count = data
+    ? data.data.reduce((total, group) => total + group.items.length, 0)
+    : shown.current;
+  if (data) shown.current = count;
+  if (!ready || count < 1) return null;
+  return <span className="cue">{count}</span>;
+}
+
 export function SiteHeader() {
   const { session, loading } = useAuth();
   const shopping = useShopping().data?.data.enabled;
@@ -26,6 +52,16 @@ export function SiteHeader() {
         {shopping && session?.data.role === 'client' && (
           <PixelLink icon="catalog" href="/carrito">
             Carrito
+            <CartCue />
+          </PixelLink>
+        )}
+        {shopping && (session?.data.role === 'client' || session?.data.role === 'producer') && (
+          <PixelLink
+            icon="edit"
+            href={session.data.role === 'client' ? '/cuenta/mensajes' : '/productor/mensajes'}
+          >
+            Mensajes
+            <MessageCue role={session.data.role} />
           </PixelLink>
         )}
         {session?.data.role === 'producer' && (

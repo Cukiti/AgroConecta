@@ -2,8 +2,9 @@
 import { PixelButton, PixelLink } from '../components/pixel-controls';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { useAuth } from '../components/auth-provider';
+import { useState, type FormEvent } from 'react';
+import { accountNameInputSchema } from '@agroconecta/contracts';
+import { apiRequest, ApiError, useAuth } from '../components/auth-provider';
 import { useShopping } from '../components/shopping-access';
 const states = {
   pending: 'Pendiente de aprobación',
@@ -15,8 +16,41 @@ export default function AccountPage() {
   const { session, loading, error, refresh, logout } = useAuth();
   const shopping = useShopping().data?.data.enabled;
   const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState('');
+  const [notice, setNotice] = useState('');
+  const [name, setName] = useState(session?.data.name ?? '');
+  const [synced, setSynced] = useState(session?.data.name ?? '');
+  if (session && synced !== session.data.name) {
+    setSynced(session.data.name);
+    setName(session.data.name);
+  }
   const router = useRouter();
+  async function saveName(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!session || saving) return;
+    const parsed = accountNameInputSchema.safeParse({ name });
+    setNotice('');
+    setFailure('');
+    if (!parsed.success) {
+      setFailure('Escribe un nombre de hasta 120 caracteres, sin HTML.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await apiRequest('/auth/account', parsed.data, session.meta.csrfToken, 'PATCH');
+      await refresh();
+      setNotice('Nombre guardado.');
+    } catch (err) {
+      setFailure(
+        err instanceof ApiError && err.status === 400
+          ? 'Revisa el nombre e inténtalo de nuevo.'
+          : 'No se guardó el nombre. Comprueba la sesión.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
   async function leave() {
     setBusy(true);
     setFailure('');
@@ -61,105 +95,118 @@ export default function AccountPage() {
       <div className="account-heading">
         <div>
           <h1>Hola, {user.name}</h1>
-          <p className="muted">
-            {user.role === 'producer'
-              ? 'Tu siguiente paso está en el panel: publicar y atender pedidos.'
-              : user.role === 'admin'
-                ? 'Tu siguiente paso es revisar las cuentas que esperan aprobación.'
-                : 'Tu siguiente paso es el mercado o el seguimiento de tus pedidos.'}
-          </p>
+          <p className="muted">{user.email}</p>
         </div>
         <span className="badge">{role}</span>
       </div>
+      <form className="name-row" onSubmit={(event) => void saveName(event)}>
+        <div className="field">
+          <label htmlFor="account-name">Nombre</label>
+          <input
+            id="account-name"
+            value={name}
+            maxLength={120}
+            required
+            onChange={(event) => {
+              setName(event.target.value);
+              setNotice('');
+            }}
+          />
+        </div>
+        <PixelButton icon="save" type="submit" disabled={saving || name.trim() === user.name}>
+          {saving ? 'Guardando…' : 'Guardar nombre'}
+        </PixelButton>
+      </form>
+      {notice && <p role="status">{notice}</p>}
       {error && (
         <p className="form-error" role="alert">
           {error}
         </p>
       )}
-      <section className="account-card">
-        <h2>Información de tu cuenta</h2>
-        <dl>
-          <div>
-            <dt>Nombre</dt>
-            <dd>{user.name}</dd>
-          </div>
-          <div>
-            <dt>Correo electrónico</dt>
-            <dd>{user.email}</dd>
-          </div>
-          <div>
-            <dt>Tipo de cuenta</dt>
-            <dd>{role}</dd>
-          </div>
-          {user.producerStatus && (
-            <div>
-              <dt>Estado del productor</dt>
-              <dd>{states[user.producerStatus]}</dd>
-            </div>
-          )}
-        </dl>
-      </section>
-      <section className="notice account-notice">
-        <h2>
-          {user.role === 'producer'
-            ? 'Tu cuenta de productor'
-            : user.role === 'admin'
-              ? 'Acceso administrativo'
-              : 'Tu cuenta de cliente'}
-        </h2>
-        <p>
-          {user.role === 'producer'
-            ? user.producerStatus === 'pending'
-              ? 'Tu cuenta está pendiente. Puedes publicar, pero el mercado no muestra esa mercancía hasta que te aprueben.'
-              : user.producerStatus === 'suspended' || user.producerStatus === 'rejected'
-                ? 'Tu cuenta no puede publicar ahora. Puedes consultar lo que ya guardaste.'
-                : 'Tu cuenta está aprobada. Lo que publiques como público sale al mercado.'
-            : user.role === 'admin'
-              ? 'Aprueba productores para que sus fincas y productos se vean. También puedes ocultar un producto.'
-              : 'Puedes mirar el mercado sin publicar. Tus pedidos y el chat quedan en tu cuenta.'}
+      {user.role === 'producer' && user.producerStatus && user.producerStatus !== 'approved' && (
+        <p className="notice" role="status">
+          {user.producerStatus === 'pending'
+            ? 'Tu finca aún no es pública. Puedes preparar productos en privado.'
+            : 'No puedes publicar ahora. Lo guardado sigue disponible.'}{' '}
+          Estado: {states[user.producerStatus]}.
         </p>
+      )}
+      <nav className="action-hub" aria-label="Qué quieres hacer">
+        <PixelLink icon="catalog" className="button action-tile" href="/productos">
+          Mercado
+        </PixelLink>
+        <PixelLink icon="producers" className="secondary action-tile" href="/productores">
+          Productores
+        </PixelLink>
+        {shopping && user.role === 'client' && (
+          <PixelLink icon="catalog" className="secondary action-tile" href="/carrito">
+            Carrito
+          </PixelLink>
+        )}
+        {shopping && user.role === 'client' && (
+          <PixelLink icon="save" className="secondary action-tile" href="/cuenta/guardados">
+            Guardados
+          </PixelLink>
+        )}
+        {shopping && user.role === 'client' && (
+          <PixelLink icon="view" className="button action-tile" href="/cuenta/pedidos">
+            Pedidos
+          </PixelLink>
+        )}
+        {shopping && (user.role === 'client' || user.role === 'producer') && (
+          <PixelLink
+            icon="edit"
+            className="secondary action-tile"
+            href={user.role === 'client' ? '/cuenta/mensajes' : '/productor/mensajes'}
+          >
+            Mensajes
+          </PixelLink>
+        )}
         {shopping && user.role === 'producer' && (
-          <PixelLink icon="account" className="button screen-save" href="/productor">
+          <PixelLink icon="account" className="button action-tile" href="/productor">
             Panel del productor
           </PixelLink>
         )}
-        {user.role === 'producer' && (
-          <p>
-            <PixelLink icon="account" href="/productor/perfil">
-              Consultar mi perfil
+        {user.role === 'producer' &&
+          (user.producerStatus === 'pending' || user.producerStatus === 'approved') && (
+            <PixelLink
+              icon="add-product"
+              className="secondary action-tile"
+              href="/productor/productos/nuevo"
+            >
+              Publicar
             </PixelLink>
-          </p>
+          )}
+        {user.role === 'producer' && (
+          <PixelLink icon="catalog" className="secondary action-tile" href="/productor/productos">
+            Productos
+          </PixelLink>
         )}
-        {user.role === 'admin' && (
-          <PixelLink icon="administration" className="button screen-save" href="/admin/productores">
-            Administrar usuarios y productores
+        {shopping && user.role === 'producer' && (
+          <PixelLink icon="view" className="secondary action-tile" href="/productor/pedidos">
+            Pedidos
           </PixelLink>
         )}
         {user.role === 'producer' && (
-          <p>
-            <PixelLink icon="catalog" href="/productor/productos">
-              Mis productos e inventario
-            </PixelLink>
-          </p>
-        )}
-        {shopping && user.role === 'client' && (
-          <PixelLink icon="view" className="button screen-save" href="/cuenta/pedidos">
-            Mis pedidos
+          <PixelLink icon="account" className="secondary action-tile" href="/productor/perfil">
+            Perfil
           </PixelLink>
         )}
         {user.role === 'admin' && (
-          <p>
-            <PixelLink icon="administration" href="/admin/productos">
-              Moderar productos
-            </PixelLink>
-          </p>
+          <PixelLink
+            icon="administration"
+            className="button action-tile"
+            href="/admin/productores"
+          >
+            Revisar
+          </PixelLink>
         )}
-      </section>
-      <p>
-        <PixelLink icon="producers" href="/productores">
-          Explorar productores y catálogos
-        </PixelLink>
-      </p>
+        {user.role === 'admin' && (
+          <PixelLink icon="hide" className="secondary action-tile" href="/admin/productos">
+            Moderar
+          </PixelLink>
+        )}
+      </nav>
       {failure && (
         <p role="alert" className="form-error">
           {failure}

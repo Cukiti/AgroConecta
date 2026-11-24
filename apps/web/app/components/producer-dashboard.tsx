@@ -1,10 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { z, approvalStatusSchema } from '@agroconecta/contracts';
 import { useAuth } from './auth-provider';
 import { PixelButton, PixelLink } from './pixel-controls';
 import { ScreenLead } from './screen-lead';
-import { producerStates, useRemote } from './workspace-access';
+import { LIVE_REFRESH_MS, producerStates, useRemote } from './workspace-access';
 
 const overviewSchema = z.object({
   data: z.object({
@@ -13,36 +14,38 @@ const overviewSchema = z.object({
     active: z.number().int().nonnegative(),
     soldOut: z.number().int().nonnegative(),
     pendingOrders: z.number().int().nonnegative(),
+    ratingCount: z.number().int().nonnegative(),
+    ratingAverage: z.number().nullable(),
   }),
 });
 
 export function ProducerDashboard() {
   const { session } = useAuth();
-  const { data, error, reload } = useRemote('/producer/overview', overviewSchema);
+  const { data, error, reload } = useRemote('/producer/overview', overviewSchema, LIVE_REFRESH_MS);
   const overview = data?.data;
   const status = session?.data.producerStatus;
   const canAdd = status === 'pending' || status === 'approved';
   return (
     <>
-      <ScreenLead
-        title="Panel del productor"
-        lead="Publica la mercancía, revisa si está pública o en privado y atiende los pedidos de retiro."
-      >
+      <ScreenLead title="Panel del productor" lead="Publica y atiende pedidos.">
         {canAdd && (
           <PixelLink icon="add-product" className="button" href="/productor/productos/nuevo">
             Publicar producto
           </PixelLink>
         )}
       </ScreenLead>
-      <nav className="workspace-actions" aria-label="Panel del productor">
-        <PixelLink icon="account" href="/productor/perfil">
+      <nav className="action-hub" aria-label="Panel del productor">
+        <PixelLink icon="account" className="secondary action-tile" href="/productor/perfil">
           Mi perfil
         </PixelLink>
-        <PixelLink icon="catalog" href="/productor/productos">
+        <PixelLink icon="catalog" className="secondary action-tile" href="/productor/productos">
           Productos e inventario
         </PixelLink>
-        <PixelLink icon="view" href="/productor/pedidos">
+        <PixelLink icon="view" className="secondary action-tile" href="/productor/pedidos">
           Pedidos
+        </PixelLink>
+        <PixelLink icon="edit" className="secondary action-tile" href="/productor/mensajes">
+          Mensajes
         </PixelLink>
       </nav>
       {status && !canAdd && (
@@ -64,18 +67,33 @@ export function ProducerDashboard() {
         <section className="account-card">
           <h2>{overview.businessName}</h2>
           <p>{producerStates[overview.approvalStatus]}</p>
-          {overview.approvalStatus === 'pending' && (
-            <p>
-              Puedes preparar el perfil y los productos en privado mientras se revisa tu cuenta.
-            </p>
-          )}
-          <dl>
-            <dt>Productos activos</dt>
-            <dd>{overview.active}</dd>
-            <dt>Productos agotados</dt>
-            <dd>{overview.soldOut}</dd>
-            <dt>Pedidos pendientes</dt>
-            <dd>{overview.pendingOrders}</dd>
+          {overview.ratingCount > 0 ? <p>Valoración {overview.ratingAverage}/5</p> : null}
+          {overview.approvalStatus === 'pending' && <p>En privado hasta la aprobación.</p>}
+          <dl className="stat-grid">
+            <div>
+              <dt>Productos activos</dt>
+              <dd>
+                <Link href="/productor/productos" aria-label={`${overview.active} productos activos`}>
+                  {overview.active}
+                </Link>
+              </dd>
+            </div>
+            <div>
+              <dt>Productos agotados</dt>
+              <dd>
+                <Link href="/productor/productos" aria-label={`${overview.soldOut} productos agotados`}>
+                  {overview.soldOut}
+                </Link>
+              </dd>
+            </div>
+            <div>
+              <dt>Pedidos pendientes</dt>
+              <dd>
+                <Link href="/productor/pedidos" aria-label={`${overview.pendingOrders} pedidos pendientes`}>
+                  {overview.pendingOrders}
+                </Link>
+              </dd>
+            </div>
           </dl>
           {overview.active === 0 && <p>Aún no tienes productos activos.</p>}
         </section>
