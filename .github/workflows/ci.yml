@@ -25,4 +25,9 @@ jobs:
       - run: npm test
       - run: npm run test:firestore
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:integration
+        env:
+          B7_SKIP_BUILD: '1'
+          B7_BROWSER: Chromium Playwright
 # Deployment is an explicit local operation; CI has no Google credentials.

@@ -1,0 +1,197 @@
+{ "frames": {
+   "productor 0.aseprite": {
+    "frame": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 1.aseprite": {
+    "frame": { "x": 96, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 2.aseprite": {
+    "frame": { "x": 192, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 3.aseprite": {
+    "frame": { "x": 288, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 4.aseprite": {
+    "frame": { "x": 384, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 5.aseprite": {
+    "frame": { "x": 480, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 6.aseprite": {
+    "frame": { "x": 576, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 7.aseprite": {
+    "frame": { "x": 672, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 8.aseprite": {
+    "frame": { "x": 768, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 9.aseprite": {
+    "frame": { "x": 864, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 10.aseprite": {
+    "frame": { "x": 960, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 11.aseprite": {
+    "frame": { "x": 1056, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 12.aseprite": {
+    "frame": { "x": 1152, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 13.aseprite": {
+    "frame": { "x": 1248, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 14.aseprite": {
+    "frame": { "x": 1344, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 15.aseprite": {
+    "frame": { "x": 1440, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 16.aseprite": {
+    "frame": { "x": 1536, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 17.aseprite": {
+    "frame": { "x": 1632, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 18.aseprite": {
+    "frame": { "x": 1728, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 19.aseprite": {
+    "frame": { "x": 1824, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 20.aseprite": {
+    "frame": { "x": 1920, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   },
+   "productor 21.aseprite": {
+    "frame": { "x": 2016, "y": 0, "w": 96, "h": 128 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 128 },
+    "sourceSize": { "w": 96, "h": 128 },
+    "duration": 100
+   }
+ },
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.18.6-x64",
+  "image": "productor.sheet.png",
+  "format": "RGBA8888",
+  "size": { "w": 2112, "h": 128 },
+  "scale": "1",
+  "frameTags": [
+   { "name": "reposo", "from": 0, "to": 5, "direction": "forward", "color": "#000000ff" },
+   { "name": "encima", "from": 6, "to": 13, "direction": "forward", "color": "#000000ff" },
+   { "name": "elegido", "from": 14, "to": 21, "direction": "forward", "color": "#000000ff" }
+  ],
+  "layers": [
+   { "name": "Suelo-cultivo", "opacity": 255, "blendMode": "normal" },
+   { "name": "Cuerpo", "opacity": 255, "blendMode": "normal" },
+   { "name": "Cara", "opacity": 255, "blendMode": "normal" }
+  ]
+ }
+}

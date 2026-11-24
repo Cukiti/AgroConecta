@@ -8,6 +8,7 @@ import {
   type PaginationQuery,
   type AdminProductQuery,
   type ProductVisibilityInput,
+  type ProducerListingInput,
 } from '@agroconecta/contracts';
 import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma.service';
@@ -114,19 +115,33 @@ export class ProductsService {
   async create(context: AuthContext, input: ProductCreateInput) {
     return this.db.$transaction(async (tx) => {
       const actor = await this.profiles.actor(tx, context, 'producer', true);
+      const {
+        imageAssetIds,
+        presentation,
+        piecesPerPresentation,
+        minimumQuantity,
+        unitCode,
+        stock: rawStock,
+        ...fields
+      } = input;
+      void piecesPerPresentation;
+      void minimumQuantity;
+      const resolvedUnit = presentation ?? unitCode;
       const category = await tx.category.findUnique({ where: { code: input.categoryCode } });
-      const unit = await tx.unit.findUnique({ where: { code: input.unitCode } });
+      const unit = resolvedUnit
+        ? await tx.unit.findUnique({ where: { code: resolvedUnit } })
+        : null;
       if (!category?.active) throw this.invalid('categoryCode');
-      if (!unit?.active) throw this.invalid('unitCode');
-      const stock = this.quantity(input.stock, unit.quantityScale);
-      await this.images(tx, context.user.id, input.imageAssetIds);
-      const { imageAssetIds, ...fields } = input;
+      if (!unit?.active || !resolvedUnit) throw this.invalid(presentation ? 'presentation' : 'unitCode');
+      const stock = this.quantity(rawStock, presentation ? 0 : unit.quantityScale);
+      await this.images(tx, context.user.id, imageAssetIds);
       const product = await tx.product.create({
         data: {
           ...fields,
+          unitCode: resolvedUnit,
           stock,
           producerId: actor.producerProfile!.id,
-          quantityScale: unit.quantityScale,
+          quantityScale: presentation ? 0 : unit.quantityScale,
           images: {
             create: imageAssetIds.map((mediaAssetId, position) => ({ mediaAssetId, position })),
           },
@@ -210,6 +225,26 @@ export class ProductsService {
         where: { id },
         data: { deletedAt: this.clock.now(), version: { increment: 1 } },
       });
+    });
+  }
+  async withdraw(context: AuthContext, id: string, input: ProducerListingInput) {
+    return this.db.$transaction(async (tx) => {
+      await this.profiles.actor(tx, context, 'producer', true);
+      const current = await tx.product.findFirst({
+        where: { id, producer: { userId: context.user.id } },
+      });
+      if (!current) throw new AuthError('NOT_FOUND', 404);
+      if (current.deletedAt) throw new AuthError('RESOURCE_DELETED', 409);
+      if (current.version !== input.version) throw new AuthError('VERSION_CONFLICT', 409);
+      if (current.hiddenAt) throw new AuthError('INVALID_TRANSITION', 409);
+      const changed = await tx.product.updateMany({
+        where: { id, version: input.version, hiddenAt: null },
+        data: { hiddenAt: this.clock.now(), hiddenReason: null, version: { increment: 1 } },
+      });
+      if (changed.count !== 1) throw new AuthError('VERSION_CONFLICT', 409);
+      return {
+        data: toProductPrivate(await tx.product.findUniqueOrThrow({ where: { id }, include })),
+      };
     });
   }
   async adminList(query: AdminProductQuery) {

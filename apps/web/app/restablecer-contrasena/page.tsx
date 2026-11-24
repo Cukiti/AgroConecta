@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 export default function ResetPage() {
   return (
-    <main id="contenido" className="auth-main">
+    <main id="contenido" tabIndex={-1} className="auth-main">
       <PasswordResetForm mode="confirm" />
     </main>
   );

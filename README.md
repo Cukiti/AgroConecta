@@ -7,18 +7,52 @@ Firebase Hosting, Cloud Run y Firestore en el proyecto `agroconecta-2026`.
 local y las instrucciones históricas que siguen se conservan para regresión.
 Las imágenes de nube usan un bucket privado y la API valida su acceso.
 
-
 # AgroConecta · entorno de desarrollo
+
+## Integración B7
+
+El panel nuevo, la búsqueda de productos y el carrito de T-029 usan el modo de
+compras de demostración. En un entorno de ensayo con `DATABASE_PROVIDER=firestore`,
+establece `SHOPPING_DEMO_ENABLED=true` en el entorno de la API. La integración
+lo activa automáticamente en el emulador. El cliente puede guardar cantidades
+y agrupar productos por productor. En T-030 cada grupo tiene un resumen DOP,
+retiro y confirmación simulada. La aprobación crea un pedido y descuenta stock
+en Firestore. En **Mis pedidos**, el cliente puede consultar el estado y cancelar
+mientras esté pendiente. Desde **Panel del productor → Pedidos**, el productor
+confirma, prepara y registra el retiro. Al marcarlo listo, indica el lugar y horario.
+
+`npm run test:integration` compila con API relativa e inicia Firestore demo,
+Next/Nest en un puerto efímero y un buzón SMTP local en memoria. Ejecuta los flujos
+de cliente/productor/admin con navegadores sin interfaz y auditoría axe. No usa
+cuentas, correo, claves ni datos de producción; no intercepta las respuestas de API.
+
+En Windows usa Edge/Chrome instalados y los motores Firefox/WebKit de Playwright.
+Preparar estos últimos con `npx playwright install firefox webkit`. En Linux usa
+los motores Playwright; preparar con `npx playwright install --with-deps chromium
+firefox webkit`. La CI ejecutará Chromium después del build. WebKit de Playwright
+no equivale a Safari real y el viewport no equivale a un teléfono físico.
+
+El resultado queda en `.cru/evidence/b7-integracion.json` y la matriz de cobertura
+en `.cru/evidence/b7-matriz.md`. `B7_BROWSER` permite escoger un escenario por su
+nombre exacto y `B7_SKIP_BUILD=1` reutiliza exclusivamente un build ya actualizado;
+el comando habitual compila siempre. Las carpetas temporales de media son nuevas
+y se conservan para inspección. No se guardan capturas ni credenciales en el informe.
+
+La suite comprueba registro, perfil, imágenes/producto privado, aprobación,
+catálogo/detalle, stock, conflicto de ediciones, suspensión, recuperación SMTP,
+roles, errores, teclado y desbordamiento a 360/768/1280 px. La auditoría automática
+complementa la revisión del usuario; no acredita WCAG, compatibilidad total, 4G,
+disponibilidad mensual ni DoD. No publica cambios al terminar.
 
 Aplicación local Next.js + NestJS + PostgreSQL/Prisma. B0 aporta persistencia y contratos; B1 implementa registro de cliente/productor, acceso, cuenta, cierre y sesiones. Perfil comercial, catálogo, recuperación de contraseña y compras continúan en los bloques siguientes; sus requisitos siguen en `.cru/` y en el documento original.
 
 ## Debug en Visual Studio Code
 
 1. Abre esta carpeta raíz en VS Code.
-2. Coloca un breakpoint en `apps/web/app/components/connection-check.tsx`, dentro de `checkConnection`, y otro en `apps/api/src/health.controller.ts`, en la consulta `developmentMarker.count()`.
+2. Coloca un breakpoint en `apps/api/src/health.controller.ts`, en la consulta `developmentMarker.count()`.
 3. En **Ejecutar y depurar** (`Ctrl+Shift+D`), selecciona **AgroConecta: debug completo** y pulsa **F5**.
 4. Se inicia PostgreSQL, se genera Prisma, se aplican las migraciones y se compila la API. Next.js abre Edge con el depurador del navegador.
-5. En el inicio, despliega **Conexión del entorno** y pulsa **Comprobar conexión**. El recorrido permite detenerte primero en el navegador y después en la API. Continúa con F5; F10 pasa a la siguiente línea y F11 entra en una función.
+5. Abre http://127.0.0.1:3001/health. El recorrido se detiene en la API. Continúa con F5; F10 pasa a la siguiente línea y F11 entra en una función.
 
 La API se compila antes de cada sesión de debug. Tras cambiar código de API, detén y vuelve a iniciar F5. Next.js actualiza el frontend durante el desarrollo. También hay perfiles individuales para API, web y navegador.
 
@@ -225,6 +259,25 @@ El timeout de lectura es de 2500 ms. En una consulta periódica normal se conser
 La [tabla AX-02](.cru/evidence/b6-realtime.md) y el [registro de tiempos](.cru/evidence/b6-realtime.json) recogen diez cambios distintos, incluido cero, desde retorno confirmado de la transacción en servidor hasta texto/atributo actualizados del DOM de catálogo y detalle. Productor escritor por HTTP y cliente lector en dos contextos Edge 1280×900, reloj Date.now del mismo host, Next compilado y un productor/producto en red local. Máximos observados: **2010 ms en catálogo y 1893 ms en detalle**, ambos <=5000 en cada muestra. También pasan selección conservada, sesión sin renovación por sondeo, offline/reconexión, visibilidad/foco, error/timeout y retirada de ocultos/suspendidos/media.
 
 La medición demuestra ese ensayo local y su volumen, no garantiza producción, redes arbitrarias o cumplimiento en otros navegadores. La pausa de pestaña se ensaya con evento/propiedad de visibilidad simulados en el DOM; no prueba throttling real del sistema operativo. El intervalo de dos segundos no garantiza por sí solo un máximo de cinco: petición/red/render y volumen forman parte del objetivo. Para tu revisión, abre catálogo y detalle junto a una sesión de productor, cambia stock y comprueba selección, agotado, pérdida de conexión y moderación. Revisión visual/móvil/teclado/múltiples navegadores y aceptación PO siguen pendientes en B7/B8, sin Cowork salvo instrucción posterior.
+
+## Iconos pixel art e inicio · T-020
+
+La web integra el árbol V3 aprobado y su adaptación móvil, el emblema y los iconos del kit Aseprite. Se conservan texto, nombres accesibles y acciones de los controles. El árbol ya aparece formado; solo reproduce una brisa breve al entrar una vez por pestaña y al interactuar con su zona. Las raíces y el tronco permanecen fijos. La composición reserva una columna en escritorio y espacio propio en móvil.
+
+Los iconos usan PNG estático y cargan el atlas al foco/hover o ante una operación real. Espera dura mientras la petición siga pendiente; éxito/error solo se asignan desde resultados reales. Subir archivos y guardar tienen estados separados. El movimiento reducido evita animación y descarga de atlas; los PNG/textos siguen disponibles si falla el atlas o JavaScript. El fallo del propio PNG no elimina texto, enlace o botón.
+
+`PixelButton`/`PixelLink` centralizan tamaño, variante de fondo e icono decorativo. Los enlaces decorados llevan prefetch desactivado por defecto: se eliminó una incidencia reproducida de precarga RSC en WebKit durante navegación/autenticación. Se puede optar explícitamente a prefetch por enlace si se justifica. No se intercepta la navegación o el envío para terminar gestos. El sondeo automático de stock no dispara efectos.
+
+Fuentes editables en [kit Aseprite](design/aseprite/kit/README.md); solo 116 PNG de runtime se copian a `apps/web/public/pixel`, sin originales o referencias. Después de modificar/exportar el arte:
+
+```powershell
+npm run assets:pixel
+npm run build
+npm run test:pixel-web
+npm run test:integration
+```
+
+`test:pixel-web` requiere un build existente y abre un servidor Next temporal sin API; comprueba solo UI/recursos, fallback, movimiento reducido, capturas y 200 % de zoom CSS. La suite integrada usa Firestore demo, SMTP RAM y servidor completo, sin credenciales o datos de producción; la evidencia actual se guarda en `.cru/evidence/t023-integracion.json` (opcional AGRO_INTEGRATION_REPORT), conservando T-020 y B7 históricos. T-023 añade regresión de cambio de secciones/reapertura de revisión/filtro/teclado/historial administrativo. [Entrega visual y límites](.cru/evidence/t020-integracion.md). Sin publicación automática; revisión visual del usuario y DoD de B8 siguen pendientes.
 
 ## Referencias
 

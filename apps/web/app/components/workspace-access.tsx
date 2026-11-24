@@ -1,5 +1,6 @@
 'use client';
-import Link from 'next/link';
+import { PixelButton, PixelLink } from './pixel-controls';
+
 import { Fragment, useEffect, useState } from 'react';
 import { z, type UserRole } from '@agroconecta/contracts';
 import { useAuth, apiRequest, ApiError } from './auth-provider';
@@ -17,43 +18,77 @@ export function WorkspaceAccess({ role, children }: { role: UserRole; children: 
     return (
       <section className="account-card">
         <h1>{!session ? 'Inicia sesión para continuar' : 'Acceso restringido'}</h1>
-        <p>{error || 'Esta sección requiere una cuenta con el rol correspondiente.'}</p>
-        {error && <button onClick={() => void refresh()}>Comprobar sesión</button>}
-        <Link href={session ? '/cuenta' : '/iniciar-sesion'}>
+        <p>
+          {error ||
+            (!session
+              ? 'Entra para publicar, pedir o revisar. Esta pantalla no se abre sin sesión.'
+              : 'Esta sección requiere una cuenta con el rol correspondiente.')}
+        </p>
+        {error && (
+          <PixelButton icon="refresh" onClick={() => void refresh()}>
+            Comprobar sesión
+          </PixelButton>
+        )}
+        <PixelLink
+          icon={session ? 'account' : 'login'}
+          href={session ? '/cuenta' : '/iniciar-sesion'}
+        >
           {session ? 'Volver a mi cuenta' : 'Iniciar sesión'}
-        </Link>
+        </PixelLink>
       </section>
     );
   return <Fragment key={session.data.id}>{children}</Fragment>;
 }
-export function useRemote<T>(path: string, schema: z.ZodType<T>) {
+export const LIVE_REFRESH_MS = 5000;
+
+export function useRemote<T>(path: string, schema: z.ZodType<T>, refreshMs?: number) {
   const [revision, setRevision] = useState(0);
-  const [result, setResult] = useState<{ key: string; data?: T; error?: string }>({ key: '' });
-  const key = `${path}:${revision}`;
+  const [result, setResult] = useState<{
+    path: string;
+    data?: T;
+    error?: string;
+    code?: string;
+    available?: string;
+  } | null>(null);
   useEffect(() => {
     let active = true;
     apiRequest(path)
       .then((value) => {
-        const data = schema.parse(value);
-        if (active) setResult({ key, data });
+        if (!active) return;
+        setResult({ path, data: schema.parse(value) });
       })
       .catch((error) => {
-        if (active)
-          setResult({
-            key,
+        if (!active) return;
+        setResult((previous) => {
+          if (previous?.path === path && previous.data) return previous;
+          return {
+            path,
+            code: error instanceof ApiError ? error.code : undefined,
+            available: error instanceof ApiError ? error.available : undefined,
             error:
               error instanceof ApiError && [401, 403].includes(error.status)
                 ? 'Tu sesión o tus permisos han cambiado. Comprueba tu cuenta.'
                 : 'No pudimos cargar los datos. Inténtalo de nuevo.',
-          });
+          };
+        });
       });
     return () => {
       active = false;
     };
-  }, [path, key, schema]);
+  }, [path, revision, schema]);
+  useEffect(() => {
+    if (!refreshMs) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') setRevision((value) => value + 1);
+    }, refreshMs);
+    return () => window.clearInterval(timer);
+  }, [path, refreshMs]);
+  const current = result?.path === path ? result : null;
   return {
-    data: result.key === key ? result.data : undefined,
-    error: result.key === key ? result.error : undefined,
-    reload: () => setRevision((n) => n + 1),
+    data: current?.data,
+    error: current?.data ? undefined : current?.error,
+    code: current?.data ? undefined : current?.code,
+    available: current?.data ? undefined : current?.available,
+    reload: () => setRevision((value) => value + 1),
   };
 }

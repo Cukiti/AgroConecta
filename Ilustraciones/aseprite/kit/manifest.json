@@ -1,0 +1,1771 @@
+{
+  "version": 1,
+  "approvedDirection": "tree-corner-v3; user response 2026-11-05: Ok me gusta continua",
+  "status": "new icon kit awaiting visual review",
+  "size": 32,
+  "palette": {
+    "o": "#16392C",
+    "k": "#102C2B",
+    "d": "#28573C",
+    "g": "#518349",
+    "l": "#88AC60",
+    "h": "#C4D58B",
+    "t": "#51362F",
+    "b": "#8F6042",
+    "a": "#BA8955",
+    "y": "#D4AC65",
+    "w": "#FFF5DB",
+    "r": "#AE5545",
+    "v": "#D9E5BF"
+  },
+  "assets": [
+    {
+      "id": "brand-tree",
+      "label": "Inicio",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/brand-tree-on-light.aseprite",
+          "static": "exports/brand-tree-on-light.png",
+          "sheet": "exports/brand-tree-on-light.sheet.png",
+          "metadata": "exports/brand-tree-on-light.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/brand-tree-on-dark.aseprite",
+          "static": "exports/brand-tree-on-dark.png",
+          "sheet": "exports/brand-tree-on-dark.sheet.png",
+          "metadata": "exports/brand-tree-on-dark.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "producers",
+      "label": "Explorar productores",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/producers-on-light.aseprite",
+          "static": "exports/producers-on-light.png",
+          "sheet": "exports/producers-on-light.sheet.png",
+          "metadata": "exports/producers-on-light.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/producers-on-dark.aseprite",
+          "static": "exports/producers-on-dark.png",
+          "sheet": "exports/producers-on-dark.sheet.png",
+          "metadata": "exports/producers-on-dark.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalog",
+      "label": "Catálogo",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/catalog-on-light.aseprite",
+          "static": "exports/catalog-on-light.png",
+          "sheet": "exports/catalog-on-light.sheet.png",
+          "metadata": "exports/catalog-on-light.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/catalog-on-dark.aseprite",
+          "static": "exports/catalog-on-dark.png",
+          "sheet": "exports/catalog-on-dark.sheet.png",
+          "metadata": "exports/catalog-on-dark.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "label": "Mi cuenta",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/account-on-light.aseprite",
+          "static": "exports/account-on-light.png",
+          "sheet": "exports/account-on-light.sheet.png",
+          "metadata": "exports/account-on-light.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/account-on-dark.aseprite",
+          "static": "exports/account-on-dark.png",
+          "sheet": "exports/account-on-dark.sheet.png",
+          "metadata": "exports/account-on-dark.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "login",
+      "label": "Iniciar sesión",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/login-on-light.aseprite",
+          "static": "exports/login-on-light.png",
+          "sheet": "exports/login-on-light.sheet.png",
+          "metadata": "exports/login-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/login-on-dark.aseprite",
+          "static": "exports/login-on-dark.png",
+          "sheet": "exports/login-on-dark.sheet.png",
+          "metadata": "exports/login-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "label": "Crear cuenta",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/register-on-light.aseprite",
+          "static": "exports/register-on-light.png",
+          "sheet": "exports/register-on-light.sheet.png",
+          "metadata": "exports/register-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/register-on-dark.aseprite",
+          "static": "exports/register-on-dark.png",
+          "sheet": "exports/register-on-dark.sheet.png",
+          "metadata": "exports/register-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "logout",
+      "label": "Cerrar sesión",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/logout-on-light.aseprite",
+          "static": "exports/logout-on-light.png",
+          "sheet": "exports/logout-on-light.sheet.png",
+          "metadata": "exports/logout-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/logout-on-dark.aseprite",
+          "static": "exports/logout-on-dark.png",
+          "sheet": "exports/logout-on-dark.sheet.png",
+          "metadata": "exports/logout-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recover",
+      "label": "Recuperar acceso",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/recover-on-light.aseprite",
+          "static": "exports/recover-on-light.png",
+          "sheet": "exports/recover-on-light.sheet.png",
+          "metadata": "exports/recover-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/recover-on-dark.aseprite",
+          "static": "exports/recover-on-dark.png",
+          "sheet": "exports/recover-on-dark.sheet.png",
+          "metadata": "exports/recover-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "password",
+      "label": "Nueva contraseña",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/password-on-light.aseprite",
+          "static": "exports/password-on-light.png",
+          "sheet": "exports/password-on-light.sheet.png",
+          "metadata": "exports/password-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/password-on-dark.aseprite",
+          "static": "exports/password-on-dark.png",
+          "sheet": "exports/password-on-dark.sheet.png",
+          "metadata": "exports/password-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refresh",
+      "label": "Actualizar",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/refresh-on-light.aseprite",
+          "static": "exports/refresh-on-light.png",
+          "sheet": "exports/refresh-on-light.sheet.png",
+          "metadata": "exports/refresh-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/refresh-on-dark.aseprite",
+          "static": "exports/refresh-on-dark.png",
+          "sheet": "exports/refresh-on-dark.sheet.png",
+          "metadata": "exports/refresh-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connection",
+      "label": "Comprobar conexión",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/connection-on-light.aseprite",
+          "static": "exports/connection-on-light.png",
+          "sheet": "exports/connection-on-light.sheet.png",
+          "metadata": "exports/connection-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/connection-on-dark.aseprite",
+          "static": "exports/connection-on-dark.png",
+          "sheet": "exports/connection-on-dark.sheet.png",
+          "metadata": "exports/connection-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "add-product",
+      "label": "Nuevo producto",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/add-product-on-light.aseprite",
+          "static": "exports/add-product-on-light.png",
+          "sheet": "exports/add-product-on-light.sheet.png",
+          "metadata": "exports/add-product-on-light.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/add-product-on-dark.aseprite",
+          "static": "exports/add-product-on-dark.png",
+          "sheet": "exports/add-product-on-dark.sheet.png",
+          "metadata": "exports/add-product-on-dark.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit",
+      "label": "Editar",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/edit-on-light.aseprite",
+          "static": "exports/edit-on-light.png",
+          "sheet": "exports/edit-on-light.sheet.png",
+          "metadata": "exports/edit-on-light.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/edit-on-dark.aseprite",
+          "static": "exports/edit-on-dark.png",
+          "sheet": "exports/edit-on-dark.sheet.png",
+          "metadata": "exports/edit-on-dark.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "label": "Guardar",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/save-on-light.aseprite",
+          "static": "exports/save-on-light.png",
+          "sheet": "exports/save-on-light.sheet.png",
+          "metadata": "exports/save-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/save-on-dark.aseprite",
+          "static": "exports/save-on-dark.png",
+          "sheet": "exports/save-on-dark.sheet.png",
+          "metadata": "exports/save-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upload",
+      "label": "Subir archivo",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/upload-on-light.aseprite",
+          "static": "exports/upload-on-light.png",
+          "sheet": "exports/upload-on-light.sheet.png",
+          "metadata": "exports/upload-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/upload-on-dark.aseprite",
+          "static": "exports/upload-on-dark.png",
+          "sheet": "exports/upload-on-dark.sheet.png",
+          "metadata": "exports/upload-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "move-up",
+      "label": "Reordenar imagen",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/move-up-on-light.aseprite",
+          "static": "exports/move-up-on-light.png",
+          "sheet": "exports/move-up-on-light.sheet.png",
+          "metadata": "exports/move-up-on-light.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/move-up-on-dark.aseprite",
+          "static": "exports/move-up-on-dark.png",
+          "sheet": "exports/move-up-on-dark.sheet.png",
+          "metadata": "exports/move-up-on-dark.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "remove-image",
+      "label": "Quitar imagen",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/remove-image-on-light.aseprite",
+          "static": "exports/remove-image-on-light.png",
+          "sheet": "exports/remove-image-on-light.sheet.png",
+          "metadata": "exports/remove-image-on-light.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/remove-image-on-dark.aseprite",
+          "static": "exports/remove-image-on-dark.png",
+          "sheet": "exports/remove-image-on-dark.sheet.png",
+          "metadata": "exports/remove-image-on-dark.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "remove-product",
+      "label": "Dar de baja",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/remove-product-on-light.aseprite",
+          "static": "exports/remove-product-on-light.png",
+          "sheet": "exports/remove-product-on-light.sheet.png",
+          "metadata": "exports/remove-product-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/remove-product-on-dark.aseprite",
+          "static": "exports/remove-product-on-dark.png",
+          "sheet": "exports/remove-product-on-dark.sheet.png",
+          "metadata": "exports/remove-product-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "label": "Revisar productor",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/review-on-light.aseprite",
+          "static": "exports/review-on-light.png",
+          "sheet": "exports/review-on-light.sheet.png",
+          "metadata": "exports/review-on-light.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/review-on-dark.aseprite",
+          "static": "exports/review-on-dark.png",
+          "sheet": "exports/review-on-dark.sheet.png",
+          "metadata": "exports/review-on-dark.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "administration",
+      "label": "Administración",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/administration-on-light.aseprite",
+          "static": "exports/administration-on-light.png",
+          "sheet": "exports/administration-on-light.sheet.png",
+          "metadata": "exports/administration-on-light.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/administration-on-dark.aseprite",
+          "static": "exports/administration-on-dark.png",
+          "sheet": "exports/administration-on-dark.sheet.png",
+          "metadata": "exports/administration-on-dark.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "confirm-state",
+      "label": "Confirmar estado",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/confirm-state-on-light.aseprite",
+          "static": "exports/confirm-state-on-light.png",
+          "sheet": "exports/confirm-state-on-light.sheet.png",
+          "metadata": "exports/confirm-state-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/confirm-state-on-dark.aseprite",
+          "static": "exports/confirm-state-on-dark.png",
+          "sheet": "exports/confirm-state-on-dark.sheet.png",
+          "metadata": "exports/confirm-state-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "label": "Aprobar",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/approve-on-light.aseprite",
+          "static": "exports/approve-on-light.png",
+          "sheet": "exports/approve-on-light.sheet.png",
+          "metadata": "exports/approve-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/approve-on-dark.aseprite",
+          "static": "exports/approve-on-dark.png",
+          "sheet": "exports/approve-on-dark.sheet.png",
+          "metadata": "exports/approve-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reject",
+      "label": "Rechazar",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/reject-on-light.aseprite",
+          "static": "exports/reject-on-light.png",
+          "sheet": "exports/reject-on-light.sheet.png",
+          "metadata": "exports/reject-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/reject-on-dark.aseprite",
+          "static": "exports/reject-on-dark.png",
+          "sheet": "exports/reject-on-dark.sheet.png",
+          "metadata": "exports/reject-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suspend",
+      "label": "Suspender",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/suspend-on-light.aseprite",
+          "static": "exports/suspend-on-light.png",
+          "sheet": "exports/suspend-on-light.sheet.png",
+          "metadata": "exports/suspend-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/suspend-on-dark.aseprite",
+          "static": "exports/suspend-on-dark.png",
+          "sheet": "exports/suspend-on-dark.sheet.png",
+          "metadata": "exports/suspend-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hide",
+      "label": "Ocultar",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/hide-on-light.aseprite",
+          "static": "exports/hide-on-light.png",
+          "sheet": "exports/hide-on-light.sheet.png",
+          "metadata": "exports/hide-on-light.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/hide-on-dark.aseprite",
+          "static": "exports/hide-on-dark.png",
+          "sheet": "exports/hide-on-dark.sheet.png",
+          "metadata": "exports/hide-on-dark.json",
+          "frames": 13,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            },
+            {
+              "name": "pending",
+              "from": 8,
+              "to": 11
+            },
+            {
+              "name": "success",
+              "from": 12,
+              "to": 12
+            },
+            {
+              "name": "error",
+              "from": 13,
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "previous",
+      "label": "Anterior",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/previous-on-light.aseprite",
+          "static": "exports/previous-on-light.png",
+          "sheet": "exports/previous-on-light.sheet.png",
+          "metadata": "exports/previous-on-light.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/previous-on-dark.aseprite",
+          "static": "exports/previous-on-dark.png",
+          "sheet": "exports/previous-on-dark.sheet.png",
+          "metadata": "exports/previous-on-dark.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "label": "Siguiente",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/next-on-light.aseprite",
+          "static": "exports/next-on-light.png",
+          "sheet": "exports/next-on-light.sheet.png",
+          "metadata": "exports/next-on-light.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/next-on-dark.aseprite",
+          "static": "exports/next-on-dark.png",
+          "sheet": "exports/next-on-dark.sheet.png",
+          "metadata": "exports/next-on-dark.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "label": "Ver detalle",
+      "variants": [
+        {
+          "name": "on-light",
+          "source": "icons/view-on-light.aseprite",
+          "static": "exports/view-on-light.png",
+          "sheet": "exports/view-on-light.sheet.png",
+          "metadata": "exports/view-on-light.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "name": "on-dark",
+          "source": "icons/view-on-dark.aseprite",
+          "static": "exports/view-on-dark.png",
+          "sheet": "exports/view-on-dark.sheet.png",
+          "metadata": "exports/view-on-dark.json",
+          "frames": 7,
+          "tags": [
+            {
+              "name": "idle",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "name": "interact",
+              "from": 2,
+              "to": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "mobileTree": {
+    "source": "tree-corner-mobile.aseprite",
+    "width": 96,
+    "height": 80,
+    "frames": 13,
+    "static": "exports/tree-corner-mobile.png",
+    "sheet": "exports/tree-corner-mobile.sheet.png",
+    "metadata": "exports/tree-corner-mobile.json",
+    "derivation": "Layer-aware simplification from approved tree-corner-v3; preserve wooden roots and remove isolated foliage highlights"
+  }
+}

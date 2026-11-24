@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-05T12:03:37.477Z",
+  "environment": "Windows Edge headless, compiled Next standalone; no API/auth assertions here",
+  "checks": [
+    "Initial image requests only for home; atlas loads on focus; 32px frames",
+    "360/768/1280, correct tree variant, no tree/title overlap, 200% CSS zoom without horizontal overflow",
+    "Reduced motion has static tree/icons and no atlas downloads",
+    "Injected atlas failure preserves static PNG and named link",
+    "SSR without JavaScript preserves full tree, icon PNGs, link and text"
+  ],
+  "initialPixelRequests": [
+    "/pixel/tree-desktop.png",
+    "/pixel/brand-tree-on-light.png",
+    "/pixel/producers-on-light.png",
+    "/pixel/login-on-light.png",
+    "/pixel/register-on-dark.png",
+    "/pixel/producers-on-dark.png",
+    "/pixel/tree-desktop.sheet.png"
+  ],
+  "screens": [
+    ".cru/evidence/t020-home-360.png",
+    ".cru/evidence/t020-home-768.png",
+    ".cru/evidence/t020-home-1280.png"
+  ],
+  "status": "passed"
+}

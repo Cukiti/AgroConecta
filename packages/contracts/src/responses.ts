@@ -6,6 +6,7 @@ import {
   priceSchema,
   stockSchema,
   versionSchema,
+  presentationSchema,
 } from './inputs';
 import {
   deriveProductVisibility,
@@ -22,6 +23,8 @@ export const producerSummarySchema = z.object({
   businessName: z.string(),
   location: z.string(),
   photo: mediaSchema.nullable(),
+  ratingAverage: z.number().min(1).max(5).nullable().optional(),
+  ratingCount: z.number().int().nonnegative().optional(),
 });
 export const producerPublicSchema = producerSummarySchema.extend({
   description: z.string(),
@@ -43,17 +46,36 @@ export const productSummarySchema = z.object({
   category: categorySchema,
   coverImage: mediaSchema,
   availability: z.enum(['available', 'sold_out']),
+  presentation: presentationSchema.optional(),
+  piecesPerPresentation: z.string().optional(),
+  minimumQuantity: z.string().optional(),
 });
 export const productPublicSchema = productSummarySchema.extend({
   images: z.array(mediaSchema).min(1).max(5),
   producer: z.object({ id: uuidSchema, businessName: z.string() }),
 });
+export const favoriteListSchema = z.object({ data: z.array(productPublicSchema) });
 export const productPrivateSchema = productPublicSchema.extend({
   version: versionSchema,
   hiddenAt: z.iso.datetime().nullable(),
   hiddenReason: z.string().nullable(),
   deletedAt: z.iso.datetime().nullable(),
   derivedVisibility: z.enum(['public', 'producer_unavailable', 'hidden', 'deleted']),
+});
+export const cartSchema = z.object({
+  data: z.array(
+    z.object({
+      producerId: uuidSchema,
+      businessName: z.string().nullable(),
+      items: z.array(
+        z.object({
+          productId: uuidSchema,
+          quantity: stockSchema,
+          product: productSummarySchema.nullable(),
+        }),
+      ),
+    }),
+  ),
 });
 export const currentUserSchema = z.object({
   id: uuidSchema,
@@ -76,6 +98,12 @@ export const errorCodeSchema = z.enum([
   'NOT_FOUND',
   'EMAIL_UNAVAILABLE',
   'VERSION_CONFLICT',
+  'CHECKOUT_EMPTY',
+  'CHECKOUT_CHANGED',
+  'CHECKOUT_STOCK',
+  'CHECKOUT_UNAVAILABLE',
+  'IDEMPOTENCY_CONFLICT',
+  'ORDER_STOCK_CONFLICT',
   'INVALID_TRANSITION',
   'RESOURCE_DELETED',
   'FILE_TOO_LARGE',
@@ -89,6 +117,7 @@ export const errorResponseSchema = z.object({
     code: errorCodeSchema,
     message: z.string(),
     fieldErrors: z.record(z.string(), z.array(z.string())).optional(),
+    available: stockSchema.optional(),
     requestId: uuidSchema,
   }),
 });
@@ -181,6 +210,9 @@ type ProductRecord = ProductVisibility & {
   producer: ProducerVisibility & { id: string; businessName: string };
   version: number;
   hiddenReason: string | null;
+  presentation?: z.output<typeof presentationSchema>;
+  piecesPerPresentation?: string;
+  minimumQuantity?: string;
 };
 function productFields(row: ProductRecord) {
   if (row.producerId !== row.producer.id) throw new Error('Productor inconsistente');
@@ -202,6 +234,13 @@ function productFields(row: ProductRecord) {
     images,
     producer: { id: row.producer.id, businessName: row.producer.businessName },
     availability: stock === '0' ? 'sold_out' : 'available',
+    ...(row.presentation
+      ? {
+          presentation: row.presentation,
+          piecesPerPresentation: row.piecesPerPresentation,
+          minimumQuantity: row.minimumQuantity,
+        }
+      : {}),
   };
 }
 export function toProductPublic(row: ProductRecord) {

@@ -1,9 +1,23 @@
 # AgroConecta
 
+**Demo (2026-11-11):** la página principal sirve `9ef396b` en la revisión `agroconecta-click-9ef396b-0a372586`, con el 100 % del tráfico. Crear cuenta se elige en los personajes y sigue por pasos. El inicio de sesión no muestra personajes.
+
+**Siguiente (2026-11-11):** T-053 afina la flotación y el resalte de los personajes. Spec: `specs/escenario-roles.md`.
+
+**Compras del prototipo (2026-11-05):** T-029 a T-031 publicadas con el modo demo habilitado. El recorrido abarca panel del productor, catálogo, carrito, pago simulado y seguimiento hasta el retiro. Se verificó de extremo a extremo con Firestore de ensayo y Edge. [Especificación de compras](specs/panel-productores-y-compras.md) · [Evidencia de pedidos](evidence/t031-pedidos.md)
+
+**Estado de la demo (2026-11-05):** la revisión pública `agroconecta-click-51d0d18-384931c3` recibe todo el tráfico. La portada canónica devuelve 200 y `private, no-store`. T-033 y T-034 están comprobadas en local. T-016 sigue abierta para revisión visual, revisión de otro integrante y aceptación. Los candidatos anteriores que se describen más abajo forman parte del historial. [Entrega técnica](../docs/entrega-sprint-1.md)
+
+**Criterio de alcance vigente (2026-11-05): prototipo de presentación con lo básico funcionando.** Priorizar claridad de la idea, aspecto visual y estabilidad de los recorridos de demo; conservar lo avanzado, sin ampliar hacia un producto completo o garantías de producción por iniciativa propia. [Acuerdo de alcance](specs/alcance-prototipo.md). Este criterio guía las siguientes tareas y no implica rehacer lo que el usuario considera bien encaminado.
+
 - Nombre: AgroConecta (nombre de la carpeta); «MarketPlace de Productores» en la documentación. Nombre público pendiente de confirmar.
 - Tipo: plataforma web responsive de comercialización agrícola; confirmada por el usuario el 2026-11-04, sin imposiciones de stack.
 - Stack: Next.js/React/TypeScript, API NestJS/Node.js y contratos Zod. T-013 migra la nube a Firestore/Cloud Storage por petición expresa; PostgreSQL/Prisma se conserva como backend local de referencia y regresión. Hosting Firebase delante de Cloud Run, código/CI GitHub.
-- Fase: T-013 completada: https://agroconecta-2026.web.app publicada y comprobada con Firestore/Storage reales; código en GitHub privado y CI aprobada. T-014 pendiente para SMTP/admin productivos. T-012/B6 conserva su evidencia local histórica (máximos catálogo 2010 ms, detalle 1893 ms); no acredita SLA de nube. B7/B8 y revisión visual del usuario pendientes.
+- Fase: T-013 completada: https://agroconecta-2026.web.app publicada y comprobada con Firestore/Storage reales; código en GitHub privado y CI aprobada. T-014 completada: SMTP Brevo real, recuperación verificada y administrador Cukiti con contraseña propia y acceso comprobados; T-015/B7 completada en su alcance automatizado local, con matriz de 69 criterios y dos correcciones de UI; T-016/B8 en curso: PR #1 borrador, CI Linux del candidato aprobada y preview HTTPS disponible; pendientes revisiones/aceptación de la DoD. T-012/B6 conserva su evidencia local histórica (máximos catálogo 2010 ms, detalle 1893 ms); no acredita SLA de nube. B8 y revisión visual del usuario pendientes; matriz y brechas de compatibilidad/contraste en evidence/b7-matriz.md. Las correcciones B7 se desplegaron inicialmente en el canal b8-review.
+- Entrega visual anterior: preview b8-review actualizado con código 8d9697c, CI Linux aprobada, revisión agroconecta-b8-review-00002-hb7 y smoke HTTPS/arte comprobados; vence 2026-11-12 08:15 Santo Domingo. PR #1 sigue borrador; live/secretos/datos existentes conservados. T-016 permanece en curso por revisión y aceptación humanas.
+- Revisión técnica adicional: incompleto de contraste del inicio clasificado como marcador decorativo; colores de textos/hover/foco comprobados en los cuatro motores (evidence/b8-contraste.md). No reemplaza revisión visual/DoD. Propuesta de creación interactiva de administradores cancelada por el usuario antes de implementar; se conserva el mecanismo actual.
+- Nueva petición: fondos/ambiente especificados con tres imágenes en design/backgrounds (T-022), sin fondo elegido o aplicado. T-023 corrige navegación Revisar/Usuarios/Productores y reapertura tras filtro/historial, con reproducción previa y cuatro motores aprobados. La entrega de ese arreglo al preview sigue dentro de T-016.
+- Acuerdo previo histórico: A jardín en márgenes fue elegida inicialmente; luego el usuario seleccionó B Valle al amanecer, lo que sustituye A como dirección vigente. T-023/T-024 están en preview con código 6800fbe / revisión agroconecta-b8-review-00004-8pv / Hosting 5b6650754d609e78; CI 42068450093/42068460568 y lectura HTTPS aprobadas; expira 2026-11-12 13:02 UTC (09:02 Santo Domingo). En ese momento, producción conservaba Hosting 704f4e919215e67b. T-016 permanece abierto para revisión/aceptación humanas y demás brechas B7/B8.
 - Fecha de inicio del seguimiento: 2026-11-04 (America/Santo_Domingo).
 - Tareas: `.cru/TASKS.md`
 - Bitácora: `.cru/LOG.md`
@@ -11,6 +25,18 @@
 - Preferencia vigente de revisión: no usar Cowork para revisiones visuales; el usuario las realizará. El agente puede revisar código y ejecutar pruebas automatizadas, HTTP, base aislada, tipos, lint y compilación. No declarar aprobada una revisión visual, compatibilidad o DoD por estos resultados.
 
 ## Objetivo
+
+Nueva dirección visual solicitada el 2026-11-05: identidad pixel art animada creada con Aseprite, árbol que crece por la esquina del inicio e iconos para todos los botones actuales. T-017 especificada en [pixel-art-animado](specs/pixel-art-animado.md); propuestas de estilo no equivalen a aprobación visual. T-018/T-019/T-020 planificadas; sin gráficos, código o despliegue por esta operación spec. T-016/B8 y sus validaciones pendientes se conservan.
+
+Actualización T-018: muestra creada en `design/aseprite/`, cinco originales editables/66 frames, exportaciones y mesa local `review/index.html`. Verificación técnica aprobada; revisión estética del usuario pendiente antes de T-019. La aplicación y sus despliegues no se modificaron.
+
+T-021 sustituye el árbol de esa muestra según referencias/corrección del usuario: `tree-corner-v2.aseprite`, tronco y raíces ya formados y fijos, copa orgánica con textura y solo brisa de follaje (13 frames incluido reposo). Muestra anterior archivada, visor actualizado; revisión visual aún pendiente. Los otros iconos conservan su versión inicial.
+
+Refinamiento posterior T-021: recurso activo `tree-corner-v3.aseprite`, con tronco más ancho/curvo, raíces extendidas, corteza y sombras de contacto/suelo; cuatro capas y misma brisa de follaje. V2 archivada antes de actualizar visor/exports. Verificación técnica aprobada; aceptación estética pendiente.
+
+El usuario acepta V3 («Ok me gusta continua»). T-019 completa 28 familias/56 variantes Aseprite y árbol móvil 96×80, con originales/exports/visor en `design/aseprite/kit/` y verificación técnica aprobada. La aceptación comunicada es del árbol; la revisión estética del kit nuevo permanece abierta. Siguiente T-020: integrar los recursos y comprobar controles reales. No se modificó o desplegó la aplicación en T-019; B8 sigue con sus pendientes humanos.
+
+T-020 integrada y verificada localmente: árbol responsive y emblema, 77 puntos de uso de iconos en controles, PNG/atlas con foco/estados reales y movimiento reducido. Tipos/lint/build, cuatro motores con Firestore demo/SMTP RAM y comprobación específica de fallback/SSR/recursos/anchuras aprobados. Evidencia en evidence/t020-integracion.md y capturas públicas del inicio. Revisión visual del usuario y límites B7/B8 conservados. Sin commit, push o despliegue: la web viva y el preview previo no incluyen aún el cambio visual.
 
 Conectar productores agrícolas con compradores individuales y mayoristas. Los productores administran su perfil, catálogo e inventario; los clientes exploran, compran y siguen pedidos. La documentación también contempla administración, pagos, entregas, notificaciones, historial, reseñas, estadísticas y chat.
 
@@ -30,9 +56,9 @@ La base original tenía solo `/`, `GET /health` y `DevelopmentMarker`. T-006 añ
 
 ## Alcance documentado y responsables
 
-Asignaciones de la fuente, conservadas sin reasignación: KP (Karolyn Paulino), HU-01 a HU-05; AC (Anderson Carrasco), HU-06 a HU-10 y HU-22; DS (Daniela Soriano), HU-11 a HU-15; FR (Frainer Ruíz), HU-16 a HU-20; JS (Joenny Soriano), configuración, administración HU-21, GitHub y despliegue.
+Asignaciones de la fuente, solo como historia del documento: KP (Karolyn Paulino), HU-01 a HU-05; AC (Anderson Carrasco), HU-06 a HU-10 y HU-22; DS (Daniela Soriano), HU-11 a HU-15; FR (Frainer Ruíz), HU-16 a HU-20; JS (Joenny Soriano), configuración, administración HU-21, GitHub y despliegue.
 
-JS figura como Scrum Master en la sección 2, pero el anexo pide confirmar ese rol. El Product Owner figura por confirmar. No se infiere que este chat esté limitado al módulo de AC por el nombre del usuario o la ubicación de la carpeta.
+Desde el 2026-11-10 esas asignaciones no gobiernan el trabajo. Anderson continúa el prototipo solo. Otro integrante, un Product Owner y el merge a `develop` no son requisito para implementar, revisar ni publicar.
 
 ## Hitos del producto según el documento
 
@@ -209,3 +235,9 @@ Para retomar: leer especificaciones y última entrada de LOG.md. Siguiente B7, i
 - Evidencia: seis casos de planificador con tiempos controlados y siete de DOM Edge sin interfaz con HTTP/PostgreSQL/media reales aislados. Diez cambios AX-02, cada muestra bajo cinco segundos: máximo catálogo 2010 ms y detalle 1893 ms. [Tabla](evidence/b6-realtime.md) y [JSON](evidence/b6-realtime.json) incluyen entorno/reloj/condiciones/límites.
 - Checks: npm test aprobó 92 casos de contratos/API/base/planificador; siete de navegador adicionales dan 99 casos distintos (107 reportados contando ocho contenedores, sin contar repeticiones del planificador). test:realtime, tipos, lint y compilación API/web correctos. Dependencia Playwright solo de desarrollo, audit de producción sin avisos. Word/dos migraciones/.env/desarrollo conservados, sin endpoints/schema nuevos.
 - Límites: local Windows, Edge 156.0.4314.58, 1280×900, un productor/producto; API redirigida al puerto real efímero mediante transporte de prueba sin alterar respuestas. Visibilidad simulada no demuestra throttling real. Sin Cowork/capturas/revisión visual; compatibilidad ampliada, revisión del usuario/PO/equipo y producción/DoD pendientes. Siguiente B7, integración/UX/compatibilidad.
+
+- Publicación principal posterior (2026-11-05, solicitada por el usuario): https://agroconecta-2026.web.app ya sirve Valle al amanecer y el código 6800fbe mediante la imagen del preview; Cloud Run agroconecta-00005-nwc al 100 %, WEB_ORIGIN principal verificado. HTTP portada/ambos WebP 200; evidence/t024-fondo.md. Las referencias anteriores a live conservado corresponden al estado previo a esta promoción.
+
+- Próxima mejora operativa: T-026 especifica entrega por doble clic; T-027 pendiente de implementar tres lanzadores (GitHub, principal, accesos), según specs/actualizacion-doble-clic.md. No requiere iniciar base/servidores ni compilar manualmente; esta fase solo documenta.
+
+- T-027 completada (2026-11-05): lanzadores de GitHub, principal y accesos disponibles en raíz; guía docs/actualizar-con-doble-clic.md. Verificación aislada Windows PS 5.1 aprobada (44 checks); sin nueva publicación/login real. evidence/t027-delivery.md. Esta entrada sustituye el estado pendiente anterior de T-027.

@@ -1,8 +1,11 @@
 'use client';
-import Link from 'next/link';
+import { PixelButton, PixelLink } from '../components/pixel-controls';
+
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { useAuth } from '../components/auth-provider';
+import { useState, type FormEvent } from 'react';
+import { accountNameInputSchema } from '@agroconecta/contracts';
+import { apiRequest, ApiError, useAuth } from '../components/auth-provider';
+import { useShopping } from '../components/shopping-access';
 const states = {
   pending: 'Pendiente de aprobación',
   approved: 'Aprobado',
@@ -11,9 +14,43 @@ const states = {
 };
 export default function AccountPage() {
   const { session, loading, error, refresh, logout } = useAuth();
+  const shopping = useShopping().data?.data.enabled;
   const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState('');
+  const [notice, setNotice] = useState('');
+  const [name, setName] = useState(session?.data.name ?? '');
+  const [synced, setSynced] = useState(session?.data.name ?? '');
+  if (session && synced !== session.data.name) {
+    setSynced(session.data.name);
+    setName(session.data.name);
+  }
   const router = useRouter();
+  async function saveName(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!session || saving) return;
+    const parsed = accountNameInputSchema.safeParse({ name });
+    setNotice('');
+    setFailure('');
+    if (!parsed.success) {
+      setFailure('Escribe un nombre de hasta 120 caracteres, sin HTML.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await apiRequest('/auth/account', parsed.data, session.meta.csrfToken, 'PATCH');
+      await refresh();
+      setNotice('Nombre guardado.');
+    } catch (err) {
+      setFailure(
+        err instanceof ApiError && err.status === 400
+          ? 'Revisa el nombre e inténtalo de nuevo.'
+          : 'No se guardó el nombre. Comprueba la sesión.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
   async function leave() {
     setBusy(true);
     setFailure('');
@@ -28,25 +65,25 @@ export default function AccountPage() {
   }
   if (loading)
     return (
-      <main id="contenido" className="account-main">
+      <main id="contenido" tabIndex={-1} className="account-main">
         <p role="status">Comprobando tu sesión…</p>
       </main>
     );
   if (!session)
     return (
-      <main id="contenido" className="auth-main">
+      <main id="contenido" tabIndex={-1} className="auth-main">
         <section className="auth-card">
           <p className="eyebrow">TU CUENTA</p>
           <h1>Inicia sesión para continuar</h1>
           <p>{error || 'Accede a tu cuenta de AgroConecta para ver tu información.'}</p>
           {error && (
-            <button className="secondary" onClick={() => void refresh()}>
+            <PixelButton icon="refresh" className="secondary" onClick={() => void refresh()}>
               Volver a comprobar
-            </button>
+            </PixelButton>
           )}
-          <Link className="button full" href="/iniciar-sesion">
+          <PixelLink icon="login" className="button full" href="/iniciar-sesion">
             Iniciar sesión
-          </Link>
+          </PixelLink>
         </section>
       </main>
     );
@@ -54,94 +91,136 @@ export default function AccountPage() {
   const role =
     user.role === 'producer' ? 'Productor' : user.role === 'admin' ? 'Administrador' : 'Cliente';
   return (
-    <main id="contenido" className="account-main">
+    <main id="contenido" tabIndex={-1} className="account-main">
       <div className="account-heading">
         <div>
-          <p className="eyebrow">MI CUENTA</p>
           <h1>Hola, {user.name}</h1>
-          <p className="muted">Este es tu espacio en AgroConecta.</p>
+          <p className="muted">{user.email}</p>
         </div>
         <span className="badge">{role}</span>
       </div>
+      <form className="name-row" onSubmit={(event) => void saveName(event)}>
+        <div className="field">
+          <label htmlFor="account-name">Nombre</label>
+          <input
+            id="account-name"
+            value={name}
+            maxLength={120}
+            required
+            onChange={(event) => {
+              setName(event.target.value);
+              setNotice('');
+            }}
+          />
+        </div>
+        <PixelButton icon="save" type="submit" disabled={saving || name.trim() === user.name}>
+          {saving ? 'Guardando…' : 'Guardar nombre'}
+        </PixelButton>
+      </form>
+      {notice && <p role="status">{notice}</p>}
       {error && (
         <p className="form-error" role="alert">
           {error}
         </p>
       )}
-      <section className="account-card">
-        <h2>Información de tu cuenta</h2>
-        <dl>
-          <div>
-            <dt>Nombre</dt>
-            <dd>{user.name}</dd>
-          </div>
-          <div>
-            <dt>Correo electrónico</dt>
-            <dd>{user.email}</dd>
-          </div>
-          <div>
-            <dt>Tipo de cuenta</dt>
-            <dd>{role}</dd>
-          </div>
-          {user.producerStatus && (
-            <div>
-              <dt>Estado del productor</dt>
-              <dd>{states[user.producerStatus]}</dd>
-            </div>
-          )}
-        </dl>
-      </section>
-      <section className="notice account-notice">
-        <h2>
-          {user.role === 'producer'
-            ? 'Tu cuenta de productor'
-            : user.role === 'admin'
-              ? 'Acceso administrativo'
-              : 'Tu cuenta de cliente'}
-        </h2>
-        <p>
-          {user.role === 'producer'
-            ? user.producerStatus === 'pending'
-              ? 'Tu perfil está pendiente de aprobación. Puedes prepararlo de forma privada para su revisión.'
-              : user.producerStatus === 'suspended' || user.producerStatus === 'rejected'
-                ? 'Tu cuenta tiene restricciones de publicación. Puedes consultar su estado aquí.'
-                : 'Tu cuenta está aprobada. Puedes actualizar la información de tu perfil.'
-            : user.role === 'admin'
-              ? 'Puedes listar usuarios y revisar, aprobar, rechazar o suspender productores.'
-              : 'Tu cuenta está lista. Ya puedes explorar productores y sus productos.'}
+      {user.role === 'producer' && user.producerStatus && user.producerStatus !== 'approved' && (
+        <p className="notice" role="status">
+          {user.producerStatus === 'pending'
+            ? 'Tu finca aún no es pública. Puedes preparar productos en privado.'
+            : 'No puedes publicar ahora. Lo guardado sigue disponible.'}{' '}
+          Estado: {states[user.producerStatus]}.
         </p>
+      )}
+      <nav className="action-hub" aria-label="Qué quieres hacer">
+        <PixelLink icon="catalog" className="button action-tile" href="/productos">
+          Mercado
+        </PixelLink>
+        <PixelLink icon="producers" className="secondary action-tile" href="/productores">
+          Productores
+        </PixelLink>
+        {shopping && user.role === 'client' && (
+          <PixelLink icon="catalog" className="secondary action-tile" href="/carrito">
+            Carrito
+          </PixelLink>
+        )}
+        {shopping && user.role === 'client' && (
+          <PixelLink icon="save" className="secondary action-tile" href="/cuenta/guardados">
+            Guardados
+          </PixelLink>
+        )}
+        {shopping && user.role === 'client' && (
+          <PixelLink icon="view" className="button action-tile" href="/cuenta/pedidos">
+            Pedidos
+          </PixelLink>
+        )}
+        {shopping && (user.role === 'client' || user.role === 'producer') && (
+          <PixelLink
+            icon="edit"
+            className="secondary action-tile"
+            href={user.role === 'client' ? '/cuenta/mensajes' : '/productor/mensajes'}
+          >
+            Mensajes
+          </PixelLink>
+        )}
+        {shopping && user.role === 'producer' && (
+          <PixelLink icon="account" className="button action-tile" href="/productor">
+            Panel del productor
+          </PixelLink>
+        )}
+        {user.role === 'producer' &&
+          (user.producerStatus === 'pending' || user.producerStatus === 'approved') && (
+            <PixelLink
+              icon="add-product"
+              className="secondary action-tile"
+              href="/productor/productos/nuevo"
+            >
+              Publicar
+            </PixelLink>
+          )}
         {user.role === 'producer' && (
-          <Link className="button" href="/productor/perfil">
-            Consultar mi perfil
-          </Link>
+          <PixelLink icon="catalog" className="secondary action-tile" href="/productor/productos">
+            Productos
+          </PixelLink>
+        )}
+        {shopping && user.role === 'producer' && (
+          <PixelLink icon="view" className="secondary action-tile" href="/productor/pedidos">
+            Pedidos
+          </PixelLink>
+        )}
+        {user.role === 'producer' && (
+          <PixelLink icon="account" className="secondary action-tile" href="/productor/perfil">
+            Perfil
+          </PixelLink>
         )}
         {user.role === 'admin' && (
-          <Link className="button" href="/admin/productores">
-            Administrar usuarios y productores
-          </Link>
-        )}
-        {user.role === 'producer' && (
-          <p>
-            <Link href="/productor/productos">Mis productos e inventario</Link>
-          </p>
+          <PixelLink
+            icon="administration"
+            className="button action-tile"
+            href="/admin/productores"
+          >
+            Revisar
+          </PixelLink>
         )}
         {user.role === 'admin' && (
-          <p>
-            <Link href="/admin/productos">Moderar productos</Link>
-          </p>
+          <PixelLink icon="hide" className="secondary action-tile" href="/admin/productos">
+            Moderar
+          </PixelLink>
         )}
-      </section>
-      <p>
-        <Link href="/productores">Explorar productores y catálogos</Link>
-      </p>
+      </nav>
       {failure && (
         <p role="alert" className="form-error">
           {failure}
         </p>
       )}
-      <button className="secondary" disabled={busy} onClick={() => void leave()}>
+      <PixelButton
+        icon="logout"
+        pixelState={busy ? 'pending' : failure ? 'error' : 'idle'}
+        className="secondary"
+        disabled={busy}
+        onClick={() => void leave()}
+      >
         {busy ? 'Cerrando sesión…' : 'Cerrar sesión'}
-      </button>
+      </PixelButton>
     </main>
   );
 }

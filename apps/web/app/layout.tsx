@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import './pixel.css';
+import './valley.css';
+import { PixelMotionRoot } from './components/pixel-icon';
 import { AuthProvider } from './components/auth-provider';
 import { SiteHeader } from './components/site-header';
 
@@ -12,7 +15,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="es">
       <body>
-        <a href="#contenido" className="skip-link">
+        <PixelMotionRoot />
+        <a href="#contenido" className="skip-link" tabIndex={0}>
           Saltar al contenido
         </a>
         <AuthProvider>

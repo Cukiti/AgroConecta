@@ -1,0 +1,636 @@
+{
+  "date": "2026-11-05T12:36:13.621Z",
+  "origin": "https://agroconecta-2026--b8-review-rlfg6i2f.web.app",
+  "scope": "Home text colors and focus only; no user acceptance or whole-site WCAG certification",
+  "browsers": [
+    {
+      "name": "Edge",
+      "version": "156.0.4314.58",
+      "outcome": "passed",
+      "colors": [
+        {
+          "selector": ".brand",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 20.8,
+          "fontWeight": 750,
+          "ratio": 11.226844072127378,
+          "minimum": 3
+        },
+        {
+          "selector": ".hero-tag",
+          "color": "rgb(59, 94, 61)",
+          "background": "rgb(232, 239, 223)",
+          "fontSize": 12.8,
+          "fontWeight": 400,
+          "ratio": 6.251098138301306,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".hero h1",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 56.32,
+          "fontWeight": 700,
+          "ratio": 11.226844072127378,
+          "minimum": 3
+        },
+        {
+          "selector": ".hero h1 em",
+          "color": "rgb(85, 116, 53)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 56.32,
+          "fontWeight": 500,
+          "ratio": 4.99614678608567,
+          "minimum": 3
+        },
+        {
+          "selector": ".hero-copy > p",
+          "color": "rgb(91, 103, 93)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 17.6,
+          "fontWeight": 400,
+          "ratio": 5.55009939056725,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".hero-actions .button",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(36, 92, 64)",
+          "fontSize": 16,
+          "fontWeight": 600,
+          "ratio": 7.836098219196564,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".hero-actions .text-link",
+          "color": "rgb(36, 92, 64)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 15.2,
+          "fontWeight": 600,
+          "ratio": 7.337555579946627,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".intro-card h2",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 20.8,
+          "fontWeight": 700,
+          "ratio": 11.98964040302844,
+          "minimum": 3
+        },
+        {
+          "selector": ".intro-card h2",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 20.8,
+          "fontWeight": 700,
+          "ratio": 11.98964040302844,
+          "minimum": 3
+        },
+        {
+          "selector": ".intro-card p",
+          "color": "rgb(98, 112, 101)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 15.2,
+          "fontWeight": 400,
+          "ratio": 5.2174958862944045,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".intro-card p",
+          "color": "rgb(98, 112, 101)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 15.2,
+          "fontWeight": 400,
+          "ratio": 5.2174958862944045,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".card-number",
+          "color": "rgb(93, 112, 74)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 11.2,
+          "fontWeight": 700,
+          "ratio": 5.40960796674381,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".card-number",
+          "color": "rgb(93, 112, 74)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 11.2,
+          "fontWeight": 700,
+          "ratio": 5.40960796674381,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".site-footer",
+          "color": "rgb(101, 115, 98)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 12.8,
+          "fontWeight": 400,
+          "ratio": 4.702042733222039,
+          "minimum": 4.5
+        }
+      ],
+      "hover": {
+        "foreground": "rgb(255, 255, 255)",
+        "background": "rgb(24, 70, 47)",
+        "ratio": 10.73647747434558
+      },
+      "focus": {
+        "color": "rgb(163, 107, 19)",
+        "width": 3,
+        "style": "solid",
+        "background": "rgb(247, 248, 242)",
+        "ratio": 4.210888171318711
+      },
+      "axeIncomplete": [
+        {
+          "rule": "color-contrast",
+          "target": [
+            ".hero-tag > span[aria-hidden=\"true\"]"
+          ],
+          "reason": [
+            "nonBmp"
+          ]
+        }
+      ],
+      "decorativeResolution": "Marker is aria-hidden, noninteractive and supplies no information beyond the adjacent text; not a text-contrast failure."
+    },
+    {
+      "name": "Chrome",
+      "version": "156.0.8078.80",
+      "outcome": "passed",
+      "colors": [
+        {
+          "selector": ".brand",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 20.8,
+          "fontWeight": 750,
+          "ratio": 11.226844072127378,
+          "minimum": 3
+        },
+        {
+          "selector": ".hero-tag",
+          "color": "rgb(59, 94, 61)",
+          "background": "rgb(232, 239, 223)",
+          "fontSize": 12.8,
+          "fontWeight": 400,
+          "ratio": 6.251098138301306,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".hero h1",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 56.32,
+          "fontWeight": 700,
+          "ratio": 11.226844072127378,
+          "minimum": 3
+        },
+        {
+          "selector": ".hero h1 em",
+          "color": "rgb(85, 116, 53)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 56.32,
+          "fontWeight": 500,
+          "ratio": 4.99614678608567,
+          "minimum": 3
+        },
+        {
+          "selector": ".hero-copy > p",
+          "color": "rgb(91, 103, 93)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 17.6,
+          "fontWeight": 400,
+          "ratio": 5.55009939056725,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".hero-actions .button",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(36, 92, 64)",
+          "fontSize": 16,
+          "fontWeight": 600,
+          "ratio": 7.836098219196564,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".hero-actions .text-link",
+          "color": "rgb(36, 92, 64)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 15.2,
+          "fontWeight": 600,
+          "ratio": 7.337555579946627,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".intro-card h2",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 20.8,
+          "fontWeight": 700,
+          "ratio": 11.98964040302844,
+          "minimum": 3
+        },
+        {
+          "selector": ".intro-card h2",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 20.8,
+          "fontWeight": 700,
+          "ratio": 11.98964040302844,
+          "minimum": 3
+        },
+        {
+          "selector": ".intro-card p",
+          "color": "rgb(98, 112, 101)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 15.2,
+          "fontWeight": 400,
+          "ratio": 5.2174958862944045,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".intro-card p",
+          "color": "rgb(98, 112, 101)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 15.2,
+          "fontWeight": 400,
+          "ratio": 5.2174958862944045,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".card-number",
+          "color": "rgb(93, 112, 74)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 11.2,
+          "fontWeight": 700,
+          "ratio": 5.40960796674381,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".card-number",
+          "color": "rgb(93, 112, 74)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 11.2,
+          "fontWeight": 700,
+          "ratio": 5.40960796674381,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".site-footer",
+          "color": "rgb(101, 115, 98)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 12.8,
+          "fontWeight": 400,
+          "ratio": 4.702042733222039,
+          "minimum": 4.5
+        }
+      ],
+      "hover": {
+        "foreground": "rgb(255, 255, 255)",
+        "background": "rgb(24, 70, 47)",
+        "ratio": 10.73647747434558
+      },
+      "focus": {
+        "color": "rgb(163, 107, 19)",
+        "width": 3,
+        "style": "solid",
+        "background": "rgb(247, 248, 242)",
+        "ratio": 4.210888171318711
+      },
+      "axeIncomplete": [
+        {
+          "rule": "color-contrast",
+          "target": [
+            ".hero-tag > span[aria-hidden=\"true\"]"
+          ],
+          "reason": [
+            "nonBmp"
+          ]
+        }
+      ],
+      "decorativeResolution": "Marker is aria-hidden, noninteractive and supplies no information beyond the adjacent text; not a text-contrast failure."
+    },
+    {
+      "name": "Firefox Playwright",
+      "version": "157.0",
+      "outcome": "passed",
+      "colors": [
+        {
+          "selector": ".brand",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 20.8125,
+          "fontWeight": 750,
+          "ratio": 11.226844072127378,
+          "minimum": 3
+        },
+        {
+          "selector": ".hero-tag",
+          "color": "rgb(59, 94, 61)",
+          "background": "rgb(232, 239, 223)",
+          "fontSize": 12.7969,
+          "fontWeight": 400,
+          "ratio": 6.251098138301306,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".hero h1",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 56.3125,
+          "fontWeight": 700,
+          "ratio": 11.226844072127378,
+          "minimum": 3
+        },
+        {
+          "selector": ".hero h1 em",
+          "color": "rgb(85, 116, 53)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 56.3125,
+          "fontWeight": 500,
+          "ratio": 4.99614678608567,
+          "minimum": 3
+        },
+        {
+          "selector": ".hero-copy > p",
+          "color": "rgb(91, 103, 93)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 17.5938,
+          "fontWeight": 400,
+          "ratio": 5.55009939056725,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".hero-actions .button",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(36, 92, 64)",
+          "fontSize": 16,
+          "fontWeight": 600,
+          "ratio": 7.836098219196564,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".hero-actions .text-link",
+          "color": "rgb(36, 92, 64)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 15.2031,
+          "fontWeight": 600,
+          "ratio": 7.337555579946627,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".intro-card h2",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 20.8125,
+          "fontWeight": 700,
+          "ratio": 11.98964040302844,
+          "minimum": 3
+        },
+        {
+          "selector": ".intro-card h2",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 20.8125,
+          "fontWeight": 700,
+          "ratio": 11.98964040302844,
+          "minimum": 3
+        },
+        {
+          "selector": ".intro-card p",
+          "color": "rgb(98, 112, 101)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 15.2031,
+          "fontWeight": 400,
+          "ratio": 5.2174958862944045,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".intro-card p",
+          "color": "rgb(98, 112, 101)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 15.2031,
+          "fontWeight": 400,
+          "ratio": 5.2174958862944045,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".card-number",
+          "color": "rgb(93, 112, 74)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 11.2031,
+          "fontWeight": 700,
+          "ratio": 5.40960796674381,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".card-number",
+          "color": "rgb(93, 112, 74)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 11.2031,
+          "fontWeight": 700,
+          "ratio": 5.40960796674381,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".site-footer",
+          "color": "rgb(101, 115, 98)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 12.7969,
+          "fontWeight": 400,
+          "ratio": 4.702042733222039,
+          "minimum": 4.5
+        }
+      ],
+      "hover": {
+        "foreground": "rgb(255, 255, 255)",
+        "background": "rgb(24, 70, 47)",
+        "ratio": 10.73647747434558
+      },
+      "focus": {
+        "color": "rgb(163, 107, 19)",
+        "width": 3,
+        "style": "solid",
+        "background": "rgb(247, 248, 242)",
+        "ratio": 4.210888171318711
+      },
+      "axeIncomplete": [
+        {
+          "rule": "color-contrast",
+          "target": [
+            ".hero-tag > span[aria-hidden=\"true\"]"
+          ],
+          "reason": [
+            "nonBmp"
+          ]
+        }
+      ],
+      "decorativeResolution": "Marker is aria-hidden, noninteractive and supplies no information beyond the adjacent text; not a text-contrast failure."
+    },
+    {
+      "name": "WebKit Playwright Windows",
+      "version": "27.2",
+      "outcome": "passed",
+      "colors": [
+        {
+          "selector": ".brand",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 20.799999,
+          "fontWeight": 750,
+          "ratio": 11.226844072127378,
+          "minimum": 3
+        },
+        {
+          "selector": ".hero-tag",
+          "color": "rgb(59, 94, 61)",
+          "background": "rgb(232, 239, 223)",
+          "fontSize": 12.8,
+          "fontWeight": 400,
+          "ratio": 6.251098138301306,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".hero h1",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 56.32,
+          "fontWeight": 700,
+          "ratio": 11.226844072127378,
+          "minimum": 3
+        },
+        {
+          "selector": ".hero h1 em",
+          "color": "rgb(85, 116, 53)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 56.32,
+          "fontWeight": 500,
+          "ratio": 4.99614678608567,
+          "minimum": 3
+        },
+        {
+          "selector": ".hero-copy > p",
+          "color": "rgb(91, 103, 93)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 17.6,
+          "fontWeight": 400,
+          "ratio": 5.55009939056725,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".hero-actions .button",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(36, 92, 64)",
+          "fontSize": 16,
+          "fontWeight": 600,
+          "ratio": 7.836098219196564,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".hero-actions .text-link",
+          "color": "rgb(36, 92, 64)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 15.2,
+          "fontWeight": 600,
+          "ratio": 7.337555579946627,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".intro-card h2",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 20.799999,
+          "fontWeight": 700,
+          "ratio": 11.98964040302844,
+          "minimum": 3
+        },
+        {
+          "selector": ".intro-card h2",
+          "color": "rgb(25, 61, 48)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 20.799999,
+          "fontWeight": 700,
+          "ratio": 11.98964040302844,
+          "minimum": 3
+        },
+        {
+          "selector": ".intro-card p",
+          "color": "rgb(98, 112, 101)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 15.2,
+          "fontWeight": 400,
+          "ratio": 5.2174958862944045,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".intro-card p",
+          "color": "rgb(98, 112, 101)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 15.2,
+          "fontWeight": 400,
+          "ratio": 5.2174958862944045,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".card-number",
+          "color": "rgb(93, 112, 74)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 11.2,
+          "fontWeight": 700,
+          "ratio": 5.40960796674381,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".card-number",
+          "color": "rgb(93, 112, 74)",
+          "background": "rgb(255, 255, 255)",
+          "fontSize": 11.2,
+          "fontWeight": 700,
+          "ratio": 5.40960796674381,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".site-footer",
+          "color": "rgb(101, 115, 98)",
+          "background": "rgb(247, 248, 242)",
+          "fontSize": 12.8,
+          "fontWeight": 400,
+          "ratio": 4.702042733222039,
+          "minimum": 4.5
+        }
+      ],
+      "hover": {
+        "foreground": "rgb(255, 255, 255)",
+        "background": "rgb(24, 70, 47)",
+        "ratio": 10.73647747434558
+      },
+      "focus": {
+        "color": "rgb(163, 107, 19)",
+        "width": 3,
+        "style": "solid",
+        "background": "rgb(247, 248, 242)",
+        "ratio": 4.210888171318711
+      },
+      "axeIncomplete": [
+        {
+          "rule": "color-contrast",
+          "target": [
+            ".hero-tag > span[aria-hidden=\"true\"]"
+          ],
+          "reason": [
+            "nonBmp"
+          ]
+        }
+      ],
+      "decorativeResolution": "Marker is aria-hidden, noninteractive and supplies no information beyond the adjacent text; not a text-contrast failure."
+    }
+  ],
+  "status": "passed"
+}

@@ -207,6 +207,15 @@ export class AuthService {
     });
   }
 
+  async rename(context: AuthContext, name: string) {
+    const user = await this.prisma.user.update({
+      where: { id: context.user.id },
+      data: { name },
+      include: { producerProfile: true },
+    });
+    return this.response(user, context.session);
+  }
+
   async activity(context: AuthContext): Promise<void> {
     const now = this.clock.now();
     if (

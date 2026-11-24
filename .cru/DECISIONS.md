@@ -151,3 +151,154 @@ Actualización de R-002: consultas resueltas mediante D-005 a D-007; T-003 compl
 - Región us-east1 como decisión técnica; base Firestore nativa con protección de borrado, bucket Cloud Storage privado por IAM y runtime dedicado. No se usan proyectos de otras aplicaciones.
 - Código/CI en GitHub privado; Hosting Firebase reenvía a Next/Nest en Cloud Run. Se conserva la identidad propia, sesiones/Argon2id y contratos. Cookie __session por el requisito de reenvío de Hosting.
 - Se mantiene el entorno SQL local de referencia. Sin migración automática de datos privados, sin Firebase Authentication inferido, sin SMTP productivo ni administrador predefinido.
+
+## D-020 · 2026-11-04 · Identidad administrativa y proveedor SMTP
+
+- Respuestas del usuario en T-014: administrador «Cukiti», correo developercukiti@gmail.com; proveedor existente confirmado como Brevo. No se infiere dominio ni remitente verificado a partir del correo administrativo.
+- Usuario pidió abrir páginas del navegador para iniciar sesión y localizar la configuración. Se abrieron Secret Manager del proyecto propio y login.brevo.com en el navegador integrado. El usuario introduce sus credenciales en el proveedor, no en el chat.
+- Preparación administrativa: contraseña inicial aleatoria fuerte generada sin impresión y payload de alta protegido en Secret Manager; ejecución interna con la imagen ya validada, sin alta pública ni promoción de correos existentes. Mantener evidencia de resultado antes de marcar la cuenta creada y limitar el acceso temporal del runtime al secreto de bootstrap.
+- Aprobación posterior explícita: generar/configurar clave dedicada AgroConecta-produccion-20261104, estándar con vencimiento de un año y remitente developercukiti@gmail.com. Configuración real en revisión agroconecta-00002-vsb. La clave anterior quedó intacta; no se renombró el remitente preexistente. Usuario estableció su contraseña por correo y accedió como Administrador; versión bootstrap deshabilitada y permiso temporal retirado.
+
+## D-021 · 2026-11-04 · B7 automatizado aislado y límites de compatibilidad
+
+- `$real-use siguiente` después de T-014 selecciona B7 como T-015, sin adelantar B8 ni publicar al cerrar. Se conservan cambios locales T-014 y la configuración SMTP/Firestore desplegada. No se usaron credenciales/sesiones reales ni el navegador del usuario para estas pruebas.
+- Suite sobre Next/Nest combinado con API relativa, Firestore demo y SMTP loopback RAM; Playwright sin interfaz, sin interceptar respuestas. Edge/Chrome instalados, Firefox/WebKit builds de Playwright, 360/768/1280 × 900 CSS px. No se equiparan a Safari real, dispositivos físicos o las dos últimas versiones estables exigidas por RNF-04.
+- Axe como dependencia de desarrollo, verificación complementaria WCAG 2 A/AA y 2.1 A/AA. Cero infracciones detectadas no significa conformidad; ocho incompletos de contraste pendientes. D-011 sigue vigente, revisión visual del usuario sin Cowork.
+- Correcciones: categoría controlada para conservar su valor durante sustitución asíncrona de opciones y recarga; destino de salto principal enfocable y enlace con tabindex cero explícito. Ambas verificadas en recorridos reales, sin relajar el criterio de foco al fallar WebKit.
+- Se conserva matriz de 69 criterios y cobertura AX/RNF separando evidencia histórica, nueva y faltantes. B7 automatizado completo no acredita historias/DoD, aceptación PO, 4G, SLA ni disponibilidad mensual. CI Linux ampliada pero no ejecutada remotamente en esta tarea.
+
+## D-022 · 2026-11-04 · Entrega B8 en PR y canal de revisión, sin aceptación inferida
+
+- `$real-use siguiente` después de B7 autoriza preparar B8/T-016 y su entrega de pruebas. Rama feature/entrega-sprint-1, develop desde main existente y PR #1 borrador. No se fusiona ni se promueve a producción por cerrar seguimiento.
+- Usuario indicó que los roles están en el documento. Releída la sección 2 del Word y anexo A: JS/Joenny Soriano figura como Scrum Master y responsable de GitHub/despliegue; PO está «Por confirmar» y no se identifica un revisor ajeno concreto. Se mantienen esas asignaciones; el agente no se adjudica validación del PO ni revisión independiente.
+- Preview b8-review separado de la web habitual. Primer intento de pinTag sobre el mismo servicio fue rechazado por Firebase al estar live sin fijar; tráfico vivo conservado y etiqueta de ensayo retirada. Solución: servicio agroconecta-b8-review independiente, mismo digest, secretos referenciados y datos compartidos. Ambos servicios mínimo 0/máximo 1: puede haber dos instancias y costes adicionales; la alerta USD 10 no es un cap.
+- Canal válido siete días; su caducidad no elimina el servicio Cloud Run. Sin automatización de borrado o nuevas cuotas/planes contratados. No se cambió el administrador o su contraseña, las reglas de datos o el proyecto de otra aplicación.
+- Investigación de pagos añadida como notas del agente para revisión de DS en Sprint 2; fuentes oficiales, sin seleccionar proveedor, cotizar cargos, crear cuentas ni implementar cobros.
+
+## D-023 · 2026-11-05 · Dirección pixel art con Aseprite, especificación primero
+
+- Petición explícita `real-use spec`: árbol animado que crece y se expande por la esquina del inicio, ideas de animación e iconos para todos los botones para elevar la presentación visual. Aseprite es el medio solicitado; se descubrieron sus herramientas disponibles sin ejecutarlas.
+- T-017 registra storyboard, 28 familias y cobertura por rutas/controles reales. «Jardín editorial», paleta, árbol genérico/frutos, esquina superior izquierda y tiempos son recomendaciones del agente pendientes de revisión visual, no decisiones aprobadas por el usuario.
+- Iconos acompañan texto y estado real, con fallback estático y movimiento reducido. Reordenar «Subir imagen» se distingue de subir archivos. No se agregan funciones comerciales nuevas ni se considera cerrada la DoD por mejorar la imagen.
+- T-018 muestra Aseprite, T-019 kit completo y T-020 integración se planifican en secuencia. No se implementa por la operación spec; se conserva T-016 y la preferencia de revisión visual por el usuario sin Cowork.
+
+## D-024 · 2026-11-05 · Árbol completo desde el primer fotograma
+
+- Tras la muestra, el usuario aportó dos referencias y pidió una mejora significativa con tronco/raíces ya formados para evitar su crecimiento. Se descarta el storyboard semilla/brote/tronco; no se toma su comentario como aprobación del kit anterior.
+- T-021 redibuja el árbol en Aseprite: copa continua irregular y texturizada, ramificación y corteza con volumen, raíces maduras y fijas. Solo brisa de follaje, con reposo estático y sin grow. V1 conservada en archivo local y V2 activa en mesa/exportaciones.
+- Otros iconos pendientes de adaptar a la dirección que el usuario valide; sin integración web o despliegues al revisar el árbol.
+
+## D-025 · 2026-11-05 · Dirección del árbol aceptada; continuar el kit
+
+- Tras V3, el usuario responde «Ok me gusta continua». Se registra aceptación estética comunicada del árbol V3 y autorización para T-019, sin inferir aceptación de iconos aún no producidos o DoD de B8.
+- Se conserva el árbol formado y la brisa de follaje; el kit se desarrolla en una carpeta nueva con variantes para fondos claros/verdes. T-020 integración continúa separada de esta entrega de recursos.
+
+## D-026 · 2026-11-05 · Integración pixel art con estados reales y fallback
+
+- `$real-use siguiente` continúa T-020 después de entregar el kit. Se integran recursos sin ampliar funciones comerciales o publicar automáticamente. Árbol SSR completo, reserva de espacio y brisa; emblema y controles con texto accesible preservado.
+- PNG estático primero, atlas diferido con éxito de carga; movimiento reducido evita atlas/animación, visibilidad pausa movimiento. Guardar/subir separados, éxito/error solo desde operaciones reales; selección administrativa y confirmación tienen semánticas distintas.
+- Incidencia reproducida WebKit en precarga RSC: PixelLink usa prefetch=false por defecto según la documentación Next local; la repetición completa pasó sin excluir errores. No se habilitan rutas anticipadas o se cambia autenticación por mejorar iconos.
+- T-020 termina en alcance técnico local; revisión visual del usuario y pendientes humanos de T-016 siguen explícitos. No publicación o aceptación de DoD inferida.
+
+## D-027 · 2026-11-05 · Creación interactiva de administradores descartada
+
+- Tras preguntar por una alternativa sin comandos, el usuario indica «olvidalo mejor continuemos» y pide siguiente. Solo se habían leído archivos; no existía implementación o tarea nueva que conservar como funcionalidad activa. No se crea/promociona una cuenta ni se envían invitaciones.
+- Se retoma T-016, sin convertir la propuesta en backlog autorizado. La creación interna existente y las credenciales/permisos vigentes se conservan.
+
+## D-028 · 2026-11-05 · Fondos como propuesta, bug administrativo autorizado
+
+- Petición Real Use spec pide opciones/imagenes de fondo y expresamente corregir el fallo de Revisar y bugs encontrados. Se especifican fondos (T-022) y se implementa la corrección comprobable de navegación (T-023), sin extender a otras funciones o reabrir creación administrativa cancelada.
+- Tres conceptos generados con image_gen integrado y prompts conservados; A jardín en márgenes es recomendación del agente, no elección del usuario. No se activa un fondo sin selección/instrucción de integración. T-024 queda como trabajo futuro dependiente de elección.
+- Respuesta posterior del usuario: «A · Jardín en los márgenes (recomendado)». Dirección A elegida; la pregunta especificó que solo se elegía propuesta. T-024 queda pendiente de integración/optimización posterior, no de volver a preguntar el estilo.
+- La navegación entre secciones se alinea con las URLs y la revisión puede reabrirse tras filtro o cambio de sección; historial/teclado incluidos en regresión. La actualización del preview entrega ese arreglo dentro de T-016; no promueve live o cierra DoD.
+
+## D-029 · 2026-11-05 · Prototipo de presentación, funcionalidad básica
+
+- Usuario recuerda expresamente que solo debe funcionar lo básico: se presenta una idea para desarrollar después, y confirma que la dirección actual va bien. Se conserva lo construido; no se interpreta como solicitud de rehacer, borrar o debilitar la aplicación.
+- Prioridad vigente: presentación, recorridos básicos estables, navegación clara y corrección de errores que afecten la demo. Soluciones y comprobaciones proporcionales; módulos avanzados y garantías de producción quedan para futuras solicitudes, no se convierten en compromisos actuales.
+- Mantener protecciones de cuentas/datos reales y distinguir simulación de funcionalidad implementada. Word/backlog/DoD/evidencias conservados sin aceptación ficticia; pendientes de producción no frenan por sí solos las mejoras autorizadas del prototipo.
+- T-025 registra el recordatorio, specs/alcance-prototipo.md lo concreta. Próximo T-024 fondo A sin cambiar stack/hosting o abrir una nueva entrevista de alcance.
+
+## D-030 · 2026-11-05 · B Valle al amanecer sustituye A
+
+- Usuario solicita siguiente y expresa que prefiere B. Se registra el cambio sin volver a preguntar; la selección anterior A permanece en D-028 como historia.
+- T-024 integra B solo en portada, con WebP por viewport, panel opaco y paisaje estático. Se conserva el árbol V3 y la funcionalidad básica acordada en D-029.
+- Verificación técnica local aprobada; no se presupone aceptación estética. Posteriormente, por petición del usuario, se desplegó el preview sin alterar live (evidencia T-024).
+
+## D-031 · 2026-11-05 · Entrega del prototipo con doble clic
+
+- Usuario solicita Real Use spec para ejecutables que guarden/commit/push a GitHub y publiquen la web principal sin solicitarlo por chat. Se especifican lanzadores .cmd con lógica PowerShell, más preparación de accesos inicial.
+- Operaciones separadas y nombres explícitos: GitHub guarda el código; principal publica el SHA remoto concreto con CI aprobada. No hace falta arrancar servicios/base local ni compilar manualmente. Doble clic inicia la operación rotulada sin confirmaciones rutinarias adicionales.
+- Reutilizar infraestructura y credenciales existentes; no publicar reglas/índices/secretos por actualizar UI. No force push o resolución automática de conflictos. T-027 implementará; esta operación spec no crea ejecutables ni publica.
+
+- Implementación T-027: .cmd con Windows PowerShell 5.1 y bypass limitado al proceso. Se comparte el flujo con scripts/deploy.ps1; actualización normal de Hosting no aplica reglas/índices. Registro de pasos sin transcript de credenciales y bloqueo por archivo compartido entre lanzadores. Verificación aislada aprobada; no publicación real por cerrar esta tarea.
+
+## D-032 · 2026-11-05 · Primera entrega de compras de demostración
+
+El usuario confirma pago simulado y retiro acordado con el productor. El pedido y el stock se guardan en el entorno de demo. El pago se identifica como simulado. La especificación propone carrito agrupado y confirmación por productor, descuento transaccional al confirmar y reposición al cancelar un pedido pendiente. Los criterios del Word que requieren pago real y reserva temporal siguen pendientes. La etapa comienza en T-029.
+
+## D-033 · 2026-11-09 · T-016 queda en la puerta humana
+
+- El usuario aceptó la portada publicada y el alta de mercancía. Eligió no cerrar la Definition of Done desde el agente.
+- T-016 queda bloqueada hasta la revisión de otro integrante, el merge a develop y la aceptación. Las brechas de Safari, dispositivos reales y 4G siguen abiertas.
+- `/siguiente` no retoma T-016. T-035 está hecha y revisada en local, sin publicar.
+
+## D-034 · 2026-11-10 · Publicar el alta de mercancía en la demo
+
+- El usuario eligió publicar T-035. No había otra tarea pendiente. T-016 sigue bloqueada por la revisión de otro integrante, el merge a develop y la aceptación.
+- Se subió `acb01a8` y la página principal pasó a la revisión `agroconecta-click-acb01a8-9a88abe4` con el 100 % del tráfico. Compras de demostración siguen habilitadas. La Definition of Done no se cierra.
+
+## D-035 · 2026-11-10 · Mercado al por mayor por presentaciones
+
+- El usuario pidió un mercado profesional: publicar visible, explorar productos, pedir a gran escala y hablar con el cliente. Eligió presentaciones (caja, saco, docena o unidad, con piezas, precio y mínimo), cuadrícula de productos más pantalla de productores, chat de texto solo dentro del pedido, y hacerlo por partes.
+- Cada producto nuevo tiene una sola presentación. Caja y saco piden las piezas; la docena muestra 12; la unidad es 1. Libra y Quintal ya guardados siguen hasta que el productor los edite. El pago sigue simulado. El chat no cambia el estado y, al entregar o cancelar, queda de solo lectura.
+- «Conexión del entorno» sale de la portada. El plan está en specs/mercado-mayorista.md y en T-036 a T-041.
+
+## D-036 · 2026-11-10 · El prototipo sigue en solitario
+
+- El usuario pidió quitar del proyecto la idea de que se trabaja en grupo y de que otros integrantes participan, para seguir el desarrollo con normalidad.
+- Anderson continúa solo. No se espera revisión de otro integrante, confirmación de un Product Owner ni merge a `develop` para implementar, revisar o publicar el prototipo.
+- El Word de BackUpFront y sus asignaciones quedan como fuente histórica. No se reescriben la bitácora ni ese documento.
+- T-016 deja de estar bloqueada por esa puerta. Las brechas de Safari, dispositivos reales y 4G no frenan el prototipo. La Definition of Done original de equipo no se da por cumplida.
+- La siguiente tarea de producto sigue siendo T-039.
+
+## D-037 · 2026-11-10 · Publicar el mercado al por mayor en la demo
+
+- El usuario eligió publicar T-036 a T-041. No había otra tarea pendiente.
+- Se subió `94ec7f6` y la página principal pasó a la revisión `agroconecta-click-94ec7f6-77d0871e` con el 100 % del tráfico. Compras de demostración siguen habilitadas. El pago sigue simulado. La Definition of Done no se cierra.
+
+## D-038 · 2026-11-10 · Las pantallas explican el paso y acercan el botón
+
+- El usuario pidió que, al mirar una pantalla, se entienda cómo funciona el mercado y que los botones queden en una zona cómoda.
+- Se conserva el valle, los iconos pixel y la paleta. No se cambia la marca. Cada pantalla de trabajo lleva una frase con el paso siguiente. La acción principal queda junto al título. En pantallas estrechas, guardar, confirmar, agregar y el acceso al panel se mantienen visibles al bajar.
+- No se publica por este cambio. La demo sigue en `94ec7f6` hasta que se pida.
+
+## D-039 · 2026-11-10 · Publicar las pantallas que explican el paso
+
+- El usuario pidió publicar porque no había más cambios que implementar. T-044 ya tenía su visto bueno.
+- Se subió `74dd7fd` y la página principal pasó a `agroconecta-click-74dd7fd-0e8819fe` con el 100 % del tráfico. La portada muestra «Ver el mercado» y conserva «Explorar productores».
+
+## D-040 · 2026-11-11 · Publicar ver contraseña
+
+- El usuario pidió publicar el control para ver la contraseña al crear la cuenta y al iniciar sesión. T-046 ya tenía su visto bueno.
+- La primera comprobación falló por un corte de red al instalar el navegador de prueba y, al repetirla, porque el botón no llevaba icono. Se añadió el icono de contraseña y la comprobación `43063163432` salió bien.
+- Se subió `bd99496` y la página principal pasó a `agroconecta-click-bd99496-b84c44c6` con el 100 % del tráfico.
+
+## D-042 · 2026-11-11 · El personaje acompaña y no elige
+
+- Las cuatro poses salen de las ilustraciones ya aceptadas. Reposo es la imagen actual sin fondo. La pose elegida se genera de frente: el productor ofrece la canasta y el cliente muestra el mango con el pulgar arriba. Lienzo común 800×1200, pies en la misma línea, WebP de menos de 150 KB. La siguiente sesión genera esas poses.
+- Un clic o un toque en el personaje no cambia el rol. Lo eligen las tarjetas. El mouse y el foco del radio solo resaltan. Esto sustituye la parte de D-041 en la que la figura también elegía.
+- El rol del componente usa `client` y `producer`, como el radio. La respuesta de login ya trae `data.role`. Si es administrador, nadie pasa a la pose elegida y se entra sin esperar. Si es cliente o productor, se celebra unos 900 ms y se entra con `router.replace`, no con `push`.
+- Spec: `specs/escenario-roles.md`.
+
+## D-041 · 2026-11-11 · Personajes a los lados del acceso
+
+- En crear cuenta y en iniciar sesión hay un productor a la izquierda y un cliente a la derecha. Solo en crear cuenta se eligen, tanto en la figura como en la tarjeta que ya existe.
+- Al elegirlo se gira y sonríe. Al pasar el mouse por el otro se ve la cosecha o la fruta, sin cambiar el rol hasta el clic. No hay pose de decepción ni sonido.
+- En iniciar sesión nadie queda elegido. En el teléfono las figuras van arriba del formulario. Se conservan el árbol, los iconos y los campos. Spec: `specs/personajes-acceso.md`.
+
+## D-043 · 2026-11-11 · El rol se elige en el personaje
+
+- En crear cuenta desaparece «Quiero registrarme como». Primero se ven los dos personajes. Al elegir uno aparece el formulario de ese rol. El mouse hace un zoom corto hacia delante.
+- Se puede cambiar de rol pulsando el otro personaje. En iniciar sesión el formulario se ve desde el inicio; el zoom no elige a nadie.
+- Spec: `specs/escenario-roles.md`.

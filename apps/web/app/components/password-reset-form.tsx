@@ -1,8 +1,10 @@
 'use client';
-import Link from 'next/link';
+import { PixelLink, PixelButton } from './pixel-controls';
+
 import { useState, type FormEvent } from 'react';
 import { resetConfirmInputSchema, resetRequestInputSchema } from '@agroconecta/contracts';
 import { ApiError, apiRequest, useAuth } from './auth-provider';
+import { PixelIcon } from './pixel-icon';
 
 export function PasswordResetForm({ mode }: { mode: 'request' | 'confirm' }) {
   const confirm = mode === 'confirm';
@@ -86,6 +88,7 @@ export function PasswordResetForm({ mode }: { mode: 'request' | 'confirm' }) {
       <h1 id="reset-title">{confirm ? 'Nueva contraseña' : 'Recupera tu acceso'}</h1>
       {done ? (
         <div role="status">
+          <PixelIcon name={confirm ? 'password' : 'recover'} state="success" />
           <p>
             {confirm
               ? 'Contraseña actualizada. Tus sesiones anteriores se han cerrado.'
@@ -97,16 +100,16 @@ export function PasswordResetForm({ mode }: { mode: 'request' | 'confirm' }) {
               volver a intentarlo en unos minutos.
             </p>
           )}
-          <Link className="button" href="/iniciar-sesion">
+          <PixelLink icon="login" className="button" href="/iniciar-sesion">
             Volver a iniciar sesión
-          </Link>
+          </PixelLink>
         </div>
       ) : (
         <>
           <p className="muted">
             {confirm
               ? 'Elige una contraseña de 15 a 128 caracteres. Puedes usar espacios.'
-              : 'Introduce el correo con el que creaste tu cuenta para solicitar un enlace de recuperación.'}
+              : 'Escribe el correo de tu cuenta. Si existe, te llega un enlace para elegir otra contraseña.'}
           </p>
           <form onSubmit={submit} noValidate aria-busy={busy}>
             {confirm ? (
@@ -174,14 +177,23 @@ export function PasswordResetForm({ mode }: { mode: 'request' | 'confirm' }) {
                 {error}
               </p>
             )}
-            <button className="full" disabled={busy} type="submit">
+            <PixelButton
+              icon={confirm ? 'password' : 'recover'}
+              pixelState={busy ? 'pending' : error ? 'error' : 'idle'}
+              className="full"
+              disabled={busy}
+              type="submit"
+            >
               {busy ? 'Procesando…' : confirm ? 'Guardar nueva contraseña' : 'Solicitar enlace'}
-            </button>
+            </PixelButton>
           </form>
           <p className="auth-switch">
-            <Link href={confirm ? '/recuperar-contrasena' : '/iniciar-sesion'}>
+            <PixelLink
+              icon={confirm ? 'recover' : 'login'}
+              href={confirm ? '/recuperar-contrasena' : '/iniciar-sesion'}
+            >
               {confirm ? 'Solicitar un enlace nuevo' : 'Volver a iniciar sesión'}
-            </Link>
+            </PixelLink>
           </p>
         </>
       )}

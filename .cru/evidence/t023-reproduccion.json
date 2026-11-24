@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-05T12:45:25.282Z",
+  "environment": "win32 10.0.26200 x64; loopback; Firestore demo; SMTP RAM; sin interfaz",
+  "checks": [
+    "Edge: inicio con árbol: sin desbordamiento horizontal a 360px",
+    "Edge: inicio con árbol: sin desbordamiento horizontal a 768px",
+    "Edge: inicio con árbol: sin desbordamiento horizontal a 1280px",
+    "Edge: árbol responsive, iconos decorativos y movimiento reducido",
+    "Edge: registro: sin desbordamiento horizontal a 360px",
+    "Edge: registro: sin desbordamiento horizontal a 768px",
+    "Edge: registro: sin desbordamiento horizontal a 1280px",
+    "Edge: perfil: sin desbordamiento horizontal a 360px",
+    "Edge: perfil: sin desbordamiento horizontal a 768px",
+    "Edge: perfil: sin desbordamiento horizontal a 1280px",
+    "Edge: editor: sin desbordamiento horizontal a 360px",
+    "Edge: editor: sin desbordamiento horizontal a 768px",
+    "Edge: editor: sin desbordamiento horizontal a 1280px"
+  ],
+  "axe": [
+    {
+      "label": "Edge: inicio pixel art",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "Edge: registro",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: perfil",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: editor",
+      "violations": [],
+      "incomplete": []
+    }
+  ],
+  "browsers": [
+    {
+      "name": "Edge",
+      "version": "156.0.4314.58",
+      "outcome": "failed"
+    }
+  ],
+  "errors": []
+}

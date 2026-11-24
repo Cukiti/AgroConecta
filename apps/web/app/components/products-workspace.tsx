@@ -1,10 +1,18 @@
 'use client';
-import Link from 'next/link';
+import { PixelButton, PixelLink } from './pixel-controls';
+
 import Image from 'next/image';
 import { useState, type FormEvent } from 'react';
-import { productPrivateSchema, z, type ProductPrivate } from '@agroconecta/contracts';
+import {
+  productPrivateSchema,
+  stockSchema,
+  validateQuantityForScale,
+  z,
+  type ProductPrivate,
+} from '@agroconecta/contracts';
 import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
-import { WorkspaceAccess, useRemote } from './workspace-access';
+import { ScreenLead } from './screen-lead';
+import { WorkspaceAccess, producerStates, useRemote } from './workspace-access';
 import { ProductEditor, productStates } from './product-editor';
 const detailSchema = z.object({ data: productPrivateSchema });
 const listSchema = z.object({
@@ -18,8 +26,12 @@ function EditorLoader({ id }: { id: string }) {
     return (
       <section className="account-card">
         <p role="alert">{error}</p>
-        <button onClick={reload}>Reintentar</button>
-        <Link href="/productor/productos">Mis productos</Link>
+        <PixelButton icon="refresh" onClick={reload}>
+          Reintentar
+        </PixelButton>
+        <PixelLink icon="catalog" href="/productor/productos">
+          Mis productos
+        </PixelLink>
       </section>
     );
   return data ? (
@@ -30,7 +42,7 @@ function EditorLoader({ id }: { id: string }) {
 }
 export function ProductEditorWorkspace({ id }: { id?: string }) {
   return (
-    <main id="contenido" className="account-main">
+    <main id="contenido" tabIndex={-1} className="account-main">
       <WorkspaceAccess role="producer">
         {id ? <EditorLoader id={id} /> : <ProductEditor />}
       </WorkspaceAccess>
@@ -89,8 +101,263 @@ function ModerationForm({ product, done }: { product: ProductPrivate; done: () =
           {error}
         </p>
       )}
-      <button disabled={busy}>Ocultar producto</button>
+      <PixelButton
+        icon="hide"
+        pixelState={busy ? 'pending' : error ? 'error' : 'idle'}
+        disabled={busy}
+      >
+        Ocultar producto
+      </PixelButton>
     </form>
+  );
+}
+function presentationLine(product: ProductPrivate) {
+  const name = product.presentation
+    ? { unidad: 'Unidad', docena: 'Docena', caja: 'Caja', saco: 'Saco' }[product.presentation]
+    : product.unit.label;
+  return product.piecesPerPresentation
+    ? `Presentación: ${name} · ${product.piecesPerPresentation} piezas`
+    : `Presentación: ${name}`;
+}
+function listingLabel(product: ProductPrivate) {
+  if (product.deletedAt) return 'Dado de baja';
+  if (product.hiddenReason) return 'Oculto por moderación';
+  if (product.derivedVisibility !== 'public') return 'Privado';
+  const belowMinimum =
+    !!product.minimumQuantity &&
+    /^[0-9]+$/.test(product.stock) &&
+    BigInt(product.stock) < BigInt(product.minimumQuantity);
+  if (product.availability === 'sold_out' || belowMinimum) return 'Agotado';
+  return 'Público';
+}
+function bumpStock(current: string, direction: 1 | -1, scale: 0 | 3) {
+  const trimmed = current.trim() || '0';
+  try {
+    const parsed = stockSchema.parse(trimmed);
+    const [whole, fraction = ''] = parsed.split('.');
+    let milli = BigInt(whole) * BigInt(1000) + BigInt(fraction.padEnd(3, '0').slice(0, 3));
+    milli += BigInt(direction) * BigInt(1000);
+    if (milli < BigInt(0)) milli = BigInt(0);
+    const nextWhole = milli / BigInt(1000);
+    const nextFrac = milli % BigInt(1000);
+    if (scale === 0 || nextFrac === BigInt(0)) return nextWhole.toString();
+    return `${nextWhole}.${nextFrac.toString().padStart(3, '0').replace(/0+$/, '')}`;
+  } catch {
+    return direction > 0 ? '1' : '0';
+  }
+}
+function StockForm({ product, done }: { product: ProductPrivate; done: () => void }) {
+  const { session, refresh } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [stock, setStock] = useState(product.stock);
+  const scale = product.presentation ? 0 : product.unit.quantityScale;
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const stockValue = stock.trim();
+    setError('');
+    try {
+      validateQuantityForScale(stockValue, scale);
+    } catch {
+      setError(
+        scale === 0
+          ? 'El stock de esta presentación es un entero.'
+          : 'Usa hasta tres decimales.',
+      );
+      return;
+    }
+    setBusy(true);
+    try {
+      await apiRequest(
+        `/producer/products/${product.id}`,
+        { version: product.version, stock: stockValue },
+        session!.meta.csrfToken,
+        'PATCH',
+      );
+      done();
+    } catch (failure) {
+      setError(
+        failure instanceof ApiError && failure.status === 409
+          ? 'El producto cambió. Actualiza la lista y vuelve a corregir el stock.'
+          : 'No se pudo corregir el stock. Revisa la sesión e inténtalo de nuevo.',
+      );
+      void refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <form onSubmit={submit} aria-busy={busy}>
+      <div className="field">
+        <label htmlFor={`stock-${product.id}`}>Stock de {product.name}</label>
+        <div className="quantity-step">
+          <PixelButton
+            icon="previous"
+            type="button"
+            className="secondary"
+            aria-label={`Restar stock de ${product.name}`}
+            disabled={busy || stock.trim() === '0'}
+            onClick={() => setStock((value) => bumpStock(value, -1, scale))}
+          >
+            −
+          </PixelButton>
+          <input
+            id={`stock-${product.id}`}
+            name="stock"
+            value={stock}
+            onChange={(event) => setStock(event.target.value)}
+            inputMode={scale === 0 ? 'numeric' : 'decimal'}
+            required
+            disabled={busy}
+            aria-invalid={error ? true : undefined}
+          />
+          <PixelButton
+            icon="next"
+            type="button"
+            className="secondary"
+            aria-label={`Sumar stock de ${product.name}`}
+            disabled={busy}
+            onClick={() => setStock((value) => bumpStock(value, 1, scale))}
+          >
+            +
+          </PixelButton>
+        </div>
+      </div>
+      {error && (
+        <p role="alert" className="form-error">
+          {error}
+        </p>
+      )}
+      <PixelButton
+        icon="save"
+        pixelState={busy ? 'pending' : error ? 'error' : 'idle'}
+        disabled={busy}
+        aria-label={`Corregir stock de ${product.name}`}
+      >
+        Corregir stock
+      </PixelButton>
+    </form>
+  );
+}
+function ProducerCard({
+  product,
+  canWrite,
+  busy,
+  onRemove,
+  onChanged,
+}: {
+  product: ProductPrivate;
+  canWrite: boolean;
+  busy: string;
+  onRemove: (product: ProductPrivate) => void;
+  onChanged: (notice: string) => void;
+}) {
+  const { session, refresh } = useAuth();
+  const [hiding, setHiding] = useState(false);
+  const [error, setError] = useState('');
+  const writable = canWrite && !product.deletedAt;
+  async function hide() {
+    if (hiding || busy) return;
+    if (
+      !window.confirm(
+        `¿Ocultar «${product.name}»? Dejará de verse en el mercado. Los pedidos ya hechos se conservan.`,
+      )
+    )
+      return;
+    setHiding(true);
+    setError('');
+    try {
+      await apiRequest(
+        `/producer/products/${product.id}/visibility`,
+        { version: product.version, hidden: true },
+        session!.meta.csrfToken,
+        'PATCH',
+      );
+      onChanged('El producto quedó oculto y salió del mercado. Los pedidos ya hechos se conservan.');
+    } catch (failure) {
+      setError(
+        failure instanceof ApiError && failure.status === 409
+          ? 'El producto cambió. Actualiza la lista y vuelve a ocultarlo.'
+          : 'No se pudo ocultar el producto. Revisa la sesión e inténtalo de nuevo.',
+      );
+      void refresh();
+    } finally {
+      setHiding(false);
+    }
+  }
+  return (
+    <article className="public-card" data-product-id={product.id}>
+      <Image
+        src={`${apiBase}${product.images[0].url}?variant=thumbnail`}
+        width={280}
+        height={200}
+        unoptimized
+        alt={product.name}
+        className="catalog-photo"
+      />
+      <h3>{product.name}</h3>
+      <p>
+        <strong>DOP {product.price}</strong>
+      </p>
+      <p>{presentationLine(product)}</p>
+      <p>Stock: {product.stock}</p>
+      <span className="badge">{listingLabel(product)}</span>
+      {product.hiddenReason && <p>Motivo de moderación: {product.hiddenReason}</p>}
+      {error && (
+        <p role="alert" className="form-error">
+          {error}
+        </p>
+      )}
+      <div className="workspace-actions">
+        {product.derivedVisibility === 'public' && (
+          <PixelLink
+            icon="view"
+            href={`/productos/${product.id}`}
+            aria-label={`Ver en el mercado, ${product.name}`}
+          >
+            Ver en el mercado
+          </PixelLink>
+        )}
+        <PixelLink
+          icon={writable ? 'edit' : 'view'}
+          href={`/productor/productos/${product.id}/editar`}
+        >
+          {writable ? 'Editar producto' : 'Consultar producto'}
+        </PixelLink>
+        {writable && !product.hiddenAt && (
+          <PixelButton
+            icon="hide"
+            type="button"
+            pixelState={hiding ? 'pending' : 'idle'}
+            disabled={hiding || !!busy}
+            aria-label={`Ocultar ${product.name}`}
+            onClick={() => void hide()}
+          >
+            Ocultar
+          </PixelButton>
+        )}
+        {writable && (
+          <PixelButton
+            icon="remove-product"
+            type="button"
+            pixelState={busy === product.id ? 'pending' : 'idle'}
+            className="secondary"
+            disabled={!!busy || hiding}
+            onClick={() => onRemove(product)}
+          >
+            {busy === product.id ? 'Procesando…' : 'Dar de baja'}
+          </PixelButton>
+        )}
+      </div>
+      {writable && (
+        <StockForm
+          key={`${product.id}:${product.version}`}
+          product={product}
+          done={() => onChanged('Stock actualizado.')}
+        />
+      )}
+    </article>
   );
 }
 function ProductsList({ admin, initialProducer }: { admin: boolean; initialProducer: string }) {
@@ -142,18 +409,26 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
   }
   return (
     <>
-      <div className="account-heading">
-        <h1>{admin ? 'Moderación de productos' : 'Mis productos'}</h1>
-        <Link href="/cuenta">Mi cuenta</Link>
-      </div>
-      {!admin && canWrite && (
-        <Link className="button" href="/productor/productos/nuevo">
-          Nuevo producto
-        </Link>
-      )}
+      <ScreenLead
+        title={admin ? 'Moderación de productos' : 'Mis productos'}
+        lead={admin ? 'Oculta para sacarlo del mercado.' : 'Público, privado o agotado.'}
+      >
+        {!admin && canWrite ? (
+          <PixelLink icon="add-product" className="button" href="/productor/productos/nuevo">
+            Nuevo producto
+          </PixelLink>
+        ) : (
+          <PixelLink icon="account" className="secondary" href="/cuenta">
+            Mi cuenta
+          </PixelLink>
+        )}
+      </ScreenLead>
       {!admin && !canWrite && (
-        <p className="notice">
-          Puedes consultar tus productos. La edición está restringida por el estado del productor.
+        <p className="notice" role="status">
+          {session!.data.producerStatus && session!.data.producerStatus in producerStates
+            ? `El estado de tu cuenta es ${producerStates[session!.data.producerStatus]}. `
+            : ''}
+          No puedes añadir ni editar mercancía. Puedes consultar los productos que ya guardaste.
         </p>
       )}
       {admin && (
@@ -192,17 +467,20 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
           {producer && (
             <p className="notice">
               Mostrando productos del productor seleccionado.{' '}
-              <button
+              <PixelButton
+                icon="refresh"
                 onClick={() => {
                   setProducer('');
                   setPage(1);
                 }}
               >
                 Quitar filtro de productor
-              </button>
+              </PixelButton>
             </p>
           )}
-          <Link href="/admin/productores">Revisar productores</Link>
+          <PixelLink icon="review" href="/admin/productores">
+            Revisar productores
+          </PixelLink>
         </section>
       )}
       {error && (
@@ -225,88 +503,90 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
           <>
             <p>{data.meta.total} productos encontrados.</p>
             {!data.data.length && <p>No hay productos en esta página.</p>}
-            <ul className="workspace-list">
-              {data.data.map((product) => (
-                <li key={product.id}>
-                  <h3>{product.name}</h3>
-                  <div className="product-images">
-                    {product.images.map((image, index) => (
-                      <Image
-                        key={image.id}
-                        src={`${apiBase}${image.url}?variant=thumbnail`}
-                        width={120}
-                        height={100}
-                        unoptimized
-                        alt={`${product.name}, imagen ${index + 1}`}
-                      />
-                    ))}
-                  </div>
-                  <p>{product.description}</p>
-                  <span>
-                    {product.producer.businessName} · {product.category.label}
-                  </span>
-                  <span>
-                    DOP {product.price} / {product.unit.label} · Disponible: {product.stock}{' '}
-                    {product.availability === 'sold_out' ? '· Agotado' : ''}
-                  </span>
-                  <span className="badge">{productStates[product.derivedVisibility]}</span>
-                  {product.hiddenReason && <p>Motivo de moderación: {product.hiddenReason}</p>}
-                  {admin ? (
-                    <>
-                      {!product.hiddenAt && !product.deletedAt && (
-                        <ModerationForm
-                          key={`${product.id}:${product.version}`}
-                          product={product}
-                          done={() => {
-                            setNotice('Producto ocultado y evento registrado.');
-                            reload();
-                          }}
+            {admin ? (
+              <ul className="workspace-list">
+                {data.data.map((product) => (
+                  <li key={product.id}>
+                    <h3>{product.name}</h3>
+                    <div className="product-images">
+                      {product.images.map((image, index) => (
+                        <Image
+                          key={image.id}
+                          src={`${apiBase}${image.url}?variant=thumbnail`}
+                          width={120}
+                          height={100}
+                          unoptimized
+                          alt={`${product.name}, imagen ${index + 1}`}
                         />
-                      )}
-                    </>
-                  ) : (
-                    <div className="workspace-actions">
-                      <Link href={`/productor/productos/${product.id}/editar`}>
-                        {canWrite && !product.deletedAt ? 'Editar producto' : 'Consultar producto'}
-                      </Link>
-                      {canWrite && !product.deletedAt && (
-                        <button
-                          className="secondary"
-                          disabled={!!busy}
-                          onClick={() => void remove(product)}
-                        >
-                          {busy === product.id ? 'Procesando…' : 'Dar de baja'}
-                        </button>
-                      )}
+                      ))}
                     </div>
-                  )}
-                </li>
-              ))}
-            </ul>
+                    <p>{product.description}</p>
+                    <span>
+                      {product.producer.businessName} · {product.category.label}
+                    </span>
+                    <span>
+                      DOP {product.price} / {product.unit.label} · Disponible: {product.stock}{' '}
+                      {product.availability === 'sold_out' ? '· Agotado' : ''}
+                    </span>
+                    <span className="badge">{productStates[product.derivedVisibility]}</span>
+                    {product.hiddenReason && <p>Motivo de moderación: {product.hiddenReason}</p>}
+                    {!product.hiddenAt && !product.deletedAt && (
+                      <ModerationForm
+                        key={`${product.id}:${product.version}`}
+                        product={product}
+                        done={() => {
+                          setNotice('Producto ocultado y evento registrado.');
+                          reload();
+                        }}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="catalog-grid">
+                {data.data.map((product) => (
+                  <ProducerCard
+                    key={product.id}
+                    product={product}
+                    canWrite={canWrite}
+                    busy={busy}
+                    onRemove={(item) => void remove(item)}
+                    onChanged={(notice) => {
+                      setError('');
+                      setNotice(notice);
+                      reload();
+                    }}
+                  />
+                ))}
+              </div>
+            )}
             <nav className="workspace-actions" aria-label="Paginación">
-              <button
+              <PixelButton
+                icon="previous"
                 className="secondary"
                 disabled={page <= 1}
                 onClick={() => setPage((value) => value - 1)}
               >
                 Anterior
-              </button>
+              </PixelButton>
               <span>
                 Página {page} · {data.meta.totalPages} páginas
               </span>
-              <button
+              <PixelButton
+                icon="next"
                 className="secondary"
                 disabled={page >= data.meta.totalPages}
                 onClick={() => setPage((value) => value + 1)}
               >
                 Siguiente
-              </button>
+              </PixelButton>
             </nav>
           </>
         )}
-        <button className="secondary" onClick={reload}>
+        <PixelButton icon="refresh" className="secondary" onClick={reload}>
           Actualizar lista
-        </button>
+        </PixelButton>
       </section>
     </>
   );
@@ -319,7 +599,7 @@ export function ProductsWorkspace({
   initialProducer?: string;
 }) {
   return (
-    <main id="contenido" className="account-main">
+    <main id="contenido" tabIndex={-1} className="account-main">
       <WorkspaceAccess role={admin ? 'admin' : 'producer'}>
         <ProductsList admin={admin} initialProducer={initialProducer} key={initialProducer} />
       </WorkspaceAccess>

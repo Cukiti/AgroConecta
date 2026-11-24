@@ -1,4 +1,10 @@
-import type { ApprovalStatus, UserRole } from '@agroconecta/contracts';
+import type {
+  ApprovalStatus,
+  CheckoutResult,
+  CheckoutSummary,
+  OrderStatus,
+  UserRole,
+} from '@agroconecta/contracts';
 export interface User {
   id: string;
   name: string;
@@ -61,6 +67,9 @@ export interface Product {
   categoryCode: string;
   unitCode: string;
   quantityScale: 0 | 3;
+  presentation?: 'unidad' | 'docena' | 'caja' | 'saco';
+  piecesPerPresentation?: string;
+  minimumQuantity?: string;
   imageAssetIds: string[];
   hiddenAt: number | null;
   hiddenReason: string | null;
@@ -68,6 +77,43 @@ export interface Product {
   version: number;
   createdAt: number;
   updatedAt: number;
+}
+export interface Cart {
+  id: string;
+  items: { productId: string; producerId: string; quantity: string }[];
+}
+export interface Order extends CheckoutSummary {
+  id: string;
+  customerId: string;
+  status: OrderStatus;
+  payment: { mode: 'simulated'; status: 'approved' | 'voided' };
+  pickupNote?: string;
+  rating?: number;
+  history: { status: OrderStatus; actorId: string; at: number }[];
+  createdAt: number;
+  updatedAt: number;
+}
+export interface OrderMessage {
+  id: string;
+  orderId: string;
+  authorName: string;
+  role: 'client' | 'producer';
+  text: string;
+  createdAt: number;
+}
+export interface InboxCursor {
+  id: string;
+  seen: Record<string, number>;
+}
+export interface FavoriteList {
+  id: string;
+  productIds: string[];
+}
+export interface CheckoutAttempt {
+  id: string;
+  fingerprint: string;
+  result: CheckoutResult;
+  createdAt: number;
 }
 export interface Media {
   id: string;

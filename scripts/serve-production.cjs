@@ -24,7 +24,11 @@ async function main() {
   const server = createServer((req, res) => {
     const path = req.url.split('?')[0];
     if (path === '/health' || path === '/api' || path.startsWith('/api/')) api(req, res);
-    else handle(req, res);
+    else {
+      // Keep the prerendered home page out of the Hosting CDN across releases.
+      if (path === '/') res.setHeader('Cache-Control', 'private, no-store');
+      handle(req, res);
+    }
   });
   server.listen(Number(process.env.PORT ?? 8080), '0.0.0.0', () =>
     console.log('AgroConecta ready'),

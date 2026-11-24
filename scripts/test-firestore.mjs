@@ -13,6 +13,7 @@ if (!process.env.FIRESTORE_EMULATOR_HOST?.match(/^(127\.0\.0\.1|localhost):\d+$/
 // Dedicated demo project; never empties a database, and never loads a developer .env.
 Object.assign(process.env, {
   DATABASE_PROVIDER: 'firestore',
+  SHOPPING_DEMO_ENABLED: 'false',
   FIREBASE_PROJECT_ID: 'demo-agroconecta',
   AUTH_COOKIE_NAME: '__session',
   WEB_ORIGIN: 'http://127.0.0.1:3000',
@@ -34,6 +35,8 @@ const {
   productPrivateSchema,
   productPublicSchema,
   producerPublicSchema,
+  checkoutQuoteSchema,
+  checkoutResultSchema,
 } = require('@agroconecta/contracts');
 const sharp = require('sharp');
 
@@ -119,10 +122,12 @@ test(
     try {
       await t.test('salud, reglas que deniegan acceso directo y catálogo aditivo', async () => {
         assert.equal((await fetch(base + '/health')).status, 200);
+        assert.deepEqual(await data('/shopping'), { enabled: false });
+        assert.equal((await request('/products')).status, 404);
         await domain.syncCatalog();
         await domain.syncCatalog();
         assert.equal((await data('/categories')).length, 4);
-        assert.equal((await data('/units')).length, 4);
+        assert.equal((await data('/units')).length, 6);
         const rest = await fetch(
           `http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/demo-agroconecta/databases/(default)/documents/users`,
         );
@@ -262,6 +267,661 @@ test(
             .size,
           1,
         );
+      });
+      await t.test(
+        'checkout simulado: importes exactos, conflictos, reintentos y última unidad',
+        async () => {
+          const quotePath = `/customer/checkout/${profile.id}`;
+          assert.equal((await request(quotePath, owner)).status, 404);
+          process.env.SHOPPING_DEMO_ENABLED = 'true';
+          try {
+            const firstEmail = email(),
+              secondEmail = email();
+            assert.equal((await register(firstEmail, 'client')).status, 201);
+            assert.equal((await register(secondEmail, 'client')).status, 201);
+            const buyer = await login(firstEmail),
+              secondBuyer = await login(secondEmail);
+            const productIds = [randomUUID(), randomUUID()];
+            await store.run(async (tx) => {
+              const source = await tx.get('products', product.id);
+              const sourceImage = await tx.get('media', asset);
+              for (const id of productIds) {
+                const imageId = randomUUID();
+                tx.put('products', {
+                  ...source,
+                  id,
+                  price: '1.01',
+                  stock: '0.5',
+                  imageAssetIds: [imageId],
+                });
+                tx.put('media', {
+                  ...sourceImage,
+                  id: imageId,
+                  association: { kind: 'product', id },
+                });
+              }
+            });
+            const setProduct = (fields) =>
+              store.run(async (tx) => {
+                const row = await tx.get('products', productIds[0]);
+                tx.put('products', { ...row, ...fields });
+              });
+            const quoteFor = async (who) =>
+              checkoutQuoteSchema.parse(await (await request(quotePath, who)).json()).data;
+            const pay = (who, body) => request('/customer/checkout', { ...who, body });
+            const verifyStock = async (expected) => {
+              const stocks = await store.run(async (tx) =>
+                Promise.all(productIds.map(async (id) => (await tx.get('products', id)).stock)),
+              );
+              assert.deepEqual(stocks, [expected, expected]);
+            };
+            const expectCode = async (response, code, status = 409) => {
+              assert.equal(response.status, status);
+              assert.equal((await response.json()).error.code, code);
+            };
+            for (const who of [buyer, secondBuyer]) {
+              for (const id of productIds) {
+                const added = await request(`/customer/cart/items/${id}`, {
+                  ...who,
+                  method: 'PUT',
+                  body: { quantity: '0.5' },
+                });
+                assert.equal(added.status, 204);
+              }
+            }
+            assert.equal((await request(quotePath)).status, 401);
+            assert.equal((await request(quotePath, owner)).status, 403);
+            const quote = await quoteFor(buyer);
+            assert.deepEqual(
+              quote.lines.map((line) => line.subtotal),
+              ['0.51', '0.51'],
+            );
+            assert.equal(quote.total, '1.02');
+            assert.equal(quote.pickupCost, '0.00');
+            const input = {
+              producerId: profile.id,
+              summaryVersion: quote.summaryVersion,
+              idempotencyKey: randomUUID(),
+              paymentAction: 'approve',
+            };
+            const declined = { ...input, idempotencyKey: randomUUID(), paymentAction: 'decline' };
+            assert.equal((await pay({ ...buyer, csrf: 'invalid' }, input)).status, 403);
+            for (let n = 0; n < 2; n++) {
+              assert.deepEqual(
+                checkoutResultSchema.parse(await (await pay(buyer, declined)).json()).data,
+                { outcome: 'declined' },
+              );
+            }
+            await expectCode(
+              await pay(buyer, { ...declined, paymentAction: 'approve' }),
+              'IDEMPOTENCY_CONFLICT',
+            );
+            assert.equal(
+              (await store.db.collection('orders').where('customerId', '==', buyer.user.id).get())
+                .size,
+              0,
+            );
+            assert.equal((await data('/customer/cart', buyer))[0].items.length, 2);
+            await verifyStock('0.5');
+            await setProduct({ price: '1.03' });
+            await expectCode(await pay(buyer, input), 'CHECKOUT_CHANGED');
+            assert.equal((await quoteFor(buyer)).total, '1.03');
+            await setProduct({ price: '1.01', hiddenAt: Date.now() });
+            await expectCode(await pay(buyer, input), 'CHECKOUT_UNAVAILABLE');
+            await setProduct({ hiddenAt: null, stock: '0.25' });
+            await expectCode(await pay(buyer, input), 'CHECKOUT_STOCK');
+            await setProduct({ stock: '0.5' });
+            await verifyStock('0.5');
+
+            const otherInput = {
+              ...input,
+              summaryVersion: (await quoteFor(secondBuyer)).summaryVersion,
+              idempotencyKey: input.idempotencyKey,
+            };
+            const responses = await Promise.all([
+              pay(buyer, input),
+              pay(buyer, input),
+              pay(secondBuyer, otherInput),
+            ]);
+            assert.equal(responses[0].status, responses[1].status);
+            const winnerIsFirst = responses[0].status === 200;
+            const winner = winnerIsFirst ? buyer : secondBuyer,
+              loser = winnerIsFirst ? secondBuyer : buyer;
+            const winningInput = winnerIsFirst ? input : otherInput;
+            const accepted = checkoutResultSchema.parse(
+              await responses[winnerIsFirst ? 0 : 2].json(),
+            ).data;
+            assert.equal(accepted.outcome, 'approved');
+            if (winnerIsFirst) assert.deepEqual((await responses[1].json()).data, accepted);
+            await expectCode(responses[winnerIsFirst ? 2 : 0], 'CHECKOUT_STOCK');
+            assert.deepEqual((await (await pay(winner, winningInput)).json()).data, accepted);
+            await expectCode(
+              await pay(winner, { ...winningInput, paymentAction: 'decline' }),
+              'IDEMPOTENCY_CONFLICT',
+            );
+            await verifyStock('0');
+            assert.deepEqual(await data('/customer/cart', winner), []);
+            assert.equal((await data('/customer/cart', loser))[0].items.length, 2);
+            const orders = await store.db
+              .collection('orders')
+              .where('customerId', '==', winner.user.id)
+              .get();
+            assert.equal(orders.size, 1);
+            const order = orders.docs[0].data();
+            assert.equal(order.id, accepted.orderId);
+            assert.equal(order.status, 'PENDING');
+            assert.equal(order.total, '1.02');
+            assert.deepEqual(
+              order.lines.map((line) => line.unitPrice),
+              ['1.01', '1.01'],
+            );
+            assert.deepEqual(order.payment, { mode: 'simulated', status: 'approved' });
+            assert.equal(order.history[0].actorId, winner.user.id);
+            assert.equal(
+              (await store.db.collection('orders').where('customerId', '==', loser.user.id).get())
+                .size,
+              0,
+            );
+            const customerOrder = `/customer/orders/${order.id}`;
+            const producerOrder = `/producer/orders/${order.id}`;
+            const cancel = (who) => request(`${customerOrder}/cancel`, { ...who, body: {} });
+            const advance = (who, status, fields = {}) =>
+              patch(`${producerOrder}/status`, who, { status, ...fields });
+            assert.equal((await request(customerOrder)).status, 401);
+            assert.equal((await request(customerOrder, loser)).status, 404);
+            assert.equal((await request(producerOrder, other)).status, 404);
+            assert.equal((await advance(other, 'CONFIRMED')).status, 404);
+            assert.equal((await cancel(loser)).status, 404);
+            assert.equal((await cancel({ ...winner, csrf: 'invalid' })).status, 403);
+            assert.equal((await data('/customer/orders', winner))[0].id, order.id);
+            assert.deepEqual(await data('/customer/orders', loser), []);
+            assert.equal((await data('/producer/orders', owner))[0].id, order.id);
+            assert.deepEqual(await data('/producer/orders', other), []);
+            const view = await data(customerOrder, winner);
+            assert.equal(view.pickupNote, null);
+            assert.equal(view.customerName, winner.user.name);
+            assert.equal((await data('/producer/orders', owner))[0].customerName, winner.user.name);
+            assert.equal(view.customerId, undefined);
+            assert.equal(view.history[0].actorId, undefined);
+            await expectCode(await advance(owner, 'DELIVERED'), 'INVALID_TRANSITION');
+            // Incompatible stock must abort the entire cancellation.
+            await setProduct({ stock: '99999999999.999' });
+            await expectCode(await cancel(winner), 'ORDER_STOCK_CONFLICT');
+            assert.equal((await data(customerOrder, winner)).status, 'PENDING');
+            await setProduct({ stock: '0', deletedAt: Date.now() });
+            await verifyStock('0');
+            const cancelled = await Promise.all([
+              cancel(winner),
+              cancel(winner),
+              advance(owner, 'CANCELLED'),
+            ]);
+            assert.deepEqual(
+              cancelled.map((response) => response.status),
+              [200, 200, 200],
+            );
+            await verifyStock('0.5');
+            const cancelledView = await data(customerOrder, winner);
+            assert.equal(cancelledView.status, 'CANCELLED');
+            assert.equal(cancelledView.payment.status, 'voided');
+            assert.deepEqual(
+              cancelledView.history.map((event) => event.status),
+              ['PENDING', 'CANCELLED'],
+            );
+            assert.equal((await request(`/products/${productIds[0]}`)).status, 404);
+            await setProduct({ deletedAt: null });
+
+            const repeatQuote = await quoteFor(loser);
+            const nextOrder = (
+              await (
+                await pay(loser, {
+                  ...input,
+                  idempotencyKey: randomUUID(),
+                  summaryVersion: repeatQuote.summaryVersion,
+                })
+              ).json()
+            ).data;
+            assert.equal(nextOrder.outcome, 'approved');
+            const statusPath = `/producer/orders/${nextOrder.orderId}/status`;
+            const customerPath = `/customer/orders/${nextOrder.orderId}`;
+            const change = (status, fields = {}) => patch(statusPath, owner, { status, ...fields });
+            assert.equal((await change('CONFIRMED')).status, 200);
+            await expectCode(
+              await request(`${customerPath}/cancel`, { ...loser, body: {} }),
+              'INVALID_TRANSITION',
+            );
+            assert.equal((await change('PREPARING')).status, 200);
+            assert.equal((await change('READY_FOR_PICKUP', { pickupNote: '   ' })).status, 400);
+            assert.equal(
+              (await change('READY_FOR_PICKUP', { pickupNote: 'x'.repeat(501) })).status,
+              400,
+            );
+            assert.equal(
+              (await change('READY_FOR_PICKUP', { pickupNote: 'Finca, sábado a las 9' })).status,
+              200,
+            );
+            assert.equal((await data(customerPath, loser)).pickupNote, 'Finca, sábado a las 9');
+            assert.equal((await request(customerPath, winner)).status, 404);
+            const savedProfile = await store.run((tx) => tx.get('profiles', profile.id));
+            await store.run(async (tx) =>
+              tx.put('profiles', { ...savedProfile, approvalStatus: 'suspended' }),
+            );
+            try {
+              assert.equal(
+                (await data(`/producer/orders/${nextOrder.orderId}`, owner)).status,
+                'READY_FOR_PICKUP',
+              );
+              await expectCode(await change('DELIVERED'), 'PRODUCER_NOT_ALLOWED', 403);
+              assert.equal((await data(customerPath, loser)).status, 'READY_FOR_PICKUP');
+            } finally {
+              await store.run(async (tx) => tx.put('profiles', savedProfile));
+            }
+            assert.equal((await change('DELIVERED')).status, 200);
+            const delivered = await data(customerPath, loser);
+            assert.deepEqual(
+              delivered.history.map((event) => event.status),
+              ['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'DELIVERED'],
+            );
+            const listing = await request('/producer/orders?pageSize=1&page=2', owner);
+            const page = await listing.json();
+            assert.equal(page.meta.total, 2);
+            assert.equal(page.meta.totalPages, 2);
+            assert.equal(page.data.length, 1);
+          } finally {
+            process.env.SHOPPING_DEMO_ENABLED = 'false';
+          }
+        },
+      );
+      await t.test('el productor oculta su mercancía y el pedido sigue', async () => {
+        const orders = await store.db.collection('orders').get();
+        assert.ok(orders.size >= 1);
+        const beforeOrders = orders.docs
+          .map((doc) => doc.data())
+          .sort((a, b) => a.id.localeCompare(b.id));
+        const productId = beforeOrders[0].lines[0].productId;
+        const before = await data(`/producer/products/${productId}`, owner);
+        assert.equal(before.hiddenAt, null);
+        const hidden = await patch(`/producer/products/${productId}/visibility`, owner, {
+          version: before.version,
+          hidden: true,
+        });
+        assert.equal(hidden.status, 200, await hidden.clone().text());
+        const view = (await hidden.json()).data;
+        assert.equal(view.derivedVisibility, 'hidden');
+        assert.equal(view.hiddenReason, null);
+        assert.equal((await request(`/products/${productId}`)).status, 404);
+        assert.ok(
+          !(await data(`/producers/${profile.id}/products`)).some((item) => item.id === productId),
+        );
+        assert.equal(
+          (
+            await patch(`/producer/products/${productId}`, other, {
+              version: view.version,
+              stock: '1',
+            })
+          ).status,
+          404,
+        );
+        assert.equal(
+          (
+            await patch(`/producer/products/${productId}/visibility`, other, {
+              version: view.version,
+              hidden: true,
+            })
+          ).status,
+          404,
+        );
+        assert.equal(
+          (
+            await patch(`/producer/products/${productId}/visibility`, owner, {
+              version: view.version,
+              hidden: true,
+            })
+          ).status,
+          409,
+        );
+        const savedOrders = (await store.db.collection('orders').get()).docs
+          .map((doc) => doc.data())
+          .sort((a, b) => a.id.localeCompare(b.id));
+        assert.deepEqual(savedOrders, beforeOrders);
+        assert.equal(
+          (await store.db.collection('moderation').where('productId', '==', productId).get()).size,
+          0,
+        );
+      });
+      await t.test('pedido por presentación: mínimo, decimal, stock y última existencia', async () => {
+        process.env.SHOPPING_DEMO_ENABLED = 'true';
+        try {
+          const cajaId = randomUUID();
+          await store.run(async (tx) => {
+            const source = await tx.get('products', product.id);
+            const sourceImage = await tx.get('media', asset);
+            const imageId = randomUUID();
+            tx.put('media', {
+              ...sourceImage,
+              id: imageId,
+              association: { kind: 'product', id: cajaId },
+            });
+            tx.put('products', {
+              ...source,
+              id: cajaId,
+              name: 'Cajas T040',
+              price: '10.00',
+              stock: '6',
+              unitCode: 'caja',
+              quantityScale: 0,
+              presentation: 'caja',
+              piecesPerPresentation: '24',
+              minimumQuantity: '5',
+              imageAssetIds: [imageId],
+              version: 1,
+              hiddenAt: null,
+              deletedAt: null,
+            });
+          });
+          const firstMail = email();
+          const secondMail = email();
+          assert.equal((await register(firstMail, 'client')).status, 201);
+          assert.equal((await register(secondMail, 'client')).status, 201);
+          const buyer = await login(firstMail);
+          const second = await login(secondMail);
+          const put = (who, quantity) =>
+            request(`/customer/cart/items/${cajaId}`, { ...who, method: 'PUT', body: { quantity } });
+          assert.equal((await put(buyer, '4')).status, 400);
+          assert.equal((await put(buyer, '4.5')).status, 400);
+          assert.equal((await put(buyer, '7')).status, 400);
+          assert.equal((await put(buyer, '5')).status, 204);
+          assert.equal((await put(second, '5')).status, 204);
+          const quote = checkoutQuoteSchema.parse(
+            await (await request(`/customer/checkout/${profile.id}`, buyer)).json(),
+          ).data;
+          assert.equal(quote.lines[0].presentation, 'caja');
+          assert.equal(quote.lines[0].quantity, '5');
+          const paid = checkoutResultSchema.parse(
+            await (
+              await request('/customer/checkout', {
+                ...buyer,
+                body: {
+                  producerId: profile.id,
+                  summaryVersion: quote.summaryVersion,
+                  idempotencyKey: randomUUID(),
+                  paymentAction: 'approve',
+                },
+              })
+            ).json(),
+          ).data;
+          assert.equal(paid.outcome, 'approved');
+          assert.equal((await data(`/customer/orders/${paid.orderId}`, buyer)).lines[0].presentation, 'caja');
+          assert.equal(
+            (await data(`/producer/orders/${paid.orderId}`, owner)).lines[0].quantity,
+            '5',
+          );
+          const rejected = await request(`/customer/checkout/${profile.id}`, second);
+          assert.equal(rejected.status, 409);
+          const failure = await rejected.json();
+          assert.equal(failure.error.code, 'CHECKOUT_STOCK');
+          assert.equal(failure.error.available, '1');
+          assert.equal(
+            (await store.db.collection('orders').where('customerId', '==', second.user.id).get()).size,
+            0,
+          );
+          const libra = await request(`/customer/cart/items/${product.id}`, {
+            ...buyer,
+            method: 'PUT',
+            body: { quantity: '1.5' },
+          });
+          assert.equal(libra.status, 204, await libra.clone().text());
+        } finally {
+          process.env.SHOPPING_DEMO_ENABLED = 'false';
+        }
+      });
+      await t.test('chat del pedido: mismo hilo, ajeno rechazado y cerrado de solo lectura', async () => {
+        process.env.SHOPPING_DEMO_ENABLED = 'true';
+        const savedProfile = await store.run((tx) => tx.get('profiles', profile.id));
+        try {
+          const clientMail = email();
+          const strangerMail = email();
+          assert.equal((await register(clientMail, 'client')).status, 201);
+          assert.equal((await register(strangerMail, 'client')).status, 201);
+          const client = await login(clientMail);
+          const stranger = await login(strangerMail);
+          assert.equal(
+            (
+              await request(`/customer/favorites/${product.id}`, {
+                ...client,
+                method: 'PUT',
+                body: {},
+              })
+            ).status,
+            204,
+          );
+          assert.equal(
+            (await data('/customer/favorites', client)).some((row) => row.id === product.id),
+            true,
+          );
+          assert.equal(
+            (
+              await request(`/customer/favorites/${randomUUID()}`, {
+                ...client,
+                method: 'PUT',
+                body: {},
+              })
+            ).status,
+            404,
+          );
+          assert.equal(
+            (
+              await request(`/customer/favorites/${product.id}`, {
+                ...owner,
+                method: 'PUT',
+                body: {},
+              })
+            ).status,
+            403,
+          );
+          assert.equal(
+            (
+              await request(`/customer/favorites/${product.id}`, {
+                ...client,
+                method: 'DELETE',
+                body: {},
+              })
+            ).status,
+            204,
+          );
+          assert.equal(
+            (await data('/customer/favorites', client)).some((row) => row.id === product.id),
+            false,
+          );
+          const orderId = randomUUID();
+          await store.run(async (tx) => {
+            const sample = (await tx.list('orders'))[0];
+            tx.put('orders', {
+              ...sample,
+              id: orderId,
+              customerId: client.user.id,
+              producerId: profile.id,
+              status: 'PENDING',
+              history: [{ status: 'PENDING', actorId: client.user.id, at: Date.now() }],
+              createdAt: Date.now(),
+              updatedAt: Date.now(),
+            });
+          });
+          const post = (who, scope, text) =>
+            request(`/${scope}/orders/${orderId}/messages`, { ...who, method: 'POST', body: { text } });
+          const list = (who, scope) => request(`/${scope}/orders/${orderId}/messages`, who);
+          assert.equal(
+            (await data('/producer/messages', owner)).find((row) => row.orderId === orderId).unseen,
+            true,
+          );
+          assert.equal(
+            (await data('/customer/messages', client)).find((row) => row.orderId === orderId).unseen,
+            false,
+          );
+          assert.equal(
+            (
+              await request(`/producer/orders/${orderId}/seen`, {
+                ...owner,
+                method: 'POST',
+                body: {},
+              })
+            ).status,
+            204,
+          );
+          assert.equal(
+            (await data('/producer/messages', owner)).find((row) => row.orderId === orderId).unseen,
+            false,
+          );
+          assert.equal((await post(client, 'customer', '<b>Hola</b>')).status, 400);
+          assert.equal((await post(client, 'customer', '¿A qué hora retiro?')).status, 201);
+          assert.equal((await post(owner, 'producer', 'Sábado a las 9')).status, 201);
+          const clientThread = await (await list(client, 'customer')).json();
+          const producerThread = await (await list(owner, 'producer')).json();
+          assert.deepEqual(
+            clientThread.data.map((message) => message.text),
+            producerThread.data.map((message) => message.text),
+          );
+          assert.deepEqual(clientThread.data.map((message) => message.text), [
+            '¿A qué hora retiro?',
+            'Sábado a las 9',
+          ]);
+          const clientInbox = await (await request('/customer/messages', client)).json();
+          const producerInbox = await (await request('/producer/messages', owner)).json();
+          const clientRow = clientInbox.data.find((row) => row.orderId === orderId);
+          const producerRow = producerInbox.data.find((row) => row.orderId === orderId);
+          assert.equal(clientRow.preview, 'Sábado a las 9');
+          assert.equal(clientRow.from, 'producer');
+          assert.equal(clientRow.unseen, true);
+          assert.equal(producerRow.unseen, false);
+          assert.equal(
+            (
+              await request(`/customer/orders/${orderId}/seen`, {
+                ...client,
+                method: 'POST',
+                body: {},
+              })
+            ).status,
+            204,
+          );
+          assert.equal(
+            (await data('/customer/messages', client)).find((row) => row.orderId === orderId).unseen,
+            false,
+          );
+          assert.equal(
+            (
+              await request(`/customer/orders/${orderId}/seen`, {
+                ...stranger,
+                method: 'POST',
+                body: {},
+              })
+            ).status,
+            404,
+          );
+          assert.equal(clientRow.closed, false);
+          assert.equal(producerRow.title, 'Identidad privada');
+          assert.equal(producerRow.preview, 'Sábado a las 9');
+          assert.equal(
+            (await (await request('/customer/messages', stranger)).json()).data.some(
+              (row) => row.orderId === orderId,
+            ),
+            false,
+          );
+          assert.equal(
+            (await (await request('/producer/messages', other)).json()).data.some(
+              (row) => row.orderId === orderId,
+            ),
+            false,
+          );
+          assert.equal((await request('/producer/messages', client)).status, 403);
+          assert.equal((await list(stranger, 'customer')).status, 404);
+          assert.equal((await post(stranger, 'customer', 'Ajeno')).status, 404);
+          assert.equal((await list(other, 'producer')).status, 404);
+          assert.equal((await store.run((tx) => tx.get('orders', orderId))).status, 'PENDING');
+          assert.equal(
+            (await patch(`/producer/orders/${orderId}/status`, owner, { status: 'CONFIRMED' })).status,
+            200,
+          );
+          assert.equal(
+            (await data('/customer/messages', client)).find((row) => row.orderId === orderId).unseen,
+            true,
+          );
+          assert.equal(
+            (
+              await request(`/customer/orders/${orderId}/rating`, {
+                ...client,
+                method: 'POST',
+                body: { score: 4 },
+              })
+            ).status,
+            409,
+          );
+          await store.run(async (tx) => {
+            const order = await tx.get('orders', orderId);
+            tx.put('orders', { ...order, status: 'DELIVERED' });
+          });
+          assert.equal((await post(client, 'customer', 'Tarde')).status, 409);
+          assert.deepEqual(
+            (await (await list(client, 'customer')).json()).data.map((message) => message.text),
+            ['¿A qué hora retiro?', 'Sábado a las 9'],
+          );
+          const closedInbox = await (await request('/customer/messages', client)).json();
+          const closedRow = closedInbox.data.find((row) => row.orderId === orderId);
+          assert.equal(closedRow.closed, true);
+          assert.equal(closedRow.preview, 'Sábado a las 9');
+          const rated = await request(`/customer/orders/${orderId}/rating`, {
+            ...client,
+            method: 'POST',
+            body: { score: 4 },
+          });
+          assert.equal(rated.status, 200, await rated.clone().text());
+          assert.equal((await data(`/customer/orders/${orderId}`, client)).rating, 4);
+          assert.equal((await data(`/producer/orders/${orderId}`, owner)).rating, 4);
+          const published = await data(`/producers/${profile.id}`);
+          assert.equal(published.ratingCount, 1);
+          assert.equal(published.ratingAverage, 4);
+          const overview = await data('/producer/overview', owner);
+          assert.equal(overview.ratingCount, 1);
+          assert.equal(overview.ratingAverage, 4);
+          assert.equal(
+            (
+              await request(`/customer/orders/${orderId}/rating`, {
+                ...client,
+                method: 'POST',
+                body: { score: 1 },
+              })
+            ).status,
+            409,
+          );
+          assert.equal(
+            (
+              await request(`/customer/orders/${orderId}/rating`, {
+                ...stranger,
+                method: 'POST',
+                body: { score: 5 },
+              })
+            ).status,
+            404,
+          );
+          await store.run(async (tx) =>
+            tx.put('profiles', { ...savedProfile, approvalStatus: 'suspended' }),
+          );
+          assert.equal((await list(owner, 'producer')).status, 200);
+          assert.equal((await post(owner, 'producer', 'No debo escribir')).status, 403);
+          const renamed = await request('/auth/account', {
+            ...client,
+            method: 'PATCH',
+            body: { name: 'Ana Cliente' },
+          });
+          assert.equal(renamed.status, 200, await renamed.clone().text());
+          assert.equal((await data('/auth/me', client)).name, 'Ana Cliente');
+          assert.equal(
+            (await request('/auth/account', { ...client, method: 'PATCH', body: { name: '<b>' } }))
+              .status,
+            400,
+          );
+        } finally {
+          await store.run(async (tx) => tx.put('profiles', savedProfile));
+          process.env.SHOPPING_DEMO_ENABLED = 'false';
+        }
       });
       await t.test('inventario concurrente evita pérdida de actualizaciones', async () => {
         const rows = await Promise.all([

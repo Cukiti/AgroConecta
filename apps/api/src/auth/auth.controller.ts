@@ -1,12 +1,14 @@
-import { Body, Controller, Get, HttpCode, Inject, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Patch, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Response } from 'express';
 import {
   loginInputSchema,
   registerInputSchema,
   resetRequestInputSchema,
   resetConfirmInputSchema,
+  accountNameInputSchema,
   type ResetRequestInput,
   type ResetConfirmInput,
+  type AccountNameInput,
   type LoginInput,
   type RegisterInput,
 } from '@agroconecta/contracts';
@@ -76,6 +78,14 @@ export class AuthController {
   me(@Req() request: AuthRequest) {
     const context = request.auth!;
     return this.auth.response(context.user, context.session);
+  }
+  @Patch('account')
+  @UseGuards(OriginGuard, SessionGuard, CsrfGuard)
+  rename(
+    @Req() request: AuthRequest,
+    @Body(new ContractValidationPipe(accountNameInputSchema)) input: AccountNameInput,
+  ) {
+    return this.auth.rename(request.auth!, input.name);
   }
   @Post('session/activity')
   @HttpCode(204)

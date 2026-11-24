@@ -5,7 +5,12 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url),
   sharp = require('sharp');
 const project = 'agroconecta-2026',
-  origin = `https://${project}.web.app`;
+  origin = process.env.AGRO_CLOUD_ORIGIN ?? `https://${project}.web.app`;
+if (
+  origin !== `https://${project}.web.app` &&
+  !/^https:\/\/agroconecta-2026--b8-review-[a-z0-9]+\.web\.app$/.test(origin)
+)
+  throw new Error('Use only the owned AgroConecta live or b8-review origin');
 const root = `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents`;
 // Capture OAuth in memory only; never emit tokens or credentials to logs/files.
 const credential = spawnSync(
