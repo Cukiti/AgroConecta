@@ -613,3 +613,9 @@ El seguimiento de esta entrada queda en local. T-054 y T-056 siguen abiertas.
 La demo está en https://agroconecta-r69f.onrender.com/. Se importaron 7 cuentas, 4 perfiles, 10 productos, 4 pedidos y 1 mensaje, entre otros registros. Se conservaron las contraseñas y se requiere iniciar sesión en el origen nuevo. Google Cloud confirmó la facturación desactivada. El usuario eligió publicar ahora y recuperar después los 36 archivos de imagen que Cloud Storage no permite descargar con la facturación desactivada.
 
 La raíz y `/health` respondieron 200 por HTTPS. La API confirmó Supabase, cuatro categorías y compras habilitadas. Una cuenta temporal comprobó registro, inicio y cierre de sesión, cookie segura y carrito. Se retiraron los tres registros de ese ensayo. La CI 45307144657 terminó con éxito. El endpoint de recuperación respondió 503 sin la clave de Brevo. T-059 conserva la recuperación de los archivos y T-060 el correo.
+
+## 2026-11-23 · T-059 · Imágenes originales recuperadas
+
+Con la facturación temporal habilitada por el usuario, se descargaron 36 archivos de Google Cloud y se compararon sus huellas con las del bucket anterior. Tras crear el respaldo local se desvinculó la facturación y se confirmó que volvió a quedar desactivada.
+
+Se restauraron los 36 archivos en el bucket privado de Supabase y se verificaron por SHA-256. La API pública de Render devolvió 20 variantes con el mismo contenido, y un archivo privado respondió 404 al solicitarlo sin sesión.

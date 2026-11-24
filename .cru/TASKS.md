@@ -13,7 +13,6 @@ Ninguna.
 
 ## Pendiente
 
-- [ ] T-059 Recuperar las fotos del bucket anterior · depende: acceso de lectura en Cloud Storage · hecho: objetos originales disponibles en el bucket privado de Supabase · verif: número de archivos restaurados y comprobación SHA-256 con `restore-media`.
 - [ ] T-060 Activar recuperación de contraseña en Render · depende: clave transaccional de Brevo en Render · hecho: cuenta existente recibe un enlace con el origen nuevo · verif: solicitud de recuperación y recepción del correo en una cuenta de ensayo.
 - [ ] T-053 Encender reposo y resalte · depende: T-052 · hecho: el personaje hace un zoom al pasar el mouse o al recibir foco; ya no hay tarjetas de rol · verif: entrar y salir del personaje en `/registro` y `/iniciar-sesion` vuelve al tamaño de reposo; el tabulador llega al botón del personaje en crear cuenta · spec: specs/escenario-roles.md
 - [ ] T-054 Cruzar a la pose elegida · depende: T-053 · hecho: cambiar el radio cruza la imagen y rebota una vez; al cargar, Cliente ya está elegido y no rebota · verif: recargar `/registro` sin rebote; pasar de Cliente a Productor y volver; con movimiento reducido el cambio es instantáneo · spec: specs/escenario-roles.md
@@ -26,6 +25,7 @@ Ninguna.
 
 ## Hecho
 
+- [x] T-059 Recuperar las fotos del bucket anterior · hecho: 36 archivos originales de 18 imágenes en el bucket privado de Supabase · verif: los 36 coinciden por SHA-256, 20 variantes sirven por HTTPS y un archivo privado devuelve 404 sin sesión · completada: 2026-11-23.
 - [x] T-058 Migrar el alojamiento a Render y Supabase · hecho: demo pública en Render Free con los registros restaurados en Supabase Free · verif: CI aprobada, portada y salud HTTPS, catálogo, compras, registro, sesión segura y carrito; pedido y chat en la suite de PostgreSQL · completada: 2026-11-23 · operación: [Render y Supabase](../docs/render-supabase.md).
 - [x] T-057 Elegir el rol en el personaje · hecho: en crear cuenta primero se elige cliente o productor, sin la pregunta «Quiero registrarme como», y el mouse hace un zoom corto · verif: en /registro no está esa pregunta; al elegir productor salen los campos de la finca; a 360 px el desborde es 0; en /iniciar-sesion el formulario se ve desde el inicio y no hay botones de rol · spec: specs/escenario-roles.md · ✔ 2026-11-11 · revisado ✔ 2026-11-11
 - [x] T-052 Colocar el escenario quieto · depende: T-051 · hecho: en crear cuenta los dos flanquean el formulario y en el teléfono quedan arriba, solo con la imagen de reposo · verif: `/registro` a 1440, 1024 y 768 px el formulario mide 560 px y el desborde es 0; a 360 px los personajes miden 140 px, quedan arriba y el desborde es 0 · spec: specs/escenario-roles.md · ✔ 2026-11-11 · revisado ✔ 2026-11-11

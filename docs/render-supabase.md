@@ -9,7 +9,8 @@ recuperación pendiente.
 La [demo pública](https://agroconecta-r69f.onrender.com/) sirve desde Render Free
 con los registros importados en Supabase Free. La portada, la API y el
 inicio de sesión se comprobaron en Render el 23 de noviembre de 2026.
-Las imágenes originales y el correo de recuperación se siguen en T-059 y T-060.
+Los 36 archivos de imagen originales se restauraron y se verificaron por SHA-256.
+El correo de recuperación se sigue en T-060.
 
 ## Preparar los servicios gratuitos
 
