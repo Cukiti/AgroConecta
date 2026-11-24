@@ -2,8 +2,12 @@ import type {
   ApprovalStatus,
   CheckoutResult,
   CheckoutSummary,
+  DeliveryOption,
+  NotificationKind,
   OrderStatus,
   UserRole,
+  WholesaleTier,
+  WholesaleQuoteOffer,
 } from '@agroconecta/contracts';
 export interface User {
   id: string;
@@ -70,6 +74,7 @@ export interface Product {
   presentation?: 'unidad' | 'docena' | 'caja' | 'saco';
   piecesPerPresentation?: string;
   minimumQuantity?: string;
+  wholesaleTiers?: WholesaleTier[];
   imageAssetIds: string[];
   hiddenAt: number | null;
   hiddenReason: string | null;
@@ -89,6 +94,8 @@ export interface Order extends CheckoutSummary {
   payment: { mode: 'simulated'; status: 'approved' | 'voided' };
   pickupNote?: string;
   rating?: number;
+  receivedAt?: number;
+  deliveryAddress?: string;
   history: { status: OrderStatus; actorId: string; at: number }[];
   createdAt: number;
   updatedAt: number;
@@ -99,7 +106,39 @@ export interface OrderMessage {
   authorName: string;
   role: 'client' | 'producer';
   text: string;
+  imageId?: string;
   createdAt: number;
+}
+export interface DeliverySettings {
+  id: string;
+  options: DeliveryOption[];
+}
+export interface WholesaleQuote {
+  id: string;
+  customerId: string;
+  producerId: string;
+  productId: string;
+  productName: string;
+  businessName: string;
+  customerName: string;
+  quantity: string;
+  unit: string;
+  note: string;
+  createdAt: number;
+  offer: WholesaleQuoteOffer | null;
+}
+export interface Notification {
+  id: string;
+  recipientId: string;
+  kind: NotificationKind;
+  title: string;
+  detail: string | null;
+  href: string;
+  createdAt: number;
+  readAt: number | null;
+  emailPending?: boolean;
+  emailAttempt?: number;
+  emailNextAt?: number;
 }
 export interface InboxCursor {
   id: string;
@@ -118,7 +157,8 @@ export interface CheckoutAttempt {
 export interface Media {
   id: string;
   ownerUserId: string;
-  purpose: 'profile' | 'product';
+  purpose: 'profile' | 'product' | 'order_message';
+  orderId?: string;
   state: 'ready' | 'failed';
   storageKey: string;
   mime: string;
@@ -127,7 +167,7 @@ export interface Media {
   height: number;
   createdAt: number;
   expiresAt: number | null;
-  association: { kind: 'profile' | 'product'; id: string } | null;
+  association: { kind: 'profile' | 'product' | 'order_message'; id: string } | null;
 }
 export interface Category {
   id: string;
@@ -144,7 +184,7 @@ export interface Moderation {
   adminUserId: string;
   producerId: string | null;
   productId: string | null;
-  action: 'approve' | 'reject' | 'suspend' | 'hide';
+  action: 'approve' | 'reject' | 'suspend' | 'hide' | 'unhide';
   beforeState: string;
   afterState: string;
   reason: string | null;

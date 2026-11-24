@@ -1,17 +1,19 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Image from 'next/image';
 import {
   nextOrderStatus,
   orderDetailSchema,
   orderListSchema,
   orderMessageListSchema,
   inboxSchema,
+  deliveryLabels,
   presentationMoney,
   z,
   type OrderStatus,
 } from '@agroconecta/contracts';
-import { apiRequest, ApiError, useAuth } from './auth-provider';
+import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
 import Link from 'next/link';
 import { PixelButton, PixelLink } from './pixel-controls';
 import { ShoppingAccess } from './shopping-access';
@@ -39,6 +41,7 @@ const labels: Record<OrderStatus, string> = {
   CONFIRMED: 'Confirmado',
   PREPARING: 'En preparación',
   READY_FOR_PICKUP: 'Listo para retiro',
+  SHIPPED: 'Enviado',
   DELIVERED: 'Entregado',
   CANCELLED: 'Cancelado',
 };
@@ -46,6 +49,7 @@ const actionLabels: Partial<Record<OrderStatus, string>> = {
   CONFIRMED: 'Confirmar pedido',
   PREPARING: 'Empezar preparación',
   READY_FOR_PICKUP: 'Marcar listo para retiro',
+  SHIPPED: 'Marcar como enviado',
   DELIVERED: 'Registrar retiro',
 };
 const dateFormat = new Intl.DateTimeFormat('es-DO', {
@@ -126,15 +130,14 @@ function OrderRating({
   );
 }
 
-const flow = ['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'DELIVERED'] as const;
-
-function OrderSteps({ status }: { status: OrderStatus }) {
+function OrderSteps({ status, pickup }: { status: OrderStatus; pickup: boolean }) {
   if (status === 'CANCELLED')
     return (
       <div className="order-steps" aria-label="Estado del pedido">
         <span className="current">Cancelado</span>
       </div>
     );
+  const flow: OrderStatus[] = ['PENDING', 'CONFIRMED', 'PREPARING', pickup ? 'READY_FOR_PICKUP' : 'SHIPPED', 'DELIVERED'];
   const current = flow.indexOf(status);
   return (
     <div className="order-steps" aria-label="Estado del pedido">
@@ -311,6 +314,9 @@ function OrderThread({
     LIVE_REFRESH_MS,
   );
   const [text, setText] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const attachment = useRef<{ file: File; id: string } | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
   const token = session?.meta.csrfToken;
@@ -331,20 +337,42 @@ function OrderThread({
     event.preventDefault();
     if (!session || busy || !canWrite) return;
     const message = text.trim();
-    if (!message || message.length > 1000 || /[<>]/.test(message)) {
-      setFailure('Escribe un mensaje de hasta 1000 caracteres, sin HTML.');
+    if ((!message && !file) || message.length > 1000 || /[<>]/.test(message)) {
+      setFailure('Escribe un mensaje de hasta 1000 caracteres o adjunta una imagen.');
+      return;
+    }
+    if (file && file.size > 5 * 1024 * 1024) {
+      setFailure('La imagen puede ocupar hasta 5 MiB.');
       return;
     }
     setBusy(true);
     setFailure('');
     try {
+      if (file && attachment.current?.file !== file) {
+        const body = new FormData();
+        body.set('file', file);
+        const response = await fetch(`${apiBase}/api/v1/orders/${orderId}/message-media`, {
+          method: 'POST',
+          credentials: 'include',
+          cache: 'no-store',
+          headers: { 'X-CSRF-Token': session.meta.csrfToken },
+          body,
+        });
+        const result = await response.json();
+        if (!response.ok)
+          throw new ApiError(response.status, result.error?.code ?? 'INTERNAL_ERROR');
+        attachment.current = { file, id: z.object({ data: z.object({ id: z.uuid() }) }).parse(result).data.id };
+      }
       await apiRequest(
         `${routes[role].api}/${orderId}/messages`,
-        { text: message },
+        { text: message, ...(file && attachment.current ? { imageId: attachment.current.id } : {}) },
         session.meta.csrfToken,
         'POST',
       );
       setText('');
+      setFile(null);
+      attachment.current = null;
+      if (fileInput.current) fileInput.current.value = '';
       reload();
     } catch (err) {
       setFailure(
@@ -352,14 +380,17 @@ function OrderThread({
           ? 'Este pedido ya no admite mensajes.'
           : err instanceof ApiError && err.status === 403
             ? 'Tu cuenta no puede escribir en este pedido.'
-            : 'No pudimos enviar el mensaje. Actualiza el hilo e inténtalo de nuevo.',
+            : err instanceof ApiError && err.status === 415
+              ? 'Usa una imagen JPG, PNG o WebP sin animación.'
+              : 'No pudimos enviar el mensaje. Actualiza el hilo e inténtalo de nuevo.',
       );
+      if (err instanceof ApiError && err.status === 400) attachment.current = null;
     } finally {
       setBusy(false);
     }
   }
   return (
-    <section aria-label="Hilo del pedido">
+    <section id="chat" aria-label="Hilo del pedido">
       <div className="chat-bar">
         <h3>Chat</h3>
         <PixelButton icon="refresh" className="secondary" disabled={busy} onClick={reload}>
@@ -383,7 +414,19 @@ function OrderThread({
               <p>
                 <strong>{message.authorName}</strong> · <OrderDate value={message.createdAt} />
               </p>
-              <p>{message.text}</p>
+              {message.text && <p>{message.text}</p>}
+              {message.image && (
+                <a href={`${apiBase}${message.image.url}`} target="_blank" rel="noreferrer">
+                  <Image
+                    src={`${apiBase}${message.image.url}?variant=thumbnail`}
+                    alt={`Imagen de ${message.authorName}`}
+                    width={200}
+                    height={150}
+                    style={{ objectFit: 'contain', maxWidth: '100%' }}
+                    unoptimized
+                  />
+                </a>
+              )}
             </li>
           ))}
         </ul>
@@ -399,12 +442,25 @@ function OrderThread({
                 value={text}
                 onChange={(event) => setText(event.target.value)}
                 disabled={busy}
-                required
               />
-              <PixelButton icon="edit" type="submit" disabled={busy || !text.trim()}>
+              <PixelButton icon="edit" type="submit" disabled={busy || (!text.trim() && !file)}>
                 Enviar mensaje
               </PixelButton>
             </div>
+          </div>
+          <div className="field">
+            <label htmlFor={`attachment-${orderId}`}>Adjuntar imagen (opcional)</label>
+            <input
+              ref={fileInput}
+              id={`attachment-${orderId}`}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={busy}
+              onChange={(event) => {
+                attachment.current = null;
+                setFile(event.currentTarget.files?.[0] ?? null);
+              }}
+            />
           </div>
           {failure && (
             <p role="alert" className="form-error">
@@ -431,9 +487,12 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
   const [failure, setFailure] = useState('');
   const order = data?.data;
   const canManage = role === 'producer' && session?.data.producerStatus === 'approved';
-  const next = canManage && order ? nextOrderStatus[order.status] : undefined;
+  const pickup = order?.fulfillment === 'pickup';
+  const next = canManage && order
+    ? order.status === 'PREPARING' && !pickup ? 'SHIPPED' : nextOrderStatus[order.status]
+    : undefined;
 
-  async function change(status: OrderStatus) {
+  async function change(status: OrderStatus, receipt = false) {
     if (!session || busy) return;
     if (
       status === 'CANCELLED' &&
@@ -448,11 +507,13 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
         role === 'client'
           ? {}
           : { status, ...(status === 'READY_FOR_PICKUP' ? { pickupNote: note.trim() } : {}) };
-      const path = role === 'client' ? `${route.api}/${id}/cancel` : `${route.api}/${id}/status`;
+      const path = role === 'client'
+        ? `${route.api}/${id}/${receipt ? 'receipt' : 'cancel'}`
+        : `${route.api}/${id}/status`;
       const result = orderDetailSchema.parse(
         await apiRequest(path, input, session.meta.csrfToken, role === 'client' ? 'POST' : 'PATCH'),
       );
-      setNotice(`Estado actualizado: ${labels[result.data.status]}.`);
+      setNotice(receipt ? 'Recepción confirmada.' : `Estado actualizado: ${labels[result.data.status]}.`);
       setNote('');
       reload();
     } catch (err) {
@@ -499,12 +560,18 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
           <p>
             <OrderDate value={order.createdAt} />
           </p>
-          <OrderSteps status={order.status} />
-          {order.status !== 'CANCELLED' && (order.pickupNote || next !== 'READY_FOR_PICKUP') && (
+          <OrderSteps status={order.status} pickup={pickup} />
+          {!pickup && (
+            <p>
+              <strong>{deliveryLabels[order.fulfillment]}</strong> · {order.delivery?.place}<br />
+              Dirección: {order.deliveryAddress}
+            </p>
+          )}
+          {pickup && order.status !== 'CANCELLED' && (order.pickupNote || next !== 'READY_FOR_PICKUP') && (
             <p>
               <strong>Retiro.</strong>{' '}
               <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-                {order.pickupNote ?? 'Por coordinar.'}
+                {order.pickupNote ?? order.delivery?.place ?? 'Por coordinar.'}
               </span>
             </p>
           )}
@@ -529,7 +596,7 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
                 disabled={busy || (next === 'READY_FOR_PICKUP' && !note.trim())}
                 onClick={() => void change(next)}
               >
-                {actionLabels[next]}
+                {next === 'DELIVERED' && !pickup ? 'Registrar entrega' : actionLabels[next]}
               </PixelButton>
             )}
             {(role === 'client' || canManage) && order.status === 'PENDING' && (
@@ -557,7 +624,13 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
           <p>
             <strong>Total: DOP {order.total}</strong>
           </p>
-          {order.status === 'DELIVERED' && (
+          {order.status === 'DELIVERED' && role === 'client' && !order.receivedAt && (
+            <PixelButton icon="confirm-state" disabled={busy} onClick={() => void change('DELIVERED', true)}>
+              Confirmar recepción
+            </PixelButton>
+          )}
+          {order.receivedAt && <p>Recepción confirmada · <OrderDate value={order.receivedAt} /></p>}
+          {order.status === 'DELIVERED' && (order.receivedAt || order.rating) && (
             <OrderRating
               role={role}
               orderId={order.id}
@@ -566,8 +639,8 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
             />
           )}
           <p>
-            Pago simulado {order.payment.status === 'voided' ? 'anulado' : 'aprobado'} · Retiro DOP{' '}
-            {order.pickupCost}
+            Pago simulado {order.payment.status === 'voided' ? 'anulado' : 'aprobado'} · {pickup ? 'Retiro' : 'Envío'} DOP{' '}
+            {order.delivery?.cost ?? order.pickupCost}
           </p>
           <OrderThread
             role={role}

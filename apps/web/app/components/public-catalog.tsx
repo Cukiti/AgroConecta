@@ -3,7 +3,7 @@ import { PixelButton, PixelLink } from './pixel-controls';
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import {
   z,
   producerSummarySchema,
@@ -14,6 +14,9 @@ import {
   checkQuantitySelection,
   presentationCount,
   presentationPlural,
+  purchaseUnitPrice,
+  purchaseSubtotal,
+  formatCents,
   stepQuantity,
   type ProductSummary,
 } from '@agroconecta/contracts';
@@ -24,6 +27,7 @@ import { useShopping } from './shopping-access';
 import { usePublicResource } from './use-public-resource';
 import { ProducerCard } from './producer-card';
 import { ScreenLead } from './screen-lead';
+import { RequestWholesale } from './wholesale-workspace';
 const metaSchema = z.object({
   page: z.number(),
   pageSize: z.number(),
@@ -31,6 +35,14 @@ const metaSchema = z.object({
   totalPages: z.number(),
 });
 const producersSchema = z.object({ data: z.array(producerSummarySchema), meta: metaSchema });
+const emptyProductFilters = {
+  q: '',
+  categoryId: '',
+  availability: '',
+  location: '',
+  minPrice: '',
+  maxPrice: '',
+};
 const producerSchema = z.object({ data: producerPublicSchema });
 const productsSchema = z.object({ data: z.array(productSummarySchema), meta: metaSchema });
 const productSchema = z.object({ data: productPublicSchema });
@@ -171,26 +183,29 @@ function ProductCard({
 
 export function ProductSearch() {
   const [page, setPage] = useState(1);
-  const [filters, setFilters] = useState({ q: '', categoryId: '', availability: '' });
+  const [filters, setFilters] = useState(emptyProductFilters);
+  const [filterError, setFilterError] = useState('');
   const query = new URLSearchParams({ page: String(page), pageSize: '12' });
   for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
   const result = useRemote(`/products?${query}`, searchSchema);
   const categories = useRemote('/categories', categoriesSchema);
   const formRef = useRef<HTMLFormElement>(null);
-  const filtering = Boolean(filters.q || filters.categoryId || filters.availability);
+  const filtering = Object.values(filters).some(Boolean);
 
   function apply(form: HTMLFormElement) {
     const data = new FormData(form);
-    const next = {
-      q: String(data.get('q') ?? '').trim(),
-      categoryId: String(data.get('categoryId') ?? ''),
-      availability: String(data.get('availability') ?? ''),
-    };
-    const same =
-      page === 1 &&
-      next.q === filters.q &&
-      next.categoryId === filters.categoryId &&
-      next.availability === filters.availability;
+    const next = { ...emptyProductFilters };
+    for (const key of Object.keys(next) as (keyof typeof next)[])
+      next[key] = String(data.get(key) ?? '').trim();
+    if (!form.reportValidity()) return;
+    if (next.minPrice && next.maxPrice && Number(next.minPrice) > Number(next.maxPrice)) {
+      setFilterError('El precio máximo debe ser igual o mayor al mínimo.');
+      return;
+    }
+    setFilterError('');
+    const same = page === 1 && Object.keys(next).every((key) =>
+      next[key as keyof typeof next] === filters[key as keyof typeof filters],
+    );
     setPage(1);
     setFilters(next);
     if (same) result.reload();
@@ -204,7 +219,8 @@ export function ProductSearch() {
   function clearFilters() {
     formRef.current?.reset();
     setPage(1);
-    setFilters({ q: '', categoryId: '', availability: '' });
+    setFilterError('');
+    setFilters(emptyProductFilters);
   }
 
   return (
@@ -217,6 +233,18 @@ export function ProductSearch() {
         <div className="field">
           <label htmlFor="catalog-search">Producto o productor</label>
           <input id="catalog-search" name="q" type="search" maxLength={120} />
+        </div>
+        <div className="field">
+          <label htmlFor="catalog-location">Ubicación del productor</label>
+          <input id="catalog-location" name="location" type="search" maxLength={200} />
+        </div>
+        <div className="field">
+          <label htmlFor="catalog-min-price">Precio mínimo (DOP)</label>
+          <input id="catalog-min-price" name="minPrice" inputMode="decimal" pattern="(0|[1-9][0-9]{0,9})([.][0-9]{1,2})?" />
+        </div>
+        <div className="field">
+          <label htmlFor="catalog-max-price">Precio máximo (DOP)</label>
+          <input id="catalog-max-price" name="maxPrice" inputMode="decimal" pattern="(0|[1-9][0-9]{0,9})([.][0-9]{1,2})?" />
         </div>
         <div className="field">
           <label htmlFor="catalog-category">Categoría</label>
@@ -247,13 +275,15 @@ export function ProductSearch() {
             <option value="">Todas</option>
             <option value="available">Disponible</option>
             <option value="sold_out">Agotado</option>
+            <option value="below_minimum">Por debajo del mínimo</option>
           </select>
         </div>
+        {filterError && <p className="catalog-filter-note" role="alert">{filterError}</p>}
         <div className="workspace-actions">
           <PixelButton icon="catalog" className="button">
             Buscar
           </PixelButton>
-          {filtering ? (
+          {filtering || filterError ? (
             <PixelButton
               icon="refresh"
               type="button"
@@ -275,7 +305,7 @@ export function ProductSearch() {
       ) : !result.data ? (
         <p role="status">Buscando productos…</p>
       ) : !result.data.data.length ? (
-        filters.q || filters.categoryId || filters.availability ? (
+        filtering ? (
           <p role="status">No hay productos para estos filtros.</p>
         ) : (
           <div className="notice">
@@ -608,22 +638,8 @@ export function PublicProducer({ id }: { id: string }) {
 }
 export function PublicProduct({ id }: { id: string }) {
   const resource = usePublicResource(`/products/${id}`, productSchema);
-  const [quantity, setQuantity] = useState('');
-  const seeded = useRef('');
-  const loaded = resource.data?.data;
-  useEffect(() => {
-    if (!loaded || seeded.current === loaded.id) return;
-    seeded.current = loaded.id;
-    const start =
-      loaded.minimumQuantity && loaded.minimumQuantity !== '0' ? loaded.minimumQuantity : '1';
-    const picked = checkQuantitySelection(
-      start,
-      loaded.stock,
-      loaded.unit.quantityScale,
-      loaded.minimumQuantity,
-    );
-    setQuantity(picked.valid ? picked.quantity : '');
-  }, [loaded]);
+  const shopping = useShopping().data?.data.enabled;
+  const [draft, setDraft] = useState<{ id: string; value: string } | null>(null);
   if (resource.status === 'not_found')
     return (
       <section className="account-card">
@@ -638,12 +654,14 @@ export function PublicProduct({ id }: { id: string }) {
       </section>
     );
   const product = resource.data?.data;
-  const blocked =
-    !!product &&
-    (product.availability === 'sold_out' ||
-      (!!product.minimumQuantity &&
-        /^[0-9]+$/.test(product.stock) &&
-        BigInt(product.stock) < BigInt(product.minimumQuantity)));
+  const blocked = !!product && !canOrder(product);
+  const initial = product && !blocked
+    ? checkQuantitySelection(
+        product.minimumQuantity ?? '1', product.stock, product.unit.quantityScale, product.minimumQuantity,
+      )
+    : undefined;
+  const quantity = draft?.id === id ? draft.value : initial?.valid ? initial.quantity : '';
+  const setQuantity = (value: string) => setDraft({ id, value });
   const selection = product
     ? checkQuantitySelection(
         quantity,
@@ -671,7 +689,7 @@ export function PublicProduct({ id }: { id: string }) {
     : blocked
       ? product?.availability === 'sold_out'
         ? 'Este producto está agotado.'
-        : 'No alcanza el mínimo para pedirlo.'
+        : 'Podrás pedirlo cuando el productor reponga existencias o ajuste el mínimo.'
       : selection?.valid
         ? ''
         : selection?.reason === 'sold_out'
@@ -684,7 +702,9 @@ export function PublicProduct({ id }: { id: string }) {
                 ? `La cantidad supera el inventario. Quedan ${product!.stock} ${counted ?? product!.unit.label}.`
                 : product?.presentation
                   ? 'Pide una cantidad entera.'
-                  : 'Hasta tres decimales.';
+                  : product?.unit.quantityScale === 0
+                    ? 'Pide una cantidad entera.'
+                    : 'Hasta tres decimales.';
   return (
     <>
       <nav className="workspace-actions" aria-label="Ruta de navegación">
@@ -735,6 +755,20 @@ export function PublicProduct({ id }: { id: string }) {
             </strong>
           </p>
           <p>{presentationText(product)}</p>
+          {!!product.wholesaleTiers?.length && (
+            <>
+              <h2>Precios por volumen</h2>
+              <ul>
+                {product.wholesaleTiers.map((tier) => (
+                  <li key={tier.minimum}>
+                    Desde {product.presentation ? presentationCount(tier.minimum, product.presentation) : tier.minimum}
+                    {' · '}DOP {tier.price} por {product.unit.label.toLowerCase()}
+                    {' · '}{Math.round((1 - Number(tier.price) / Number(product.price)) * 1000) / 10}% de descuento
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           <div className="stock-row">
             <p data-testid="product-stock" data-stock={product.stock}>
               {orderText(product)}
@@ -760,9 +794,9 @@ export function PublicProduct({ id }: { id: string }) {
                 aria-label="Restar"
                 disabled={!current || blocked || !less || less === quantity}
                 onClick={() =>
-                  setQuantity((value) =>
+                  setQuantity(
                     stepQuantity(
-                      value,
+                      quantity,
                       -1,
                       product.stock,
                       product.unit.quantityScale,
@@ -791,9 +825,9 @@ export function PublicProduct({ id }: { id: string }) {
                 aria-label="Sumar"
                 disabled={!current || blocked || !more || more === quantity}
                 onClick={() =>
-                  setQuantity((value) =>
+                  setQuantity(
                     stepQuantity(
-                      value,
+                      quantity,
                       1,
                       product.stock,
                       product.unit.quantityScale,
@@ -807,7 +841,9 @@ export function PublicProduct({ id }: { id: string }) {
             </div>
             <small id="quantity-help">
               {product.presentation
-                ? `De ${product.minimumQuantity} a ${product.stock} ${counted}.`
+                ? blocked
+                  ? `Mínimo: ${presentationCount(product.minimumQuantity ?? '1', product.presentation)}. Disponibles: ${presentationCount(product.stock, product.presentation)}.`
+                  : `De ${product.minimumQuantity ?? '1'} a ${product.stock} ${counted}.`
                 : product.unit.quantityScale === 0
                   ? 'Cantidades enteras.'
                   : 'Hasta tres decimales.'}
@@ -817,12 +853,21 @@ export function PublicProduct({ id }: { id: string }) {
                 {message}
               </p>
             ) : null}
+            {current && !blocked && selection?.valid && !!product.wholesaleTiers?.length && (
+              <p>
+                DOP {purchaseUnitPrice(product.price, product.wholesaleTiers, selection.quantity)} por {product.unit.label.toLowerCase()}
+                {' · '}Importe DOP {formatCents(purchaseSubtotal(
+                  purchaseUnitPrice(product.price, product.wholesaleTiers, selection.quantity), selection.quantity,
+                ))}
+              </p>
+            )}
           </div>
           <AddToCart
             key={product.id}
             productId={product.id}
             quantity={current && !blocked && selection?.valid ? selection.quantity : undefined}
           />
+          {shopping && current && <RequestWholesale product={product} />}
         </section>
       )}
     </>

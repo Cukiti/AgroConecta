@@ -38,6 +38,9 @@ export function ProducerDashboard() {
         <PixelLink icon="account" className="secondary action-tile" href="/productor/perfil">
           Mi perfil
         </PixelLink>
+        <PixelLink icon="catalog" className="secondary action-tile" href="/productor/entregas">
+          Entregas y retiro
+        </PixelLink>
         <PixelLink icon="catalog" className="secondary action-tile" href="/productor/productos">
           Productos e inventario
         </PixelLink>
@@ -46,6 +49,9 @@ export function ProducerDashboard() {
         </PixelLink>
         <PixelLink icon="edit" className="secondary action-tile" href="/productor/mensajes">
           Mensajes
+        </PixelLink>
+        <PixelLink icon="view" className="secondary action-tile" href="/cotizaciones">
+          Cotizaciones
         </PixelLink>
       </nav>
       {status && !canAdd && (

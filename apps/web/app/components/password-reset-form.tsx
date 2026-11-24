@@ -71,7 +71,9 @@ export function PasswordResetForm({ mode }: { mode: 'request' | 'confirm' }) {
           ? 'El enlace venció, ya se usó o no es válido. Solicita uno nuevo.'
           : failure instanceof ApiError && failure.status === 429
             ? 'Has realizado varios intentos. Espera unos minutos antes de volver a intentarlo.'
-            : 'No pudimos procesar la solicitud. Inténtalo de nuevo más tarde.',
+            : !confirm && failure instanceof ApiError && failure.status === 503
+              ? 'El envío del enlace está temporalmente fuera de servicio. Inténtalo más tarde.'
+              : 'No pudimos procesar la solicitud. Inténtalo de nuevo más tarde.',
       );
       for (const name of ['password', 'confirmation']) {
         const field = form.elements.namedItem(name);

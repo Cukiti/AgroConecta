@@ -1,13 +1,15 @@
 import { presentationSchema, priceSchema, stockSchema, uuidSchema, z } from './inputs';
+import { deliveryAddressSchema, deliveryModeSchema, quotedDeliverySchema, totalAmountSchema as amountSchema } from './delivery';
 
 const summaryVersionSchema = z.string().regex(/^[0-9a-f]{64}$/);
-const amountSchema = z.string().regex(/^(0|[1-9][0-9]{0,23})\.[0-9]{2}$/);
 
 export const checkoutInputSchema = z.strictObject({
   producerId: uuidSchema,
   idempotencyKey: uuidSchema,
   summaryVersion: summaryVersionSchema,
   paymentAction: z.enum(['approve', 'decline']),
+  deliveryOptionId: uuidSchema.optional(),
+  deliveryAddress: deliveryAddressSchema.optional(),
 });
 
 const checkoutLineSchema = z.object({
@@ -28,15 +30,19 @@ const checkoutSummarySchema = z.object({
   producerId: uuidSchema,
   businessName: z.string(),
   currency: z.literal('DOP'),
-  fulfillment: z.literal('pickup'),
+  fulfillment: deliveryModeSchema,
   pickupCost: z.literal('0.00'),
+  delivery: quotedDeliverySchema.optional(),
   lines: z.array(checkoutLineSchema).min(1).max(50),
   subtotal: amountSchema,
   total: amountSchema,
 });
 
 export const checkoutQuoteSchema = z.object({
-  data: checkoutSummarySchema.extend({ summaryVersion: summaryVersionSchema }),
+  data: checkoutSummarySchema.extend({
+    summaryVersion: summaryVersionSchema,
+    deliveryOptions: z.array(quotedDeliverySchema).optional(),
+  }),
 });
 
 export const checkoutResultSchema = z.object({
@@ -55,6 +61,7 @@ export const orderStatusSchema = z.enum([
   'CONFIRMED',
   'PREPARING',
   'READY_FOR_PICKUP',
+  'SHIPPED',
   'DELIVERED',
   'CANCELLED',
 ]);
@@ -65,6 +72,7 @@ export const nextOrderStatus: Partial<Record<OrderStatus, OrderStatus>> = {
   CONFIRMED: 'PREPARING',
   PREPARING: 'READY_FOR_PICKUP',
   READY_FOR_PICKUP: 'DELIVERED',
+  SHIPPED: 'DELIVERED',
 };
 
 export const orderStatusUpdateSchema = z.discriminatedUnion('status', [
@@ -72,7 +80,7 @@ export const orderStatusUpdateSchema = z.discriminatedUnion('status', [
     status: z.literal('READY_FOR_PICKUP'),
     pickupNote: z.string().trim().min(1).max(500),
   }),
-  z.strictObject({ status: z.enum(['CONFIRMED', 'PREPARING', 'DELIVERED', 'CANCELLED']) }),
+  z.strictObject({ status: z.enum(['CONFIRMED', 'PREPARING', 'SHIPPED', 'DELIVERED', 'CANCELLED']) }),
 ]);
 export type OrderStatusUpdate = z.output<typeof orderStatusUpdateSchema>;
 export const orderRatingInputSchema = z.strictObject({
@@ -92,6 +100,8 @@ export const orderDetailSchema = z.object({
     ...orderFields,
     payment: z.object({ mode: z.literal('simulated'), status: z.enum(['approved', 'voided']) }),
     pickupNote: z.string().nullable(),
+    receivedAt: z.iso.datetime().nullable().optional(),
+    deliveryAddress: deliveryAddressSchema.optional(),
     history: z.array(z.object({ status: orderStatusSchema, at: z.iso.datetime() })),
   }),
 });
@@ -101,6 +111,7 @@ export const orderMessageSchema = z.object({
   authorName: z.string(),
   role: z.enum(['client', 'producer']),
   text: z.string(),
+  image: z.object({ id: uuidSchema, url: z.string() }).optional(),
   createdAt: z.iso.datetime(),
 });
 export const orderMessageListSchema = z.object({ data: z.array(orderMessageSchema) });

@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import {
   checkoutInputSchema,
+  deliveryLabels,
   checkoutQuoteSchema,
   checkoutResultSchema,
   presentationMoney,
@@ -21,6 +22,7 @@ const messages: Record<string, string> = {
     'Cambió el precio o el contenido del carrito. Actualiza el resumen y revísalo antes de confirmar.',
   CHECKOUT_STOCK: 'Cambió el inventario. Vuelve al carrito y corrige las cantidades.',
   CHECKOUT_UNAVAILABLE: 'Un producto dejó de estar disponible. Vuelve al carrito para retirarlo.',
+  CHECKOUT_DELIVERY: 'La modalidad elegida ya no está disponible para este carrito.',
   IDEMPOTENCY_CONFLICT:
     'El intento ya se usó con otros datos. Actualiza el resumen antes de continuar.',
 };
@@ -42,9 +44,15 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [requiresReview, setRequiresReview] = useState(false);
+  const [deliveryId, setDeliveryId] = useState('');
+  const [address, setAddress] = useState('');
   const lock = useRef(false);
-  const quote = useRemote(`/customer/checkout/${producerId}`, checkoutQuoteSchema);
+  const quote = useRemote(
+    `/customer/checkout/${producerId}${deliveryId ? `?deliveryOptionId=${deliveryId}` : ''}`,
+    checkoutQuoteSchema,
+  );
   const summary = quote.data?.data;
+  const delivery = summary?.delivery ?? summary?.deliveryOptions?.[0];
 
   function saveAttempt(input: CheckoutInput | null) {
     setAttempt(input);
@@ -97,6 +105,8 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
       paymentAction,
       summaryVersion: summary.summaryVersion,
       idempotencyKey: crypto.randomUUID(),
+      ...(delivery?.id ? { deliveryOptionId: delivery.id } : {}),
+      ...(summary.fulfillment !== 'pickup' ? { deliveryAddress: address.trim() } : {}),
     });
   }
 
@@ -159,7 +169,30 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
                 ))}
               </ul>
               <p>Subtotal: DOP {summary.subtotal}</p>
-              <p>Retiro coordinado con el productor: DOP {summary.pickupCost}</p>
+              {summary.deliveryOptions && summary.deliveryOptions.length > 1 && (
+                <div className="field">
+                  <label htmlFor="checkout-delivery">Modalidad de entrega</label>
+                  <select id="checkout-delivery" value={delivery?.id ?? ''} onChange={(event) => {
+                    setDeliveryId(event.target.value);
+                    setRequiresReview(false);
+                    setError('');
+                  }}>
+                    {summary.deliveryOptions.map((option) => (
+                      <option key={option.id ?? 'pickup'} value={option.id ?? ''}>
+                        {deliveryLabels[option.mode]} · {option.place} · DOP {option.cost}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <p>{deliveryLabels[summary.fulfillment]}: DOP {delivery?.cost ?? summary.pickupCost}</p>
+              {delivery && <p>{summary.fulfillment === 'pickup' ? 'Punto de retiro' : 'Zona'}: {delivery.place}</p>}
+              {summary.fulfillment !== 'pickup' && (
+                <div className="field">
+                  <label htmlFor="checkout-address">Dirección de entrega</label>
+                  <textarea id="checkout-address" value={address} onChange={(event) => setAddress(event.target.value)} maxLength={300} required />
+                </div>
+              )}
               <p>
                 <strong>Total: DOP {summary.total}</strong>
               </p>
@@ -167,7 +200,7 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
                 <PixelButton
                   icon="confirm-state"
                   className="button screen-save"
-                  disabled={requiresReview}
+                  disabled={requiresReview || (summary.fulfillment !== 'pickup' && !address.trim())}
                   onClick={() => simulate('approve')}
                 >
                   Simular pago aprobado
@@ -175,7 +208,7 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
                 <PixelButton
                   icon="confirm-state"
                   className="secondary"
-                  disabled={requiresReview}
+                  disabled={requiresReview || (summary.fulfillment !== 'pickup' && !address.trim())}
                   onClick={() => simulate('decline')}
                 >
                   Simular pago rechazado
@@ -190,7 +223,8 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
               onClick={() => {
                 setError('');
                 setRequiresReview(false);
-                quote.reload();
+                if (deliveryId) setDeliveryId('');
+                else quote.reload();
               }}
             >
               Actualizar resumen

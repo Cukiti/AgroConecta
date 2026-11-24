@@ -5,6 +5,8 @@ import {
   approvalStatusSchema,
   priceSchema,
   stockSchema,
+  wholesaleTiersSchema,
+  type WholesaleTier,
   versionSchema,
   presentationSchema,
 } from './inputs';
@@ -49,6 +51,7 @@ export const productSummarySchema = z.object({
   presentation: presentationSchema.optional(),
   piecesPerPresentation: z.string().optional(),
   minimumQuantity: z.string().optional(),
+  wholesaleTiers: wholesaleTiersSchema.optional(),
 });
 export const productPublicSchema = productSummarySchema.extend({
   images: z.array(mediaSchema).min(1).max(5),
@@ -102,6 +105,7 @@ export const errorCodeSchema = z.enum([
   'CHECKOUT_CHANGED',
   'CHECKOUT_STOCK',
   'CHECKOUT_UNAVAILABLE',
+  'CHECKOUT_DELIVERY',
   'IDEMPOTENCY_CONFLICT',
   'ORDER_STOCK_CONFLICT',
   'INVALID_TRANSITION',
@@ -213,6 +217,7 @@ type ProductRecord = ProductVisibility & {
   presentation?: z.output<typeof presentationSchema>;
   piecesPerPresentation?: string;
   minimumQuantity?: string;
+  wholesaleTiers?: WholesaleTier[];
 };
 function productFields(row: ProductRecord) {
   if (row.producerId !== row.producer.id) throw new Error('Productor inconsistente');
@@ -239,6 +244,7 @@ function productFields(row: ProductRecord) {
           presentation: row.presentation,
           piecesPerPresentation: row.piecesPerPresentation,
           minimumQuantity: row.minimumQuantity,
+          wholesaleTiers: row.wholesaleTiers,
         }
       : {}),
   };

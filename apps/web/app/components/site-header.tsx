@@ -10,6 +10,7 @@ import { PixelIcon } from './pixel-icon';
 import { useShopping } from './shopping-access';
 import { useClientReady } from './use-client-ready';
 import { MessageCue } from './inbox-workspace';
+import { NotificationLink } from './notifications-workspace';
 import { useRemote } from './workspace-access';
 
 function CartCue() {
@@ -63,6 +64,9 @@ export function SiteHeader() {
             Mensajes
             <MessageCue role={session.data.role} />
           </PixelLink>
+        )}
+        {shopping && (session?.data.role === 'client' || session?.data.role === 'producer') && (
+          <NotificationLink key={session.data.id} />
         )}
         {session?.data.role === 'producer' && (
           <PixelLink icon="account" href="/productor">

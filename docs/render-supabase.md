@@ -46,6 +46,26 @@ configuración para un Blueprint Free. Render aplica sus cuotas según el
 pago al agotar transferencia](https://render.com/docs/outbound-bandwidth).
 Supabase aplica [sus cuotas del plan Free](https://supabase.com/pricing).
 
+## Activar el correo en Render
+
+La recuperación y los correos de pedidos usan el mismo transporte. Con Brevo
+por HTTPS, guarda `BREVO_API_KEY` y el remitente verificado en `SMTP_FROM`.
+Aplica el cambio en Render y comprueba la recepción de un enlace con una
+cuenta de ensayo.
+
+Si ya tienes una clave SMTP de Brevo, también puedes configurar
+`SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=2525`, `SMTP_USER`,
+`SMTP_PASSWORD` y `SMTP_FROM`. La aplicación exige TLS para este transporte.
+Comprueba la conexión y la recepción desde Render antes de darlo por operativo.
+[Puertos admitidos por Brevo](https://help.brevo.com/hc/en-us/articles/10905415650322-Which-SMTP-port-should-I-use-Port-587-465-or-2525) ·
+[Restricciones de Render Free](https://render.com/docs/free#other-limitations).
+
+El 24 de noviembre de 2026, la API pública devolvió `DEPENDENCY_UNAVAILABLE`
+al solicitar la recuperación. Secret Manager devolvió `BILLING_DISABLED` al
+consultar las versiones SMTP del proyecto anterior. La conexión STARTTLS al
+puerto 2525 de Brevo se comprobó desde el equipo local. T-060 sigue pendiente
+hasta configurar un transporte en Render y verificar la recepción.
+
 ## Copiar datos y cambiar de URL
 
 1. Compila la API con `npm run db:generate` y `npm run build -w @agroconecta/api`.

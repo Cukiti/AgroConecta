@@ -250,7 +250,7 @@ test('serialización pública no filtra secretos y visibilidad se deriva del est
     c.deriveProductVisibility({ ...product, deletedAt: 'date', hiddenAt: 'date' }),
     'deleted',
   );
-  assert.equal(Object.keys(c.apiRoutes).length, 42);
+  assert.equal(Object.keys(c.apiRoutes).length, 52);
   assert.equal(c.accountNameInputSchema.safeParse({ name: '  Ana  ' }).data.name, 'Ana');
   assert.equal(c.accountNameInputSchema.safeParse({ name: '<b>Ana</b>' }).success, false);
   assert.equal(c.inboxSchema.safeParse({ data: [] }).success, true);

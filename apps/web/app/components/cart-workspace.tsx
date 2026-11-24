@@ -4,8 +4,11 @@ import { useState } from 'react';
 import {
   cartSchema,
   checkQuantitySelection,
-  presentationMoney,
   presentationPlural,
+  presentationMoney,
+  purchaseUnitPrice,
+  purchaseSubtotal,
+  formatCents,
   stepQuantity,
   type z,
 } from '@agroconecta/contracts';
@@ -16,6 +19,13 @@ import { ScreenLead } from './screen-lead';
 import { useRemote } from './workspace-access';
 
 type CartItem = z.output<typeof cartSchema>['data'][number]['items'][number];
+
+function lineSubtotal({ product, quantity }: CartItem) {
+  if (!product || !checkQuantitySelection(
+    quantity, product.stock, product.unit.quantityScale, product.minimumQuantity,
+  ).valid) return null;
+  return purchaseSubtotal(purchaseUnitPrice(product.price, product.wholesaleTiers, quantity), quantity);
+}
 
 function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
   const { session } = useAuth();
@@ -28,6 +38,8 @@ function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const product = item.product;
+  const subtotal = lineSubtotal(item);
+  const unitPrice = product && purchaseUnitPrice(product.price, product.wholesaleTiers, item.quantity);
   const available = product && product.availability === 'available';
   const selection = product
     ? checkQuantitySelection(
@@ -100,8 +112,9 @@ function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
       {product && (
         <p>
           {product.presentation
-            ? presentationMoney(item.quantity, product.presentation, product.price)
-            : `DOP ${product.price} / ${product.unit.label}`}
+            ? `${presentationMoney(item.quantity, product.presentation, unitPrice!)} por ${product.unit.label}`
+            : `DOP ${unitPrice} / ${product.unit.label}`}
+          {subtotal !== null && <> · Importe DOP {formatCents(subtotal)}</>}
         </p>
       )}
       {available ? (
@@ -188,6 +201,17 @@ function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
 
 export function CartWorkspace() {
   const { data, error, reload } = useRemote('/customer/cart', cartSchema);
+  const groups = data?.data.map((group) => {
+    const subtotals = group.items.map(lineSubtotal);
+    const subtotal = subtotals.every((value) => value !== null)
+      ? subtotals.reduce((sum, value) => sum + value, BigInt(0))
+      : null;
+    return { ...group, subtotal };
+  });
+  const totals = groups?.map((group) => group.subtotal);
+  const total = totals?.length && totals.every((value) => value !== null)
+    ? totals.reduce((sum, value) => sum + value, BigInt(0))
+    : null;
   return (
     <>
       <ScreenLead
@@ -212,7 +236,7 @@ export function CartWorkspace() {
       ) : data.data.length === 0 ? (
         <p role="status">Tu carrito está vacío. Elige un producto en el mercado y agrega una cantidad.</p>
       ) : (
-        data.data.map((group) => (
+        groups?.map((group) => (
           <section className="account-card" key={group.producerId}>
             <h2>{group.businessName ?? 'Catálogo no disponible'}</h2>
             <div className="catalog-grid">
@@ -221,16 +245,9 @@ export function CartWorkspace() {
               ))}
             </div>
             <div className="workspace-actions">
-              {group.items.every(
-                ({ product, quantity }) =>
-                  product &&
-                  checkQuantitySelection(
-                    quantity,
-                    product.stock,
-                    product.unit.quantityScale,
-                    product.minimumQuantity,
-                  ).valid,
-              ) ? (
+              {group.subtotal !== null ? (
+                <>
+                <p>Subtotal: DOP {formatCents(group.subtotal)}</p>
                 <PixelLink
                   icon="confirm-state"
                   className="button screen-save"
@@ -238,6 +255,7 @@ export function CartWorkspace() {
                 >
                   Revisar compra
                 </PixelLink>
+                </>
               ) : (
                 <p>Corrige las cantidades o quita los productos no disponibles para continuar.</p>
               )}
@@ -245,6 +263,7 @@ export function CartWorkspace() {
           </section>
         ))
       )}
+      {total !== null && <p><strong>Total de productos: DOP {formatCents(total)}</strong></p>}
     </>
   );
 }

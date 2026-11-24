@@ -7,7 +7,7 @@ import { getApp } from 'firebase-admin/app';
 import sharp from 'sharp';
 import { uuidSchema } from '@agroconecta/contracts';
 import { FireAuth } from './auth.service';
-import type { Context, Media, Profile, Product, User } from './models';
+import type { Context, Media, Order, OrderMessage, Profile, Product, User } from './models';
 import { AuthError } from '../auth/auth.error';
 import { mediaName, SupabaseMedia } from './supabase-media';
 @Injectable()
@@ -95,7 +95,8 @@ export class FireMedia implements OnModuleInit {
   async upload(
     context: Context,
     file: Express.Multer.File | undefined,
-    purpose: 'profile' | 'product',
+    purpose: Media['purpose'],
+    orderId?: string,
   ) {
     if (!file?.buffer.length) throw new AuthError('VALIDATION_ERROR', 400);
     const b = file.buffer;
@@ -148,11 +149,15 @@ export class FireMedia implements OnModuleInit {
       }
       const id = randomUUID();
       await this.auth.store.run(async (tx) => {
-        await this.auth.actor(tx, context, 'producer', true);
+        const role = purpose === 'order_message' ? context.user.role : 'producer';
+        if (purpose === 'order_message' && role !== 'client' && role !== 'producer')
+          throw new AuthError('FORBIDDEN', 403);
+        await this.auth.actor(tx, context, role, true);
         tx.put<Media>('media', {
           id,
           ownerUserId: context.user.id,
           purpose,
+          ...(orderId ? { orderId } : {}),
           state: 'ready',
           storageKey: key,
           mime: 'image/webp',
@@ -174,6 +179,18 @@ export class FireMedia implements OnModuleInit {
     const key = await this.auth.store.run(async (tx) => {
       const media = await tx.get<Media>('media', id);
       if (!media || media.state !== 'ready') throw new AuthError('NOT_FOUND', 404);
+      if (media.purpose === 'order_message') {
+        if (!context) throw new AuthError('NOT_FOUND', 404);
+        const actor = await this.auth.actor(tx, context);
+        if (!media.association && media.ownerUserId === actor.user.id) return media.storageKey;
+        const message = media.association?.kind === 'order_message'
+          ? await tx.get<OrderMessage>('orderMessages', media.association.id)
+          : null;
+        const order = message?.imageId === id ? await tx.get<Order>('orders', message.orderId) : null;
+        if (order && (order.customerId === actor.user.id || order.producerId === actor.profile?.id))
+          return media.storageKey;
+        throw new AuthError('NOT_FOUND', 404);
+      }
       let visible = false;
       let profile: Profile | null = null;
       if (media.purpose === 'profile' && media.association?.kind === 'profile') {

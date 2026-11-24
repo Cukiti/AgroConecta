@@ -38,6 +38,10 @@ import {
   productSearchQuerySchema,
   cartItemInputSchema,
   checkoutInputSchema,
+  checkoutDeliveryQuerySchema,
+  deliverySettingsInputSchema,
+  wholesaleRequestSchema,
+  wholesaleOfferSchema,
   orderStatusUpdateSchema,
   orderRatingInputSchema,
   orderMessageInputSchema,
@@ -62,6 +66,9 @@ import {
   type OrderListQuery,
   type ProductSearchQuery,
   type CheckoutInput,
+  type DeliveryOption,
+  type WholesaleQuoteRequest,
+  type WholesaleQuoteOffer,
   type OrderStatusUpdate,
   type OrderRatingInput,
   type OrderMessageInput,
@@ -74,6 +81,7 @@ import { AUTH_POLICY } from '../auth/auth.settings';
 import { AuthError } from '../auth/auth.error';
 import { FireAuth } from './auth.service';
 import { FireDomain } from './domain.service';
+import { FireNotifications } from './notifications.service';
 import { FireReset } from './reset.service';
 import { FireMedia } from './media.service';
 import { FireSessionGuard, FireCsrfGuard, type FireRequest } from './guards';
@@ -85,10 +93,17 @@ export class FireUploadGuard implements CanActivate {
   constructor(
     private readonly auth: FireAuth,
     private readonly upload: UploadOriginGuard,
+    private readonly domain: FireDomain,
   ) {}
   async canActivate(context: ExecutionContext) {
     const req = context.switchToHttp().getRequest<FireRequest>();
-    await this.auth.store.run((tx) => this.auth.actor(tx, req.fire!, 'producer', true));
+    if (req.params.id !== undefined) {
+      const id = uuidSchema.safeParse(req.params.id);
+      if (!id.success) throw new AuthError('NOT_FOUND', 404);
+      await this.domain.authorizeOrderMessageUpload(req.fire!, id.data);
+    } else {
+      await this.auth.store.run((tx) => this.auth.actor(tx, req.fire!, 'producer', true));
+    }
     req.uploadUserId = req.fire!.user.id;
     return this.upload.canActivate(context);
   }
@@ -111,6 +126,7 @@ export class FireController {
   constructor(
     private readonly auth: FireAuth,
     private readonly domain: FireDomain,
+    private readonly notifications: FireNotifications,
     private readonly resets: FireReset,
     private readonly media: FireMedia,
   ) {}
@@ -182,6 +198,44 @@ export class FireController {
   @UseGuards(OriginGuard, PublicRateGuard)
   resetConfirm(@Body(new V(resetConfirmInputSchema)) input: ResetConfirmInput) {
     return this.resets.confirm(input);
+  }
+  @Get('notifications')
+  @UseGuards(FireSessionGuard)
+  notificationList(@Req() req: FireRequest, @Query(new V(paginationQuerySchema)) query: PaginationQuery) {
+    return this.notifications.list(req.fire!, query);
+  }
+  @Patch('notifications/:id/read')
+  @HttpCode(204)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  readNotification(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
+    return this.notifications.read(req.fire!, id);
+  }
+  @Get('wholesale-quotes')
+  @UseGuards(FireSessionGuard)
+  listWholesaleQuotes(@Req() req: FireRequest, @Query(new V(paginationQuerySchema)) query: PaginationQuery) {
+    return this.domain.wholesaleQuotes(req.fire!, query);
+  }
+  @Get('wholesale-quotes/:id')
+  @UseGuards(FireSessionGuard)
+  wholesaleQuote(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.wholesaleQuote(req.fire!, id);
+  }
+  @Post('wholesale-quotes')
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  requestWholesaleQuote(
+    @Req() req: FireRequest,
+    @Body(new V(wholesaleRequestSchema)) input: WholesaleQuoteRequest,
+  ) {
+    return this.domain.requestWholesaleQuote(req.fire!, input);
+  }
+  @Patch('wholesale-quotes/:id')
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  answerWholesaleQuote(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(wholesaleOfferSchema)) input: WholesaleQuoteOffer,
+  ) {
+    return this.domain.answerWholesaleQuote(req.fire!, id, input);
   }
   @Get('producer/profile') @UseGuards(FireSessionGuard) profile(@Req() req: FireRequest) {
     return this.domain.ownProfile(req.fire!);
@@ -328,8 +382,25 @@ export class FireController {
   }
   @Get('customer/checkout/:producerId')
   @UseGuards(FireSessionGuard)
-  quote(@Req() req: FireRequest, @Param('producerId', new V(uuidSchema)) producerId: string) {
-    return this.domain.checkoutQuote(req.fire!, producerId);
+  quote(
+    @Req() req: FireRequest,
+    @Param('producerId', new V(uuidSchema)) producerId: string,
+    @Query(new V(checkoutDeliveryQuerySchema)) query: { deliveryOptionId?: string },
+  ) {
+    return this.domain.checkoutQuote(req.fire!, producerId, query.deliveryOptionId);
+  }
+  @Get('producer/delivery')
+  @UseGuards(FireSessionGuard)
+  deliverySettings(@Req() req: FireRequest) {
+    return this.domain.deliverySettings(req.fire!);
+  }
+  @Put('producer/delivery')
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  saveDeliverySettings(
+    @Req() req: FireRequest,
+    @Body(new V(deliverySettingsInputSchema)) input: { options: DeliveryOption[] },
+  ) {
+    return this.domain.deliverySettings(req.fire!, input.options);
   }
   @Post('customer/checkout')
   @HttpCode(200)
@@ -388,6 +459,12 @@ export class FireController {
   ) {
     return this.domain.rateOrder(req.fire!, id, input.score);
   }
+  @Post('customer/orders/:id/receipt')
+  @HttpCode(200)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  receiveOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
+    return this.domain.confirmReceipt(req.fire!, id);
+  }
   @Get('customer/orders/:id/messages')
   @UseGuards(FireSessionGuard)
   customerMessages(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
@@ -407,7 +484,7 @@ export class FireController {
     @Param('id', new V(uuidSchema)) id: string,
     @Body(new V(orderMessageInputSchema)) input: OrderMessageInput,
   ) {
-    return this.domain.createOrderMessage(req.fire!, 'client', id, input.text);
+    return this.domain.createOrderMessage(req.fire!, 'client', id, input);
   }
   @Get('producer/messages')
   @UseGuards(FireSessionGuard)
@@ -455,7 +532,19 @@ export class FireController {
     @Param('id', new V(uuidSchema)) id: string,
     @Body(new V(orderMessageInputSchema)) input: OrderMessageInput,
   ) {
-    return this.domain.createOrderMessage(req.fire!, 'producer', id, input.text);
+    return this.domain.createOrderMessage(req.fire!, 'producer', id, input);
+  }
+  @Post('orders/:id/message-media')
+  @UseGuards(FireSessionGuard, FireCsrfGuard, FireUploadGuard)
+  @UseInterceptors(FileInterceptor('file', {
+    limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 0, parts: 1 },
+  }))
+  uploadMessageImage(
+    @Req() req: FireRequest,
+    @Param('id', new V(uuidSchema)) id: string,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.media.upload(req.fire!, file, 'order_message', id);
   }
   @Get('products/:id') publicDetail(@Param('id', new V(uuidSchema)) id: string) {
     return this.domain.publicDetail(id);

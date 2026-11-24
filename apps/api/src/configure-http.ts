@@ -16,6 +16,9 @@ export function configureHttp(app: INestApplication): void {
       '/api/v1/products',
       '/api/v1/customer',
       '/api/v1/shopping',
+      '/api/v1/notifications',
+      '/api/v1/wholesale-quotes',
+      '/api/v1/orders',
     ],
     (_request: Request, response: Response, next: NextFunction) => {
       response.setHeader('Cache-Control', 'no-store');

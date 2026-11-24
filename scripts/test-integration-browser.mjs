@@ -68,6 +68,7 @@ test(
         AUTH_COOKIE_NAME: '__session',
         SHOPPING_DEMO_ENABLED: 'true',
         FIREBASE_MEDIA_LOCAL_DIRECTORY: join(sandbox, 'media'),
+        BREVO_API_KEY: '',
         SMTP_HOST: '127.0.0.1',
         SMTP_PORT: String(inbox.port),
         SMTP_FROM: 'recuperacion@example.test',
@@ -670,15 +671,47 @@ test(
               await login(buyer, buyerEmail);
               await buyer.goto(origin + `/productos/${caja.id}`);
               const amount = buyer.getByLabel('Cantidad en cajas');
+              const addBoxes = buyer.getByRole('main').getByRole('button', { name: 'Agregar al carrito', exact: true });
+              await expect(addBoxes).toHaveCount(1);
               await amount.fill('4');
               await expect(buyer.getByRole('status')).toContainText('El mínimo es 5 cajas');
-              await expect(buyer.getByRole('button', { name: 'Agregar al carrito' })).toBeDisabled();
+              await expect(addBoxes).toHaveCount(1);
+              await expect(addBoxes).toBeDisabled();
               await amount.fill('5.5');
               await expect(buyer.getByRole('status')).toContainText(/cantidad entera/i);
               await amount.fill('25');
               await expect(buyer.getByRole('status')).toContainText('Quedan 24 cajas');
+              await buyer.getByText('Solicitar cotización por volumen', { exact: true }).click();
+              await buyer.getByLabel('Cantidad a cotizar (Caja)').fill('25');
+              await buyer.getByLabel('Detalles para el productor (opcional)').fill('Compra de ensayo');
+              await buyer.getByRole('button', { name: 'Enviar solicitud' }).click();
+              const offerLink = buyer.getByRole('link', { name: 'Ver cotización' });
+              await expect(offerLink).toBeVisible();
+              const offerPath = await offerLink.getAttribute('href');
+              await owner.goto(origin + offerPath);
+              await expect(owner.getByText('Compra de ensayo', { exact: true })).toBeVisible();
+              const deliveryDate = new Date(Date.now() + 172800000).toISOString().slice(0, 10);
+              await owner.getByLabel('Precio total ofrecido (DOP)').fill('2300');
+              await owner.getByLabel('Fecha de entrega', { exact: true }).fill(deliveryDate);
+              await owner.getByRole('button', { name: 'Enviar cotización' }).click();
+              await expect(owner.getByText('Precio ofrecido: DOP 2300.00')).toBeVisible();
+              await offerLink.click();
+              await expect(buyer.getByText('Precio ofrecido: DOP 2300.00')).toBeVisible();
+              await expect(buyer.locator('time', { hasText: deliveryDate })).toBeVisible();
+              report.checks.push(`${scenario.name}: solicitud de cotización y respuesta con precio y fecha desde las cuentas de comprador y productor`);
+
+              await owner.goto(origin + '/productor/entregas');
+              await owner.getByRole('button', { name: 'Añadir modalidad' }).click();
+              const courier = owner.getByRole('group', { name: 'Entrega del productor' });
+              await courier.getByLabel('Modalidad', { exact: true }).selectOption('courier');
+              await owner.getByLabel('Zona de entrega').fill('Santiago');
+              await owner.getByLabel('Tarifa (DOP)').fill('75');
+              await owner.getByRole('button', { name: 'Guardar modalidades' }).click();
+              await expect(owner.getByRole('status')).toHaveText('Modalidades guardadas.');
+
+              await buyer.goto(origin + `/productos/${caja.id}`);
               await amount.fill('5');
-              await buyer.getByRole('button', { name: 'Agregar al carrito' }).click();
+              await addBoxes.click();
               await expect(buyer.getByText('Cantidad guardada en tu carrito.')).toBeVisible();
               await buyer.getByRole('link', { name: 'Ver carrito', exact: true }).click();
               await expect(buyer.getByText('5 cajas · DOP 100.50')).toBeVisible();
@@ -687,12 +720,29 @@ test(
               await expect(
                 buyer.getByText('Pago simulado · no se realizará ningún cobro.', { exact: true }),
               ).toBeVisible();
+              const deliverySelect = buyer.getByLabel('Modalidad de entrega');
+              const pickupId = await deliverySelect.inputValue();
+              await deliverySelect.selectOption({ label: 'Mensajería · Santiago · DOP 75.00' });
+              await expect(buyer.getByText('Total: DOP 577.50', { exact: true })).toBeVisible();
+              const pay = buyer.getByRole('button', { name: 'Simular pago aprobado' });
+              await expect(pay).toBeDisabled();
+              await buyer.getByLabel('Dirección de entrega').fill('Calle de ensayo 10');
+              await expect(pay).toBeEnabled();
+              await deliverySelect.selectOption(pickupId);
+              await expect(buyer.getByText('Total: DOP 502.50', { exact: true })).toBeVisible();
+              await expect(buyer.getByLabel('Dirección de entrega')).toHaveCount(0);
+              report.checks.push(`${scenario.name}: el productor configura mensajería y el cliente comprueba tarifa, dirección obligatoria y cambio a retiro antes de pagar`);
               await buyer.getByRole('button', { name: 'Simular pago aprobado' }).click();
               await expect(
                 buyer.getByRole('heading', { name: 'Pedido de demostración creado' }),
               ).toBeVisible();
               await buyer.getByRole('link', { name: 'Ver mi pedido' }).click();
               await expect(buyer.getByText('5 cajas · DOP 502.50')).toBeVisible();
+              await expect.poll(
+                () => inbox.messages.some((message) => message.to.includes(buyerEmail) && message.subject.includes('Pago simulado aprobado')) &&
+                  inbox.messages.some((message) => message.to.includes(mail) && message.subject.includes('Nuevo pedido')),
+                { timeout: 35000 },
+              ).toBe(true);
               await owner.goto(origin + '/productor/pedidos');
               await expect(owner.getByText('5 cajas · DOP 502.50')).toBeVisible();
               const orderId = new URL(buyer.url()).pathname.split('/').at(-1);
@@ -713,6 +763,19 @@ test(
               await expect(owner.getByRole('textbox', { name: 'Mensaje', exact: true })).toHaveValue('');
               await buyer.getByRole('button', { name: 'Actualizar mensajes' }).click();
               await expect(buyer.getByRole('listitem').filter({ hasText: 'Sábado a las 9' })).toBeVisible();
+              await buyer.getByLabel('Adjuntar imagen (opcional)').setInputFiles({
+                name: 'pedido.png', mimeType: 'image/png', buffer: png,
+              });
+              await buyer.getByRole('button', { name: 'Enviar mensaje' }).click();
+              await owner.getByRole('button', { name: 'Actualizar mensajes' }).click();
+              const chatImage = owner.getByRole('img', { name: 'Imagen de Cliente de cajas' });
+              await expect(chatImage).toBeVisible();
+              await expect.poll(() => chatImage.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+              await buyer.getByRole('link', { name: /Notificaciones/ }).click();
+              await expect(buyer.getByRole('heading', { name: 'Pago simulado aprobado' })).toBeVisible();
+              const messageNotice = buyer.locator('li').filter({ has: buyer.getByRole('heading', { name: 'Nuevo mensaje en un pedido' }) });
+              await messageNotice.getByRole('button', { name: 'Abrir' }).click();
+              await expect(buyer).toHaveURL(new RegExp(`/cuenta/pedidos/${orderId}#chat$`));
               const strangerContext = await browser.newContext();
               try {
                 const strangerEmail = `${randomUUID()}@example.test`;
@@ -792,8 +855,18 @@ test(
               .click();
             await expect(ownCard.getByText('Agotado', { exact: true })).toBeVisible();
             await expect(ownCard.getByText('Stock: 0')).toBeVisible();
-            await visitor.goto(origin + '/productos');
-            await expect(visitor.getByRole('heading', { name: 'Cajas B7', exact: true })).toBeVisible();
+            await stock.fill('2');
+            await ownCard.getByRole('button', { name: 'Corregir stock de Cajas B7', exact: true }).click();
+            await expect(ownCard.getByText('Stock: 2')).toBeVisible();
+            await visitor.goto(origin + `/productos/${caja.id}`);
+            await expect(visitor.getByLabel('Cantidad en cajas')).toBeDisabled();
+            await expect(visitor.getByText('Mínimo: 5 cajas. Disponibles: 2 cajas.')).toBeVisible();
+            await expect(visitor.getByText('De 5 a 2 cajas.')).toHaveCount(0);
+            if (process.env.AGRO_UI_CAPTURE_DIR) {
+              await mkdir(process.env.AGRO_UI_CAPTURE_DIR, { recursive: true });
+              await visitor.getByLabel('Cantidad en cajas').scrollIntoViewIfNeeded();
+              await visitor.screenshot({ path: join(process.env.AGRO_UI_CAPTURE_DIR, 'cantidad-y-minimo.png') });
+            }
             owner.once('dialog', (dialog) => dialog.accept());
             await ownCard.getByRole('button', { name: 'Ocultar Cajas B7' }).click();
             await expect(
@@ -801,9 +874,19 @@ test(
             ).toBeVisible();
             await expect(ownCard.getByText('Privado', { exact: true })).toBeVisible();
             await expect(ownCard.getByRole('button', { name: 'Ocultar Cajas B7' })).toHaveCount(0);
+            await expect(visitor.getByRole('heading', { name: 'Producto no disponible' })).toBeVisible();
             await visitor.goto(origin + '/productos');
             await expect(visitor.getByRole('heading', { name: 'Cajas B7', exact: true })).toHaveCount(0);
             await expect(visitor.getByRole('heading', { name: 'Mangos B7', exact: true })).toBeVisible();
+            await ownCard.getByRole('button', { name: 'Mostrar Cajas B7' }).click();
+            await expect(ownCard.getByRole('button', { name: 'Ocultar Cajas B7' })).toBeVisible();
+            await ownCard.getByRole('link', { name: 'Editar producto' }).click();
+            await owner.getByLabel('Mínimo para pedir').fill('1');
+            await owner.getByRole('button', { name: 'Guardar producto', exact: true }).click();
+            await visitor.goto(origin + `/productos/${caja.id}`);
+            await expect(visitor.getByLabel('Cantidad en cajas')).toBeEnabled();
+            await visitor.getByLabel('Cantidad en cajas').fill('2');
+            await expect(visitor.getByLabel('Cantidad en cajas')).toHaveValue('2');
             const rivalContext = await browser.newContext();
             try {
               const rivalEmail = `${randomUUID()}@example.test`;
@@ -841,7 +924,7 @@ test(
               await rivalContext.close();
             }
             report.checks.push(
-              `${scenario.name}: ocultar saca la caja del mercado y otro productor no la edita`,
+              `${scenario.name}: disponibilidad bajo el mínimo, ocultación y reactivación desde el panel; otro productor no edita`,
             );
             await owner.goto(origin + '/productor');
             await owner.getByRole('link', { name: 'Publicar producto', exact: true }).click();
@@ -1032,9 +1115,10 @@ test(
             await owner.getByLabel('Correo electrónico').fill(mail);
             await owner.getByRole('button', { name: 'Solicitar enlace' }).click();
             await expect(owner.getByRole('status')).toContainText('Si la cuenta puede recuperarse');
-            for (let i = 0; i < 100 && !inbox.messages.some((m) => m.to.includes(mail)); i++)
+            const forReset = (message) => message.to.includes(mail) && message.subject.includes('Restablece tu contraseña');
+            for (let i = 0; i < 100 && !inbox.messages.some(forReset); i++)
               await sleep(50);
-            const message = inbox.messages.find((m) => m.to.includes(mail));
+            const message = inbox.messages.find(forReset);
             assert.ok(message);
             const resetUrl = message.text.match(/http:\/\/[^\s]+#token=[a-f0-9]{64}/)?.[0];
             assert.ok(resetUrl);

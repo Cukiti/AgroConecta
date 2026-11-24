@@ -177,7 +177,9 @@ export class ProductsService {
         !(await tx.category.findUnique({ where: { code: input.categoryCode } }))?.active
       )
         throw this.invalid('categoryCode');
-      const { version, imageAssetIds, ...fields } = input;
+      const { version, imageAssetIds, minimumQuantity, wholesaleTiers, ...fields } = input;
+      if (minimumQuantity !== undefined) throw this.invalid('minimumQuantity');
+      if (wholesaleTiers !== undefined) throw this.invalid('wholesaleTiers');
       if (fields.stock !== undefined)
         fields.stock = this.quantity(fields.stock, current.quantityScale);
       if (imageAssetIds) {

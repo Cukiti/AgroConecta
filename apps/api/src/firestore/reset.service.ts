@@ -49,11 +49,8 @@ export class FireReset implements OnModuleDestroy {
       const index = await tx.get<EmailIndex>('emails', digest(email));
       const user = index ? await tx.get<User>('users', index.userId) : null;
       if (!user?.active) return null;
-      const now = this.auth.now();
       const previous = await tx.list<Reset>('resets', [['userId', user.id]]);
-      for (const row of previous)
-        if (row.usedAt === null && row.revokedAt === null)
-          tx.put('resets', { ...row, revokedAt: now });
+      const now = previous.reduce((time, row) => Math.max(time, row.createdAt + 1), this.auth.now());
       const reset: Reset = {
         id,
         userId: user.id,
@@ -80,6 +77,12 @@ export class FireReset implements OnModuleDestroy {
       });
       throw new Error('RESET_MAIL_FAILED');
     }
+    await this.auth.store.run(async (tx) => {
+      const previous = await tx.list<Reset>('resets', [['userId', reset.userId]]);
+      for (const row of previous)
+        if (row.createdAt < reset.createdAt && row.usedAt === null && row.revokedAt === null)
+          tx.put('resets', { ...row, revokedAt: this.auth.now() });
+    });
   }
   async confirm(input: ResetConfirmInput) {
     const id = digest(input.token);

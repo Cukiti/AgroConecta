@@ -53,22 +53,24 @@ function ModerationForm({ product, done }: { product: ProductPrivate; done: () =
   const { session, refresh } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const hidden = !product.hiddenReason;
+  const action = hidden ? 'Ocultar' : 'Retirar la moderación de';
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     const reason = String(new FormData(event.currentTarget).get('reason') ?? '').trim();
     setError('');
-    if (!reason || reason.length > 1000) {
+    if (hidden && (!reason || reason.length > 1000)) {
       setError('Indica un motivo de hasta 1000 caracteres.');
       return;
     }
-    if (!window.confirm(`¿Ocultar «${product.name}»? El producto y su inventario se conservarán.`))
+    if (!window.confirm(`¿${action} «${product.name}»?`))
       return;
     setBusy(true);
     try {
       await apiRequest(
         `/admin/products/${product.id}/visibility`,
-        { version: product.version, hidden: true, reason },
+        { version: product.version, hidden, ...(hidden ? { reason } : {}) },
         session!.meta.csrfToken,
         'PATCH',
       );
@@ -77,7 +79,7 @@ function ModerationForm({ product, done }: { product: ProductPrivate; done: () =
       setError(
         failure instanceof ApiError && failure.status === 409
           ? 'El producto cambió o ya no admite esta acción. Actualiza la lista y vuelve a revisarlo.'
-          : 'No se pudo ocultar el producto. Revisa la sesión e inténtalo de nuevo.',
+          : 'No se pudo cambiar la visibilidad del producto.',
       );
       void refresh();
     } finally {
@@ -86,7 +88,7 @@ function ModerationForm({ product, done }: { product: ProductPrivate; done: () =
   }
   return (
     <form onSubmit={submit} aria-busy={busy}>
-      <div className="field">
+      {hidden && <div className="field">
         <label htmlFor={`reason-${product.id}`}>Motivo para ocultar</label>
         <textarea
           id={`reason-${product.id}`}
@@ -95,18 +97,18 @@ function ModerationForm({ product, done }: { product: ProductPrivate; done: () =
           required
           disabled={busy}
         />
-      </div>
+      </div>}
       {error && (
         <p role="alert" className="form-error">
           {error}
         </p>
       )}
       <PixelButton
-        icon="hide"
+        icon={hidden ? 'hide' : 'view'}
         pixelState={busy ? 'pending' : error ? 'error' : 'idle'}
         disabled={busy}
       >
-        Ocultar producto
+        {hidden ? 'Ocultar producto' : 'Retirar moderación'}
       </PixelButton>
     </form>
   );
@@ -257,10 +259,11 @@ function ProducerCard({
   const [hiding, setHiding] = useState(false);
   const [error, setError] = useState('');
   const writable = canWrite && !product.deletedAt;
-  async function hide() {
+  const hidden = !!product.hiddenAt;
+  async function changeVisibility() {
     if (hiding || busy) return;
     if (
-      !window.confirm(
+      !hidden && !window.confirm(
         `¿Ocultar «${product.name}»? Dejará de verse en el mercado. Los pedidos ya hechos se conservan.`,
       )
     )
@@ -270,16 +273,18 @@ function ProducerCard({
     try {
       await apiRequest(
         `/producer/products/${product.id}/visibility`,
-        { version: product.version, hidden: true },
+        { version: product.version, hidden: !hidden },
         session!.meta.csrfToken,
         'PATCH',
       );
-      onChanged('El producto quedó oculto y salió del mercado. Los pedidos ya hechos se conservan.');
+      onChanged(hidden
+        ? 'El producto se mostró de nuevo en tu catálogo según el estado de tu cuenta.'
+        : 'El producto quedó oculto y salió del mercado. Los pedidos ya hechos se conservan.');
     } catch (failure) {
       setError(
         failure instanceof ApiError && failure.status === 409
-          ? 'El producto cambió. Actualiza la lista y vuelve a ocultarlo.'
-          : 'No se pudo ocultar el producto. Revisa la sesión e inténtalo de nuevo.',
+          ? 'El producto cambió. Actualiza la lista y vuelve a intentarlo.'
+          : 'No se pudo cambiar la visibilidad del producto.',
       );
       void refresh();
     } finally {
@@ -325,16 +330,16 @@ function ProducerCard({
         >
           {writable ? 'Editar producto' : 'Consultar producto'}
         </PixelLink>
-        {writable && !product.hiddenAt && (
+        {writable && !product.hiddenReason && (
           <PixelButton
-            icon="hide"
+            icon={hidden ? 'view' : 'hide'}
             type="button"
             pixelState={hiding ? 'pending' : 'idle'}
             disabled={hiding || !!busy}
-            aria-label={`Ocultar ${product.name}`}
-            onClick={() => void hide()}
+            aria-label={`${hidden ? 'Mostrar' : 'Ocultar'} ${product.name}`}
+            onClick={() => void changeVisibility()}
           >
-            Ocultar
+            {hidden ? 'Mostrar en el mercado' : 'Ocultar'}
           </PixelButton>
         )}
         {writable && (
@@ -528,14 +533,14 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
                       DOP {product.price} / {product.unit.label} · Disponible: {product.stock}{' '}
                       {product.availability === 'sold_out' ? '· Agotado' : ''}
                     </span>
-                    <span className="badge">{productStates[product.derivedVisibility]}</span>
+                    <span className="badge">{product.hiddenReason ? 'Oculto por moderación' : productStates[product.derivedVisibility]}</span>
                     {product.hiddenReason && <p>Motivo de moderación: {product.hiddenReason}</p>}
-                    {!product.hiddenAt && !product.deletedAt && (
+                    {!product.deletedAt && (!product.hiddenAt || product.hiddenReason) && (
                       <ModerationForm
                         key={`${product.id}:${product.version}`}
                         product={product}
                         done={() => {
-                          setNotice('Producto ocultado y evento registrado.');
+                          setNotice(product.hiddenReason ? 'Moderación retirada y evento registrado.' : 'Producto ocultado y evento registrado.');
                           reload();
                         }}
                       />

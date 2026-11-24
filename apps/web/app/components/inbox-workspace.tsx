@@ -19,6 +19,7 @@ const labels: Record<OrderStatus, string> = {
   CONFIRMED: 'Confirmado',
   PREPARING: 'En preparación',
   READY_FOR_PICKUP: 'Listo para retiro',
+  SHIPPED: 'Enviado',
   DELIVERED: 'Entregado',
   CANCELLED: 'Cancelado',
 };

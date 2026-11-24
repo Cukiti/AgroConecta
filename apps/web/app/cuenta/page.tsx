@@ -154,6 +154,11 @@ export default function AccountPage() {
           </PixelLink>
         )}
         {shopping && (user.role === 'client' || user.role === 'producer') && (
+          <PixelLink icon="view" className="secondary action-tile" href="/cotizaciones">
+            Cotizaciones
+          </PixelLink>
+        )}
+        {shopping && (user.role === 'client' || user.role === 'producer') && (
           <PixelLink
             icon="edit"
             className="secondary action-tile"

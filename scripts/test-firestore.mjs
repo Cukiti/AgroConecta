@@ -20,6 +20,8 @@ Object.assign(process.env, {
   AUTH_COOKIE_NAME: '__session',
   WEB_ORIGIN: 'http://127.0.0.1:3000',
   AUTH_CSRF_SECRET: randomBytes(32).toString('hex'),
+  BREVO_API_KEY: '',
+  SMTP_HOST: '',
   FIREBASE_MEDIA_LOCAL_DIRECTORY: await mkdtemp(join(tmpdir(), 'agro-fire-')),
 });
 const { NestFactory } = require('@nestjs/core');
@@ -109,16 +111,17 @@ test(
       assert.equal(r.status, 200, await r.clone().text());
       return (await r.json()).data;
     }
-    async function upload(who, purpose = 'product') {
+    async function upload(who, purpose = 'product', orderId) {
       const bytes = await sharp({
         create: { width: 12, height: 8, channels: 3, background: '#567735' },
       })
         .png()
         .toBuffer();
       const form = new FormData();
-      form.set('purpose', purpose);
+      if (purpose !== 'order_message') form.set('purpose', purpose);
       form.set('file', new Blob([bytes], { type: 'image/png' }), 'foto.png');
-      const r = await fetch(base + '/api/v1/producer/media', {
+      const path = purpose === 'order_message' ? `/orders/${orderId}/message-media` : '/producer/media';
+      const r = await fetch(base + '/api/v1' + path, {
         method: 'POST',
         headers: { Origin: process.env.WEB_ORIGIN, Cookie: who.cookie, 'X-CSRF-Token': who.csrf },
         body: form,
@@ -862,6 +865,14 @@ test(
           const closedRow = closedInbox.data.find((row) => row.orderId === orderId);
           assert.equal(closedRow.closed, true);
           assert.equal(closedRow.preview, 'Sábado a las 9');
+          assert.equal(
+            (await request(`/customer/orders/${orderId}/rating`, { ...client, body: { score: 4 } })).status,
+            409,
+          );
+          assert.equal(
+            (await request(`/customer/orders/${orderId}/receipt`, { ...client, body: {} })).status,
+            200,
+          );
           const rated = await request(`/customer/orders/${orderId}/rating`, {
             ...client,
             method: 'POST',
@@ -915,6 +926,127 @@ test(
           );
         } finally {
           await store.run(async (tx) => tx.put('profiles', savedProfile));
+          process.env.SHOPPING_DEMO_ENABLED = 'false';
+        }
+      });
+      await t.test('yautía, reactivación, filtros, mayoreo, entrega, alertas y chat con imagen', async () => {
+        process.env.SHOPPING_DEMO_ENABLED = 'true';
+        try {
+          const buyerEmail = email();
+          assert.equal((await register(buyerEmail, 'client')).status, 201);
+          const buyer = await login(buyerEmail);
+          const created = await request('/producer/products', { ...owner, body: {
+            name: 'Yautía del ensayo', description: 'Raíces frescas', price: '110', currency: 'DOP',
+            stock: '100', categoryCode: 'tuberculos', presentation: 'saco',
+            piecesPerPresentation: '400', minimumQuantity: '380', imageAssetIds: [await upload(owner)],
+          } });
+          assert.equal(created.status, 201, await created.clone().text());
+          let item = (await created.json()).data;
+          const owned = `/producer/products/${item.id}`;
+          const publicPath = `/products/${item.id}`;
+          const cartPath = `/customer/cart/items/${item.id}`;
+          const add = (quantity) => request(cartPath, { ...buyer, method: 'PUT', body: { quantity } });
+          assert.equal((await add('100')).status, 400);
+          const availabilityQuery = '/products?q=yautia&categoryId=tuberculos&location=Santiago&minPrice=105&maxPrice=120';
+          assert.deepEqual((await data(availabilityQuery + '&availability=below_minimum')).map((p) => p.id), [item.id]);
+          assert.equal((await request('/products?minPrice=120&maxPrice=105')).status, 400);
+          const edited = await patch(owned, owner, {
+            version: item.version, minimumQuantity: '5',
+            wholesaleTiers: [{ minimum: '6', price: '90' }, { minimum: '20', price: '80' }],
+          });
+          assert.equal(edited.status, 200, await edited.clone().text());
+          item = (await edited.json()).data;
+          assert.deepEqual((await data(availabilityQuery + '&availability=available')).map((p) => p.id), [item.id]);
+          assert.equal((await data('/products?q=raices')).some((p) => p.id === item.id), true);
+          assert.equal((await add('5.5')).status, 400);
+          assert.equal((await add('6')).status, 204);
+
+          let response = await patch(`${owned}/visibility`, owner, { version: item.version, hidden: true });
+          assert.equal(response.status, 200);
+          item = (await response.json()).data;
+          assert.equal((await request(publicPath)).status, 404);
+          response = await patch(`${owned}/visibility`, owner, { version: item.version, hidden: false });
+          assert.equal(response.status, 200);
+          item = (await response.json()).data;
+          assert.equal((await request(publicPath)).status, 200);
+          const moderation = `/admin/products/${item.id}/visibility`;
+          response = await patch(moderation, admin, { version: item.version, hidden: true, reason: 'Ensayo' });
+          assert.equal(response.status, 200);
+          item = (await response.json()).data;
+          assert.equal((await patch(`${owned}/visibility`, owner, { version: item.version, hidden: false })).status, 403);
+          assert.equal((await patch(moderation, admin, { version: item.version, hidden: false })).status, 200);
+          assert.equal((await request(publicPath)).status, 200);
+
+          const solicitation = { productId: item.id, quantity: '150', note: 'Para una tienda' };
+          response = await request('/wholesale-quotes', { ...buyer, body: solicitation });
+          assert.equal(response.status, 201, await response.clone().text());
+          const quoteId = (await response.json()).data.id;
+          const quotePath = `/wholesale-quotes/${quoteId}`;
+          assert.equal((await request(quotePath, other)).status, 404);
+          assert.equal((await request('/wholesale-quotes', { ...buyer, body: solicitation })).status, 409);
+          const offer = { total: '12000', deliveryDate: new Date(now + 172800000).toISOString().slice(0, 10) };
+          assert.equal((await patch(quotePath, buyer, offer)).status, 403);
+          assert.equal((await patch(quotePath, other, offer)).status, 404);
+          assert.equal((await patch(quotePath, owner, offer)).status, 200);
+          assert.equal((await data(quotePath, buyer)).offer.total, '12000.00');
+
+          const deliveryId = randomUUID();
+          const settings = { options: [
+            { id: randomUUID(), mode: 'pickup', place: 'Entrada de la finca' },
+            { id: deliveryId, mode: 'courier', place: 'Santiago', rateType: 'zone', rate: '75' },
+            { id: randomUUID(), mode: 'own_delivery', place: 'Santiago', rateType: 'pound', rate: '3' },
+          ] };
+          assert.equal((await request('/producer/delivery', { ...owner, method: 'PUT', body: settings })).status, 200);
+          const summary = await data(`/customer/checkout/${profile.id}?deliveryOptionId=${deliveryId}`, buyer);
+          assert.deepEqual(summary.deliveryOptions.map((option) => option.mode), ['pickup', 'courier']);
+          assert.equal(summary.subtotal, '540.00');
+          assert.equal(summary.delivery.cost, '75.00');
+          assert.equal(summary.total, '615.00');
+          const purchase = {
+            producerId: profile.id, deliveryOptionId: deliveryId, idempotencyKey: randomUUID(),
+            summaryVersion: summary.summaryVersion, paymentAction: 'approve',
+          };
+          assert.equal((await request('/customer/checkout', { ...buyer, body: purchase })).status, 400);
+          const body = { ...purchase, deliveryAddress: 'Calle de ensayo 10' };
+          response = await request('/customer/checkout', { ...buyer, body });
+          assert.equal(response.status, 200, await response.clone().text());
+          const { orderId } = (await response.json()).data;
+          assert.equal((await (await request('/customer/checkout', { ...buyer, body })).json()).data.orderId, orderId);
+          const customerOrder = `/customer/orders/${orderId}`;
+          const producerOrder = `/producer/orders/${orderId}`;
+          assert.equal((await data(customerOrder, buyer)).deliveryAddress, body.deliveryAddress);
+          assert.equal((await data(publicPath)).stock, '94');
+
+          const photo = await upload(buyer, 'order_message', orderId);
+          assert.equal((await request(`/media/${photo}`, owner)).status, 404);
+          response = await request(`${customerOrder}/messages`, { ...buyer, body: { imageId: photo } });
+          assert.equal(response.status, 201, await response.clone().text());
+          assert.equal((await data(`${producerOrder}/messages`, owner))[0].image.id, photo);
+          assert.equal((await request(`/media/${photo}`, owner)).status, 200);
+          assert.equal((await request(`/media/${photo}`)).status, 404);
+          assert.equal((await request(`/media/${photo}`, other)).status, 404);
+          assert.equal((await request(`/media/${photo}`, admin)).status, 404);
+          assert.equal((await request(`${customerOrder}/messages`, { ...buyer, body: { imageId: photo } })).status, 400);
+
+          const status = (value) => patch(`${producerOrder}/status`, owner, { status: value });
+          for (const value of ['CONFIRMED', 'PREPARING']) assert.equal((await status(value)).status, 200);
+          assert.equal((await patch(`${producerOrder}/status`, owner, { status: 'READY_FOR_PICKUP', pickupNote: 'Entrada' })).status, 409);
+          for (const value of ['SHIPPED', 'DELIVERED']) assert.equal((await status(value)).status, 200);
+          assert.equal((await request(`${customerOrder}/receipt`, { ...buyer, body: {} })).status, 200);
+          assert.ok((await data(customerOrder, buyer)).receivedAt);
+          const buyerNotifications = await data('/notifications', buyer);
+          const payment = buyerNotifications.filter((n) => n.kind === 'payment_approved' && n.href.endsWith(orderId));
+          assert.equal(payment.length, 1);
+          assert.equal(payment[0].readAt, null);
+          assert.ok(buyerNotifications.some((n) => n.kind === 'order_status' && n.title.includes('enviado')));
+          assert.equal((await patch(`/notifications/${payment[0].id}/read`, owner, {})).status, 404);
+          assert.equal((await patch(`/notifications/${payment[0].id}/read`, buyer, {})).status, 204);
+          assert.ok((await data('/notifications', buyer)).find((n) => n.id === payment[0].id).readAt);
+          const producerNotifications = await data('/notifications?pageSize=100', owner);
+          assert.ok(producerNotifications.some((n) => n.kind === 'message' && n.href.includes(orderId)));
+          assert.ok(producerNotifications.some((n) => n.kind === 'order_received' && n.href.endsWith(orderId)));
+          assert.equal((await listRows('notifications')).filter((n) => n.emailPending && n.href.endsWith(orderId)).length, 2);
+        } finally {
           process.env.SHOPPING_DEMO_ENABLED = 'false';
         }
       });
@@ -1019,6 +1151,10 @@ test(
         const token = new URL(sent[0].link).hash.split('=')[1];
         const persisted = await getRow('resets', digest(token));
         assert.ok(!JSON.stringify(persisted).includes(token));
+        mailer.send = async () => { throw new Error('SMTP temporalmente inaccesible'); };
+        assert.equal((await request('/auth/password-reset/request', { body: { email: ownerEmail } })).status, 202);
+        await app.get(FireReset).whenIdle();
+        assert.equal((await getRow('resets', digest(token))).revokedAt, null);
         const replacement = `Nueva ${randomBytes(20).toString('hex')}`;
         const confirm = () =>
           request('/auth/password-reset/confirm', { body: { token, password: replacement } });

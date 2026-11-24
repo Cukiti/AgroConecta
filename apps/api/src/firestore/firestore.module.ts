@@ -4,6 +4,7 @@ import { MarketplaceStore } from './marketplace-store';
 import { SupabaseStore } from './supabase-store';
 import { FireAuth } from './auth.service';
 import { FireDomain } from './domain.service';
+import { FireNotifications } from './notifications.service';
 import { FireReset } from './reset.service';
 import { FireMedia } from './media.service';
 import { FireController, FireHealth, FireUploadGuard } from './controller';
@@ -23,6 +24,7 @@ import { UploadOriginGuard } from '../producers/profile-media.service';
       : [FirestoreStore, { provide: MarketplaceStore, useExisting: FirestoreStore }]),
     FireAuth,
     FireDomain,
+    FireNotifications,
     FireReset,
     FireMedia,
     FireSessionGuard,

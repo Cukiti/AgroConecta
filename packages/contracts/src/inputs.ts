@@ -79,6 +79,21 @@ const images = z
   .refine((ids) => new Set(ids).size === ids.length, 'Imágenes duplicadas');
 export const presentationSchema = z.enum(['unidad', 'docena', 'caja', 'saco']);
 const positiveWhole = z.string().regex(/^[1-9][0-9]{0,10}$/);
+export const wholesaleTiersSchema = z.array(z.strictObject({
+  minimum: positiveWhole,
+  price: priceSchema,
+})).max(10).refine(
+  (tiers) => tiers.every((tier, index) => !index || Number(tier.minimum) > Number(tiers[index - 1].minimum)),
+  'Ordena los mínimos de menor a mayor, sin repetirlos',
+);
+export type WholesaleTier = z.output<typeof wholesaleTiersSchema>[number];
+
+export function wholesaleTiersFit(tiers: WholesaleTier[], price: string, minimum: string) {
+  return tiers.every((tier, index) =>
+    Number(tier.minimum) >= Number(minimum) &&
+    Number(tier.price) < Number(index ? tiers[index - 1].price : price),
+  );
+}
 export const productCreateInputSchema = z
   .strictObject({
     name: text(160),
@@ -92,11 +107,14 @@ export const productCreateInputSchema = z
     presentation: presentationSchema.optional(),
     piecesPerPresentation: positiveWhole.optional(),
     minimumQuantity: positiveWhole.optional(),
+    wholesaleTiers: wholesaleTiersSchema.optional(),
   })
   .superRefine((value, ctx) => {
     if (!value.presentation) {
       if (!value.unitCode)
         ctx.addIssue({ code: 'custom', path: ['unitCode'], message: 'Elige una unidad' });
+      if (value.wholesaleTiers?.length)
+        ctx.addIssue({ code: 'custom', path: ['wholesaleTiers'], message: 'Elige una presentación' });
       return;
     }
     const fixed =
@@ -116,6 +134,8 @@ export const productCreateInputSchema = z
       });
     if (!value.minimumQuantity)
       ctx.addIssue({ code: 'custom', path: ['minimumQuantity'], message: 'Indica el mínimo' });
+    if (value.minimumQuantity && !wholesaleTiersFit(value.wholesaleTiers ?? [], value.price, value.minimumQuantity))
+      ctx.addIssue({ code: 'custom', path: ['wholesaleTiers'], message: 'Usa mínimos válidos y precios descendentes' });
     if (value.stock.includes('.'))
       ctx.addIssue({
         code: 'custom',
@@ -130,6 +150,8 @@ export const productUpdateInputSchema = z
     description: text(5000).optional(),
     price: priceSchema.optional(),
     stock: stockInputSchema.optional(),
+    minimumQuantity: positiveWhole.optional(),
+    wholesaleTiers: wholesaleTiersSchema.optional(),
     categoryCode: code.optional(),
     imageAssetIds: images.optional(),
   })
@@ -137,16 +159,12 @@ export const productUpdateInputSchema = z
 export const productDeleteInputSchema = z.strictObject({ version: versionSchema });
 export const producerListingInputSchema = z.strictObject({
   version: versionSchema,
-  hidden: z.literal(true),
+  hidden: z.boolean(),
 });
 export const orderMessageInputSchema = z.strictObject({
-  text: z
-    .string()
-    .trim()
-    .min(1)
-    .max(1000)
-    .refine((value) => !/[<>]/.test(value), 'Sin HTML'),
-});
+  text: z.string().trim().max(1000).refine((value) => !/[<>]/.test(value), 'Sin HTML').default(''),
+  imageId: uuidSchema.optional(),
+}).refine(({ text, imageId }) => Boolean(text || imageId), 'Añade un mensaje o una imagen');
 export const producerStatusInputSchema = z
   .strictObject({
     version: versionSchema,
@@ -177,11 +195,19 @@ export const paginationQuerySchema = z.strictObject(paginationFields);
 export const orderListQuerySchema = paginationQuerySchema.extend({
   view: z.enum(['open', 'done']).optional(),
 });
-export const productSearchQuerySchema = paginationQuerySchema.extend({
-  q: text(120).optional(),
-  categoryId: code.optional(),
-  availability: z.enum(['available', 'sold_out']).optional(),
-});
+export const productSearchQuerySchema = paginationQuerySchema
+  .extend({
+    q: text(120).optional(),
+    categoryId: code.optional(),
+    availability: z.enum(['available', 'sold_out', 'below_minimum']).optional(),
+    location: text(200).optional(),
+    minPrice: decimal(2, 10, false).optional(),
+    maxPrice: decimal(2, 10, false).optional(),
+  })
+  .refine(
+    ({ minPrice, maxPrice }) => !minPrice || !maxPrice || Number(minPrice) <= Number(maxPrice),
+    { path: ['maxPrice'], message: 'El precio máximo debe ser igual o mayor al mínimo' },
+  );
 export const cartItemInputSchema = z.strictObject({ quantity: stockInputSchema });
 export type ProductSearchQuery = z.output<typeof productSearchQuerySchema>;
 export const adminProducerQuerySchema = z.strictObject({

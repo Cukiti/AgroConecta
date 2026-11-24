@@ -1,4 +1,4 @@
-import { presentationSchema, stockSchema, validateQuantityForScale, type z } from './inputs';
+import { presentationSchema, stockSchema, validateQuantityForScale, type WholesaleTier, type z } from './inputs';
 
 const presentationForms = {
   unidad: ['unidad', 'unidades'],
@@ -51,6 +51,20 @@ export function checkQuantitySelection(
 function milli(value: string) {
   const [whole, fraction = ''] = value.split('.');
   return BigInt(whole) * 1000n + BigInt(fraction.padEnd(3, '0').slice(0, 3));
+}
+
+export function purchaseUnitPrice(price: string, tiers: WholesaleTier[] | undefined, quantity: string) {
+  const units = milli(quantity);
+  return tiers?.filter((tier) => milli(tier.minimum) <= units).at(-1)?.price ?? price;
+}
+
+export function purchaseSubtotal(price: string, quantity: string) {
+  const priceCents = milli(price) / 10n;
+  return (priceCents * milli(quantity) + 500n) / 1000n;
+}
+
+export function formatCents(cents: bigint) {
+  return `${cents / 100n}.${(cents % 100n).toString().padStart(2, '0')}`;
 }
 
 function fromMilli(value: bigint, scale: 0 | 3) {

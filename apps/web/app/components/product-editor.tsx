@@ -7,6 +7,8 @@ import {
   productPrivateSchema,
   productCreateInputSchema,
   productUpdateInputSchema,
+  presentationPlural,
+  presentationSchema,
   validateQuantityForScale,
   z,
   type ProductPrivate,
@@ -28,9 +30,10 @@ const presentationLabels = {
 export const productStates = {
   public: 'Habilitado para catálogo',
   producer_unavailable: 'Privado por estado del productor',
-  hidden: 'Oculto por moderación',
+  hidden: 'Oculto',
   deleted: 'Dado de baja',
 };
+type TierDraft = { id: string; minimum: string; price: string };
 
 export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   const { session, refresh } = useAuth();
@@ -39,7 +42,10 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   const [images, setImages] = useState<string[]>(initial?.images.map((image) => image.id) ?? []);
   const [presentation, setPresentation] = useState('');
   const [pieces, setPieces] = useState('');
-  const [minimum, setMinimum] = useState('');
+  const [minimum, setMinimum] = useState(initial?.minimumQuantity ?? (initial?.presentation ? '1' : ''));
+  const [tiers, setTiers] = useState<TierDraft[]>(() =>
+    (initial?.wholesaleTiers ?? []).map((tier, index) => ({ ...tier, id: String(index) })),
+  );
   const [previewName, setPreviewName] = useState(initial?.name ?? '');
   const [previewPrice, setPreviewPrice] = useState(initial?.price ?? '');
   const [previewStock, setPreviewStock] = useState(initial?.stock ?? '');
@@ -125,9 +131,16 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
       stock: values.get('stock'),
       categoryCode: values.get('categoryCode'),
       imageAssetIds: images,
+      wholesaleTiers: (saved?.presentation || presentation)
+        ? tiers.map(({ minimum, price }) => ({ minimum, price }))
+        : undefined,
     };
     const parsed = saved
-      ? productUpdateInputSchema.safeParse({ ...common, version: saved.version })
+      ? productUpdateInputSchema.safeParse({
+          ...common,
+          version: saved.version,
+          minimumQuantity: saved.presentation ? minimum : undefined,
+        })
       : productCreateInputSchema.safeParse({
           ...common,
           currency: 'DOP',
@@ -184,7 +197,9 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
         result.data.derivedVisibility === 'producer_unavailable'
           ? 'Guardado privado, pendiente de aprobación del productor.'
           : result.data.derivedVisibility === 'hidden'
-            ? 'Cambios guardados. El producto continúa oculto por moderación.'
+            ? result.data.hiddenReason
+              ? 'Cambios guardados. El producto continúa oculto por moderación.'
+              : 'Cambios guardados. Puedes volver a mostrar el producto desde Mis productos.'
             : 'Producto guardado y habilitado para su catálogo.',
       );
     } catch (failure) {
@@ -237,13 +252,14 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   }
   const status = session?.data.producerStatus;
   const blockedStatus = status === 'rejected' || status === 'suspended';
+  const selectedPresentation = presentationSchema.safeParse(saved?.presentation ?? presentation);
   return (
     <section className="account-card">
       <ScreenLead
         title={saved ? 'Editar producto' : 'Nuevo producto'}
         lead="Presentación, precio y stock."
       />
-      {saved && <p className="badge">{productStates[saved.derivedVisibility]}</p>}
+      {saved && <p className="badge">{saved.hiddenReason ? 'Oculto por moderación' : productStates[saved.derivedVisibility]}</p>}
       {restricted && saved?.deletedAt && (
         <p className="notice">Este producto está dado de baja. Puedes consultarlo, no editarlo.</p>
       )}
@@ -466,7 +482,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                 : '12 piezas. Se muestra y no se edita.'}
             </p>
           )}
-          {!saved && (
+          {(!saved || saved.presentation) && (
             <div className="field">
               <label htmlFor="minimumQuantity">Mínimo para pedir</label>
               <input
@@ -479,9 +495,45 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                 maxLength={11}
                 required
                 aria-invalid={!!fields.minimumQuantity}
+                aria-describedby="minimum-help"
               />
+              <small id="minimum-help">
+                {selectedPresentation.success && `Escribe el mínimo en ${presentationPlural(selectedPresentation.data)}. `}
+                Si el inventario queda por debajo del mínimo, el producto seguirá visible y no se podrá pedir.
+              </small>
               {fields.minimumQuantity && <p className="field-error">{fields.minimumQuantity}</p>}
             </div>
+          )}
+          {(saved?.presentation || presentation) && (
+            <fieldset className="field">
+              <legend>Precios por volumen</legend>
+              <small>Define cantidades crecientes y un precio menor por presentación en cada tramo.</small>
+              {tiers.map((tier, index) => (
+                <div key={tier.id} className="workspace-actions">
+                  <div className="field">
+                    <label htmlFor={`tier-minimum-${tier.id}`}>Desde (tramo {index + 1})</label>
+                    <input id={`tier-minimum-${tier.id}`} name="wholesaleTiers" inputMode="numeric" maxLength={11} required value={tier.minimum}
+                      onChange={(event) => setTiers((items) => items.map((item) => item.id === tier.id
+                        ? { ...item, minimum: event.target.value } : item))} />
+                  </div>
+                  <div className="field">
+                    <label htmlFor={`tier-price-${tier.id}`}>Precio por presentación (DOP)</label>
+                    <input id={`tier-price-${tier.id}`} inputMode="decimal" maxLength={13} required value={tier.price}
+                      onChange={(event) => setTiers((items) => items.map((item) => item.id === tier.id
+                        ? { ...item, price: event.target.value } : item))} />
+                  </div>
+                  <PixelButton type="button" icon="remove-product" className="secondary"
+                    onClick={() => setTiers((items) => items.filter((item) => item.id !== tier.id))}>
+                    Quitar tramo
+                  </PixelButton>
+                </div>
+              ))}
+              <PixelButton type="button" icon="next" className="secondary" disabled={tiers.length >= 10}
+                onClick={() => setTiers((items) => [...items, { id: crypto.randomUUID(), minimum: '', price: '' }])}>
+                Añadir tramo
+              </PixelButton>
+              {fields.wholesaleTiers && <p className="field-error">Revisa los mínimos y los precios de los tramos.</p>}
+            </fieldset>
           )}
           <div className="field">
             <label htmlFor="images" className="pixel-file-label">

@@ -6,13 +6,13 @@ import { AuthError } from './auth.error';
 @Injectable()
 export class ResetMailer {
   private readonly transport: Transporter | undefined;
-  private readonly brevoKey = process.env.BREVO_API_KEY;
+  private readonly brevoKey = process.env.BREVO_API_KEY?.trim();
   private readonly from: string;
 
   constructor() {
     const host = process.env.SMTP_HOST;
-    this.from = process.env.SMTP_FROM ?? 'recuperacion@agroconecta.test';
-    if (this.brevoKey || host) emailSchema.parse(this.from);
+    this.from = process.env.SMTP_FROM?.trim() ?? (this.brevoKey ? '' : 'recuperacion@agroconecta.test');
+    if (this.from && (this.brevoKey || host)) emailSchema.parse(this.from);
     if (this.brevoKey || !host) return;
     const port = Number(process.env.SMTP_PORT ?? 587);
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('SMTP_PORT inválido');
@@ -36,14 +36,22 @@ export class ResetMailer {
     });
   }
 
+  get configured() {
+    return Boolean(this.from && (this.transport || this.brevoKey));
+  }
+
   assertConfigured() {
-    if (!this.transport && !this.brevoKey) throw new AuthError('DEPENDENCY_UNAVAILABLE', 503);
+    if (!this.configured) throw new AuthError('DEPENDENCY_UNAVAILABLE', 503);
   }
 
   async send(email: string, link: string) {
-    this.assertConfigured();
     const subject = 'Restablece tu contraseña · AgroConecta';
     const text = `Solicitaste cambiar tu contraseña de AgroConecta.\n\n${link}\n\nEl enlace vence en 15 minutos y solo puede usarse una vez. Si no lo solicitaste, ignora este correo. Tu contraseña actual sigue funcionando.`;
+    return this.sendTransaction(email, subject, text);
+  }
+
+  async sendTransaction(email: string, subject: string, text: string, idempotencyKey?: string) {
+    this.assertConfigured();
     if (this.brevoKey) {
       const response = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
@@ -53,13 +61,18 @@ export class ResetMailer {
           to: [{ email }],
           subject,
           textContent: text,
+          ...(idempotencyKey ? { headers: { idempotencyKey } } : {}),
         }),
         redirect: 'error',
         signal: AbortSignal.timeout(10_000),
       });
-      await response.body?.cancel();
-      if (!response.ok) throw new Error(`Brevo API HTTP ${response.status}`);
-      return;
+      if (response.ok) {
+        await response.body?.cancel();
+        return;
+      }
+      const error = await response.json().catch(() => null) as { code?: string } | null;
+      if (idempotencyKey && error?.code === 'duplicate_parameter') return;
+      throw new Error(`Brevo API HTTP ${response.status}`);
     }
     const result = await this.transport!.sendMail({
       from: this.from,

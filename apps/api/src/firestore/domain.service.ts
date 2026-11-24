@@ -11,6 +11,10 @@ import {
   paginationMeta,
   validateQuantityForScale,
   checkQuantitySelection,
+  purchaseSubtotal,
+  purchaseUnitPrice,
+  wholesaleTiersFit,
+  wholesaleQuoteSchema,
   stockSchema,
   nextOrderStatus,
   orderDetailSchema,
@@ -20,9 +24,14 @@ import {
   orderMessageSchema,
   inboxSchema,
   type OrderStatusUpdate,
+  type OrderMessageInput,
   type CheckoutInput,
   type CheckoutResult,
   type CheckoutSummary,
+  type DeliveryOption,
+  type QuotedDelivery,
+  type WholesaleQuoteRequest,
+  type WholesaleQuoteOffer,
   type ProductSearchQuery,
   type ProductSummary,
   type ProfileUpdateInput,
@@ -53,9 +62,23 @@ import type {
   InboxCursor,
   OrderMessage,
   CheckoutAttempt,
+  DeliverySettings,
+  WholesaleQuote,
 } from './models';
 import { AuthError } from '../auth/auth.error';
 import { syncFireCatalog } from './catalog';
+import { FireNotifications } from './notifications.service';
+
+const orderStatusLabel: Record<Order['status'], string> = {
+  PENDING: 'Pendiente',
+  CONFIRMED: 'Confirmado',
+  PREPARING: 'En preparación',
+  READY_FOR_PICKUP: 'Listo para retirar',
+  SHIPPED: 'Enviado',
+  DELIVERED: 'Entregado',
+  CANCELLED: 'Cancelado',
+};
+const localDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Santo_Domingo' });
 
 function scaled(value: string, scale: number) {
   const [whole, fraction = ''] = value.split('.');
@@ -69,7 +92,7 @@ function decimalString(value: bigint, scale: number) {
 
 @Injectable()
 export class FireDomain {
-  constructor(readonly auth: FireAuth) {}
+  constructor(readonly auth: FireAuth, private readonly notifications: FireNotifications) {}
   shoppingEnabled() {
     return process.env.SHOPPING_DEMO_ENABLED === 'true';
   }
@@ -121,7 +144,7 @@ export class FireDomain {
       ...p,
       hiddenAt: p.hiddenAt === null ? null : new Date(p.hiddenAt),
       deletedAt: p.deletedAt === null ? null : new Date(p.deletedAt),
-      unit: { code: unit.code, label: unit.label, quantityScale: unit.quantityScale },
+      unit: { code: unit.code, label: unit.label, quantityScale: p.presentation ? 0 as const : unit.quantityScale },
       category: { code: category.code, label: category.label },
       producer,
       images,
@@ -335,6 +358,7 @@ export class FireDomain {
                 presentation: input.presentation,
                 piecesPerPresentation: pieces,
                 minimumQuantity: input.minimumQuantity,
+                ...(input.wholesaleTiers?.length ? { wholesaleTiers: input.wholesaleTiers } : {}),
               }
             : {}),
           version: 1,
@@ -384,6 +408,8 @@ export class FireDomain {
       if (!p || p.producerId !== actor.profile!.id) throw new AuthError('NOT_FOUND', 404);
       if (p.deletedAt !== null) throw new AuthError('RESOURCE_DELETED', 409);
       if (p.version !== input.version) throw new AuthError('VERSION_CONFLICT', 409);
+      if (input.minimumQuantity !== undefined && !p.presentation)
+        throw this.invalid('minimumQuantity');
       if (
         input.categoryCode &&
         input.categoryCode !== p.categoryCode &&
@@ -398,6 +424,10 @@ export class FireDomain {
         version: version + 1,
         updatedAt: this.auth.now(),
       };
+      if (
+        next.wholesaleTiers?.length &&
+        (!next.presentation || !wholesaleTiersFit(next.wholesaleTiers, next.price, next.minimumQuantity ?? '1'))
+      ) throw this.invalid('wholesaleTiers');
       if (input.imageAssetIds) {
         await this.associations(tx, actor.user.id, input.imageAssetIds, p.id);
         for (const id of p.imageAssetIds)
@@ -444,13 +474,16 @@ export class FireDomain {
       if (!p || p.producerId !== actor.profile!.id) throw new AuthError('NOT_FOUND', 404);
       if (p.deletedAt !== null) throw new AuthError('RESOURCE_DELETED', 409);
       if (p.version !== input.version) throw new AuthError('VERSION_CONFLICT', 409);
-      if (p.hiddenAt !== null) throw new AuthError('INVALID_TRANSITION', 409);
+      if (p.hiddenReason !== null) throw new AuthError('FORBIDDEN', 403);
+      if (input.hidden === (p.hiddenAt !== null))
+        throw new AuthError('INVALID_TRANSITION', 409);
+      const now = this.auth.now();
       const next = {
         ...p,
-        hiddenAt: this.auth.now(),
+        hiddenAt: input.hidden ? now : null,
         hiddenReason: null,
         version: p.version + 1,
-        updatedAt: this.auth.now(),
+        updatedAt: now,
       };
       tx.put('products', next);
       return { data: toProductPrivate(await this.productRecord(tx, next)) };
@@ -483,13 +516,15 @@ export class FireDomain {
       if (!p) throw new AuthError('NOT_FOUND', 404);
       if (p.version !== input.version) throw new AuthError('VERSION_CONFLICT', 409);
       if (p.deletedAt !== null) throw new AuthError('RESOURCE_DELETED', 409);
-      if (!input.hidden || p.hiddenAt !== null) throw new AuthError('INVALID_TRANSITION', 409);
+      if (input.hidden ? p.hiddenAt !== null : p.hiddenReason === null)
+        throw new AuthError('INVALID_TRANSITION', 409);
+      const now = this.auth.now();
       const next = {
         ...p,
-        hiddenAt: this.auth.now(),
-        hiddenReason: input.reason!,
+        hiddenAt: input.hidden ? now : null,
+        hiddenReason: input.hidden ? input.reason! : null,
         version: p.version + 1,
-        updatedAt: this.auth.now(),
+        updatedAt: now,
       };
       tx.put('products', next);
       tx.put<Moderation>('moderation', {
@@ -497,11 +532,11 @@ export class FireDomain {
         adminUserId: context.user.id,
         productId: id,
         producerId: null,
-        action: 'hide',
-        beforeState: 'not_hidden',
-        afterState: 'hidden',
-        reason: input.reason!,
-        createdAt: this.auth.now(),
+        action: input.hidden ? 'hide' : 'unhide',
+        beforeState: p.hiddenAt === null ? 'not_hidden' : 'hidden',
+        afterState: input.hidden ? 'hidden' : 'not_hidden',
+        reason: input.reason ?? null,
+        createdAt: now,
       });
       return { data: toProductPrivate(await this.productRecord(tx, next)) };
     });
@@ -580,6 +615,9 @@ export class FireDomain {
     const normalize = (value: string) =>
       value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
     const term = query.q ? normalize(query.q) : '';
+    const location = query.location ? normalize(query.location) : '';
+    const min = query.minPrice ? scaled(query.minPrice, 2) : null;
+    const max = query.maxPrice ? scaled(query.maxPrice, 2) : null;
     return this.auth.store.run(async (tx) => {
       const rows = await tx.list<Product>(
         'products',
@@ -588,11 +626,20 @@ export class FireDomain {
       rows.sort((a, b) => a.name.localeCompare(b.name, 'es') || a.id.localeCompare(b.id));
       const views = [];
       for (const p of rows) {
-        if (query.availability && (p.stock === '0') !== (query.availability === 'sold_out'))
-          continue;
-        if (term && !normalize(p.name).includes(term)) {
+        const price = scaled(p.price, 2);
+        if ((min !== null && price < min) || (max !== null && price > max)) continue;
+        const stock = scaled(p.stock, 3);
+        const availability = stock === 0n
+          ? 'sold_out'
+          : p.minimumQuantity && stock < scaled(p.minimumQuantity, 3)
+            ? 'below_minimum'
+            : 'available';
+        if (query.availability && availability !== query.availability) continue;
+        const matchesProduct = !term || normalize(`${p.name} ${p.description}`).includes(term);
+        if (location || !matchesProduct) {
           const profile = await tx.get<Profile>('profiles', p.producerId);
-          if (!profile || !normalize(profile.businessName).includes(term)) continue;
+          if (!profile || (location && !normalize(profile.location).includes(location))) continue;
+          if (!matchesProduct && !normalize(profile.businessName).includes(term)) continue;
         }
         const row = await this.publicProduct(tx, p);
         if (row) views.push(toProductPublic(row));
@@ -600,6 +647,100 @@ export class FireDomain {
       return this.page(views, query);
     });
   }
+  async wholesaleQuotes(context: Context, query: PaginationQuery) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context);
+      const filter: [string, string] = actor.user.role === 'client'
+        ? ['customerId', actor.user.id]
+        : ['producerId', actor.profile?.id ?? ''];
+      if (actor.user.role !== 'client' && (actor.user.role !== 'producer' || !actor.profile))
+        throw new AuthError('FORBIDDEN', 403);
+      const rows = await tx.list<WholesaleQuote>('wholesaleQuotes', [filter]);
+      rows.sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id));
+      const page = this.page(rows, query);
+      return { ...page, data: page.data.map((row) => this.wholesaleView(row)) };
+    });
+  }
+
+  async requestWholesaleQuote(context: Context, input: WholesaleQuoteRequest) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const { user } = await this.auth.actor(tx, context, 'client');
+      const product = await tx.get<Product>('products', input.productId);
+      const row = product && await this.publicProduct(tx, product);
+      if (!product || !row) throw new AuthError('NOT_FOUND', 404);
+      const quantity = this.stock(input.quantity, row.unit.quantityScale);
+      const existing = await tx.list<WholesaleQuote>('wholesaleQuotes', [['customerId', user.id]]);
+      const pending = existing.find((quote) => quote.productId === product.id && !quote.offer);
+      if (pending) throw new AuthError('INVALID_TRANSITION', 409);
+      const producer = await tx.get<Profile>('profiles', product.producerId);
+      if (!producer) throw new AuthError('NOT_FOUND', 404);
+      const quote: WholesaleQuote = {
+        id: randomUUID(),
+        customerId: user.id,
+        producerId: product.producerId,
+        productId: product.id,
+        productName: product.name,
+        businessName: producer.businessName,
+        customerName: user.name,
+        quantity,
+        unit: row.unit.label,
+        note: input.note,
+        createdAt: this.auth.now(),
+        offer: null,
+      };
+      tx.put('wholesaleQuotes', quote);
+      this.notifications.add(tx, {
+        recipientId: producer.userId,
+        kind: 'quote_requested',
+        title: 'Solicitud de cotización',
+        detail: product.name,
+        href: `/cotizaciones?solicitud=${quote.id}`,
+      });
+      return { data: this.wholesaleView(quote) };
+    });
+  }
+
+  async wholesaleQuote(context: Context, id: string) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context);
+      const quote = await tx.get<WholesaleQuote>('wholesaleQuotes', id);
+      if (!quote || (actor.user.role === 'client'
+        ? actor.user.id !== quote.customerId
+        : actor.user.role !== 'producer' || actor.profile?.id !== quote.producerId))
+        throw new AuthError('NOT_FOUND', 404);
+      return { data: this.wholesaleView(quote) };
+    });
+  }
+
+  async answerWholesaleQuote(context: Context, id: string, offer: WholesaleQuoteOffer) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, 'producer', true);
+      const quote = await tx.get<WholesaleQuote>('wholesaleQuotes', id);
+      if (!quote || quote.producerId !== actor.profile!.id) throw new AuthError('NOT_FOUND', 404);
+      if (actor.profile!.approvalStatus !== 'approved') throw new AuthError('PRODUCER_NOT_ALLOWED', 403);
+      if (quote.offer) throw new AuthError('INVALID_TRANSITION', 409);
+      if (offer.deliveryDate < localDate.format(this.auth.now())) throw this.invalid('deliveryDate');
+      const next = { ...quote, offer };
+      tx.put('wholesaleQuotes', next);
+      this.notifications.add(tx, {
+        recipientId: quote.customerId,
+        kind: 'quote_answered',
+        title: 'Cotización respondida',
+        detail: quote.productName,
+        href: `/cotizaciones?solicitud=${quote.id}`,
+      });
+      return { data: this.wholesaleView(next) };
+    });
+  }
+
+  private wholesaleView(quote: WholesaleQuote) {
+    return wholesaleQuoteSchema.parse({ ...quote, createdAt: new Date(quote.createdAt).toISOString() });
+  }
+
   async producerOverview(context: Context) {
     this.requireShopping();
     return this.auth.store.run(async (tx) => {
@@ -730,7 +871,25 @@ export class FireDomain {
     });
   }
 
-  private async quote(tx: UnitOfWork, cart: Cart | null, customerId: string, producerId: string) {
+  async deliverySettings(context: Context, options?: DeliveryOption[]) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, 'producer', !!options);
+      const profile = actor.profile!;
+      if (options) {
+        tx.put<DeliverySettings>('deliverySettings', { id: profile.id, options });
+        return { data: { options } };
+      }
+      const settings = await tx.get<DeliverySettings>('deliverySettings', profile.id);
+      return { data: { options: settings?.options ?? [{
+        id: profile.id, mode: 'pickup', place: profile.location || 'Por coordinar con el productor',
+      }] } };
+    });
+  }
+
+  private async quote(
+    tx: UnitOfWork, cart: Cart | null, customerId: string, producerId: string, deliveryOptionId?: string,
+  ) {
     const items = (cart?.items ?? [])
       .filter((item) => item.producerId === producerId)
       .sort((a, b) => a.productId.localeCompare(b.productId));
@@ -740,6 +899,9 @@ export class FireDomain {
     const stockUpdates: { product: Product; stock: string }[] = [];
     let total = 0n;
     let businessName = '';
+    let pounds: bigint | null = 0n;
+    const producer = await tx.get<Profile>('profiles', producerId);
+    if (!producer) throw new AuthError('CHECKOUT_UNAVAILABLE', 409);
     for (const item of items) {
       const product = await tx.get<Product>('products', item.productId);
       const row = product?.producerId === producerId ? await this.publicProduct(tx, product) : null;
@@ -752,8 +914,14 @@ export class FireDomain {
       );
       if (!selection.valid) throw new AuthError('CHECKOUT_STOCK', 409, undefined, row.stock);
       const quantity = scaled(selection.quantity, 3);
+      if (pounds !== null) {
+        if (!row.presentation && row.unit.code === 'libra') pounds += quantity;
+        else if (!row.presentation && row.unit.code === 'quintal') pounds += quantity * 100n;
+        else pounds = null;
+      }
       // Half up per line. Prices are centavos and quantities are thousandths.
-      const cents = (scaled(row.price, 2) * quantity + 500n) / 1000n;
+      const unitPrice = purchaseUnitPrice(row.price, row.wholesaleTiers, selection.quantity);
+      const cents = purchaseSubtotal(unitPrice, selection.quantity);
       total += cents;
       businessName = row.producer.businessName;
       lines.push({
@@ -761,7 +929,7 @@ export class FireDomain {
         name: row.name,
         unit: row.unit,
         quantity: selection.quantity,
-        unitPrice: row.price,
+        unitPrice,
         subtotal: decimalString(cents, 2),
         ...(row.presentation ? { presentation: row.presentation } : {}),
       });
@@ -770,39 +938,64 @@ export class FireDomain {
         stock: stockSchema.parse(decimalString(scaled(row.stock, 3) - quantity, 3)),
       });
     }
+    const settings = await tx.get<DeliverySettings>('deliverySettings', producerId);
+    const deliveryOptions: QuotedDelivery[] = [];
+    for (const option of settings?.options ?? []) {
+      if (option.mode !== 'pickup' && option.rateType === 'pound' && pounds === null) continue;
+      const cents = option.mode === 'pickup'
+        ? 0n
+        : option.rateType === 'zone'
+          ? scaled(option.rate, 2)
+          : (scaled(option.rate, 2) * pounds! + 500n) / 1000n;
+      deliveryOptions.push({ id: option.id, mode: option.mode, place: option.place, cost: decimalString(cents, 2) });
+    }
+    if (!settings) deliveryOptions.push({
+      id: null, mode: 'pickup', place: producer.location || 'Por coordinar con el productor', cost: '0.00',
+    });
+    const delivery = deliveryOptionId
+      ? deliveryOptions.find((option) => option.id === deliveryOptionId)
+      : deliveryOptions[0];
+    if (!delivery) throw new AuthError('CHECKOUT_DELIVERY', 409);
     const summary: CheckoutSummary = {
       producerId,
       businessName,
       currency: 'DOP',
-      fulfillment: 'pickup',
+      fulfillment: delivery.mode,
       pickupCost: '0.00',
+      delivery,
       lines,
       subtotal: decimalString(total, 2),
-      total: decimalString(total, 2),
+      total: decimalString(total + scaled(delivery.cost, 2), 2),
     };
-    return { summary, stockUpdates, summaryVersion: digest(JSON.stringify([customerId, summary])) };
+    return { summary, stockUpdates, deliveryOptions, delivery, producer, summaryVersion: digest(JSON.stringify([customerId, summary])) };
   }
 
-  async checkoutQuote(context: Context, producerId: string) {
+  async checkoutQuote(context: Context, producerId: string, deliveryOptionId?: string) {
     this.requireShopping();
     return this.auth.store.run(async (tx) => {
       const { user } = await this.auth.actor(tx, context, 'client');
-      const { summary, summaryVersion } = await this.quote(
+      const { summary, summaryVersion, deliveryOptions } = await this.quote(
         tx,
         await tx.get<Cart>('carts', user.id),
         user.id,
         producerId,
+        deliveryOptionId,
       );
-      return { data: { ...summary, summaryVersion } };
+      return { data: { ...summary, summaryVersion, deliveryOptions } };
     });
   }
 
   async checkout(context: Context, input: CheckoutInput) {
     this.requireShopping();
     const fingerprint = digest(
-      JSON.stringify([input.producerId, input.summaryVersion, input.paymentAction]),
+      JSON.stringify([
+        input.producerId, input.summaryVersion, input.paymentAction,
+        ...(input.deliveryOptionId || input.deliveryAddress
+          ? [input.deliveryOptionId ?? null, input.deliveryAddress ?? null]
+          : []),
+      ]),
     );
-    return this.auth.store.run(async (tx) => {
+    const response = await this.auth.store.run(async (tx) => {
       const { user } = await this.auth.actor(tx, context, 'client');
       const attemptId = `${user.id}_${input.idempotencyKey}`;
       const previous = await tx.get<CheckoutAttempt>('checkoutAttempts', attemptId);
@@ -811,13 +1004,18 @@ export class FireDomain {
         return { data: previous.result };
       }
       const cart = await tx.get<Cart>('carts', user.id);
-      const { summary, summaryVersion, stockUpdates } = await this.quote(
+      const { summary, summaryVersion, stockUpdates, delivery, producer } = await this.quote(
         tx,
         cart,
         user.id,
         input.producerId,
+        input.deliveryOptionId,
       );
       if (summaryVersion !== input.summaryVersion) throw new AuthError('CHECKOUT_CHANGED', 409);
+      if (delivery.mode !== 'pickup' && !input.deliveryAddress)
+        throw this.invalid('deliveryAddress');
+      if (delivery.mode === 'pickup' && input.deliveryAddress)
+        throw this.invalid('deliveryAddress');
 
       const now = this.auth.now();
       let result: CheckoutResult = { outcome: 'declined' };
@@ -825,6 +1023,8 @@ export class FireDomain {
         const orderId = randomUUID();
         tx.put<Order>('orders', {
           ...summary,
+          delivery,
+          ...(input.deliveryAddress ? { deliveryAddress: input.deliveryAddress } : {}),
           id: orderId,
           customerId: user.id,
           status: 'PENDING',
@@ -845,6 +1045,20 @@ export class FireDomain {
           id: user.id,
           items: cart!.items.filter((item) => item.producerId !== input.producerId),
         });
+        this.notifications.add(tx, {
+          recipientId: producer.userId,
+          kind: 'order_created',
+          title: 'Nuevo pedido',
+          detail: `Recibiste un pedido por DOP ${summary.total}.`,
+          href: `/productor/pedidos/${orderId}`,
+        }, true);
+        this.notifications.add(tx, {
+          recipientId: user.id,
+          kind: 'payment_approved',
+          title: 'Pago simulado aprobado',
+          detail: `${summary.businessName} · DOP ${summary.total}`,
+          href: `/cuenta/pedidos/${orderId}`,
+        }, true);
         result = { outcome: 'approved', orderId, total: summary.total };
       }
       tx.put<CheckoutAttempt>('checkoutAttempts', {
@@ -855,6 +1069,8 @@ export class FireDomain {
       });
       return { data: result };
     });
+    if (response.data.outcome === 'approved') void this.notifications.flush();
+    return response;
   }
 
   private async ownedOrder(
@@ -887,6 +1103,7 @@ export class FireDomain {
         createdAt: new Date(order.createdAt).toISOString(),
         pickupNote: order.pickupNote ?? null,
         rating: order.rating ?? null,
+        receivedAt: order.receivedAt === undefined ? null : new Date(order.receivedAt).toISOString(),
         history: order.history.map((event) => ({
           status: event.status,
           at: new Date(event.at).toISOString(),
@@ -901,7 +1118,7 @@ export class FireDomain {
       const actor = await this.auth.actor(tx, context, role);
       const filter: [string, string] =
         role === 'client' ? ['customerId', actor.user.id] : ['producerId', actor.profile!.id];
-      const open = new Set(['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP']);
+    const open = new Set(['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'SHIPPED']);
       const orders = (await tx.list<Order>('orders', [filter])).filter((order) =>
         query.view === 'open'
           ? open.has(order.status)
@@ -952,11 +1169,13 @@ export class FireDomain {
       );
       const now = Math.max(this.auth.now(), previous + 1);
       const cancelling = input.status === 'CANCELLED';
+      const nextStatus = order.status === 'PREPARING' && order.fulfillment !== 'pickup'
+        ? 'SHIPPED' : nextOrderStatus[order.status];
       if (cancelling && order.status === 'CANCELLED') return this.orderDetail(tx, order);
       if (
         cancelling
           ? order.status !== 'PENDING'
-          : role !== 'producer' || nextOrderStatus[order.status] !== input.status
+          : role !== 'producer' || nextStatus !== input.status
       ) {
         throw new AuthError('INVALID_TRANSITION', 409);
       }
@@ -993,6 +1212,16 @@ export class FireDomain {
         history: [...order.history, { status: input.status, actorId: actor.user.id, at: now }],
       };
       tx.put<Order>('orders', next);
+      const producer = role === 'client' ? await tx.get<Profile>('profiles', order.producerId) : null;
+      const recipientId = role === 'producer' ? order.customerId : producer?.userId;
+      if (recipientId)
+        this.notifications.add(tx, {
+          recipientId,
+          kind: 'order_status',
+          title: `Pedido ${orderStatusLabel[next.status].toLowerCase()}`,
+          detail: order.businessName,
+          href: role === 'producer' ? `/cuenta/pedidos/${id}` : `/productor/pedidos/${id}`,
+        });
       return this.orderDetail(tx, next);
     });
   }
@@ -1007,8 +1236,34 @@ export class FireDomain {
         if (order.rating === score) return this.orderDetail(tx, order);
         throw new AuthError('INVALID_TRANSITION', 409);
       }
+      if (order.receivedAt === undefined) throw new AuthError('INVALID_TRANSITION', 409);
       const next: Order = { ...order, rating: score, updatedAt: this.auth.now() };
       tx.put<Order>('orders', next);
+      const producer = await tx.get<Profile>('profiles', order.producerId);
+      if (producer) this.notifications.add(tx, {
+        recipientId: producer.userId, kind: 'review', title: 'Nueva valoración',
+        detail: `El cliente calificó el pedido con ${score} de 5.`,
+        href: `/productor/pedidos/${id}`,
+      });
+      return this.orderDetail(tx, next);
+    });
+  }
+
+  async confirmReceipt(context: Context, id: string) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, 'client');
+      const order = await this.ownedOrder(tx, actor, 'client', id);
+      if (order.status !== 'DELIVERED') throw new AuthError('INVALID_TRANSITION', 409);
+      if (order.receivedAt !== undefined) return this.orderDetail(tx, order);
+      const producer = await tx.get<Profile>('profiles', order.producerId);
+      const now = this.auth.now();
+      const next = { ...order, receivedAt: now, updatedAt: now };
+      tx.put<Order>('orders', next);
+      if (producer) this.notifications.add(tx, {
+        recipientId: producer.userId, kind: 'order_received', title: 'Recepción confirmada',
+        href: `/productor/pedidos/${id}`,
+      });
       return this.orderDetail(tx, next);
     });
   }
@@ -1060,7 +1315,7 @@ export class FireDomain {
               role === 'client' ? order.businessName : (names.get(order.customerId) ?? 'Cliente'),
             status: order.status,
             closed: order.status === 'DELIVERED' || order.status === 'CANCELLED',
-            preview: message ? (text.length > 80 ? `${text.slice(0, 79)}…` : text) : null,
+            preview: message ? (text.length > 80 ? `${text.slice(0, 79)}…` : text || 'Imagen') : null,
             from: message?.role ?? null,
             at: new Date(message?.createdAt ?? order.updatedAt).toISOString(),
             unseen: chatUnseen || statusUnseen,
@@ -1105,20 +1360,40 @@ export class FireDomain {
     });
   }
 
+  async authorizeOrderMessageUpload(context: Context, id: string) {
+    this.requireShopping();
+    const role = context.user.role;
+    if (role !== 'client' && role !== 'producer') throw new AuthError('FORBIDDEN', 403);
+    await this.auth.store.run((tx) => this.writableOrderThread(tx, context, role, id));
+  }
+
+  private async writableOrderThread(
+    tx: UnitOfWork, context: Context, role: 'client' | 'producer', id: string,
+  ) {
+    const actor = await this.auth.actor(tx, context, role);
+    if (role === 'producer' && actor.profile!.approvalStatus !== 'approved')
+      throw new AuthError('PRODUCER_NOT_ALLOWED', 403);
+    const order = await this.ownedOrder(tx, actor, role, id);
+    if (order.status === 'DELIVERED' || order.status === 'CANCELLED')
+      throw new AuthError('INVALID_TRANSITION', 409);
+    return { actor, order };
+  }
+
   async createOrderMessage(
     context: Context,
     role: 'client' | 'producer',
     id: string,
-    text: string,
+    input: OrderMessageInput,
   ) {
     this.requireShopping();
     return this.auth.store.run(async (tx) => {
-      const actor = await this.auth.actor(tx, context, role);
-      if (role === 'producer' && actor.profile!.approvalStatus !== 'approved')
-        throw new AuthError('PRODUCER_NOT_ALLOWED', 403);
-      const order = await this.ownedOrder(tx, actor, role, id);
-      if (order.status === 'DELIVERED' || order.status === 'CANCELLED')
-        throw new AuthError('INVALID_TRANSITION', 409);
+      const { actor, order } = await this.writableOrderThread(tx, context, role, id);
+      const image = input.imageId ? await tx.get<Media>('media', input.imageId) : null;
+      if (input.imageId && (
+        !image || image.purpose !== 'order_message' || image.state !== 'ready' ||
+        image.ownerUserId !== actor.user.id || image.association || image.orderId !== id ||
+        (image.expiresAt !== null && image.expiresAt <= this.auth.now())
+      )) throw this.invalid('imageId');
       const existing = await tx.list<OrderMessage>('orderMessages', [['orderId', id]]);
       const latest = existing.reduce((max, message) => Math.max(max, message.createdAt), 0);
       const message: OrderMessage = {
@@ -1126,15 +1401,32 @@ export class FireDomain {
         orderId: id,
         authorName: actor.user.name,
         role,
-        text,
+        text: input.text,
+        ...(image ? { imageId: image.id } : {}),
         createdAt: Math.max(this.auth.now(), latest + 1),
       };
       tx.put('orderMessages', message);
+      if (image) tx.put<Media>('media', {
+        ...image, association: { kind: 'order_message', id: message.id }, expiresAt: null,
+      });
+      const producer = role === 'client' ? await tx.get<Profile>('profiles', order.producerId) : null;
+      const recipientId = role === 'producer' ? order.customerId : producer?.userId;
+      if (recipientId) this.notifications.add(tx, {
+        recipientId,
+        kind: 'message',
+        title: 'Nuevo mensaje en un pedido',
+        detail: message.authorName,
+        href: role === 'producer' ? `/cuenta/pedidos/${id}#chat` : `/productor/pedidos/${id}#chat`,
+      });
       return { data: orderMessageSchema.parse(this.messageView(message)) };
     });
   }
 
   private messageView(message: OrderMessage) {
-    return { ...message, createdAt: new Date(message.createdAt).toISOString() };
+    return {
+      ...message,
+      ...(message.imageId ? { image: { id: message.imageId, url: `/api/v1/media/${message.imageId}` } } : {}),
+      createdAt: new Date(message.createdAt).toISOString(),
+    };
   }
 }
