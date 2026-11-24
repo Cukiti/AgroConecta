@@ -607,3 +607,9 @@ En crear cuenta ya no está «Quiero registrarme como». Primero se elige el per
 El código quedó en `9ef396b`. La primera CI, `43102354823`, falló por un efecto de React. La segunda, `43103333294`, falló porque la prueba aún buscaba el radio Productor. La tercera, `43112298181`, falló porque los botones nuevos no tenían icono. `43113000814` salió bien. Cloud Build `13671793-0b01-4c06-9484-2a7c4af0aa05`. La página principal pasó a `agroconecta-click-9ef396b-0a372586` con el 100 % del tráfico: https://agroconecta-2026.web.app
 
 El seguimiento de esta entrada queda en local. T-054 y T-056 siguen abiertas.
+
+## 2026-11-23 · T-058 · Publicación en Render Free y Supabase Free
+
+La demo está en https://agroconecta-r69f.onrender.com/. Se importaron 7 cuentas, 4 perfiles, 10 productos, 4 pedidos y 1 mensaje, entre otros registros. Se conservaron las contraseñas y se requiere iniciar sesión en el origen nuevo. Google Cloud confirmó la facturación desactivada. El usuario eligió publicar ahora y recuperar después los 36 archivos de imagen que Cloud Storage no permite descargar con la facturación desactivada.
+
+La raíz y `/health` respondieron 200 por HTTPS. La API confirmó Supabase, cuatro categorías y compras habilitadas. Una cuenta temporal comprobó registro, inicio y cierre de sesión, cookie segura y carrito. Se retiraron los tres registros de ese ensayo. La CI 45307144657 terminó con éxito. El endpoint de recuperación respondió 503 sin la clave de Brevo. T-059 conserva la recuperación de los archivos y T-060 el correo.

@@ -6,6 +6,11 @@ bucket privado. Las cuentas conservan su contraseña. El cambio de origen
 requiere volver a iniciar sesión y solicitar de nuevo cualquier enlace de
 recuperación pendiente.
 
+La [demo pública](https://agroconecta-r69f.onrender.com/) sirve desde Render Free
+con los registros importados en Supabase Free. La portada, la API y el
+inicio de sesión se comprobaron en Render el 23 de noviembre de 2026.
+Las imágenes originales y el correo de recuperación se siguen en T-059 y T-060.
+
 ## Preparar los servicios gratuitos
 
 1. Crea un proyecto en una organización **Supabase Free**. En Storage crea un
