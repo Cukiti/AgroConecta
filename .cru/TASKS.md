@@ -9,10 +9,11 @@ Desde el 2026-11-10 el prototipo se continúa en solitario. Otro integrante, un 
 
 ## En curso
 
-- [~] T-058 Migrar el alojamiento a Render y Supabase · hecho: demo alojada en ambos planes Free, datos y fotos restaurados y flujos principales verificados en HTTPS · verif: suites Firestore y PostgreSQL, salud en Render, acceso, pedidos, mensajería, fotos y recuperación · operación: [Render y Supabase](../docs/render-supabase.md).
+- [~] T-058 Migrar el alojamiento a Render y Supabase · hecho: demo alojada en ambos planes Free con los datos restaurados · verif: suites Firestore y PostgreSQL, salud en Render, acceso, pedidos y mensajería · operación: [Render y Supabase](../docs/render-supabase.md).
 
 ## Pendiente
 
+- [ ] T-059 Recuperar las fotos del bucket anterior · depende: acceso de lectura en Cloud Storage · hecho: objetos originales disponibles en el bucket privado de Supabase · verif: número de archivos restaurados y comprobación SHA-256 con `restore-media`.
 - [ ] T-053 Encender reposo y resalte · depende: T-052 · hecho: el personaje hace un zoom al pasar el mouse o al recibir foco; ya no hay tarjetas de rol · verif: entrar y salir del personaje en `/registro` y `/iniciar-sesion` vuelve al tamaño de reposo; el tabulador llega al botón del personaje en crear cuenta · spec: specs/escenario-roles.md
 - [ ] T-054 Cruzar a la pose elegida · depende: T-053 · hecho: cambiar el radio cruza la imagen y rebota una vez; al cargar, Cliente ya está elegido y no rebota · verif: recargar `/registro` sin rebote; pasar de Cliente a Productor y volver; con movimiento reducido el cambio es instantáneo · spec: specs/escenario-roles.md
 - [ ] T-055 Acompañar el inicio de sesión · depende: T-054 · hecho: los dos reposan, y un acierto de cliente o productor celebra unos 900 ms antes de entrar; un administrador entra al momento · verif: login correcto, login de administrador y login fallido en `/iniciar-sesion`; el botón no se envía dos veces durante la espera · spec: specs/escenario-roles.md

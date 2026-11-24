@@ -73,6 +73,11 @@ Supabase aplica [sus cuotas del plan Free](https://supabase.com/pricing).
    datos diferentes y verifica los registros y los archivos cargados. Los
    tokens de sesión y recuperación quedan fuera de la copia.
 
+   Si Spark bloquea la descarga de fotos y el usuario aprueba publicar sin
+   ellas, `import-records` importa `documents.json` conservando las referencias.
+   Cuando se recupere una copia completa, `restore-media` carga las fotos
+   pendientes cuyos registros siguen en uso sin reemplazar los datos nuevos.
+
 4. Despliega la rama probada en Render. Comprueba que `/health` indica
    `supabase`. Verifica portada, acceso con una cuenta existente, catálogo,
    fotos, un pedido simulado, mensajería y recuperación por correo en la URL

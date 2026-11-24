@@ -77,13 +77,16 @@ async function exportBackup() {
     console.log(JSON.stringify({ folder, ...counts(snapshot, {}) }));
     const pictures = {};
     for (const name of expectedPictures(snapshot.media)) {
-      const [bytes] = await bucket.file(`private-media/${name}`).download().catch((error) => {
-        if (error.code === 403)
-          throw new MigrationError(
-            'Los registros quedaron respaldados. Cloud Storage rechazó la descarga de fotos (HTTP 403).',
-          );
-        throw error;
-      });
+      const [bytes] = await bucket
+        .file(`private-media/${name}`)
+        .download()
+        .catch((error) => {
+          if (error.code === 403)
+            throw new MigrationError(
+              'Los registros quedaron respaldados. Cloud Storage rechazó la descarga de fotos (HTTP 403).',
+            );
+          throw error;
+        });
       await writeFile(join(folder, name), bytes, { flag: 'wx', mode: 0o600 });
       pictures[name] = hash(bytes);
     }
@@ -102,7 +105,7 @@ function counts(documents, pictures) {
   };
 }
 
-async function readBackup(input) {
+async function readBackup(input, recordsOnly) {
   const folder = resolve(input);
   if (
     dirname(folder) !== resolve(backupRoot) ||
@@ -111,8 +114,9 @@ async function readBackup(input) {
     throw new MigrationError(
       'Selecciona una carpeta de respaldo creada por export dentro de .local.',
     );
-  const backup = JSON.parse(await readFile(join(folder, 'backup.json'), 'utf8'));
-  const { documents, pictures } = backup;
+  const file = recordsOnly ? 'documents.json' : 'backup.json';
+  const backup = JSON.parse(await readFile(join(folder, file), 'utf8'));
+  const { documents, pictures = {} } = backup;
   if (
     backup.version !== 1 ||
     backup.sourceProject !== sourceProject ||
@@ -124,7 +128,10 @@ async function readBackup(input) {
     if (keys.size !== documents[table].length)
       throw new MigrationError('El respaldo contiene duplicados.');
   }
-  if (!isDeepStrictEqual(Object.keys(pictures).sort(), expectedPictures(documents.media)))
+  if (
+    !recordsOnly &&
+    !isDeepStrictEqual(Object.keys(pictures).sort(), expectedPictures(documents.media))
+  )
     throw new MigrationError('Los archivos del respaldo no coinciden con sus registros.');
   let size = 0;
   for (const [name, digest] of Object.entries(pictures)) {
@@ -148,8 +155,8 @@ async function assertCompatible(tx, documents) {
   }
 }
 
-async function importBackup(input) {
-  const { folder, documents, pictures } = await readBackup(input);
+async function importBackup(input, action) {
+  const { folder, documents, pictures } = await readBackup(input, action === 'import-records');
   const projectRef = new URL(process.env.SUPABASE_URL).hostname.split('.')[0];
   const connection = new URL(process.env.DATABASE_URL);
   if (
@@ -167,15 +174,34 @@ async function importBackup(input) {
   const store = new SupabaseStore();
   try {
     await store.onModuleInit();
-    await store.run((tx) => assertCompatible(tx, documents));
+    let names = Object.keys(pictures);
+    if (action === 'restore-media') {
+      names = await store.run(async (tx) => {
+        const matching = [];
+        for (const source of documents.media) {
+          if (source.state !== 'ready') continue;
+          const current = await tx.get('media', source.id);
+          if (current?.state === 'ready' && current.storageKey === source.storageKey)
+            matching.push(current);
+        }
+        return expectedPictures(matching);
+      });
+    } else {
+      await store.run((tx) => assertCompatible(tx, documents));
+    }
     await media.verifyPrivateBucket();
-    for (const [name, digest] of Object.entries(pictures)) {
+    for (const name of names) {
+      const digest = pictures[name];
       const bytes = await readFile(join(folder, name));
       if (hash(bytes) !== digest)
         throw new MigrationError('El archivo de respaldo cambió durante la importación.');
       await media.save(name, bytes, true);
       if (hash(await media.read(name)) !== digest)
         throw new MigrationError('Un archivo cargado en Supabase no pasó la verificación.');
+    }
+    if (action === 'restore-media') {
+      console.log(JSON.stringify({ picturesRestored: names.length }));
+      return;
     }
     await store.run(async (tx) => {
       await assertCompatible(tx, documents);
@@ -196,8 +222,12 @@ async function importBackup(input) {
 const [action, folder, ...rest] = process.argv.slice(2);
 try {
   if (!rest.length && action === 'export' && !folder) await exportBackup();
-  else if (!rest.length && action === 'import' && folder) await importBackup(folder);
-  else throw new MigrationError('Uso: node scripts/migrate-supabase.mjs export | import <carpeta>');
+  else if (!rest.length && folder && ['import', 'import-records', 'restore-media'].includes(action))
+    await importBackup(folder, action);
+  else
+    throw new MigrationError(
+      'Uso: node scripts/migrate-supabase.mjs export | (import | import-records | restore-media) <carpeta>',
+    );
 } catch (error) {
   // Driver errors may contain connection or record details. Print only operation-defined errors.
   const message =
