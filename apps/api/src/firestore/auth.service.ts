@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { currentUserSchema, type RegisterInput, type LoginInput } from '@agroconecta/contracts';
-import { FirestoreStore, type UnitOfWork } from './store';
+import { MarketplaceStore, type UnitOfWork } from './marketplace-store';
 import type { User, Profile, Session, EmailIndex, Context } from './models';
 import { PasswordService } from '../auth/password.service';
 import { AuthError } from '../auth/auth.error';
@@ -11,7 +11,7 @@ export const digest = (value: string) => createHash('sha256').update(value).dige
 @Injectable()
 export class FireAuth {
   constructor(
-    readonly store: FirestoreStore,
+    readonly store: MarketplaceStore,
     private readonly passwords: PasswordService,
     readonly clock: AuthClock,
     private readonly limiter: AuthRateLimiter,

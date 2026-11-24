@@ -37,7 +37,7 @@ import {
   type AdminProductQuery,
 } from '@agroconecta/contracts';
 import { FireAuth, digest } from './auth.service';
-import type { UnitOfWork } from './store';
+import type { UnitOfWork } from './marketplace-store';
 import type {
   User,
   Profile,

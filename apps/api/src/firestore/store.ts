@@ -7,30 +7,16 @@ import {
   type DocumentData,
   type Query,
 } from 'firebase-admin/firestore';
-export type Table =
-  | 'users'
-  | 'emails'
-  | 'profiles'
-  | 'sessions'
-  | 'resets'
-  | 'products'
-  | 'carts'
-  | 'orders'
-  | 'orderMessages'
-  | 'checkoutAttempts'
-  | 'inboxCursors'
-  | 'favorites'
-  | 'media'
-  | 'categories'
-  | 'units'
-  | 'moderation';
-type Entity = { id: string };
-const key = (table: Table, id: string) => {
-  if (!/^[A-Za-z0-9_-]{1,160}$/.test(id)) throw new Error('Invalid document identifier');
-  return `${table}/${id}`;
-};
+import {
+  documentKey as key,
+  MarketplaceStore,
+  type Entity,
+  type Filters,
+  type Table,
+  type UnitOfWork,
+} from './marketplace-store';
 /** Queue writes until all reads finish, as required by Firestore transactions. */
-export class UnitOfWork {
+class FirestoreUnitOfWork implements UnitOfWork {
   private readonly documents = new Map<string, Entity | null>();
   private readonly writes = new Map<string, Entity>();
   constructor(
@@ -45,7 +31,7 @@ export class UnitOfWork {
     }
     return this.documents.get(path) as T | null;
   }
-  async list<T extends Entity>(table: Table, filters: Array<[string, unknown]> = []): Promise<T[]> {
+  async list<T extends Entity>(table: Table, filters: Filters = []): Promise<T[]> {
     let query = this.db.collection(table) as Query<DocumentData>;
     for (const [field, value] of filters) query = query.where(field, '==', value);
     const rows = await this.tx.get(query);
@@ -79,11 +65,13 @@ export class UnitOfWork {
   }
 }
 @Injectable()
-export class FirestoreStore implements OnApplicationShutdown {
+export class FirestoreStore extends MarketplaceStore implements OnApplicationShutdown {
+  readonly provider = 'firestore';
   private readonly app: App;
   readonly projectId = process.env.FIREBASE_PROJECT_ID ?? process.env.GCLOUD_PROJECT;
   readonly db: Firestore;
   constructor() {
+    super();
     if (!this.projectId) throw new Error('FIREBASE_PROJECT_ID is required');
     if (
       process.env.NODE_ENV === 'production' &&
@@ -101,9 +89,21 @@ export class FirestoreStore implements OnApplicationShutdown {
     this.db = getFirestore(app);
     this.db.settings({ ignoreUndefinedProperties: true });
   }
+  async ping() {
+    await this.db.collection('categories').limit(1).get();
+  }
+  async expiredMediaIds(now: number) {
+    const rows = await this.db
+      .collection('media')
+      .where('expiresAt', '<=', now)
+      .orderBy('expiresAt')
+      .limit(100)
+      .get();
+    return rows.docs.map((row) => row.id);
+  }
   run<T>(operation: (tx: UnitOfWork) => Promise<T>) {
     return this.db.runTransaction(async (transaction) => {
-      const tx = new UnitOfWork(this.db, transaction);
+      const tx = new FirestoreUnitOfWork(this.db, transaction);
       const result = await operation(tx);
       tx.commit();
       return result;

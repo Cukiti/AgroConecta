@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { FirestoreStore } from './store';
+import { MarketplaceStore } from './marketplace-store';
+import { SupabaseStore } from './supabase-store';
 import { FireAuth } from './auth.service';
 import { FireDomain } from './domain.service';
 import { FireReset } from './reset.service';
@@ -16,7 +18,9 @@ import { UploadOriginGuard } from '../producers/profile-media.service';
 @Module({
   controllers: [FireController, FireHealth],
   providers: [
-    FirestoreStore,
+    ...(process.env.DATABASE_PROVIDER === 'supabase'
+      ? [SupabaseStore, { provide: MarketplaceStore, useExisting: SupabaseStore }]
+      : [FirestoreStore, { provide: MarketplaceStore, useExisting: FirestoreStore }]),
     FireAuth,
     FireDomain,
     FireReset,
@@ -33,6 +37,6 @@ import { UploadOriginGuard } from '../producers/profile-media.service';
     ResetMailer,
     { provide: AUTH_SETTINGS, useFactory: authSettings },
   ],
-  exports: [FirestoreStore, FireAuth, FireDomain, FireMedia],
+  exports: [MarketplaceStore, FireAuth, FireDomain, FireMedia],
 })
 export class FirestoreModule {}

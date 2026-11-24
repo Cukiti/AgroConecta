@@ -13,6 +13,6 @@ async function main() {
   }
 }
 main().catch(() => {
-  console.error('No se completó la limpieza Firestore; puede reintentarse');
+  console.error('No se completó la limpieza de imágenes; puede reintentarse');
   process.exitCode = 1;
 });

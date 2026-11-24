@@ -4,12 +4,12 @@ import { DatabaseModule } from './database.module';
 import { AuthModule } from './auth/auth.module';
 import { ProducersModule } from './producers/producers.module';
 import { FirestoreModule } from './firestore/firestore.module';
+import { usesMarketplaceStore } from './firestore/marketplace-store';
 
 @Module({
-  imports:
-    process.env.DATABASE_PROVIDER === 'firestore'
-      ? [FirestoreModule]
-      : [DatabaseModule, AuthModule, ProducersModule],
-  controllers: process.env.DATABASE_PROVIDER === 'firestore' ? [] : [HealthController],
+  imports: usesMarketplaceStore()
+    ? [FirestoreModule]
+    : [DatabaseModule, AuthModule, ProducersModule],
+  controllers: usesMarketplaceStore() ? [] : [HealthController],
 })
 export class AppModule {}

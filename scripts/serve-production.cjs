@@ -5,13 +5,19 @@ const express = require('express');
 const next = require('next');
 const { NestFactory } = require('@nestjs/core');
 const { ExpressAdapter } = require('@nestjs/platform-express');
+const { usesMarketplaceStore } = require('../apps/api/dist/firestore/marketplace-store.js');
+if (process.env.DATABASE_PROVIDER === 'supabase' && process.env.RENDER_EXTERNAL_URL)
+  process.env.WEB_ORIGIN ??= process.env.RENDER_EXTERNAL_URL;
 const { AppModule } = require('../apps/api/dist/app.module.js');
 const { configureHttp } = require('../apps/api/dist/configure-http.js');
 
 async function main() {
-  if (process.env.DATABASE_PROVIDER !== 'firestore')
-    throw new Error('Production requires Firestore');
-  if (process.env.NODE_ENV === 'production' && process.env.AUTH_COOKIE_NAME !== '__session')
+  if (!usesMarketplaceStore()) throw new Error('Production requires Firestore or Supabase');
+  if (
+    process.env.NODE_ENV === 'production' &&
+    process.env.DATABASE_PROVIDER === 'firestore' &&
+    process.env.AUTH_COOKIE_NAME !== '__session'
+  )
     throw new Error('Hosting requires __session');
   const api = express();
   api.disable('x-powered-by');

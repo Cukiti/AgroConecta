@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { adminInputSchema } from '../auth/provision-admin';
 import { PasswordService } from '../auth/password.service';
-import { FirestoreStore } from './store';
+import type { MarketplaceStore } from './marketplace-store';
 import { digest } from './auth.service';
 import type { EmailIndex, User } from './models';
 
 /** Trusted operator only. Never promotes an existing account. */
-export async function provisionFireAdmin(store: FirestoreStore, input: unknown) {
+export async function provisionFireAdmin(store: MarketplaceStore, input: unknown) {
   const value = adminInputSchema.parse(input);
   const passwordHash = await new PasswordService().hash(value.password);
   return store.run(async (tx) => {

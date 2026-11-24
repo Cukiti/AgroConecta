@@ -5,14 +5,16 @@ import { randomUUID, randomBytes } from 'node:crypto';
 import { mkdtemp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { withIsolatedPostgres } from './testing/postgres.mjs';
 
 const require = createRequire(import.meta.url);
 require('reflect-metadata');
-if (!process.env.FIRESTORE_EMULATOR_HOST?.match(/^(127\.0\.0\.1|localhost):\d+$/))
+const useSupabase = process.env.TEST_MARKETPLACE_STORE === 'supabase';
+if (!useSupabase && !process.env.FIRESTORE_EMULATOR_HOST?.match(/^(127\.0\.0\.1|localhost):\d+$/))
   throw new Error('Requiere emulador loopback explícito');
 // Dedicated demo project; never empties a database, and never loads a developer .env.
 Object.assign(process.env, {
-  DATABASE_PROVIDER: 'firestore',
+  DATABASE_PROVIDER: useSupabase ? 'supabase' : 'firestore',
   SHOPPING_DEMO_ENABLED: 'false',
   FIREBASE_PROJECT_ID: 'demo-agroconecta',
   AUTH_COOKIE_NAME: '__session',
@@ -22,7 +24,7 @@ Object.assign(process.env, {
 });
 const { NestFactory } = require('@nestjs/core');
 const { FirestoreModule } = require('../apps/api/dist/firestore/firestore.module.js');
-const { FirestoreStore } = require('../apps/api/dist/firestore/store.js');
+const { MarketplaceStore } = require('../apps/api/dist/firestore/marketplace-store.js');
 const { FireDomain } = require('../apps/api/dist/firestore/domain.service.js');
 const { FireAuth, digest } = require('../apps/api/dist/firestore/auth.service.js');
 const { FireReset } = require('../apps/api/dist/firestore/reset.service.js');
@@ -41,16 +43,25 @@ const {
 const sharp = require('sharp');
 
 test(
-  'Firestore: HTTP, transacciones, privacidad, media y recuperación',
+  `${useSupabase ? 'PostgreSQL para Supabase' : 'Firestore'}: HTTP, transacciones, privacidad, media y recuperación`,
   { timeout: 180000 },
-  async (t) => {
-    const app = await NestFactory.create(FirestoreModule, { logger: false, bodyParser: false });
+  async function runMarketplaceSuite(t, postgres = undefined) {
+    if (useSupabase && !postgres)
+      return withIsolatedPostgres((database) => runMarketplaceSuite(t, database));
+    if (postgres) process.env.DATABASE_URL = postgres.url;
+    const app = await NestFactory.create(FirestoreModule, {
+      logger: false,
+      bodyParser: false,
+      abortOnError: false,
+    });
     configureHttp(app);
     await app.listen(0, '127.0.0.1');
     const base = await app.getUrl(),
-      store = app.get(FirestoreStore),
+      store = app.get(MarketplaceStore),
       domain = app.get(FireDomain),
       auth = app.get(FireAuth);
+    const getRow = (table, id) => store.run((tx) => tx.get(table, id));
+    const listRows = (table, filters) => store.run((tx) => tx.list(table, filters));
     const clock = app.get(AuthClock),
       realNow = Date.now();
     let now = realNow;
@@ -121,17 +132,27 @@ test(
       adminEmail = email();
     try {
       await t.test('salud, reglas que deniegan acceso directo y catálogo aditivo', async () => {
-        assert.equal((await fetch(base + '/health')).status, 200);
+        const health = await fetch(base + '/health');
+        assert.equal(health.status, 200);
+        assert.equal((await health.json()).provider, postgres ? 'supabase' : 'firestore');
         assert.deepEqual(await data('/shopping'), { enabled: false });
         assert.equal((await request('/products')).status, 404);
         await domain.syncCatalog();
         await domain.syncCatalog();
         assert.equal((await data('/categories')).length, 4);
         assert.equal((await data('/units')).length, 6);
-        const rest = await fetch(
-          `http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/demo-agroconecta/databases/(default)/documents/users`,
-        );
-        assert.equal(rest.status, 403);
+        if (postgres) {
+          const db = await postgres.connect();
+          await db.query('CREATE ROLE marketplace_anon NOLOGIN');
+          await db.query('SET ROLE marketplace_anon');
+          await assert.rejects(db.query('SELECT * FROM agroconecta.documents'), { code: '42501' });
+          await db.query('RESET ROLE');
+        } else {
+          const rest = await fetch(
+            `http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/demo-agroconecta/databases/(default)/documents/users`,
+          );
+          assert.equal(rest.status, 403);
+        }
       });
       await t.test('correo único bajo registro concurrente y sin autoaprobación', async () => {
         const results = await Promise.all([register(ownerEmail), register(ownerEmail)]);
@@ -262,11 +283,7 @@ test(
         assert.ok(
           (await data(`/producers/${profile.id}/products`)).some((p) => p.id === product.id),
         );
-        assert.equal(
-          (await store.db.collection('moderation').where('producerId', '==', profile.id).get())
-            .size,
-          1,
-        );
+        assert.equal((await listRows('moderation', [['producerId', profile.id]])).length, 1);
       });
       await t.test(
         'checkout simulado: importes exactos, conflictos, reintentos y última unidad',
@@ -356,11 +373,7 @@ test(
               await pay(buyer, { ...declined, paymentAction: 'approve' }),
               'IDEMPOTENCY_CONFLICT',
             );
-            assert.equal(
-              (await store.db.collection('orders').where('customerId', '==', buyer.user.id).get())
-                .size,
-              0,
-            );
+            assert.equal((await listRows('orders', [['customerId', buyer.user.id]])).length, 0);
             assert.equal((await data('/customer/cart', buyer))[0].items.length, 2);
             await verifyStock('0.5');
             await setProduct({ price: '1.03' });
@@ -402,12 +415,9 @@ test(
             await verifyStock('0');
             assert.deepEqual(await data('/customer/cart', winner), []);
             assert.equal((await data('/customer/cart', loser))[0].items.length, 2);
-            const orders = await store.db
-              .collection('orders')
-              .where('customerId', '==', winner.user.id)
-              .get();
-            assert.equal(orders.size, 1);
-            const order = orders.docs[0].data();
+            const orders = await listRows('orders', [['customerId', winner.user.id]]);
+            assert.equal(orders.length, 1);
+            const [order] = orders;
             assert.equal(order.id, accepted.orderId);
             assert.equal(order.status, 'PENDING');
             assert.equal(order.total, '1.02');
@@ -417,11 +427,7 @@ test(
             );
             assert.deepEqual(order.payment, { mode: 'simulated', status: 'approved' });
             assert.equal(order.history[0].actorId, winner.user.id);
-            assert.equal(
-              (await store.db.collection('orders').where('customerId', '==', loser.user.id).get())
-                .size,
-              0,
-            );
+            assert.equal((await listRows('orders', [['customerId', loser.user.id]])).length, 0);
             const customerOrder = `/customer/orders/${order.id}`;
             const producerOrder = `/producer/orders/${order.id}`;
             const cancel = (who) => request(`${customerOrder}/cancel`, { ...who, body: {} });
@@ -532,11 +538,8 @@ test(
         },
       );
       await t.test('el productor oculta su mercancía y el pedido sigue', async () => {
-        const orders = await store.db.collection('orders').get();
-        assert.ok(orders.size >= 1);
-        const beforeOrders = orders.docs
-          .map((doc) => doc.data())
-          .sort((a, b) => a.id.localeCompare(b.id));
+        const beforeOrders = (await listRows('orders')).sort((a, b) => a.id.localeCompare(b.id));
+        assert.ok(beforeOrders.length >= 1);
         const productId = beforeOrders[0].lines[0].productId;
         const before = await data(`/producer/products/${productId}`, owner);
         assert.equal(before.hiddenAt, null);
@@ -579,14 +582,9 @@ test(
           ).status,
           409,
         );
-        const savedOrders = (await store.db.collection('orders').get()).docs
-          .map((doc) => doc.data())
-          .sort((a, b) => a.id.localeCompare(b.id));
+        const savedOrders = (await listRows('orders')).sort((a, b) => a.id.localeCompare(b.id));
         assert.deepEqual(savedOrders, beforeOrders);
-        assert.equal(
-          (await store.db.collection('moderation').where('productId', '==', productId).get()).size,
-          0,
-        );
+        assert.equal((await listRows('moderation', [['productId', productId]])).length, 0);
       });
       await t.test('pedido por presentación: mínimo, decimal, stock y última existencia', async () => {
         process.env.SHOPPING_DEMO_ENABLED = 'true';
@@ -660,10 +658,7 @@ test(
           const failure = await rejected.json();
           assert.equal(failure.error.code, 'CHECKOUT_STOCK');
           assert.equal(failure.error.available, '1');
-          assert.equal(
-            (await store.db.collection('orders').where('customerId', '==', second.user.id).get()).size,
-            0,
-          );
+          assert.equal((await listRows('orders', [['customerId', second.user.id]])).length, 0);
           const libra = await request(`/customer/cart/items/${product.id}`, {
             ...buyer,
             method: 'PUT',
@@ -947,10 +942,7 @@ test(
         assert.ok(
           !(await data(`/producers/${profile.id}/products`)).some((p) => p.id === product.id),
         );
-        assert.equal(
-          (await store.db.collection('moderation').where('productId', '==', product.id).get()).size,
-          1,
-        );
+        assert.equal((await listRows('moderation', [['productId', product.id]])).length, 1);
       });
       await t.test('baja lógica idempotente conserva referencias', async () => {
         const remove = () =>
@@ -970,22 +962,22 @@ test(
           ).status,
           409,
         );
-        assert.equal(
-          (await store.db.doc(`media/${asset}`).get()).data().association.id,
-          product.id,
-        );
+        assert.equal((await getRow('media', asset)).association.id, product.id);
       });
       await t.test(
         'limpieza seca y aplicada conserva imágenes asociadas incluso tras baja',
         async () => {
           const id = await upload(owner);
-          await store.db.doc(`media/${id}`).update({ expiresAt: now - 1 });
+          await store.run(async (tx) => {
+            const row = await tx.get('media', id);
+            tx.put('media', { ...row, expiresAt: now - 1 });
+          });
           const media = app.get(FireMedia);
           assert.ok((await media.cleanup()).eligible >= 1);
           assert.equal((await request(`/media/${id}`, owner)).status, 200);
           assert.ok((await media.cleanup(true)).deleted >= 1);
           assert.equal((await request(`/media/${id}`, owner)).status, 404);
-          assert.equal((await store.db.doc(`media/${asset}`).get()).data().state, 'ready');
+          assert.equal((await getRow('media', asset)).state, 'ready');
           assert.equal((await request(`/media/${asset}`, owner)).status, 200);
         },
       );
@@ -1025,7 +1017,7 @@ test(
         await app.get(FireReset).whenIdle();
         assert.equal(sent.length, 1);
         const token = new URL(sent[0].link).hash.split('=')[1];
-        const persisted = (await store.db.doc(`resets/${digest(token)}`).get()).data();
+        const persisted = await getRow('resets', digest(token));
         assert.ok(!JSON.stringify(persisted).includes(token));
         const replacement = `Nueva ${randomBytes(20).toString('hex')}`;
         const confirm = () =>
@@ -1038,16 +1030,13 @@ test(
       await t.test('sondeo público no renueva sesión; inactividad expira', async () => {
         const raw = owner.cookie.split('=')[1],
           id = digest(raw),
-          before = (await store.db.doc(`sessions/${id}`).get()).data().lastUserActivityAt;
+          before = (await getRow('sessions', id)).lastUserActivityAt;
         now += 120000;
         await data('/producers');
-        assert.equal(
-          (await store.db.doc(`sessions/${id}`).get()).data().lastUserActivityAt,
-          before,
-        );
+        assert.equal((await getRow('sessions', id)).lastUserActivityAt, before);
         now += 31 * 60000;
         assert.equal((await request('/auth/me', owner)).status, 401);
-        assert.ok((await store.db.doc(`sessions/${id}`).get()).data().revokedAt);
+        assert.ok((await getRow('sessions', id)).revokedAt);
       });
       await t.test('bloqueo persistido tras cinco credenciales incorrectas', async () => {
         for (let i = 0; i < 4; i++)

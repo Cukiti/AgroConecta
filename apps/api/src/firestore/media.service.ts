@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { mkdir, writeFile, readFile, unlink } from 'node:fs/promises';
@@ -9,26 +9,34 @@ import { uuidSchema } from '@agroconecta/contracts';
 import { FireAuth } from './auth.service';
 import type { Context, Media, Profile, Product, User } from './models';
 import { AuthError } from '../auth/auth.error';
+import { mediaName, SupabaseMedia } from './supabase-media';
 @Injectable()
-export class FireMedia {
+export class FireMedia implements OnModuleInit {
   private readonly local = process.env.FIREBASE_MEDIA_LOCAL_DIRECTORY
     ? resolve(process.env.FIREBASE_MEDIA_LOCAL_DIRECTORY)
     : null;
+  private readonly supabase: SupabaseMedia | undefined;
   constructor(private readonly auth: FireAuth) {
     if (process.env.NODE_ENV === 'production' && this.local)
       throw new Error('Local media storage is not allowed in production');
-    if (!this.local && !process.env.FIREBASE_STORAGE_BUCKET)
+    if (this.local) return;
+    if (this.auth.store.provider === 'supabase') this.supabase = new SupabaseMedia();
+    else if (!process.env.FIREBASE_STORAGE_BUCKET)
       throw new Error('FIREBASE_STORAGE_BUCKET is required');
+  }
+  async onModuleInit() {
+    await this.supabase?.verifyPrivateBucket();
   }
   private path(key: string, variant: 'full' | 'thumbnail') {
     if (!uuidSchema.safeParse(key).success) throw new AuthError('NOT_FOUND', 404);
-    return `${key}-${variant}.webp`;
+    return mediaName(key, variant);
   }
   private async save(name: string, bytes: Buffer) {
     if (this.local) {
       await mkdir(this.local, { recursive: true });
       await writeFile(join(this.local, name), bytes, { flag: 'wx' });
-    } else
+    } else if (this.supabase) await this.supabase.save(name, bytes);
+    else
       await getStorage(getApp('agroconecta-server'))
         .bucket()
         .file(`private-media/${name}`)
@@ -43,6 +51,7 @@ export class FireMedia {
       await unlink(join(this.local, name)).catch((error) => {
         if (error.code !== 'ENOENT') throw error;
       });
+    else if (this.supabase) await this.supabase.erase(name);
     else
       await getStorage(getApp('agroconecta-server'))
         .bucket()
@@ -51,17 +60,12 @@ export class FireMedia {
   }
   /** Bounded batch. Association and expiry are rechecked atomically before deletion. */
   async cleanup(apply = false) {
-    const rows = await this.auth.store.db
-      .collection('media')
-      .where('expiresAt', '<=', this.auth.now())
-      .orderBy('expiresAt')
-      .limit(100)
-      .get();
+    const mediaIds = await this.auth.store.expiredMediaIds(this.auth.now());
     let eligible = 0,
       deleted = 0;
-    for (const snapshot of rows.docs) {
+    for (const id of mediaIds) {
       const media = await this.auth.store.run(async (tx) => {
-        const row = await tx.get<Media>('media', snapshot.id);
+        const row = await tx.get<Media>('media', id);
         if (
           !row ||
           row.association !== null ||
@@ -198,14 +202,13 @@ export class FireMedia {
     });
     try {
       const name = this.path(key, variant);
-      return this.local
-        ? await readFile(join(this.local, name))
-        : (
-            await getStorage(getApp('agroconecta-server'))
-              .bucket()
-              .file(`private-media/${name}`)
-              .download()
-          )[0];
+      if (this.local) return await readFile(join(this.local, name));
+      if (this.supabase) return await this.supabase.read(name);
+      const [bytes] = await getStorage(getApp('agroconecta-server'))
+        .bucket()
+        .file(`private-media/${name}`)
+        .download();
+      return bytes;
     } catch {
       throw new AuthError('NOT_FOUND', 404);
     }

@@ -6,13 +6,14 @@ import { AuthError } from './auth.error';
 @Injectable()
 export class ResetMailer {
   private readonly transport: Transporter | undefined;
+  private readonly brevoKey = process.env.BREVO_API_KEY;
   private readonly from: string;
 
   constructor() {
     const host = process.env.SMTP_HOST;
     this.from = process.env.SMTP_FROM ?? 'recuperacion@agroconecta.test';
-    if (!host) return;
-    emailSchema.parse(this.from);
+    if (this.brevoKey || host) emailSchema.parse(this.from);
+    if (this.brevoKey || !host) return;
     const port = Number(process.env.SMTP_PORT ?? 587);
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('SMTP_PORT inválido');
     const local = ['127.0.0.1', 'localhost', '::1'].includes(host);
@@ -36,16 +37,35 @@ export class ResetMailer {
   }
 
   assertConfigured() {
-    if (!this.transport) throw new AuthError('DEPENDENCY_UNAVAILABLE', 503);
+    if (!this.transport && !this.brevoKey) throw new AuthError('DEPENDENCY_UNAVAILABLE', 503);
   }
 
   async send(email: string, link: string) {
     this.assertConfigured();
+    const subject = 'Restablece tu contraseña · AgroConecta';
+    const text = `Solicitaste cambiar tu contraseña de AgroConecta.\n\n${link}\n\nEl enlace vence en 15 minutos y solo puede usarse una vez. Si no lo solicitaste, ignora este correo. Tu contraseña actual sigue funcionando.`;
+    if (this.brevoKey) {
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': this.brevoKey, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          sender: { email: this.from },
+          to: [{ email }],
+          subject,
+          textContent: text,
+        }),
+        redirect: 'error',
+        signal: AbortSignal.timeout(10_000),
+      });
+      await response.body?.cancel();
+      if (!response.ok) throw new Error(`Brevo API HTTP ${response.status}`);
+      return;
+    }
     const result = await this.transport!.sendMail({
       from: this.from,
       to: email,
-      subject: 'Restablece tu contraseña · AgroConecta',
-      text: `Solicitaste cambiar tu contraseña de AgroConecta.\n\n${link}\n\nEl enlace vence en 15 minutos y solo puede usarse una vez. Si no lo solicitaste, ignora este correo. Tu contraseña actual sigue funcionando.`,
+      subject,
+      text,
     });
     if (result.accepted?.length !== 1 || result.rejected?.length)
       throw new Error('SMTP no aceptó el mensaje');

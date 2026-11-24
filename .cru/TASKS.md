@@ -9,7 +9,7 @@ Desde el 2026-11-10 el prototipo se continúa en solitario. Otro integrante, un 
 
 ## En curso
 
-Ninguna.
+- [~] T-058 Migrar el alojamiento a Render y Supabase · hecho: demo alojada en ambos planes Free, datos y fotos restaurados y flujos principales verificados en HTTPS · verif: suites Firestore y PostgreSQL, salud en Render, acceso, pedidos, mensajería, fotos y recuperación · operación: [Render y Supabase](../docs/render-supabase.md).
 
 ## Pendiente
 

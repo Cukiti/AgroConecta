@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: agroconecta
+    runtime: docker
+    plan: free
+    region: virginia
+    autoDeployTrigger: off
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_PROVIDER
+        value: supabase
+      - key: SHOPPING_DEMO_ENABLED
+        value: 'true'
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=320
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_DB_CA
+        sync: false
+      - key: AUTH_CSRF_SECRET
+        generateValue: true
+      - key: BREVO_API_KEY
+        sync: false
+      - key: SMTP_FROM
+        sync: false

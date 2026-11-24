@@ -99,10 +99,10 @@ export class FireHealth {
   constructor(private readonly auth: FireAuth) {}
   @Get('health') async health() {
     try {
-      await this.auth.store.db.collection('categories').limit(1).get();
-      return { status: 'ok', database: 'ok', provider: 'firestore', markers: 0 };
+      await this.auth.store.ping();
+      return { status: 'ok', database: 'ok', provider: this.auth.store.provider, markers: 0 };
     } catch {
-      throw new ServiceUnavailableException('Firestore no está disponible');
+      throw new ServiceUnavailableException('Base de datos no disponible');
     }
   }
 }

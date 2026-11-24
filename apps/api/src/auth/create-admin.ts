@@ -4,6 +4,8 @@ import { PrismaService } from '../prisma.service';
 import { adminInputSchema, provisionAdmin } from './provision-admin';
 import { FirestoreStore } from '../firestore/store';
 import { provisionFireAdmin } from '../firestore/provision-admin';
+import { usesMarketplaceStore } from '../firestore/marketplace-store';
+import { SupabaseStore } from '../firestore/supabase-store';
 
 async function main() {
   if (process.stdin.isTTY)
@@ -14,9 +16,11 @@ async function main() {
     if (Buffer.byteLength(source) > 8192) throw new Error('Entrada excesiva');
   }
   const input = adminInputSchema.parse(parseStrictJson(source));
-  if (process.env.DATABASE_PROVIDER === 'firestore') {
-    const store = new FirestoreStore();
+  if (usesMarketplaceStore()) {
+    const store =
+      process.env.DATABASE_PROVIDER === 'supabase' ? new SupabaseStore() : new FirestoreStore();
     try {
+      if (store instanceof SupabaseStore) await store.onModuleInit();
       console.log(
         JSON.stringify({
           message: 'Administrador creado',
