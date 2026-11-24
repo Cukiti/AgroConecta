@@ -132,11 +132,9 @@ function ProfileEditor() {
         <h1>Perfil de productor</h1>
         <span className="badge">{producerStates[profile.approvalStatus]}</span>
       </div>
-      <p className="notice">Visible al aprobar la finca. El correo no se publica.</p>
+      <p className="notice">Se publica al aprobar. El correo no.</p>
       {!allowed && (
-        <p className="notice">
-          Tu perfil está disponible en modo de consulta por su estado actual.
-        </p>
+        <p className="notice">Solo consulta.</p>
       )}
       <form
         key={profile.version}
@@ -146,78 +144,82 @@ function ProfileEditor() {
         aria-busy={busy}
       >
         <fieldset disabled={busy || !allowed} className="profile-fields">
-          {(['businessName', 'description', 'location', 'publicContact'] as const).map((name) => (
-            <div className="field" key={name}>
-              <label htmlFor={name}>
-                {
-                  {
-                    businessName: 'Negocio o finca',
-                    description: 'Descripción',
-                    location: 'Ubicación',
-                    publicContact: 'Contacto público (opcional)',
-                  }[name]
-                }
+          <div className="profile-layout">
+            <div className="field profile-photo-col">
+              <label htmlFor="photo" className="pixel-file-label">
+                <PixelIcon name="upload" state={uploadIconState} />
+                Foto del perfil (opcional)
               </label>
-              {name === 'description' ? (
-                <textarea
-                  id={name}
-                  name={name}
-                  defaultValue={profile[name] ?? ''}
-                  maxLength={3000}
-                  aria-invalid={!!fields[name]}
-                  aria-describedby={fields[name] ? `${name}-error` : undefined}
-                />
-              ) : (
-                <input
-                  id={name}
-                  name={name}
-                  defaultValue={profile[name] ?? ''}
-                  maxLength={name === 'businessName' ? 160 : 200}
-                  required={name !== 'publicContact'}
-                  aria-invalid={!!fields[name]}
-                  aria-describedby={fields[name] ? `${name}-error` : undefined}
+              <p id="photo-help">JPG, PNG o WebP. Hasta 5 MiB.</p>
+              {photoUrl && (
+                <Image
+                  className="profile-photo"
+                  src={`${apiBase}${photoUrl}`}
+                  width={160}
+                  height={160}
+                  unoptimized
+                  alt="Foto del perfil del productor"
                 />
               )}
-              {fields[name] && (
-                <p className="field-error" id={`${name}-error`}>
-                  {fields[name]}
-                </p>
+              <input
+                id="photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-describedby="photo-help"
+                onChange={(event) => void upload(event)}
+              />
+              {photoUrl && (
+                <PixelButton
+                  icon="remove-image"
+                  type="button"
+                  className="secondary"
+                  onClick={() => setPhoto(null)}
+                >
+                  Quitar foto al guardar
+                </PixelButton>
               )}
             </div>
-          ))}
-          <div className="field">
-            <label htmlFor="photo" className="pixel-file-label">
-              <PixelIcon name="upload" state={uploadIconState} />
-              Foto del perfil (opcional)
-            </label>
-            <p id="photo-help">JPG, PNG o WebP. Hasta 5 MiB.</p>
-            {photoUrl && (
-              <Image
-                className="profile-photo"
-                src={`${apiBase}${photoUrl}`}
-                width={160}
-                height={160}
-                unoptimized
-                alt="Foto del perfil del productor"
-              />
-            )}
-            <input
-              id="photo"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              aria-describedby="photo-help"
-              onChange={(event) => void upload(event)}
-            />
-            {photoUrl && (
-              <PixelButton
-                icon="remove-image"
-                type="button"
-                className="secondary"
-                onClick={() => setPhoto(null)}
-              >
-                Quitar foto al guardar
-              </PixelButton>
-            )}
+            <div>
+              {(['businessName', 'description', 'location', 'publicContact'] as const).map((name) => (
+                <div className="field" key={name}>
+                  <label htmlFor={name}>
+                    {
+                      {
+                        businessName: 'Negocio o finca',
+                        description: 'Descripción',
+                        location: 'Ubicación',
+                        publicContact: 'Contacto público (opcional)',
+                      }[name]
+                    }
+                  </label>
+                  {name === 'description' ? (
+                    <textarea
+                      id={name}
+                      name={name}
+                      defaultValue={profile[name] ?? ''}
+                      maxLength={3000}
+                      aria-invalid={!!fields[name]}
+                      aria-describedby={fields[name] ? `${name}-error` : undefined}
+                    />
+                  ) : (
+                    <input
+                      id={name}
+                      name={name}
+                      defaultValue={profile[name] ?? ''}
+                      maxLength={name === 'businessName' ? 160 : 200}
+                      required={name !== 'publicContact'}
+                      aria-invalid={!!fields[name]}
+                      aria-describedby={fields[name] ? `${name}-error` : undefined}
+                    />
+                  )}
+                  {fields[name] && (
+                    <p className="field-error" id={`${name}-error`}>
+                      {fields[name]}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </fieldset>
         {error && (

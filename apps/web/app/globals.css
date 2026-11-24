@@ -475,6 +475,20 @@ legend {
   margin: 0;
   min-width: 0;
 }
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.profile-photo-col {
+  margin-bottom: 0;
+}
+.profile-photo-col .profile-photo {
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+}
 .profile-photo {
   object-fit: contain;
   border-radius: 10px;
@@ -526,7 +540,8 @@ legend {
 }
 @media (max-width: 800px) {
   .catalog-grid,
-  .catalog-filters {
+  .catalog-filters,
+  .profile-layout {
     grid-template-columns: 1fr;
   }
 }
