@@ -1,12 +1,15 @@
-export function VerifiedProducer() {
+import Image from 'next/image';
+
+export function VerifiedProducer({ size = 20 }: { size?: 20 | 32 }) {
   return (
-    <span
+    <Image
       className="verified-producer"
-      role="img"
-      aria-label="Productor verificado"
+      src={`/pixel/verified-producer-${size}.png`}
+      width={size}
+      height={size}
+      unoptimized
+      alt="Productor verificado"
       title="Productor verificado"
-    >
-      ✓
-    </span>
+    />
   );
 }

@@ -82,7 +82,7 @@ export function ProducerDashboard() {
         <p role="status">Cargando resumen…</p>
       ) : (
         <section className="account-card">
-          <h2>{overview.businessName} {overview.approvalStatus === 'approved' && <VerifiedProducer />}</h2>
+          <h2>{overview.businessName}{overview.approvalStatus === 'approved' && <>&nbsp;<VerifiedProducer /></>}</h2>
           <p>{producerStates[overview.approvalStatus]}</p>
           {overview.ratingCount > 0 ? <p>★ {overview.ratingAverage}/5</p> : null}
           {overview.approvalStatus === 'pending' && <p>Tu finca aparecerá en el mercado cuando aprueben tu cuenta.</p>}

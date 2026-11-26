@@ -31,7 +31,7 @@ export function ProducerCard({
             <span>Sin foto de perfil</span>
           </div>
         )}
-        <Heading>{producer.businessName} <VerifiedProducer /></Heading>
+        <Heading>{producer.businessName}&nbsp;<VerifiedProducer /></Heading>
         <p>{producer.location}</p>
         {producer.ratingCount ? <p>★ {producer.ratingAverage}/5</p> : null}
         <span className="catalog-action">Ver perfil y catálogo</span>

@@ -439,15 +439,14 @@ html[data-text-size]:not([data-text-size='100']) :is(h1,h2,h3,p,label,button,sum
 .review-star input { position: absolute; opacity: 0; }
 .review-star:focus-within { outline: 3px solid #744c00; }
 .verified-producer {
-  display: inline-grid;
-  place-items: center;
-  width: 1.35em;
-  height: 1.35em;
+  display: inline-block;
+  width: 1.25rem;
+  height: auto;
   vertical-align: middle;
-  border-radius: 50%;
-  background: #075ba7;
-  color: white;
-  font: bold .72em/1 system-ui;
+  image-rendering: pixelated;
+}
+.verified-producer[width='32'] {
+  width: 2rem;
 }
 .chat-thread {
   max-height: 55dvh;

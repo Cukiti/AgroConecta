@@ -599,7 +599,7 @@ export function PublicProducer({ id }: { id: string }) {
       <Status status={profile.status} />
       {profile.data && (
         <section className="account-card">
-          <h1>{profile.data.data.businessName} <VerifiedProducer /></h1>
+          <h1>{profile.data.data.businessName}&nbsp;<VerifiedProducer size={32} /></h1>
           {profile.data.data.photo && (
             <Image
               src={`${apiBase}${profile.data.data.photo.url}`}
@@ -749,7 +749,7 @@ export function PublicProduct({ id, initialQuantity }: { id: string; initialQuan
           <h1>{product.name}</h1>
           <p>
             <PixelLink icon="producers" href={`/productores/${product.producer.id}`}>
-              {product.producer.businessName} <VerifiedProducer />
+              {product.producer.businessName}&nbsp;<VerifiedProducer />
             </PixelLink>{' '}
             · {product.category.label}
           </p>
