@@ -1,4 +1,5 @@
 'use client';
+import { confirmAction } from '../../components/confirm-action';
 import { PixelButton, PixelLink } from '../../components/pixel-controls';
 import { PixelIcon, type PixelState } from '../../components/pixel-icon';
 
@@ -34,7 +35,7 @@ function ProfileEditor() {
     setError('');
     setNotice('');
     if (file.size > 5 * 1024 * 1024) {
-      setError('La foto debe ocupar como máximo 5 MiB.');
+      setError('La foto debe ocupar como máximo 5 MB.');
       return;
     }
     setBusy(true);
@@ -150,7 +151,7 @@ function ProfileEditor() {
                 <PixelIcon name="upload" state={uploadIconState} />
                 Foto del perfil (opcional)
               </label>
-              <p id="photo-help">JPG, PNG o WebP. Hasta 5 MiB.</p>
+              <p id="photo-help">JPG, PNG o WebP. Hasta 5 MB.</p>
               {photoUrl && (
                 <Image
                   className="profile-photo"
@@ -249,8 +250,8 @@ function ProfileEditor() {
           icon="refresh"
           className="secondary"
           disabled={busy}
-          onClick={() => {
-            if (window.confirm('Recargar descartará los cambios sin guardar. ¿Continuar?')) {
+          onClick={async () => {
+            if (await confirmAction('Recargar descartará los cambios sin guardar. ¿Continuar?')) {
               setSaved(null);
               setPhoto(undefined);
               setError('');

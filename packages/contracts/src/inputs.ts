@@ -192,8 +192,12 @@ const queryInteger = (max: number, fallback: number) =>
     .default(fallback);
 const paginationFields = { page: queryInteger(2147483647, 1), pageSize: queryInteger(100, 20) };
 export const paginationQuerySchema = z.strictObject(paginationFields);
+export const salesPeriodSchema = z.strictObject({ period: z.enum(['week', 'month', 'year']).default('month') });
+export type SalesPeriod = z.output<typeof salesPeriodSchema>['period'];
 export const orderListQuerySchema = paginationQuerySchema.extend({
   view: z.enum(['open', 'done']).optional(),
+  status: z.enum(['PENDING','CONFIRMED','PREPARING','READY_FOR_PICKUP','SHIPPED','DELIVERED','CANCELLED']).optional(),
+  date: z.iso.date().optional(),
 });
 export const productSearchQuerySchema = paginationQuerySchema
   .extend({
@@ -209,6 +213,8 @@ export const productSearchQuerySchema = paginationQuerySchema
     { path: ['maxPrice'], message: 'El precio máximo debe ser igual o mayor al mínimo' },
   );
 export const cartItemInputSchema = z.strictObject({ quantity: stockInputSchema });
+export const directItemSchema = cartItemInputSchema.extend({ productId: uuidSchema });
+export type DirectItem = z.output<typeof directItemSchema>;
 export type ProductSearchQuery = z.output<typeof productSearchQuerySchema>;
 export const adminProducerQuerySchema = z.strictObject({
   ...paginationFields,

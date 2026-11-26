@@ -35,6 +35,31 @@ export class FireNotifications implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  async message(tx: UnitOfWork, recipientId: string, senderId: string, author: string, href: string, at: number) {
+    const notifications = await tx.list<Notification>('notifications', [['recipientId', recipientId]]);
+    const oldHref = href.replace('/mensajes/', '/pedidos/') + '#chat';
+    const previous = notifications.filter((row) => row.kind === 'message' &&
+      (row.messageSenderId === senderId || row.href === oldHref || row.href === href))
+      .sort((a, b) => b.createdAt - a.createdAt);
+    for (const row of previous.slice(1)) {
+      if (row.readAt === null) tx.put('notifications', { ...row, readAt: at });
+    }
+    tx.put<Notification>('notifications', {
+      id: previous[0]?.id ?? randomUUID(), recipientId, messageSenderId: senderId,
+      kind: 'message', title: 'Mensaje de ' + author, detail: null, href, createdAt: at, readAt: null,
+    });
+  }
+
+  async readChat(tx: UnitOfWork, recipientId: string, href: string, at: number) {
+    const rows = await tx.list<Notification>('notifications', [['recipientId', recipientId]]);
+    for (const row of rows) {
+      if (row.kind === 'message' && row.readAt === null && row.createdAt <= at &&
+        (row.href === href || row.href === href.replace('/mensajes/', '/pedidos/') + '#chat')) {
+        tx.put('notifications', { ...row, readAt: at });
+      }
+    }
+  }
+
   async list(context: Context, query: PaginationQuery) {
     return this.auth.store.run(async (tx) => {
       const { user } = await this.auth.actor(tx, context);
@@ -45,12 +70,14 @@ export class FireNotifications implements OnModuleInit, OnModuleDestroy {
           .slice((query.page - 1) * query.pageSize, query.page * query.pageSize)
           .map((row) => ({
             ...row,
+            href: row.kind === 'message' ? row.href.replace('/pedidos/', '/mensajes/').replace(/#chat$/, '') : row.href,
             createdAt: new Date(row.createdAt).toISOString(),
             readAt: row.readAt === null ? null : new Date(row.readAt).toISOString(),
           })),
         meta: {
           ...paginationMeta(query.page, query.pageSize, rows.length),
           unread: rows.filter((row) => row.readAt === null).length,
+          unreadEvents: rows.filter((row) => row.readAt === null && row.kind !== 'message').length,
         },
       });
     });

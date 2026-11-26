@@ -1,4 +1,4 @@
-import { uuidSchema, z } from './inputs';
+import { directItemSchema, uuidSchema, z } from './inputs';
 
 export const deliveryModeSchema = z.enum(['pickup', 'own_delivery', 'courier']);
 export const deliveryLabels = {
@@ -37,9 +37,9 @@ export const deliverySettingsInputSchema = z.strictObject({
     ),
 });
 export const deliverySettingsSchema = z.object({ data: deliverySettingsInputSchema });
-export const checkoutDeliveryQuerySchema = z.strictObject({
+export const checkoutDeliveryQuerySchema = directItemSchema.partial().extend({
   deliveryOptionId: uuidSchema.optional(),
-});
+}).refine((value) => !!value.productId === !!value.quantity, 'Indica el producto y la cantidad.');
 export const deliveryAddressSchema = deliveryPlace;
 export const totalAmountSchema = z.string().regex(/^(0|[1-9][0-9]{0,24})\.[0-9]{2}$/);
 export const quotedDeliverySchema = z.object({

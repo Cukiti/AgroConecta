@@ -42,7 +42,7 @@ export function PasswordResetForm({ mode }: { mode: 'request' | 'confirm' }) {
         const field = String(issue.path[0]);
         next[field] =
           field === 'email'
-            ? 'Introduce un correo válido.'
+            ? 'Escribe un correo válido.'
             : field === 'password'
               ? 'Usa entre 15 y 128 caracteres.'
               : 'El enlace no es válido. Solicita uno nuevo.';

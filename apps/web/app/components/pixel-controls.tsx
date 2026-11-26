@@ -13,7 +13,7 @@ export function PixelButton({
 }: ComponentProps<'button'> & Decoration) {
   const dark = !className.split(/\s+/).includes('secondary');
   return (
-    <button {...props} className={`pixel-control ${className}`}>
+    <button aria-busy={pixelState === 'pending' || undefined} {...props} className={`pixel-control ${className}`}>
       <PixelIcon name={icon} state={pixelState} variant={dark ? 'on-dark' : 'on-light'} />
       <span className="pixel-label">{children}</span>
     </button>

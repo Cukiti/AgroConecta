@@ -113,8 +113,8 @@ function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
         <p>
           {product.presentation
             ? `${presentationMoney(item.quantity, product.presentation, unitPrice!)} por ${product.unit.label}`
-            : `DOP ${unitPrice} / ${product.unit.label}`}
-          {subtotal !== null && <> · Importe DOP {formatCents(subtotal)}</>}
+            : `RD$ ${unitPrice} / ${product.unit.label}`}
+          {subtotal !== null && <> · Importe RD$ {formatCents(subtotal)}</>}
         </p>
       )}
       {available ? (
@@ -247,7 +247,7 @@ export function CartWorkspace() {
             <div className="workspace-actions">
               {group.subtotal !== null ? (
                 <>
-                <p>Subtotal: DOP {formatCents(group.subtotal)}</p>
+                <p>Subtotal: RD$ {formatCents(group.subtotal)}</p>
                 <PixelLink
                   icon="confirm-state"
                   className="button screen-save"
@@ -263,7 +263,7 @@ export function CartWorkspace() {
           </section>
         ))
       )}
-      {total !== null && <p><strong>Total de productos: DOP {formatCents(total)}</strong></p>}
+      {total !== null && <p><strong>Total de productos: RD$ {formatCents(total)}</strong></p>}
     </>
   );
 }

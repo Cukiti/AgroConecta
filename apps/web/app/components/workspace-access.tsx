@@ -22,7 +22,7 @@ export function WorkspaceAccess({ role, children }: { role: UserRole; children: 
           {error ||
             (!session
               ? 'Entra para publicar, pedir o revisar. Esta pantalla no se abre sin sesión.'
-              : 'Esta sección requiere una cuenta con el rol correspondiente.')}
+              : ({ client: 'Entra con tu cuenta de cliente.', producer: 'Entra con tu cuenta de productor.', admin: 'Entra con tu cuenta de administración.' }[role]))}
         </p>
         {error && (
           <PixelButton icon="refresh" onClick={() => void refresh()}>
@@ -41,7 +41,7 @@ export function WorkspaceAccess({ role, children }: { role: UserRole; children: 
 }
 export const LIVE_REFRESH_MS = 5000;
 
-export function useRemote<T>(path: string, schema: z.ZodType<T>, refreshMs?: number) {
+export function useRemote<T>(path: string, schema: z.ZodType<T>, refreshMs?: number, keepDataOnError = true) {
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{
     path: string;
@@ -60,7 +60,7 @@ export function useRemote<T>(path: string, schema: z.ZodType<T>, refreshMs?: num
       .catch((error) => {
         if (!active) return;
         setResult((previous) => {
-          if (previous?.path === path && previous.data) return previous;
+          if (keepDataOnError && previous?.path === path && previous.data) return previous;
           return {
             path,
             code: error instanceof ApiError ? error.code : undefined,
@@ -75,7 +75,7 @@ export function useRemote<T>(path: string, schema: z.ZodType<T>, refreshMs?: num
     return () => {
       active = false;
     };
-  }, [path, revision, schema]);
+  }, [path, revision, schema, keepDataOnError]);
   useEffect(() => {
     if (!refreshMs) return;
     const timer = window.setInterval(() => {

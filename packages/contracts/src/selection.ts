@@ -18,7 +18,7 @@ export function presentationCount(quantity: string, presentation: PresentationNa
 }
 
 export function presentationMoney(quantity: string, presentation: PresentationName, amount: string) {
-  return `${presentationCount(quantity, presentation)} · DOP ${amount}`;
+  return `${presentationCount(quantity, presentation)} · RD$ ${amount}`;
 }
 
 /** Exact comparison within the chosen unit; never converts between units or reserves stock. */

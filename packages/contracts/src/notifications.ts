@@ -1,6 +1,8 @@
 import { uuidSchema, z } from './inputs';
 
 export const notificationKindSchema = z.enum([
+  'producer_approved',
+  'producer_rejected',
   'order_created',
   'payment_approved',
   'order_status',
@@ -29,5 +31,6 @@ export const notificationsSchema = z.object({
     page: z.number(),
     totalPages: z.number(),
     unread: z.number(),
+    unreadEvents: z.number().optional(),
   }),
 });

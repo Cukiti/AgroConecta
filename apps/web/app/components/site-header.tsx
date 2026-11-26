@@ -32,6 +32,8 @@ function CartCue() {
   return <span className="cue">{live}</span>;
 }
 
+import { AccessibilityMenu } from './accessibility-menu';
+
 export function SiteHeader() {
   const { session, loading } = useAuth();
   const shopping = useShopping().data?.data.enabled;
@@ -44,6 +46,7 @@ export function SiteHeader() {
         AgroConecta
       </Link>
       <nav aria-label="Navegación principal">
+        <AccessibilityMenu />
         <PixelLink icon="catalog" href="/productos">
           Productos
         </PixelLink>

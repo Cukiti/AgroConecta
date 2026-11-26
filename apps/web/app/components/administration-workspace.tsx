@@ -1,4 +1,5 @@
 'use client';
+import { confirmAction } from './confirm-action';
 import { PixelButton, PixelLink } from './pixel-controls';
 
 import { useState, type FormEvent } from 'react';
@@ -55,9 +56,9 @@ function ProducerReview({ id, updated }: { id: string; updated: () => void }) {
       return;
     }
     if (
-      !window.confirm(
+      !(await confirmAction(
         `¿Confirmas cambiar el estado de ${profile.businessName} a «${producerStates[parsed.data.status]}»?`,
-      )
+      ))
     )
       return;
     setBusy(true);

@@ -3,13 +3,17 @@ import { PixelLink, PixelButton } from './pixel-controls';
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { emailSchema, loginInputSchema, registerInputSchema } from '@agroconecta/contracts';
+import { authResponseSchema, emailSchema, loginInputSchema, registerInputSchema } from '@agroconecta/contracts';
 import { ApiError, apiRequest, useAuth } from './auth-provider';
 import { PixelIcon } from './pixel-icon';
 import { RoleStage, type Role } from './personajes/role-stage';
 import stageStyles from './personajes/role-stage.module.css';
 
-export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
+import { directCheckout, purchaseLogin, type PurchaseIntent } from '../lib/purchase-intent';
+import { touchCart } from './cart-cue';
+
+export function AuthForm({ mode, intent }: { mode: 'login' | 'register'; intent?: PurchaseIntent }) {
+  const authHref = (path: string) => intent ? purchaseLogin(intent, path) : path;
   const register = mode === 'register';
   const router = useRouter();
   const { session, accept } = useAuth();
@@ -44,7 +48,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         : current === 'email'
           ? emailSchema.safeParse(raw.trim()).success
             ? ''
-            : 'Introduce un correo electrónico válido.'
+            : 'Escribe un correo electrónico válido.'
           : raw.trim()
             ? ''
             : 'Completa este campo con un valor válido.';
@@ -97,7 +101,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           field === 'password'
             ? 'Usa entre 15 y 128 caracteres.'
             : field === 'email'
-              ? 'Introduce un correo electrónico válido.'
+              ? 'Escribe un correo electrónico válido.'
               : 'Completa este campo con un valor válido.';
       }
       setFields(next);
@@ -114,8 +118,19 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         form.reset();
         setCreated(true);
       } else {
-        accept(response);
-        router.replace('/cuenta');
+        const signedIn = authResponseSchema.parse(response);
+        accept(signedIn);
+        if (!intent || signedIn.data.role !== 'client') router.replace('/cuenta');
+        else if (intent.action === 'buy') router.replace(directCheckout(intent));
+        else {
+          try {
+            await apiRequest('/customer/cart/items/' + intent.productId, { quantity: intent.quantity }, signedIn.meta.csrfToken, 'PUT');
+            touchCart();
+            router.replace('/carrito');
+          } catch {
+            router.replace('/productos/' + intent.productId + '?quantity=' + encodeURIComponent(intent.quantity));
+          }
+        }
       }
     } catch (failure) {
       const password = form.elements.namedItem('password');
@@ -160,7 +175,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           {role === 'producer' &&
             'Tu perfil de productor está pendiente de aprobación y todavía no es público.'}
         </p>
-        <PixelLink icon="login" className="button full" href="/iniciar-sesion">
+        <PixelLink icon="login" className="button full" href={authHref('/iniciar-sesion')}>
           Iniciar sesión
         </PixelLink>
       </section>
@@ -177,7 +192,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         <>
           <p className="eyebrow">BIENVENIDO DE NUEVO</p>
           <h1>Inicia sesión</h1>
-          <p className="muted">Entra para publicar, pedir o revisar, según tu cuenta.</p>
+          <p className="muted">{intent ? 'Entra con tu cuenta de cliente para continuar con esta compra.' : 'Entra para comprar, publicar o revisar tus pedidos.'}</p>
         </>
       )}
       <form ref={formRef} onSubmit={submit} noValidate aria-busy={busy}>
@@ -318,15 +333,15 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             disabled={busy}
             type="submit"
           >
-            {busy ? 'Procesando…' : register ? 'Crear cuenta' : 'Iniciar sesión'}
+            {busy ? (register ? 'Creando tu cuenta…' : 'Iniciando sesión…') : register ? 'Crear cuenta' : 'Iniciar sesión'}
           </PixelButton>
         )}
       </form>
       <p className="auth-switch">
-        {register ? '¿Ya tienes una cuenta?' : '¿Aún no tienes cuenta?'}{' '}
+        {register ? '¿Ya tienes una cuenta?' : '¿Todavía no tienes cuenta?'}{' '}
         <PixelLink
           icon={register ? 'login' : 'register'}
-          href={register ? '/iniciar-sesion' : '/registro'}
+          href={authHref(register ? '/iniciar-sesion' : '/registro')}
         >
           {register ? 'Inicia sesión' : 'Regístrate'}
         </PixelLink>
@@ -334,7 +349,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       {!register && (
         <p className="muted footnote">
           <PixelLink icon="recover" href="/recuperar-contrasena">
-            ¿Olvidó su contraseña?
+            ¿Olvidaste tu contraseña?
           </PixelLink>
         </p>
       )}

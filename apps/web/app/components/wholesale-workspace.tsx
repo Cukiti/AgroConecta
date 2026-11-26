@@ -148,7 +148,7 @@ function QuoteCard({ quote, onChange }: { quote: Quote; onChange: () => void }) 
       {quote.offer ? (
         <>
           <p>
-            <strong>Precio ofrecido: DOP {quote.offer.total}</strong>
+            <strong>Precio ofrecido: RD$ {quote.offer.total}</strong>
           </p>
           <p>
             Fecha de entrega:{' '}
@@ -162,7 +162,7 @@ function QuoteCard({ quote, onChange }: { quote: Quote; onChange: () => void }) 
       {!quote.offer && producer && session?.data.producerStatus === 'approved' && (
         <form onSubmit={(event) => void submit(event)}>
           <div className="field">
-            <label htmlFor={`total-${quote.id}`}>Precio total ofrecido (DOP)</label>
+            <label htmlFor={`total-${quote.id}`}>Precio total ofrecido (RD$)</label>
             <input
               id={`total-${quote.id}`}
               name="total"

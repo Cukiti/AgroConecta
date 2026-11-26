@@ -276,6 +276,17 @@ test(
         });
         assert.equal(r.status, 200, await r.clone().text());
         profile = (await r.json()).data;
+        const notices = await data('/notifications', owner);
+        assert.ok(notices.some(n => n.kind === 'producer_approved'));
+        const rejectionMail = email();
+        assert.equal((await register(rejectionMail)).status, 201);
+        const rejected = await login(rejectionMail);
+        const rejectedProfile = await data('/producer/profile', rejected);
+        assert.equal((await patch('/admin/producers/' + rejectedProfile.id + '/status', admin,
+          { status: 'rejected', version: rejectedProfile.version, reason: 'Datos de la finca incompletos' })).status, 200);
+        const pendingMail = await listRows('notifications');
+        assert.ok(pendingMail.some(n => n.recipientId === rejected.user.id && n.kind === 'producer_rejected' &&
+          n.detail === 'Datos de la finca incompletos' && n.emailPending));
         producerPublicSchema.parse(await data(`/producers/${profile.id}`));
         const view = productPublicSchema.parse(await data(`/products/${product.id}`));
         assert.equal(view.stock, '12.125');
@@ -1017,6 +1028,11 @@ test(
           assert.equal((await data(customerOrder, buyer)).deliveryAddress, body.deliveryAddress);
           assert.equal((await data(publicPath)).stock, '94');
 
+          const reviewPath = customerOrder + '/reviews/' + item.id;
+          const reviewBody = { score: 5, phrase: 'Llegó fresco', comment: 'Buena cosecha' };
+          const publishReview = () => request(reviewPath, { ...buyer, method: 'PUT', body: reviewBody });
+          assert.equal((await publishReview()).status, 409);
+
           const photo = await upload(buyer, 'order_message', orderId);
           assert.equal((await request(`/media/${photo}`, owner)).status, 404);
           response = await request(`${customerOrder}/messages`, { ...buyer, body: { imageId: photo } });
@@ -1028,12 +1044,52 @@ test(
           assert.equal((await request(`/media/${photo}`, admin)).status, 404);
           assert.equal((await request(`${customerOrder}/messages`, { ...buyer, body: { imageId: photo } })).status, 400);
 
+          const messagesPath = customerOrder + '/messages';
+          const firstMessage = (await data(producerOrder + '/messages', owner))[0];
+          assert.equal((await request(messagesPath, { ...buyer, body: { text: '¿A qué hora?' } })).status, 201);
+          const secondMessage = (await data(producerOrder + '/messages', owner)).at(-1);
+          const inboxEntry = async () => (await data('/producer/messages', owner)).find(row => row.orderId === orderId);
+          const alerts = async () => (await data('/notifications?pageSize=100', owner)).filter(row =>
+            row.kind === 'message' && row.href === '/productor/mensajes/' + orderId);
+          const mark = lastMessageId => request(producerOrder + '/seen', { ...owner, body: { lastMessageId } });
+          assert.equal((await alerts()).length, 1);
+          assert.equal((await mark(firstMessage.id)).status, 204);
+          assert.equal((await inboxEntry()).chatUnseen, true);
+          assert.equal((await mark(secondMessage.id)).status, 204);
+          assert.equal((await inboxEntry()).chatUnseen, false);
+          assert.notEqual((await alerts())[0].readAt, null);
+          assert.equal((await request(messagesPath, { ...buyer, body: { text: 'Gracias' } })).status, 201);
+          assert.equal((await inboxEntry()).chatUnseen, true);
+          assert.equal((await alerts()).length, 1);
+          assert.equal((await alerts())[0].readAt, null);
+          const { meta } = await (await request('/notifications', owner)).json();
+          assert.ok(meta.unreadEvents < meta.unread);
+          const window = await (await request(producerOrder + '/messages?limit=2', owner)).json();
+          assert.equal(window.data.length, 2);
+          assert.equal(window.hasEarlier, true);
+
           const status = (value) => patch(`${producerOrder}/status`, owner, { status: value });
           for (const value of ['CONFIRMED', 'PREPARING']) assert.equal((await status(value)).status, 200);
           assert.equal((await patch(`${producerOrder}/status`, owner, { status: 'READY_FOR_PICKUP', pickupNote: 'Entrada' })).status, 409);
           for (const value of ['SHIPPED', 'DELIVERED']) assert.equal((await status(value)).status, 200);
           assert.equal((await request(`${customerOrder}/receipt`, { ...buyer, body: {} })).status, 200);
           assert.ok((await data(customerOrder, buyer)).receivedAt);
+          assert.equal((await publishReview()).status, 200);
+          assert.equal((await publishReview()).status, 200);
+          assert.equal((await request(customerOrder + '/reviews/' + randomUUID(), { ...buyer, method:'PUT', body:reviewBody })).status, 404);
+          const publicReviews = await (await request(publicPath + '/reviews')).json();
+          assert.equal(publicReviews.average, 5);
+          for (const period of ['week', 'month', 'year']) {
+            const sales = (await data('/producer/overview?period=' + period, owner)).sales;
+            assert.ok(sales.topProducts.some(row => row.productId === item.id && row.revenue === '540.00'));
+            assert.equal((await data('/producer/overview?period=' + period, other)).sales.topProducts.some(row => row.productId === item.id), false);
+          }
+          assert.equal(publicReviews.meta.total, 1);
+          assert.equal(publicReviews.data[0].orderId, undefined);
+          const replyPath = producerOrder + '/reviews/' + item.id + '/reply';
+          assert.equal((await request(replyPath, { ...other, method:'PUT', body:{reply:'Gracias'} })).status, 404);
+          assert.equal((await request(replyPath, { ...owner, method:'PUT', body:{reply:'Gracias'} })).status, 200);
+          assert.equal((await data(publicPath + '/reviews'))[0].reply, 'Gracias');
           const buyerNotifications = await data('/notifications', buyer);
           const payment = buyerNotifications.filter((n) => n.kind === 'payment_approved' && n.href.endsWith(orderId));
           assert.equal(payment.length, 1);
@@ -1046,7 +1102,144 @@ test(
           assert.ok(producerNotifications.some((n) => n.kind === 'message' && n.href.includes(orderId)));
           assert.ok(producerNotifications.some((n) => n.kind === 'order_received' && n.href.endsWith(orderId)));
           assert.equal((await listRows('notifications')).filter((n) => n.emailPending && n.href.endsWith(orderId)).length, 2);
+          assert.equal((await add('8')).status, 204);
+          const cartBefore = await data('/customer/cart', buyer);
+          const directItem = { productId: item.id, quantity:'5' };
+          const directQuote = await data('/customer/checkout/' + profile.id + '?' + new URLSearchParams(directItem), buyer);
+          assert.equal(directQuote.lines.length, 1);
+          assert.equal(directQuote.lines[0].quantity, '5');
+          const directBody = { producerId:profile.id, directItem, summaryVersion:directQuote.summaryVersion,
+            idempotencyKey:randomUUID(), paymentAction:'approve' };
+          const directResult = await request('/customer/checkout', {...buyer, body:directBody});
+          assert.equal(directResult.status, 200);
+          const directOrder = (await directResult.json()).data.orderId;
+          assert.equal((await (await request('/customer/checkout', {...buyer, body:directBody})).json()).data.orderId, directOrder);
+          const cartAfter = await data('/customer/cart', buyer);
+          assert.equal(cartAfter[0].items[0].quantity, cartBefore[0].items[0].quantity);
+          assert.equal((await data(publicPath)).stock, '89');
         } finally {
+          process.env.SHOPPING_DEMO_ENABLED = 'false';
+        }
+      });
+      await t.test('la reserva protege la última fracción, vence a los 15 minutos y libera el inventario', async () => {
+        process.env.SHOPPING_DEMO_ENABLED = 'true';
+        const startedAt = now;
+        try {
+          const quantity = '0.625';
+          const created = await request('/producer/products', {
+            ...owner,
+            body: {
+              name: 'Auyama por libra', description: 'Prueba de reserva fraccionada',
+              price: '80.00', currency: 'DOP', stock: quantity, unitCode: 'libra',
+              categoryCode: 'frutas', imageAssetIds: [await upload(owner)],
+            },
+          });
+          assert.equal(created.status, 201, await created.clone().text());
+          const productId = (await created.json()).data.id;
+          const publicStock = async () => (await data(`/products/${productId}`)).stock;
+          const path = `/customer/checkout/${profile.id}`;
+          const reserve = (buyer, quote, options = {}) => request(path + '/reservation', {
+            ...buyer, body: { summaryVersion: quote.summaryVersion, ...options },
+          });
+          const purchase = (buyer, body) => request('/customer/checkout', { ...buyer, body });
+          const payment = (quote, extra = {}) => ({
+            producerId: profile.id, paymentAction: 'approve', idempotencyKey: randomUUID(),
+            summaryVersion: quote.summaryVersion, ...extra,
+          });
+          const success = async (response) => {
+            assert.ok(response.ok, `${response.status} ${await response.clone().text()}`);
+            return (await response.json()).data;
+          };
+          const conflict = async (response, code) => {
+            assert.equal(response.status, 409, await response.clone().text());
+            assert.equal((await response.json()).error.code, code);
+          };
+
+          const buyers = [];
+          const quotes = [];
+          for (let i = 0; i < 2; i++) {
+            const mail = email();
+            assert.equal((await register(mail, 'client')).status, 201);
+            const buyer = await login(mail);
+            assert.equal((await request(`/customer/cart/items/${productId}`, {
+              ...buyer, method: 'PUT', body: { quantity },
+            })).status, 204);
+            buyers.push(buyer);
+            quotes.push(await data(path, buyer));
+          }
+          assert.equal((await reserve({ ...buyers[0], csrf: undefined }, quotes[0])).status, 403);
+          assert.equal(await publicStock(), quantity);
+          const attempts = await Promise.all(buyers.map((buyer, i) => reserve(buyer, quotes[i])));
+          const winner = attempts.findIndex((response) => response.ok);
+          assert.notEqual(winner, -1, 'un comprador debe obtener la reserva');
+          const loser = 1 - winner;
+          await conflict(attempts[loser], 'CHECKOUT_STOCK');
+          const hold = await success(attempts[winner]);
+          assert.equal(Date.parse(hold.expiresAt), startedAt + 15 * 60000);
+          assert.equal(await publicStock(), '0');
+          assert.equal((await getRow('products', productId)).stock, quantity);
+          await conflict(await purchase(buyers[loser], payment(quotes[loser])), 'CHECKOUT_STOCK');
+          await conflict(await purchase(buyers[loser], payment(quotes[loser], {
+            reservationId: hold.id,
+          })), 'CHECKOUT_RESERVATION_EXPIRED');
+
+          now += 3 * 60000;
+          const refreshed = await data(path, buyers[winner]);
+          assert.equal(refreshed.reservation.id, hold.id);
+          assert.equal(refreshed.reservation.expiresAt, hold.expiresAt);
+          const retried = await success(await reserve(buyers[winner], refreshed));
+          assert.equal(retried.id, hold.id);
+          assert.equal(retried.expiresAt, hold.expiresAt);
+          now = Date.parse(hold.expiresAt) - 1;
+          assert.equal(await publicStock(), '0');
+          now++;
+          assert.equal(await publicStock(), quantity);
+          await conflict(await purchase(buyers[winner], payment(quotes[winner], {
+            reservationId: hold.id,
+          })), 'CHECKOUT_RESERVATION_EXPIRED');
+
+          const next = await success(await reserve(buyers[loser], quotes[loser]));
+          const decline = payment(quotes[loser], { paymentAction: 'decline', reservationId: next.id });
+          assert.equal((await success(await purchase(buyers[loser], decline))).outcome, 'declined');
+          assert.equal(await publicStock(), quantity);
+          assert.equal((await data('/customer/cart', buyers[loser]))[0].items[0].quantity, quantity);
+
+          const replaced = await success(await reserve(buyers[winner], quotes[winner]));
+          assert.equal((await success(await purchase(buyers[loser], decline))).outcome, 'declined');
+          assert.equal(await publicStock(), '0');
+          const directItem = { productId, quantity: '0.375' };
+          const direct = await data(path + '?' + new URLSearchParams(directItem), buyers[winner]);
+          const smaller = await success(await reserve(buyers[winner], direct, { directItem }));
+          assert.notEqual(smaller.id, replaced.id);
+          assert.equal(await publicStock(), '0.25');
+          await conflict(await purchase(buyers[winner], payment(quotes[winner], {
+            reservationId: replaced.id,
+          })), 'CHECKOUT_RESERVATION_EXPIRED');
+          const remainingItem = { productId, quantity: '0.25' };
+          const remainingQuote = await data(path + '?' + new URLSearchParams(remainingItem), buyers[loser]);
+          const remainingHold = await success(await reserve(buyers[loser], remainingQuote, {
+            directItem: remainingItem,
+          }));
+          assert.equal(await publicStock(), '0');
+          const approved = payment(direct, { directItem, reservationId: smaller.id });
+          const [first, replay] = await Promise.all([
+            purchase(buyers[winner], approved).then(success),
+            purchase(buyers[winner], approved).then(success),
+          ]);
+          assert.equal(first.outcome, 'approved');
+          assert.equal(first.orderId, replay.orderId);
+          assert.equal((await data('/customer/orders', buyers[winner])).length, 1);
+          assert.equal((await data('/customer/orders', buyers[loser])).length, 0);
+          assert.equal((await data('/customer/cart', buyers[winner]))[0].items[0].quantity, quantity);
+          assert.equal((await getRow('products', productId)).stock, '0.25');
+          assert.equal(await publicStock(), '0');
+          const remainingPayment = payment(remainingQuote, {
+            directItem: remainingItem, reservationId: remainingHold.id,
+          });
+          assert.equal((await success(await purchase(buyers[loser], remainingPayment))).outcome, 'approved');
+          assert.equal((await getRow('products', productId)).stock, '0');
+        } finally {
+          now = startedAt;
           process.env.SHOPPING_DEMO_ENABLED = 'false';
         }
       });

@@ -1,7 +1,7 @@
 'use client';
 
 import { producerSummarySchema, z } from '@agroconecta/contracts';
-import { PixelButton, PixelLink } from './pixel-controls';
+import { PixelButton } from './pixel-controls';
 import { ProducerCard } from './producer-card';
 import { useRemote } from './workspace-access';
 
@@ -42,9 +42,6 @@ export function HomeProducers() {
             Aún no hay fincas públicas. Aparecen aquí cuando un administrador aprueba al productor.
           </p>
         ))}
-      <PixelLink icon="producers" className="secondary" href="/productores">
-        Ver todos los productores
-      </PixelLink>
     </section>
   );
 }

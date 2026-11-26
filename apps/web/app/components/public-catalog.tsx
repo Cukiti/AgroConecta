@@ -2,6 +2,8 @@
 import { PixelButton, PixelLink } from './pixel-controls';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { directCheckout, purchaseLogin } from '../lib/purchase-intent';
 import Image from 'next/image';
 import { useRef, useState, type FormEvent } from 'react';
 import {
@@ -25,6 +27,8 @@ import { touchCart } from './cart-cue';
 import { useRemote } from './workspace-access';
 import { useShopping } from './shopping-access';
 import { usePublicResource } from './use-public-resource';
+import { PublicReviews } from './product-reviews';
+import { VerifiedProducer } from './verified-producer';
 import { ProducerCard } from './producer-card';
 import { ScreenLead } from './screen-lead';
 import { RequestWholesale } from './wholesale-workspace';
@@ -152,7 +156,7 @@ function ProductCard({
         <p className="catalog-blurb">{product.description}</p>
         {businessName ? <p>{businessName}</p> : null}
         <p>
-          <strong>DOP {product.price}</strong>
+          <strong>RD$ {product.price}</strong>
         </p>
         <p>{presentationText(product)}</p>
         <p>
@@ -232,18 +236,25 @@ export function ProductSearch() {
       <form className="account-card catalog-filters" ref={formRef} onSubmit={search}>
         <div className="field">
           <label htmlFor="catalog-search">Producto o productor</label>
-          <input id="catalog-search" name="q" type="search" maxLength={120} />
+          <input id="catalog-search" name="q" type="search" maxLength={120}
+            onChange={(event) => {
+              if (!event.currentTarget.value.trim() && filters.q) {
+                setPage(1);
+                setFilters((previous) => ({ ...previous, q: '' }));
+              }
+            }}
+          />
         </div>
         <div className="field">
           <label htmlFor="catalog-location">Ubicación del productor</label>
           <input id="catalog-location" name="location" type="search" maxLength={200} />
         </div>
         <div className="field">
-          <label htmlFor="catalog-min-price">Precio mínimo (DOP)</label>
+          <label htmlFor="catalog-min-price">Precio mínimo (RD$)</label>
           <input id="catalog-min-price" name="minPrice" inputMode="decimal" pattern="(0|[1-9][0-9]{0,9})([.][0-9]{1,2})?" />
         </div>
         <div className="field">
-          <label htmlFor="catalog-max-price">Precio máximo (DOP)</label>
+          <label htmlFor="catalog-max-price">Precio máximo (RD$)</label>
           <input id="catalog-max-price" name="maxPrice" inputMode="decimal" pattern="(0|[1-9][0-9]{0,9})([.][0-9]{1,2})?" />
         </div>
         <div className="field">
@@ -275,7 +286,7 @@ export function ProductSearch() {
             <option value="">Todas</option>
             <option value="available">Disponible</option>
             <option value="sold_out">Agotado</option>
-            <option value="below_minimum">Por debajo del mínimo</option>
+            <option value="below_minimum">Cantidad insuficiente para el pedido mínimo</option>
           </select>
         </div>
         {filterError && <p className="catalog-filter-note" role="alert">{filterError}</p>}
@@ -386,29 +397,32 @@ function FavoriteButton({ productId }: { productId: string }) {
   );
 }
 
-function AddToCart({ productId, quantity }: { productId: string; quantity?: string }) {
+function AddToCart({ producerId, productId, quantity }: { producerId: string; productId: string; quantity?: string }) {
+  const router = useRouter();
   const { session, loading } = useAuth();
   const shopping = useShopping().data?.data.enabled;
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   if (!shopping || loading) return null;
-  if (!session)
-    return (
-      <PixelLink icon="login" className="button" href="/iniciar-sesion">
-        Inicia sesión para usar el carrito
-      </PixelLink>
-    );
-  if (session.data.role !== 'client') return null;
-  const csrf = session.meta.csrfToken;
+  if (session && session.data.role !== 'client') return <p>Para comprar necesitas una cuenta de cliente.</p>;
+  function buy() {
+    if (!quantity) return;
+    const item = { producerId, productId, quantity };
+    router.push(session ? directCheckout(item) : purchaseLogin({ ...item, action: 'buy' }));
+  }
 
   async function save() {
     if (!quantity || busy) return;
+    if (!session) {
+      router.push(purchaseLogin({ producerId, productId, quantity, action: 'cart' }));
+      return;
+    }
     setBusy(true);
     setNotice('');
     setError('');
     try {
-      await apiRequest(`/customer/cart/items/${productId}`, { quantity }, csrf, 'PUT');
+      await apiRequest(`/customer/cart/items/${productId}`, { quantity }, session.meta.csrfToken, 'PUT');
       touchCart();
       setNotice('Cantidad guardada en tu carrito.');
     } catch (failure) {
@@ -424,7 +438,11 @@ function AddToCart({ productId, quantity }: { productId: string; quantity?: stri
 
   return (
     <div className="workspace-actions">
+      <PixelButton icon="confirm-state" type="button" disabled={!quantity || busy} onClick={buy}>
+        Comprar ahora
+      </PixelButton>
       <PixelButton
+        aria-busy={busy}
         icon="add-product"
         className="screen-save"
         disabled={!quantity || busy}
@@ -432,10 +450,10 @@ function AddToCart({ productId, quantity }: { productId: string; quantity?: stri
       >
         {busy ? 'Guardando…' : 'Agregar al carrito'}
       </PixelButton>
-      <PixelLink icon="catalog" className="button" href="/carrito">
+      {session && <PixelLink icon="catalog" className="button" href="/carrito">
         Ver carrito
-      </PixelLink>
-      <FavoriteButton productId={productId} />
+      </PixelLink>}
+      {session && <FavoriteButton productId={productId} />}
       {notice && <p role="status">{notice}</p>}
       {error && (
         <p role="alert" className="form-error">
@@ -581,7 +599,7 @@ export function PublicProducer({ id }: { id: string }) {
       <Status status={profile.status} />
       {profile.data && (
         <section className="account-card">
-          <h1>{profile.data.data.businessName}</h1>
+          <h1>{profile.data.data.businessName} <VerifiedProducer /></h1>
           {profile.data.data.photo && (
             <Image
               src={`${apiBase}${profile.data.data.photo.url}`}
@@ -598,7 +616,7 @@ export function PublicProducer({ id }: { id: string }) {
           <p>{profile.data.data.location}</p>
           {profile.data.data.publicContact ? <p>{profile.data.data.publicContact}</p> : null}
           {profile.data.data.ratingCount ? (
-            <p>Valoración {profile.data.data.ratingAverage}/5</p>
+            <p>★ {profile.data.data.ratingAverage}/5</p>
           ) : null}
         </section>
       )}
@@ -636,10 +654,10 @@ export function PublicProducer({ id }: { id: string }) {
     </>
   );
 }
-export function PublicProduct({ id }: { id: string }) {
+export function PublicProduct({ id, initialQuantity }: { id: string; initialQuantity?: string }) {
   const resource = usePublicResource(`/products/${id}`, productSchema);
   const shopping = useShopping().data?.data.enabled;
-  const [draft, setDraft] = useState<{ id: string; value: string } | null>(null);
+  const [draft, setDraft] = useState<{ id: string; value: string } | null>(initialQuantity ? { id, value: initialQuantity } : null);
   if (resource.status === 'not_found')
     return (
       <section className="account-card">
@@ -731,7 +749,7 @@ export function PublicProduct({ id }: { id: string }) {
           <h1>{product.name}</h1>
           <p>
             <PixelLink icon="producers" href={`/productores/${product.producer.id}`}>
-              {product.producer.businessName}
+              {product.producer.businessName} <VerifiedProducer />
             </PixelLink>{' '}
             · {product.category.label}
           </p>
@@ -751,7 +769,7 @@ export function PublicProduct({ id }: { id: string }) {
           <p className="public-description">{product.description}</p>
           <p>
             <strong>
-              DOP {product.price} / {product.unit.label}
+              RD$ {product.price} / {product.unit.label}
             </strong>
           </p>
           <p>{presentationText(product)}</p>
@@ -762,7 +780,7 @@ export function PublicProduct({ id }: { id: string }) {
                 {product.wholesaleTiers.map((tier) => (
                   <li key={tier.minimum}>
                     Desde {product.presentation ? presentationCount(tier.minimum, product.presentation) : tier.minimum}
-                    {' · '}DOP {tier.price} por {product.unit.label.toLowerCase()}
+                    {' · '}RD$ {tier.price} por {product.unit.label.toLowerCase()}
                     {' · '}{Math.round((1 - Number(tier.price) / Number(product.price)) * 1000) / 10}% de descuento
                   </li>
                 ))}
@@ -855,8 +873,8 @@ export function PublicProduct({ id }: { id: string }) {
             ) : null}
             {current && !blocked && selection?.valid && !!product.wholesaleTiers?.length && (
               <p>
-                DOP {purchaseUnitPrice(product.price, product.wholesaleTiers, selection.quantity)} por {product.unit.label.toLowerCase()}
-                {' · '}Importe DOP {formatCents(purchaseSubtotal(
+                RD$ {purchaseUnitPrice(product.price, product.wholesaleTiers, selection.quantity)} por {product.unit.label.toLowerCase()}
+                {' · '}Importe RD$ {formatCents(purchaseSubtotal(
                   purchaseUnitPrice(product.price, product.wholesaleTiers, selection.quantity), selection.quantity,
                 ))}
               </p>
@@ -864,10 +882,12 @@ export function PublicProduct({ id }: { id: string }) {
           </div>
           <AddToCart
             key={product.id}
+            producerId={product.producer.id}
             productId={product.id}
             quantity={current && !blocked && selection?.valid ? selection.quantity : undefined}
           />
           {shopping && current && <RequestWholesale product={product} />}
+          {shopping && <PublicReviews productId={product.id} />}
         </section>
       )}
     </>

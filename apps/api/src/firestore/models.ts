@@ -5,6 +5,7 @@ import type {
   DeliveryOption,
   NotificationKind,
   OrderStatus,
+  ProductReviewInput,
   UserRole,
   WholesaleTier,
   WholesaleQuoteOffer,
@@ -68,6 +69,7 @@ export interface Product {
   price: string;
   currency: 'DOP';
   stock: string;
+  holds?: { customerId: string; quantity: string; expiresAt: number }[];
   categoryCode: string;
   unitCode: string;
   quantityScale: 0 | 3;
@@ -100,6 +102,14 @@ export interface Order extends CheckoutSummary {
   createdAt: number;
   updatedAt: number;
 }
+export interface StoredReview extends ProductReviewInput {
+  id: string;
+  orderId: string;
+  productId: string;
+  createdAt: number;
+  reply: string | null;
+}
+
 export interface OrderMessage {
   id: string;
   orderId: string;
@@ -136,6 +146,7 @@ export interface Notification {
   href: string;
   createdAt: number;
   readAt: number | null;
+  messageSenderId?: string;
   emailPending?: boolean;
   emailAttempt?: number;
   emailNextAt?: number;
@@ -153,6 +164,13 @@ export interface CheckoutAttempt {
   fingerprint: string;
   result: CheckoutResult;
   createdAt: number;
+}
+export interface CheckoutReservation {
+  id: string;
+  token: string;
+  selection: string;
+  expiresAt: number;
+  productIds: string[];
 }
 export interface Media {
   id: string;

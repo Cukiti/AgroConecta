@@ -1,13 +1,16 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   checkoutInputSchema,
   deliveryLabels,
   checkoutQuoteSchema,
   checkoutResultSchema,
+  stockReservationSchema,
+  type StockReservation,
   presentationMoney,
   type CheckoutInput,
+  type DirectItem,
   type CheckoutResult,
 } from '@agroconecta/contracts';
 import { apiRequest, ApiError, useAuth } from './auth-provider';
@@ -18,6 +21,7 @@ import { useRemote } from './workspace-access';
 
 const messages: Record<string, string> = {
   CHECKOUT_EMPTY: 'Ya no tienes productos de este productor en el carrito.',
+  CHECKOUT_RESERVATION_EXPIRED: 'Esta reserva terminó. Actualiza el resumen para volver a reservar.',
   CHECKOUT_CHANGED:
     'Cambió el precio o el contenido del carrito. Actualiza el resumen y revísalo antes de confirmar.',
   CHECKOUT_STOCK: 'Cambió el inventario. Vuelve al carrito y corrige las cantidades.',
@@ -36,9 +40,10 @@ function readAttempt(key: string, producerId: string): CheckoutInput | null {
   }
 }
 
-export function CheckoutWorkspace({ producerId }: { producerId: string }) {
+export function CheckoutWorkspace({ producerId, directItem }: { producerId: string; directItem?: DirectItem }) {
   const { session } = useAuth();
-  const storageKey = `agroconecta:checkout:${session?.data.id}:${producerId}`;
+  const scope = directItem ? `:${directItem.productId}:${directItem.quantity}` : '';
+  const storageKey = `agroconecta:checkout:${session?.data.id}:${producerId}${scope}`;
   const [attempt, setAttempt] = useState(() => readAttempt(storageKey, producerId));
   const [result, setResult] = useState<CheckoutResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -46,13 +51,47 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
   const [requiresReview, setRequiresReview] = useState(false);
   const [deliveryId, setDeliveryId] = useState('');
   const [address, setAddress] = useState('');
+  const [localHold, setLocalHold] = useState<{ version: string; hold: StockReservation | null } | null>(null);
+  const [expiredId, setExpiredId] = useState('');
   const lock = useRef(false);
+  const query = new URLSearchParams(directItem);
+  if (deliveryId) query.set('deliveryOptionId', deliveryId);
   const quote = useRemote(
-    `/customer/checkout/${producerId}${deliveryId ? `?deliveryOptionId=${deliveryId}` : ''}`,
+    `/customer/checkout/${producerId}?${query}`,
     checkoutQuoteSchema,
+    undefined,
+    false,
   );
   const summary = quote.data?.data;
   const delivery = summary?.delivery ?? summary?.deliveryOptions?.[0];
+  const hold = localHold && localHold.version === summary?.summaryVersion ? localHold.hold : summary?.reservation;
+  const held = hold && hold.id !== expiredId;
+  useEffect(() => {
+    if (!hold) return;
+    const timer = window.setTimeout(() => setExpiredId(hold.id), hold.remainingMs);
+    return () => window.clearTimeout(timer);
+  }, [hold]);
+
+  async function reserve() {
+    if (lock.current || !session || !summary) return;
+    lock.current = true;
+    setBusy(true);
+    setError('');
+    setResult(null);
+    try {
+      const reply = await apiRequest(`/customer/checkout/${producerId}/reservation`, {
+        summaryVersion: summary.summaryVersion, directItem,
+        ...(delivery?.id ? { deliveryOptionId: delivery.id } : {}),
+      }, session.meta.csrfToken);
+      setLocalHold({ version: summary.summaryVersion, hold: stockReservationSchema.parse(reply.data) });
+    } catch (failure) {
+      setError(failure instanceof ApiError && messages[failure.code] || 'No pudimos reservar los productos. Inténtalo de nuevo.');
+      setRequiresReview(failure instanceof ApiError && !!messages[failure.code]);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
 
   function saveAttempt(input: CheckoutInput | null) {
     setAttempt(input);
@@ -76,6 +115,7 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
         await apiRequest('/customer/checkout', input, session.meta.csrfToken),
       );
       setResult(response.data);
+      setLocalHold({ version: input.summaryVersion, hold: null });
       if (response.data.outcome === 'approved') touchCart();
       saveAttempt(null);
     } catch (failure) {
@@ -89,7 +129,7 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
         saveAttempt(null);
       } else {
         setError(
-          'No pudimos comprobar el resultado. Comprueba tu sesión o conexión y reintenta el mismo intento.',
+          'Todavía no pudimos confirmar el pago. Revisa tu conexión y usa el botón para consultar este mismo pago.',
         );
       }
     } finally {
@@ -99,10 +139,12 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
   }
 
   function simulate(paymentAction: CheckoutInput['paymentAction']) {
-    if (!summary || requiresReview || attempt) return;
+    if (!summary || !held || requiresReview || attempt) return;
     void submit({
       producerId,
       paymentAction,
+      reservationId: hold.id,
+      directItem,
       summaryVersion: summary.summaryVersion,
       idempotencyKey: crypto.randomUUID(),
       ...(delivery?.id ? { deliveryOptionId: delivery.id } : {}),
@@ -114,8 +156,8 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
     <>
       <ScreenLead title="Confirmar compra" />
       <p className="notice">Pago simulado · no se realizará ningún cobro.</p>
-      <PixelLink icon="previous" href="/carrito">
-        Volver al carrito
+      <PixelLink icon="previous" href={directItem ? `/productos/${directItem.productId}?quantity=${encodeURIComponent(directItem.quantity)}` : '/carrito'}>
+        {directItem ? 'Volver al producto' : 'Volver al carrito'}
       </PixelLink>
       {error && (
         <p role="alert" className="form-error">
@@ -126,7 +168,7 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
         <section className="account-card">
           <h2>Pedido de demostración creado</h2>
           <p>
-            <strong>DOP {result.total}</strong>
+            <strong>RD$ {result.total}</strong>
           </p>
           <PixelLink icon="view" className="button" href={`/cuenta/pedidos/${result.orderId}`}>
             Ver mi pedido
@@ -145,7 +187,7 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
       ) : (
         <>
           {result?.outcome === 'declined' && (
-            <p role="status">Pago simulado rechazado. Los productos siguen en tu carrito.</p>
+            <p role="status">{directItem ? 'Pago simulado rechazado. Puedes volver a intentarlo.' : 'Pago simulado rechazado. Los productos siguen en tu carrito.'}</p>
           )}
           {quote.error ? (
             <p role="alert">
@@ -164,28 +206,29 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
                     <strong>{line.name}</strong> ·{' '}
                     {line.presentation
                       ? presentationMoney(line.quantity, line.presentation, line.subtotal)
-                      : `${line.quantity} ${line.unit.label} × DOP ${line.unitPrice} = DOP ${line.subtotal}`}
+                      : `${line.quantity} ${line.unit.label} × RD$ ${line.unitPrice} = RD$ ${line.subtotal}`}
                   </li>
                 ))}
               </ul>
-              <p>Subtotal: DOP {summary.subtotal}</p>
+              <p>Subtotal: RD$ {summary.subtotal}</p>
               {summary.deliveryOptions && summary.deliveryOptions.length > 1 && (
                 <div className="field">
                   <label htmlFor="checkout-delivery">Modalidad de entrega</label>
-                  <select id="checkout-delivery" value={delivery?.id ?? ''} onChange={(event) => {
+                  <select id="checkout-delivery" disabled={busy} value={delivery?.id ?? ''} onChange={(event) => {
+                    setLocalHold(null);
                     setDeliveryId(event.target.value);
                     setRequiresReview(false);
                     setError('');
                   }}>
                     {summary.deliveryOptions.map((option) => (
                       <option key={option.id ?? 'pickup'} value={option.id ?? ''}>
-                        {deliveryLabels[option.mode]} · {option.place} · DOP {option.cost}
+                        {deliveryLabels[option.mode]} · {option.place} · RD$ {option.cost}
                       </option>
                     ))}
                   </select>
                 </div>
               )}
-              <p>{deliveryLabels[summary.fulfillment]}: DOP {delivery?.cost ?? summary.pickupCost}</p>
+              <p>{deliveryLabels[summary.fulfillment]}: RD$ {delivery?.cost ?? summary.pickupCost}</p>
               {delivery && <p>{summary.fulfillment === 'pickup' ? 'Punto de retiro' : 'Zona'}: {delivery.place}</p>}
               {summary.fulfillment !== 'pickup' && (
                 <div className="field">
@@ -194,9 +237,23 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
                 </div>
               )}
               <p>
-                <strong>Total: DOP {summary.total}</strong>
+                <strong>Total: RD$ {summary.total}</strong>
               </p>
               <div className="workspace-actions">
+                {held ? (
+                  <p role="status">Te guardamos estos productos hasta las{' '}
+                    <time dateTime={hold.expiresAt}>{new Date(hold.expiresAt).toLocaleTimeString('es-DO', { timeZone: 'America/Santo_Domingo', hour: 'numeric', minute: '2-digit', second: '2-digit' })}</time>
+                    {' '}(hora dominicana).
+                  </p>
+                ) : (
+                  <>
+                    {hold && <p role="status">Se venció la reserva. Puedes reservar otra vez si quedan existencias.</p>}
+                    <PixelButton icon="confirm-state" className="button screen-save" disabled={busy || requiresReview} onClick={() => void reserve()}>
+                      {busy ? 'Reservando…' : 'Reservar por 15 minutos'}
+                    </PixelButton>
+                  </>
+                )}
+                {held && <>
                 <PixelButton
                   icon="confirm-state"
                   className="button screen-save"
@@ -213,6 +270,7 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
                 >
                   Simular pago rechazado
                 </PixelButton>
+                </>}
               </div>
             </section>
           )}
@@ -223,6 +281,7 @@ export function CheckoutWorkspace({ producerId }: { producerId: string }) {
               onClick={() => {
                 setError('');
                 setRequiresReview(false);
+                setLocalHold(null);
                 if (deliveryId) setDeliveryId('');
                 else quote.reload();
               }}

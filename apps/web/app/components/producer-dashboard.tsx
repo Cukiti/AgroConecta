@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+import { VerifiedProducer } from './verified-producer';
 import Link from 'next/link';
 import { z, approvalStatusSchema } from '@agroconecta/contracts';
 import { useAuth } from './auth-provider';
@@ -16,12 +18,16 @@ const overviewSchema = z.object({
     pendingOrders: z.number().int().nonnegative(),
     ratingCount: z.number().int().nonnegative(),
     ratingAverage: z.number().nullable(),
+    sales: z.object({ revenue: z.string(), delivered: z.number(), topProducts: z.array(
+      z.object({ productId: z.string(), name: z.string(), orders: z.number(), revenue: z.string() })
+    ) }),
   }),
 });
 
 export function ProducerDashboard() {
   const { session } = useAuth();
-  const { data, error, reload } = useRemote('/producer/overview', overviewSchema, LIVE_REFRESH_MS);
+  const [period, setPeriod] = useState('month');
+  const { data, error, reload } = useRemote('/producer/overview?period=' + period, overviewSchema, LIVE_REFRESH_MS);
   const overview = data?.data;
   const status = session?.data.producerStatus;
   const canAdd = status === 'pending' || status === 'approved';
@@ -60,6 +66,11 @@ export function ProducerDashboard() {
           Puedes consultar lo que ya guardaste en Productos e inventario.
         </p>
       )}
+      <label className="field">Período de ventas
+        <select value={period} onChange={e => setPeriod(e.target.value)}>
+          <option value="week">Esta semana</option><option value="month">Este mes</option><option value="year">Este año</option>
+        </select>
+      </label>
       {error ? (
         <p role="alert">
           {error}{' '}
@@ -71,10 +82,10 @@ export function ProducerDashboard() {
         <p role="status">Cargando resumen…</p>
       ) : (
         <section className="account-card">
-          <h2>{overview.businessName}</h2>
+          <h2>{overview.businessName} {overview.approvalStatus === 'approved' && <VerifiedProducer />}</h2>
           <p>{producerStates[overview.approvalStatus]}</p>
-          {overview.ratingCount > 0 ? <p>Valoración {overview.ratingAverage}/5</p> : null}
-          {overview.approvalStatus === 'pending' && <p>En privado hasta la aprobación.</p>}
+          {overview.ratingCount > 0 ? <p>★ {overview.ratingAverage}/5</p> : null}
+          {overview.approvalStatus === 'pending' && <p>Tu finca aparecerá en el mercado cuando aprueben tu cuenta.</p>}
           <dl className="stat-grid">
             <div>
               <dt>Productos activos</dt>
@@ -101,6 +112,14 @@ export function ProducerDashboard() {
               </dd>
             </div>
           </dl>
+          <h3>Ventas de la demostración</h3>
+          <p>RD$ {overview.sales.revenue} en mercancía · {overview.sales.delivered} pedidos entregados</p>
+          {overview.sales.topProducts.length > 0 && <>
+            <h4>Productos más pedidos</h4>
+            <ol>{overview.sales.topProducts.map(item => <li key={item.productId}>
+              {item.name} · {item.orders} {item.orders === 1 ? 'pedido' : 'pedidos'} · RD$ {item.revenue}
+            </li>)}</ol>
+          </>}
           {overview.active === 0 && <p>Aún no tienes productos activos.</p>}
         </section>
       )}

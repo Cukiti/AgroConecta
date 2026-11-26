@@ -1,12 +1,11 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { inboxSchema, type OrderStatus } from '@agroconecta/contracts';
 import { PixelButton, PixelLink } from './pixel-controls';
 import { ShoppingAccess } from './shopping-access';
 import { ScreenLead } from './screen-lead';
 import { LIVE_REFRESH_MS, useRemote, WorkspaceAccess } from './workspace-access';
-import { isFresh, subscribeSeen, seenSnapshot } from './chat-seen';
+import { hasUnreadMessages } from './chat-seen';
 import { useClientReady } from './use-client-ready';
 
 type Role = 'client' | 'producer';
@@ -29,20 +28,11 @@ const dateFormat = new Intl.DateTimeFormat('es-DO', {
   timeZone: 'America/Santo_Domingo',
 });
 
-function freshThreads(
-  role: Role,
-  threads: { orderId: string; from: 'client' | 'producer' | null; at: string; preview: string | null }[],
-  revision: number,
-) {
-  return revision < 0 ? [] : threads.filter((thread) => isFresh(role, thread));
-}
-
 export function MessageCue({ role }: { role: Role }) {
   const { data } = useRemote(routes[role].api, inboxSchema, LIVE_REFRESH_MS);
-  const seen = useSyncExternalStore(subscribeSeen, seenSnapshot, () => 0);
   const ready = useClientReady();
   if (!ready || !data) return null;
-  const count = freshThreads(role, data.data, seen).length;
+  const count = new Set(data.data.filter(hasUnreadMessages).map((thread) => thread.counterpartId ?? thread.orderId)).size;
   if (!count) return null;
   return <span className="cue">{count}</span>;
 }
@@ -50,11 +40,8 @@ export function MessageCue({ role }: { role: Role }) {
 export function InboxWorkspace({ role }: { role: Role }) {
   const route = routes[role];
   const { data, error, reload } = useRemote(route.api, inboxSchema, LIVE_REFRESH_MS);
-  const seen = useSyncExternalStore(subscribeSeen, seenSnapshot, () => 0);
   const ready = useClientReady();
-  const fresh = new Set(
-    ready && data ? freshThreads(role, data.data, seen).map((thread) => thread.orderId) : [],
-  );
+  const fresh = new Set(ready && data ? data.data.filter(hasUnreadMessages).map((thread) => thread.orderId) : []);
   return (
     <main id="contenido" tabIndex={-1} className="account-main">
       <ShoppingAccess>
@@ -104,10 +91,10 @@ export function InboxWorkspace({ role }: { role: Role }) {
                   <PixelLink
                     icon="view"
                     className="button"
-                    href={`${route.web}/${thread.orderId}`}
-                    aria-label={`Ver pedido de ${thread.title}`}
+                    href={`${route.parent}/mensajes/${thread.orderId}`}
+                    aria-label={`Abrir conversación con ${thread.title}`}
                   >
-                    Ver pedido
+                    Abrir conversación
                   </PixelLink>
                 </article>
               ))}

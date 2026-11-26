@@ -1,4 +1,5 @@
 'use client';
+import { confirmAction } from './confirm-action';
 import { PixelButton, PixelLink } from './pixel-controls';
 
 import Image from 'next/image';
@@ -75,7 +76,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
     setError('');
     setNotice('');
     if (files.length + images.length > 5 || files.some((file) => file.size > 5 * 1024 * 1024)) {
-      setError('Usa de una a cinco imágenes, de hasta 5 MiB cada una.');
+      setError('Usa de una a cinco imágenes, de hasta 5 MB cada una.');
       input.value = '';
       return;
     }
@@ -281,7 +282,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
           en el catálogo público.
         </p>
       )}
-      <p className="notice">Moneda DOP. El precio es el de una presentación, sin conversiones.</p>
+      <p className="notice">Escribe el precio en pesos dominicanos (RD$) por unidad, caja, docena o saco, según lo que vendas.</p>
       {categories.error && (
         <p role="alert" className="form-error">
           No pudimos cargar las categorías. Pulsa reintentar para poder elegir una.{' '}
@@ -318,8 +319,8 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                     description: 'Descripción',
                     price:
                       !saved || saved.presentation
-                        ? 'Precio DOP por presentación'
-                        : 'Precio DOP por unidad',
+                        ? 'Precio RD$ por presentación'
+                        : 'Precio RD$ por unidad',
                     stock: 'Cantidad disponible',
                   }[name]
                 }
@@ -517,7 +518,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                         ? { ...item, minimum: event.target.value } : item))} />
                   </div>
                   <div className="field">
-                    <label htmlFor={`tier-price-${tier.id}`}>Precio por presentación (DOP)</label>
+                    <label htmlFor={`tier-price-${tier.id}`}>Precio por presentación (RD$)</label>
                     <input id={`tier-price-${tier.id}`} inputMode="decimal" maxLength={13} required value={tier.price}
                       onChange={(event) => setTiers((items) => items.map((item) => item.id === tier.id
                         ? { ...item, price: event.target.value } : item))} />
@@ -541,7 +542,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
               Imágenes (una a cinco)
             </label>
             <p id="images-help">
-              La primera será portada. JPG, PNG o WebP, hasta 5 MiB y 20 megapíxeles; sin animación.
+              La primera será portada. JPG, PNG o WebP, hasta 5 MB y 20 megapíxeles; sin animación.
             </p>
             <input
               id="images"
@@ -601,7 +602,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             <h2>Así se verá en el mercado</h2>
             <p>{previewName || 'Nombre del producto'}</p>
             <p>
-              <strong>DOP {previewPrice || '—'}</strong>
+              <strong>RD$ {previewPrice || '—'}</strong>
             </p>
             <p>
               Presentación:{' '}
@@ -613,9 +614,9 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             </p>
             <p>
               {!previewStock || !minimum
-                ? 'Indica el stock y el mínimo para saber si se puede pedir.'
+                ? 'Escribe cuántos tienes disponibles y el mínimo que se puede pedir.'
                 : !/^(0|[1-9][0-9]*)$/.test(previewStock) || !/^[1-9][0-9]*$/.test(minimum)
-                  ? 'El stock y el mínimo son enteros.'
+                  ? 'Usa cantidades enteras para las existencias y el pedido mínimo.'
                   : BigInt(previewStock) === BigInt(0)
                     ? 'Agotado. No se puede pedir'
                     : BigInt(previewStock) < BigInt(minimum)
@@ -663,7 +664,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             className="secondary"
             disabled={busy}
             onClick={async () => {
-              if (!window.confirm('Se perderán los cambios sin guardar. ¿Recargar?')) return;
+              if (!(await confirmAction('Se perderán los cambios sin guardar. ¿Recargar?'))) return;
               setSaveIconState('idle');
               setUploadIconState('idle');
               setBusy(true);

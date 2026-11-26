@@ -11,7 +11,7 @@ const dateFormat = new Intl.DateTimeFormat('es-DO', { dateStyle: 'medium', timeS
 
 export function NotificationLink() {
   const { data } = useRemote('/notifications?pageSize=1', notificationsSchema, 12_000);
-  const unread = data?.meta.unread ?? 0;
+  const unread = data?.meta.unreadEvents ?? data?.meta.unread ?? 0;
   return (
     <PixelLink icon="view" href="/notificaciones">
       Notificaciones {unread > 0 && <span className="cue">{unread}</span>}

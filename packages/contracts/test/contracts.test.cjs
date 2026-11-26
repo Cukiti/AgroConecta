@@ -33,7 +33,7 @@ test('selección local exacta: positiva, escala por unidad, agotado y reducción
   assert.equal(c.checkQuantitySelection('5.5', '24', 0, '5').reason, 'invalid');
   assert.equal(c.checkQuantitySelection('25', '24', 0, '5').available, '24');
   assert.equal(c.checkQuantitySelection('5', '24', 0, '5').valid, true);
-  assert.equal(c.presentationMoney('5', 'caja', '502.50'), '5 cajas · DOP 502.50');
+  assert.equal(c.presentationMoney('5', 'caja', '502.50'), '5 cajas · RD$ 502.50');
   assert.equal(c.checkQuantitySelection('1.5', '12.125', 3).valid, true);
   assert.equal(c.stepQuantity('', 1, '10', 0, '2'), '2');
   assert.equal(c.stepQuantity('2', 1, '10', 0, '2'), '3');

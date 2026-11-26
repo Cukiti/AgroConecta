@@ -1,4 +1,5 @@
 import type { ProducerSummary } from '@agroconecta/contracts';
+import { VerifiedProducer } from './verified-producer';
 import Image from 'next/image';
 import Link from 'next/link';
 import { apiBase } from './auth-provider';
@@ -30,9 +31,9 @@ export function ProducerCard({
             <span>Sin foto de perfil</span>
           </div>
         )}
-        <Heading>{producer.businessName}</Heading>
+        <Heading>{producer.businessName} <VerifiedProducer /></Heading>
         <p>{producer.location}</p>
-        {producer.ratingCount ? <p>Valoración {producer.ratingAverage}/5</p> : null}
+        {producer.ratingCount ? <p>★ {producer.ratingAverage}/5</p> : null}
         <span className="catalog-action">Ver perfil y catálogo</span>
       </Link>
     </article>

@@ -26,6 +26,11 @@ import {
   type OrderStatusUpdate,
   type OrderMessageInput,
   type CheckoutInput,
+  type ReservationInput,
+  type ProductReviewInput,
+  productReviewSchema,
+  type DirectItem,
+  type SalesPeriod,
   type CheckoutResult,
   type CheckoutSummary,
   type DeliveryOption,
@@ -61,7 +66,9 @@ import type {
   FavoriteList,
   InboxCursor,
   OrderMessage,
+  StoredReview,
   CheckoutAttempt,
+  CheckoutReservation,
   DeliverySettings,
   WholesaleQuote,
 } from './models';
@@ -88,6 +95,24 @@ function scaled(value: string, scale: number) {
 function decimalString(value: bigint, scale: number) {
   const digits = value.toString().padStart(scale + 1, '0');
   return `${digits.slice(0, -scale)}.${digits.slice(-scale)}`;
+}
+
+const reservationDuration = 15 * 60_000;
+
+function activeHolds(product: Product, now: number, exceptCustomer?: string) {
+  return (product.holds ?? []).filter((hold) => hold.expiresAt > now && hold.customerId !== exceptCustomer);
+}
+
+function heldQuantity(product: Product, now: number, exceptCustomer?: string) {
+  return activeHolds(product, now, exceptCustomer).reduce((sum, hold) => sum + scaled(hold.quantity, 3), 0n);
+}
+
+function reservationView(reservation: CheckoutReservation, now: number) {
+  return {
+    id: reservation.token,
+    expiresAt: new Date(reservation.expiresAt).toISOString(),
+    remainingMs: Math.max(0, reservation.expiresAt - now),
+  };
 }
 
 @Injectable()
@@ -153,7 +178,7 @@ export class FireDomain {
   private visible(p: Profile, user: User | null) {
     return p.approvalStatus === 'approved' && user?.active === true && user.role === 'producer';
   }
-  private async publicProduct(tx: UnitOfWork, p: Product) {
+  private async publicProduct(tx: UnitOfWork, p: Product, customerId?: string) {
     if (p.hiddenAt !== null || p.deletedAt !== null || !p.imageAssetIds.length) return null;
     const profile = await tx.get<Profile>('profiles', p.producerId);
     if (!profile || !this.visible(profile, await tx.get<User>('users', profile.userId)))
@@ -169,7 +194,10 @@ export class FireDomain {
       )
         return null;
     }
-    return this.productRecord(tx, p);
+    const row = await this.productRecord(tx, p);
+    const held = heldQuantity(p, this.auth.now(), customerId);
+    if (held) row.stock = stockSchema.parse(decimalString(scaled(p.stock, 3) - held, 3));
+    return row;
   }
   async ownProfile(context: Context) {
     return this.auth.store.run(async (tx) => {
@@ -257,7 +285,7 @@ export class FireDomain {
     });
   }
   async moderate(context: Context, id: string, input: ProducerStatusInput) {
-    return this.auth.store.run(async (tx) => {
+    const result = await this.auth.store.run(async (tx) => {
       await this.auth.actor(tx, context, 'admin');
       const p = await tx.get<Profile>('profiles', id);
       if (!p) throw new AuthError('NOT_FOUND', 404);
@@ -274,6 +302,16 @@ export class FireDomain {
         updatedAt: this.auth.now(),
       };
       tx.put('profiles', next);
+      if (input.status === 'approved' || input.status === 'rejected') {
+        const approved = input.status === 'approved';
+        this.notifications.add(tx, {
+          recipientId: p.userId,
+          kind: approved ? 'producer_approved' : 'producer_rejected',
+          title: approved ? 'Tu cuenta de productor fue aprobada' : 'Tu solicitud de productor fue rechazada',
+          detail: approved ? 'Tu finca ya aparece en el mercado.' : input.reason,
+          href: '/productor',
+        }, true);
+      }
       tx.put<Moderation>('moderation', {
         id: randomUUID(),
         adminUserId: context.user.id,
@@ -292,6 +330,8 @@ export class FireDomain {
       });
       return { data: toProducerPrivate(await this.profileRecord(tx, next)) };
     });
+    if (input.status === 'approved' || input.status === 'rejected') void this.notifications.flush();
+    return result;
   }
   async catalogs(kind: 'categories' | 'units') {
     return this.auth.store.run(async (tx) => ({
@@ -424,6 +464,11 @@ export class FireDomain {
         version: version + 1,
         updatedAt: this.auth.now(),
       };
+      if (input.stock !== undefined && scaled(next.stock, 3) < heldQuantity(p, this.auth.now()))
+        throw new BadRequestException({
+          code: 'VALIDATION_ERROR',
+          fieldErrors: { stock: ['Hay unidades reservadas por clientes. Espera a que termine la reserva para reducir las existencias.'] },
+        });
       if (
         next.wholesaleTiers?.length &&
         (!next.presentation || !wholesaleTiersFit(next.wholesaleTiers, next.price, next.minimumQuantity ?? '1'))
@@ -610,6 +655,23 @@ export class FireDomain {
       return { data: toProductPublic(row) };
     });
   }
+  async productReviews(id: string, query: PaginationQuery) {
+    return this.auth.store.run(async (tx) => {
+      const product = await tx.get<Product>('products', id);
+      if (!product || !(await this.publicProduct(tx, product))) throw new AuthError('NOT_FOUND', 404);
+      const rows = await tx.list<StoredReview>('productReviews', [['productId', id]]);
+      rows.sort((a,b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));
+      const page = this.page(rows, query);
+      return { ...page, data: page.data.map(row => this.reviewView(row)),
+        average: rows.length ? Math.round(rows.reduce((sum,row) => sum + row.score, 0) * 10 / rows.length) / 10 : null };
+    });
+  }
+
+  private reviewView(row: StoredReview) {
+    return productReviewSchema.parse({ productId: row.productId, createdAt: new Date(row.createdAt).toISOString(),
+      score: row.score, phrase: row.phrase, comment: row.comment, reply: row.reply });
+  }
+
   async searchProducts(query: ProductSearchQuery) {
     this.requireShopping();
     const normalize = (value: string) =>
@@ -628,7 +690,7 @@ export class FireDomain {
       for (const p of rows) {
         const price = scaled(p.price, 2);
         if ((min !== null && price < min) || (max !== null && price > max)) continue;
-        const stock = scaled(p.stock, 3);
+        const stock = scaled(p.stock, 3) - heldQuantity(p, this.auth.now());
         const availability = stock === 0n
           ? 'sold_out'
           : p.minimumQuantity && stock < scaled(p.minimumQuantity, 3)
@@ -741,7 +803,39 @@ export class FireDomain {
     return wholesaleQuoteSchema.parse({ ...quote, createdAt: new Date(quote.createdAt).toISOString() });
   }
 
-  async producerOverview(context: Context) {
+  private salesSummary(orders: Order[], period: SalesPeriod) {
+    const today = localDate.format(this.auth.now());
+    const start = new Date(today + 'T00:00:00Z');
+    if (period === 'week') start.setUTCDate(start.getUTCDate() - (start.getUTCDay() + 6) % 7);
+    else if (period === 'month') start.setUTCDate(1);
+    else start.setUTCMonth(0, 1);
+    const firstDate = start.toISOString().slice(0, 10);
+    const totals = new Map<string, { name: string; orders: number; cents: bigint }>();
+    let revenue = 0n;
+    let delivered = 0;
+    for (const order of orders) {
+      if (order.status !== 'DELIVERED') continue;
+      const date = localDate.format(order.history.find(event => event.status === 'DELIVERED')?.at ?? order.updatedAt);
+      if (date < firstDate || date > today) continue;
+      delivered++;
+      for (const line of order.lines) {
+        const item = totals.get(line.productId) ?? { name: line.name, orders: 0, cents: 0n };
+        const amount = scaled(line.subtotal, 2);
+        item.orders++;
+        item.cents += amount;
+        totals.set(line.productId, item);
+        revenue += amount;
+      }
+    }
+    const topProducts = [...totals.entries()].sort(([idA,a], [idB,b]) =>
+      b.orders - a.orders || (a.cents === b.cents ? idA.localeCompare(idB) : a.cents > b.cents ? -1 : 1)
+    ).slice(0, 5).map(([productId,item]) => ({
+      productId, name: item.name, orders: item.orders, revenue: decimalString(item.cents, 2),
+    }));
+    return { revenue: decimalString(revenue, 2), delivered, topProducts };
+  }
+
+  async producerOverview(context: Context, period: SalesPeriod = 'month') {
     this.requireShopping();
     return this.auth.store.run(async (tx) => {
       const actor = await this.auth.actor(tx, context, 'producer');
@@ -754,6 +848,7 @@ export class FireDomain {
         data: {
           businessName: actor.profile!.businessName,
           approvalStatus: actor.profile!.approvalStatus,
+          sales: this.salesSummary(orders, period),
           active: active.length,
           soldOut: active.filter((p) => p.stock === '0').length,
           pendingOrders: orders.filter((order) => order.status === 'PENDING').length,
@@ -821,7 +916,7 @@ export class FireDomain {
       >();
       for (const item of cart?.items ?? []) {
         const p = await tx.get<Product>('products', item.productId);
-        const row = p ? await this.publicProduct(tx, p) : null;
+        const row = p ? await this.publicProduct(tx, p, user.id) : null;
         const group = groups.get(item.producerId) ?? {
           producerId: item.producerId,
           businessName: null,
@@ -853,7 +948,7 @@ export class FireDomain {
         return;
       }
       const product = await tx.get<Product>('products', productId);
-      const row = product ? await this.publicProduct(tx, product) : null;
+      const row = product ? await this.publicProduct(tx, product, user.id) : null;
       if (!row) throw new AuthError('NOT_FOUND', 404);
       const selection = checkQuantitySelection(
         quantity,
@@ -888,15 +983,16 @@ export class FireDomain {
   }
 
   private async quote(
-    tx: UnitOfWork, cart: Cart | null, customerId: string, producerId: string, deliveryOptionId?: string,
+    tx: UnitOfWork, cart: Cart | null, customerId: string, producerId: string, deliveryOptionId?: string, directItem?: DirectItem,
+    includeCustomerHold = true,
   ) {
-    const items = (cart?.items ?? [])
+    const items = directItem ? [directItem] : (cart?.items ?? [])
       .filter((item) => item.producerId === producerId)
       .sort((a, b) => a.productId.localeCompare(b.productId));
     if (!items.length) throw new AuthError('CHECKOUT_EMPTY', 409);
 
     const lines: CheckoutSummary['lines'] = [];
-    const stockUpdates: { product: Product; stock: string }[] = [];
+    const stockUpdates: { product: Product; stock: string; quantity: string }[] = [];
     let total = 0n;
     let businessName = '';
     let pounds: bigint | null = 0n;
@@ -904,7 +1000,9 @@ export class FireDomain {
     if (!producer) throw new AuthError('CHECKOUT_UNAVAILABLE', 409);
     for (const item of items) {
       const product = await tx.get<Product>('products', item.productId);
-      const row = product?.producerId === producerId ? await this.publicProduct(tx, product) : null;
+      const row = product?.producerId === producerId
+        ? await this.publicProduct(tx, product, includeCustomerHold ? customerId : undefined)
+        : null;
       if (!row || !product) throw new AuthError('CHECKOUT_UNAVAILABLE', 409);
       const selection = checkQuantitySelection(
         item.quantity,
@@ -935,7 +1033,8 @@ export class FireDomain {
       });
       stockUpdates.push({
         product,
-        stock: stockSchema.parse(decimalString(scaled(row.stock, 3) - quantity, 3)),
+        quantity: selection.quantity,
+        stock: stockSchema.parse(decimalString(scaled(product.stock, 3) - quantity, 3)),
       });
     }
     const settings = await tx.get<DeliverySettings>('deliverySettings', producerId);
@@ -967,21 +1066,59 @@ export class FireDomain {
       subtotal: decimalString(total, 2),
       total: decimalString(total + scaled(delivery.cost, 2), 2),
     };
-    return { summary, stockUpdates, deliveryOptions, delivery, producer, summaryVersion: digest(JSON.stringify([customerId, summary])) };
+    const selection = digest(JSON.stringify([!!directItem, lines.map(({ productId, quantity }) => [productId, quantity])]));
+    return { summary, stockUpdates, deliveryOptions, delivery, producer, selection, summaryVersion: digest(JSON.stringify([customerId, summary])) };
   }
 
-  async checkoutQuote(context: Context, producerId: string, deliveryOptionId?: string) {
+  async checkoutQuote(context: Context, producerId: string, deliveryOptionId?: string, directItem?: DirectItem) {
     this.requireShopping();
     return this.auth.store.run(async (tx) => {
       const { user } = await this.auth.actor(tx, context, 'client');
-      const { summary, summaryVersion, deliveryOptions } = await this.quote(
+      const { summary, summaryVersion, deliveryOptions, selection } = await this.quote(
         tx,
-        await tx.get<Cart>('carts', user.id),
+        directItem ? null : await tx.get<Cart>('carts', user.id),
         user.id,
         producerId,
         deliveryOptionId,
+        directItem,
       );
-      return { data: { ...summary, summaryVersion, deliveryOptions } };
+      const held = await tx.get<CheckoutReservation>('checkoutReservations', `${user.id}_${producerId}`);
+      const reservation = held && held.selection === selection && held.expiresAt > this.auth.now()
+        ? reservationView(held, this.auth.now()) : undefined;
+      return { data: { ...summary, summaryVersion, deliveryOptions, reservation } };
+    });
+  }
+
+  async reserve(context: Context, producerId: string, input: ReservationInput) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const { user } = await this.auth.actor(tx, context, 'client');
+      const id = `${user.id}_${producerId}`;
+      const previous = await tx.get<CheckoutReservation>('checkoutReservations', id);
+      const cart = input.directItem ? null : await tx.get<Cart>('carts', user.id);
+      const quote = await this.quote(tx, cart, user.id, producerId, input.deliveryOptionId, input.directItem);
+      if (quote.summaryVersion !== input.summaryVersion) throw new AuthError('CHECKOUT_CHANGED', 409);
+      const now = this.auth.now();
+      const active = previous && previous.expiresAt > now ? previous : null;
+      if (active?.selection === quote.selection) return { data: reservationView(active, now) };
+
+      const productIds = quote.summary.lines.map((line) => line.productId);
+      const reservation: CheckoutReservation = {
+        id, token: randomUUID(), selection: quote.selection, productIds,
+        expiresAt: active?.expiresAt ?? now + reservationDuration,
+      };
+      for (const oldId of active?.productIds ?? []) {
+        if (productIds.includes(oldId)) continue;
+        const product = await tx.get<Product>('products', oldId);
+        if (product) tx.put('products', { ...product, holds: activeHolds(product, now, user.id) });
+      }
+      for (const { product, quantity } of quote.stockUpdates) {
+        const holds = activeHolds(product, now, user.id);
+        holds.push({ customerId: user.id, quantity, expiresAt: reservation.expiresAt });
+        tx.put('products', { ...product, holds });
+      }
+      tx.put('checkoutReservations', reservation);
+      return { data: reservationView(reservation, now) };
     });
   }
 
@@ -990,6 +1127,8 @@ export class FireDomain {
     const fingerprint = digest(
       JSON.stringify([
         input.producerId, input.summaryVersion, input.paymentAction,
+        ...(input.reservationId ? ['reservation', input.reservationId] : []),
+        ...(input.directItem ? ['direct', input.directItem.productId, input.directItem.quantity] : []),
         ...(input.deliveryOptionId || input.deliveryAddress
           ? [input.deliveryOptionId ?? null, input.deliveryAddress ?? null]
           : []),
@@ -1003,13 +1142,20 @@ export class FireDomain {
         if (previous.fingerprint !== fingerprint) throw new AuthError('IDEMPOTENCY_CONFLICT', 409);
         return { data: previous.result };
       }
-      const cart = await tx.get<Cart>('carts', user.id);
-      const { summary, summaryVersion, stockUpdates, delivery, producer } = await this.quote(
+      const cart = input.directItem ? null : await tx.get<Cart>('carts', user.id);
+      const reservation = input.reservationId
+        ? await tx.get<CheckoutReservation>('checkoutReservations', `${user.id}_${input.producerId}`)
+        : null;
+      if (input.reservationId && (!reservation || reservation.token !== input.reservationId || reservation.expiresAt <= this.auth.now()))
+        throw new AuthError('CHECKOUT_RESERVATION_EXPIRED', 409);
+      const { summary, summaryVersion, stockUpdates, delivery, producer, selection } = await this.quote(
         tx,
         cart,
         user.id,
         input.producerId,
         input.deliveryOptionId,
+        input.directItem,
+        !!reservation,
       );
       if (summaryVersion !== input.summaryVersion) throw new AuthError('CHECKOUT_CHANGED', 409);
       if (delivery.mode !== 'pickup' && !input.deliveryAddress)
@@ -1018,6 +1164,9 @@ export class FireDomain {
         throw this.invalid('deliveryAddress');
 
       const now = this.auth.now();
+      if (reservation && (reservation.selection !== selection || reservation.expiresAt <= now))
+        throw new AuthError('CHECKOUT_RESERVATION_EXPIRED', 409);
+      if (reservation) tx.put('checkoutReservations', { ...reservation, expiresAt: 0, productIds: [] });
       let result: CheckoutResult = { outcome: 'declined' };
       if (input.paymentAction === 'approve') {
         const orderId = randomUUID();
@@ -1033,33 +1182,34 @@ export class FireDomain {
           createdAt: now,
           updatedAt: now,
         });
-        for (const { product, stock } of stockUpdates) {
-          tx.put<Product>('products', {
-            ...product,
-            stock,
-            version: product.version + 1,
-            updatedAt: now,
-          });
-        }
-        tx.put<Cart>('carts', {
+        if (cart && !input.directItem) tx.put<Cart>('carts', {
           id: user.id,
-          items: cart!.items.filter((item) => item.producerId !== input.producerId),
+          items: cart.items.filter((item) => item.producerId !== input.producerId),
         });
         this.notifications.add(tx, {
           recipientId: producer.userId,
           kind: 'order_created',
           title: 'Nuevo pedido',
-          detail: `Recibiste un pedido por DOP ${summary.total}.`,
+          detail: `Recibiste un pedido por RD$ ${summary.total}.`,
           href: `/productor/pedidos/${orderId}`,
         }, true);
         this.notifications.add(tx, {
           recipientId: user.id,
           kind: 'payment_approved',
           title: 'Pago simulado aprobado',
-          detail: `${summary.businessName} · DOP ${summary.total}`,
+          detail: `${summary.businessName} · RD$ ${summary.total}`,
           href: `/cuenta/pedidos/${orderId}`,
         }, true);
         result = { outcome: 'approved', orderId, total: summary.total };
+      }
+      if (reservation || result.outcome === 'approved') {
+        for (const { product, stock } of stockUpdates) {
+          const holds = activeHolds(product, now, reservation ? user.id : undefined);
+          tx.put<Product>('products', {
+            ...product, holds,
+            ...(result.outcome === 'approved' ? { stock, version: product.version + 1, updatedAt: now } : {}),
+          });
+        }
       }
       tx.put<CheckoutAttempt>('checkoutAttempts', {
         id: attemptId,
@@ -1102,6 +1252,7 @@ export class FireDomain {
         customerName: await this.buyerName(tx, order.customerId),
         createdAt: new Date(order.createdAt).toISOString(),
         pickupNote: order.pickupNote ?? null,
+        reviews: order.receivedAt ? (await tx.list<StoredReview>('productReviews', [['orderId', order.id]])).map(row => this.reviewView(row)) : [],
         rating: order.rating ?? null,
         receivedAt: order.receivedAt === undefined ? null : new Date(order.receivedAt).toISOString(),
         history: order.history.map((event) => ({
@@ -1118,13 +1269,15 @@ export class FireDomain {
       const actor = await this.auth.actor(tx, context, role);
       const filter: [string, string] =
         role === 'client' ? ['customerId', actor.user.id] : ['producerId', actor.profile!.id];
-    const open = new Set(['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'SHIPPED']);
+      const open = new Set(['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'SHIPPED']);
       const orders = (await tx.list<Order>('orders', [filter])).filter((order) =>
-        query.view === 'open'
+        (!query.status || order.status === query.status) &&
+        (!query.date || localDate.format(order.createdAt) === query.date) &&
+        (query.view === 'open'
           ? open.has(order.status)
           : query.view === 'done'
             ? !open.has(order.status)
-            : true,
+            : true),
       );
       orders.sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));
       const page = this.page(orders, query);
@@ -1150,6 +1303,18 @@ export class FireDomain {
     });
   }
 
+  async savePickup(context: Context, id: string, pickupNote: string) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, 'producer');
+      const order = await this.ownedOrder(tx, actor, 'producer', id);
+      if (actor.profile!.approvalStatus !== 'approved') throw new AuthError('PRODUCER_NOT_ALLOWED', 403);
+      if (order.status !== 'PREPARING' || order.fulfillment !== 'pickup') throw new AuthError('INVALID_TRANSITION', 409);
+      const next = { ...order, pickupNote, updatedAt: this.auth.now() };
+      tx.put('orders', next);
+      return this.orderDetail(tx, next);
+    });
+  }
   async changeOrder(
     context: Context,
     role: 'client' | 'producer',
@@ -1223,6 +1388,44 @@ export class FireDomain {
           href: role === 'producer' ? `/cuenta/pedidos/${id}` : `/productor/pedidos/${id}`,
         });
       return this.orderDetail(tx, next);
+    });
+  }
+
+  async reviewProduct(context: Context, id: string, productId: string, input: ProductReviewInput) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, 'client');
+      const order = await this.ownedOrder(tx, actor, 'client', id);
+      if (order.status !== 'DELIVERED' || !order.receivedAt) throw new AuthError('INVALID_TRANSITION', 409);
+      const line = order.lines.find(item => item.productId === productId);
+      if (!line) throw new AuthError('NOT_FOUND', 404);
+      const key = id + '_' + productId;
+      const previous = await tx.get<StoredReview>('productReviews', key);
+      if (previous) {
+        if (previous.score === input.score && previous.phrase === input.phrase && previous.comment === input.comment)
+          return { data: this.reviewView(previous) };
+        throw new AuthError('INVALID_TRANSITION', 409);
+      }
+      const row: StoredReview = { ...input, id: key, orderId: id, productId, createdAt: this.auth.now(), reply: null };
+      tx.put('productReviews', row);
+      const producer = await tx.get<Profile>('profiles', order.producerId);
+      if (producer) this.notifications.add(tx, { recipientId: producer.userId, kind: 'review',
+        title: 'Nueva reseña de ' + line.name, href: '/productor/pedidos/' + id });
+      return { data: this.reviewView(row) };
+    });
+  }
+
+  async replyToReview(context: Context, id: string, productId: string, reply: string) {
+    this.requireShopping();
+    return this.auth.store.run(async (tx) => {
+      const actor = await this.auth.actor(tx, context, 'producer');
+      await this.ownedOrder(tx, actor, 'producer', id);
+      if (actor.profile!.approvalStatus !== 'approved') throw new AuthError('PRODUCER_NOT_ALLOWED', 403);
+      const review = await tx.get<StoredReview>('productReviews', id + '_' + productId);
+      if (!review) throw new AuthError('NOT_FOUND', 404);
+      const next = { ...review, reply };
+      tx.put('productReviews', next);
+      return { data: this.reviewView(next) };
     });
   }
 
@@ -1311,6 +1514,8 @@ export class FireDomain {
           );
           return {
             orderId: order.id,
+            counterpartId: role === 'client' ? order.producerId : order.customerId,
+            chatUnseen,
             title:
               role === 'client' ? order.businessName : (names.get(order.customerId) ?? 'Cliente'),
             status: order.status,
@@ -1326,27 +1531,28 @@ export class FireDomain {
     });
   }
 
-  async markSeen(context: Context, role: 'client' | 'producer', id: string) {
+  async markSeen(context: Context, role: 'client' | 'producer', id: string, lastMessageId?: string | null) {
     this.requireShopping();
     return this.auth.store.run(async (tx) => {
       const actor = await this.auth.actor(tx, context, role);
       const order = await this.ownedOrder(tx, actor, role, id);
       const rows = await tx.list<OrderMessage>('orderMessages', [['orderId', id]]);
       const eventAt = order.history.reduce((max, event) => Math.max(max, event.at), 0);
-      const at = Math.max(
-        rows.reduce((max, message) => Math.max(max, message.createdAt), 0),
-        eventAt,
-        this.auth.now(),
-      );
+      const displayed = lastMessageId ? rows.find(row => row.id === lastMessageId) : null;
+      if (lastMessageId && !displayed) throw this.invalid('lastMessageId');
+      const at = lastMessageId === undefined
+        ? rows.reduce((at, row) => Math.max(at, row.createdAt), eventAt)
+        : displayed?.createdAt ?? 0;
       const current = await tx.get<InboxCursor>('inboxCursors', actor.user.id);
       const seen = { ...(current?.seen ?? {}) };
+      await this.notifications.readChat(tx, actor.user.id, (role === 'client' ? '/cuenta/mensajes/' : '/productor/mensajes/') + id, at);
       if ((seen[id] ?? 0) >= at) return;
       seen[id] = at;
       tx.put<InboxCursor>('inboxCursors', { id: actor.user.id, seen });
     });
   }
 
-  async orderMessages(context: Context, role: 'client' | 'producer', id: string) {
+  async orderMessages(context: Context, role: 'client' | 'producer', id: string, limit?: number) {
     this.requireShopping();
     return this.auth.store.run(async (tx) => {
       const actor = await this.auth.actor(tx, context, role);
@@ -1355,7 +1561,8 @@ export class FireDomain {
         (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id),
       );
       return orderMessageListSchema.parse({
-        data: rows.map((message) => this.messageView(message)),
+        data: (limit ? rows.slice(-limit) : rows).map((message) => this.messageView(message)),
+        hasEarlier: !!limit && rows.length > limit,
       });
     });
   }
@@ -1411,13 +1618,8 @@ export class FireDomain {
       });
       const producer = role === 'client' ? await tx.get<Profile>('profiles', order.producerId) : null;
       const recipientId = role === 'producer' ? order.customerId : producer?.userId;
-      if (recipientId) this.notifications.add(tx, {
-        recipientId,
-        kind: 'message',
-        title: 'Nuevo mensaje en un pedido',
-        detail: message.authorName,
-        href: role === 'producer' ? `/cuenta/pedidos/${id}#chat` : `/productor/pedidos/${id}#chat`,
-      });
+      if (recipientId) await this.notifications.message(tx, recipientId, actor.user.id, message.authorName,
+        (role === 'producer' ? '/cuenta/mensajes/' : '/productor/mensajes/') + id, message.createdAt);
       return { data: orderMessageSchema.parse(this.messageView(message)) };
     });
   }

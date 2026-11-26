@@ -38,13 +38,23 @@ import {
   productSearchQuerySchema,
   cartItemInputSchema,
   checkoutInputSchema,
+  reservationInputSchema,
+  type ReservationInput,
   checkoutDeliveryQuerySchema,
   deliverySettingsInputSchema,
   wholesaleRequestSchema,
   wholesaleOfferSchema,
   orderStatusUpdateSchema,
   orderRatingInputSchema,
+  productReviewInputSchema,
+  reviewReplySchema,
+  type ProductReviewInput,
   orderMessageInputSchema,
+  messageWindowSchema,
+  seenMessageSchema,
+  pickupNoteSchema,
+  salesPeriodSchema,
+  type SalesPeriod,
   adminProducerQuerySchema,
   adminProductQuerySchema,
   uuidSchema,
@@ -358,8 +368,8 @@ export class FireController {
   ) {
     return this.domain.searchProducts(query);
   }
-  @Get('producer/overview') @UseGuards(FireSessionGuard) overview(@Req() req: FireRequest) {
-    return this.domain.producerOverview(req.fire!);
+  @Get('producer/overview') @UseGuards(FireSessionGuard) overview(@Req() req: FireRequest, @Query(new V(salesPeriodSchema)) query: { period: SalesPeriod }) {
+    return this.domain.producerOverview(req.fire!, query.period);
   }
   @Get('customer/cart') @UseGuards(FireSessionGuard) cart(@Req() req: FireRequest) {
     return this.domain.customerCart(req.fire!);
@@ -385,9 +395,20 @@ export class FireController {
   quote(
     @Req() req: FireRequest,
     @Param('producerId', new V(uuidSchema)) producerId: string,
-    @Query(new V(checkoutDeliveryQuerySchema)) query: { deliveryOptionId?: string },
+    @Query(new V(checkoutDeliveryQuerySchema)) query: { deliveryOptionId?: string; productId?: string; quantity?: string },
   ) {
-    return this.domain.checkoutQuote(req.fire!, producerId, query.deliveryOptionId);
+    const item = query.productId && query.quantity ? { productId: query.productId, quantity: query.quantity } : undefined;
+    return this.domain.checkoutQuote(req.fire!, producerId, query.deliveryOptionId, item);
+  }
+  @Post('customer/checkout/:producerId/reservation')
+  @HttpCode(200)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  reserve(
+    @Req() req: FireRequest,
+    @Param('producerId', new V(uuidSchema)) producerId: string,
+    @Body(new V(reservationInputSchema)) input: ReservationInput,
+  ) {
+    return this.domain.reserve(req.fire!, producerId, input);
   }
   @Get('producer/delivery')
   @UseGuards(FireSessionGuard)
@@ -449,6 +470,25 @@ export class FireController {
   cancelOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
     return this.domain.changeOrder(req.fire!, 'client', id, { status: 'CANCELLED' });
   }
+  @Put('customer/orders/:id/reviews/:productId')
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  reviewProduct(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string,
+    @Param('productId', new V(uuidSchema)) productId: string, @Body(new V(productReviewInputSchema)) input: ProductReviewInput) {
+    return this.domain.reviewProduct(req.fire!, id, productId, input);
+  }
+
+  @Put('producer/orders/:id/reviews/:productId/reply')
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  replyReview(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string,
+    @Param('productId', new V(uuidSchema)) productId: string, @Body(new V(reviewReplySchema)) input: { reply: string }) {
+    return this.domain.replyToReview(req.fire!, id, productId, input.reply);
+  }
+
+  @Get('products/:id/reviews')
+  productReviews(@Param('id', new V(uuidSchema)) id: string, @Query(new V(paginationQuerySchema)) query: PaginationQuery) {
+    return this.domain.productReviews(id, query);
+  }
+
   @Post('customer/orders/:id/rating')
   @HttpCode(200)
   @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
@@ -467,14 +507,16 @@ export class FireController {
   }
   @Get('customer/orders/:id/messages')
   @UseGuards(FireSessionGuard)
-  customerMessages(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
-    return this.domain.orderMessages(req.fire!, 'client', id);
+  customerMessages(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string,
+    @Query(new V(messageWindowSchema)) query: { limit?: number }) {
+    return this.domain.orderMessages(req.fire!, 'client', id, query.limit);
   }
   @Post('customer/orders/:id/seen')
   @HttpCode(204)
   @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
-  seeCustomerOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
-    return this.domain.markSeen(req.fire!, 'client', id);
+  seeCustomerOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(seenMessageSchema)) input: { lastMessageId?: string | null }) {
+    return this.domain.markSeen(req.fire!, 'client', id, input.lastMessageId);
   }
   @Post('customer/orders/:id/messages')
   @HttpCode(201)
@@ -504,6 +546,13 @@ export class FireController {
   producerOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
     return this.domain.order(req.fire!, 'producer', id);
   }
+  @Patch('producer/orders/:id/pickup')
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  savePickup(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(pickupNoteSchema)) input: { pickupNote: string }) {
+    return this.domain.savePickup(req.fire!, id, input.pickupNote);
+  }
+
   @Patch('producer/orders/:id/status')
   @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
   changeOrderStatus(
@@ -515,14 +564,16 @@ export class FireController {
   }
   @Get('producer/orders/:id/messages')
   @UseGuards(FireSessionGuard)
-  producerMessages(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
-    return this.domain.orderMessages(req.fire!, 'producer', id);
+  producerMessages(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string,
+    @Query(new V(messageWindowSchema)) query: { limit?: number }) {
+    return this.domain.orderMessages(req.fire!, 'producer', id, query.limit);
   }
   @Post('producer/orders/:id/seen')
   @HttpCode(204)
   @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
-  seeProducerOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
-    return this.domain.markSeen(req.fire!, 'producer', id);
+  seeProducerOrder(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string,
+    @Body(new V(seenMessageSchema)) input: { lastMessageId?: string | null }) {
+    return this.domain.markSeen(req.fire!, 'producer', id, input.lastMessageId);
   }
   @Post('producer/orders/:id/messages')
   @HttpCode(201)

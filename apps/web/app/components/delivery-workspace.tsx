@@ -112,7 +112,7 @@ function DeliveryEditor({ initial }: { initial: DeliveryOption[] }) {
                 </select>
               </div>
               <div className="field">
-                <label htmlFor={`rate-${option.id}`}>Tarifa (DOP)</label>
+                <label htmlFor={`rate-${option.id}`}>Tarifa (RD$)</label>
                 <input
                   id={`rate-${option.id}`}
                   inputMode="decimal"

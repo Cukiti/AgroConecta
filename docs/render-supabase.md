@@ -10,7 +10,12 @@ La [demo pública](https://agroconecta-r69f.onrender.com/) sirve desde Render Fr
 con los registros importados en Supabase Free. La portada, la API y el
 inicio de sesión se comprobaron en Render el 23 de noviembre de 2026.
 Los 36 archivos de imagen originales se restauraron y se verificaron por SHA-256.
-El correo de recuperación se sigue en T-060.
+La recuperación por correo se verificó con Brevo en T-060.
+
+El servicio existente despliega cada actualización de la rama
+`codex/render-supabase`. Para publicar una entrega, prueba el commit en otra
+rama y espera a que pase el flujo Verify de GitHub. Después avanza la rama de
+Render al mismo commit y comprueba `/health` y el catálogo por HTTPS.
 
 ## Preparar los servicios gratuitos
 
@@ -63,8 +68,11 @@ Comprueba la conexión y la recepción desde Render antes de darlo por operativo
 El 24 de noviembre de 2026, la API pública devolvió `DEPENDENCY_UNAVAILABLE`
 al solicitar la recuperación. Secret Manager devolvió `BILLING_DISABLED` al
 consultar las versiones SMTP del proyecto anterior. La conexión STARTTLS al
-puerto 2525 de Brevo se comprobó desde el equipo local. T-060 sigue pendiente
-hasta configurar un transporte en Render y verificar la recepción.
+puerto 2525 de Brevo se comprobó desde el equipo local.
+
+Se verificó Brevo en Render con la revisión 05ba0f2. Una cuenta temporal
+recibió el enlace, cambió la contraseña y comprobó el rechazo de la sesión
+anterior y de un segundo uso del enlace. Se retiraron los registros de ensayo.
 
 ## Copiar datos y cambiar de URL
 

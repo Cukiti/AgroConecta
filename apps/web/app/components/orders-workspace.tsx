@@ -1,6 +1,7 @@
 'use client';
+import { confirmAction } from './confirm-action';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import {
   nextOrderStatus,
@@ -17,9 +18,10 @@ import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
 import Link from 'next/link';
 import { PixelButton, PixelLink } from './pixel-controls';
 import { ShoppingAccess } from './shopping-access';
+import { LineReview } from './product-reviews';
 import { ScreenLead } from './screen-lead';
 import { LIVE_REFRESH_MS, useRemote, WorkspaceAccess } from './workspace-access';
-import { markSeen, isFresh } from './chat-seen';
+
 
 type Role = 'client' | 'producer';
 const routes = {
@@ -91,7 +93,7 @@ function OrderRating({
   const { session } = useAuth();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
-  if (rating) return <p>Valoración {rating}/5</p>;
+  if (rating) return <p>Atención del productor · ★ {rating}/5</p>;
   if (role !== 'client') return null;
   async function choose(score: number) {
     if (!session || busy) return;
@@ -112,7 +114,8 @@ function OrderRating({
     }
   }
   return (
-    <div className="rating-row" role="group" aria-label="Valoración">
+    <div className="rating-row" role="group" aria-label="Atención del productor">
+      <p>¿Cómo te atendió el productor?</p>
       {[1, 2, 3, 4, 5].map((score) => (
         <PixelButton
           key={score}
@@ -122,7 +125,7 @@ function OrderRating({
           aria-label={`Valorar con ${score}`}
           onClick={() => void choose(score)}
         >
-          {score}
+          <span aria-hidden="true">{'★'.repeat(score)}</span>
         </PixelButton>
       ))}
       {failure ? <p role="alert">{failure}</p> : null}
@@ -162,9 +165,14 @@ function OrdersList({ role }: { role: Role }) {
   const route = routes[role];
   const [page, setPage] = useState(1);
   const [view, setView] = useState<'all' | 'open' | 'done'>('all');
-  const viewQuery = view === 'all' ? '' : `&view=${view}`;
+  const [status, setStatus] = useState('');
+  const [date, setDate] = useState('');
+  const filters = new URLSearchParams({ page: String(page), pageSize: '10' });
+  if (view !== 'all') filters.set('view', view);
+  if (status) filters.set('status', status);
+  if (date) filters.set('date', date);
   const { data, error, reload } = useRemote(
-    `${route.api}?page=${page}&pageSize=10${viewQuery}`,
+    `${route.api}?${filters}`,
     orderListSchema,
     LIVE_REFRESH_MS,
   );
@@ -174,7 +182,7 @@ function OrdersList({ role }: { role: Role }) {
     LIVE_REFRESH_MS,
   );
   const fresh = new Set(
-    (inbox.data?.data ?? []).filter((thread) => isFresh(role, thread)).map((thread) => thread.orderId),
+    (inbox.data?.data ?? []).filter((thread) => thread.unseen).map((thread) => thread.orderId),
   );
   const views = [
     ['all', 'Todos'],
@@ -211,6 +219,7 @@ function OrdersList({ role }: { role: Role }) {
             aria-pressed={view === id}
             onClick={() => {
               setView(id);
+              setStatus('');
               setPage(1);
             }}
           >
@@ -218,13 +227,20 @@ function OrdersList({ role }: { role: Role }) {
           </PixelButton>
         ))}
       </div>
+      <div className="workspace-actions">
+        <label>Estado del pedido <select value={status} onChange={e => { setStatus(e.target.value); setView('all'); setPage(1); }}>
+          <option value="">Todos los estados</option>
+          {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
+        <label>Fecha del pedido <input type="date" value={date} onChange={e => { setDate(e.target.value); setPage(1); }} /></label>
+      </div>
       {error ? (
         <p role="alert">{error}</p>
       ) : !data ? (
         <p role="status">Cargando pedidos…</p>
       ) : data.data.length === 0 ? (
         <p role="status">
-          {view === 'open'
+          {status || date ? 'No hay pedidos con esos filtros.' : view === 'open'
             ? 'Nada en curso.'
             : view === 'done'
               ? 'Nada en el historial.'
@@ -254,9 +270,9 @@ function OrdersList({ role }: { role: Role }) {
               </ul>
               {order.lines.length > 2 && <p>+{order.lines.length - 2}</p>}
               <p>
-                <strong>Total: DOP {order.total}</strong>
+                <strong>Total: RD$ {order.total}</strong>
               </p>
-              {order.rating ? <p>Valoración {order.rating}/5</p> : null}
+              {order.rating ? <p>Atención del productor · ★ {order.rating}/5</p> : null}
               <PixelLink
                 icon="view"
                 className="button"
@@ -308,8 +324,13 @@ function OrderThread({
   canWrite: boolean;
 }) {
   const { session } = useAuth();
+  const [limit, setLimit] = useState(30);
+  const [previous, setPrevious] = useState<z.output<typeof orderMessageListSchema>>();
+  const list = useRef<HTMLUListElement>(null);
+  const nearBottom = useRef(true);
+  const previousHeight = useRef(0);
   const { data, error, reload } = useRemote(
-    `${routes[role].api}/${orderId}/messages`,
+    `${routes[role].api}/${orderId}/messages?limit=${limit}`,
     orderMessageListSchema,
     LIVE_REFRESH_MS,
   );
@@ -320,19 +341,27 @@ function OrderThread({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
   const token = session?.meta.csrfToken;
-  const threadStamp = data ? `${data.data.length}:${data.data.at(-1)?.id ?? ''}` : '';
+  const visible = data ?? previous;
+  useLayoutEffect(() => {
+    const element = list.current;
+    if (!element || !data) return;
+    if (previousHeight.current) {
+      element.scrollTop += element.scrollHeight - previousHeight.current;
+      previousHeight.current = 0;
+    } else if (nearBottom.current) element.scrollTop = element.scrollHeight;
+  }, [data]);
+
+  const lastMessageId = data ? data.data.at(-1)?.id ?? null : undefined;
   useEffect(() => {
-    if (!threadStamp || !token) return;
-    let alive = true;
-    void apiRequest(`${routes[role].api}/${orderId}/seen`, {}, token, 'POST')
-      .then(() => {
-        if (alive) markSeen(orderId);
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
+    if (lastMessageId === undefined || !token) return;
+    const read = () => {
+      if (document.visibilityState === 'visible')
+        void apiRequest(`${routes[role].api}/${orderId}/seen`, { lastMessageId }, token, 'POST').catch(() => undefined);
     };
-  }, [threadStamp, orderId, role, token]);
+    read();
+    document.addEventListener('visibilitychange', read);
+    return () => document.removeEventListener('visibilitychange', read);
+  }, [lastMessageId, orderId, role, token]);
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!session || busy || !canWrite) return;
@@ -342,7 +371,7 @@ function OrderThread({
       return;
     }
     if (file && file.size > 5 * 1024 * 1024) {
-      setFailure('La imagen puede ocupar hasta 5 MiB.');
+      setFailure('La foto es muy grande. Elige una de hasta 5 MB.');
       return;
     }
     setBusy(true);
@@ -382,7 +411,7 @@ function OrderThread({
             ? 'Tu cuenta no puede escribir en este pedido.'
             : err instanceof ApiError && err.status === 415
               ? 'Usa una imagen JPG, PNG o WebP sin animación.'
-              : 'No pudimos enviar el mensaje. Actualiza el hilo e inténtalo de nuevo.',
+              : 'No pudimos enviar el mensaje. Actualiza la conversación y vuelve a intentarlo.',
       );
       if (err instanceof ApiError && err.status === 400) attachment.current = null;
     } finally {
@@ -398,18 +427,27 @@ function OrderThread({
         </PixelButton>
       </div>
       {closed && (
-        <p>Este pedido está cerrado. El hilo se conserva y ya no se puede escribir.</p>
+        <p>El pedido está cerrado. Aquí puedes leer la conversación.</p>
       )}
       {!closed && !canWrite && <p>Solo lectura.</p>}
       {error ? (
         <p role="alert">{error}</p>
-      ) : !data ? (
+      ) : !visible ? (
         <p role="status">Cargando mensajes…</p>
-      ) : data.data.length === 0 ? (
+      ) : visible.data.length === 0 ? (
         <p>Sin mensajes.</p>
       ) : (
-        <ul className="chat-thread">
-          {data.data.map((message) => (
+        <>
+        {visible.hasEarlier && <PixelButton icon="previous" className="secondary" disabled={!data} onClick={() => {
+          previousHeight.current = list.current?.scrollHeight ?? 0;
+          setPrevious(visible);
+          setLimit(limit + 30);
+        }}>Ver mensajes anteriores</PixelButton>}
+        <ul className="chat-thread" aria-label="Conversación" tabIndex={0} ref={list} onScroll={(event) => {
+          const el = event.currentTarget;
+          nearBottom.current = el.scrollHeight - el.clientHeight - el.scrollTop < 48;
+        }}>
+          {visible.data.map((message) => (
             <li key={message.id} className={message.role === role ? 'mine' : 'theirs'}>
               <p>
                 <strong>{message.authorName}</strong> · <OrderDate value={message.createdAt} />
@@ -430,6 +468,7 @@ function OrderThread({
             </li>
           ))}
         </ul>
+        </>
       )}
       {canWrite && (
         <form onSubmit={(event) => void send(event)}>
@@ -473,7 +512,7 @@ function OrderThread({
   );
 }
 
-function OrderDetail({ role, id }: { role: Role; id: string }) {
+function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolean }) {
   const route = routes[role];
   const { session, refresh } = useAuth();
   const { data, error, code, reload } = useRemote(
@@ -481,7 +520,8 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
     orderDetailSchema,
     LIVE_REFRESH_MS,
   );
-  const [note, setNote] = useState('');
+  const [draftNote, setNote] = useState<string | null>(null);
+  const note = draftNote ?? data?.data.pickupNote ?? '';
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [failure, setFailure] = useState('');
@@ -492,11 +532,23 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
     ? order.status === 'PREPARING' && !pickup ? 'SHIPPED' : nextOrderStatus[order.status]
     : undefined;
 
+  async function savePickup() {
+    if (!session || busy || !note.trim()) return;
+    setBusy(true); setFailure(''); setNotice('');
+    try {
+      await apiRequest(route.api + '/' + id + '/pickup', { pickupNote: note.trim() }, session.meta.csrfToken, 'PATCH');
+      setNotice('El cliente ya puede ver dónde y a qué hora recoger su pedido.');
+      reload();
+    } catch {
+      setFailure('No pudimos guardar el lugar y el horario. Actualiza el pedido y vuelve a intentarlo.');
+    } finally { setBusy(false); }
+  }
+
   async function change(status: OrderStatus, receipt = false) {
     if (!session || busy) return;
     if (
       status === 'CANCELLED' &&
-      !window.confirm('¿Cancelar este pedido pendiente y devolver las cantidades al inventario?')
+      !(await confirmAction('¿Cancelar este pedido y devolver los productos al inventario?'))
     )
       return;
     setBusy(true);
@@ -514,7 +566,7 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
         await apiRequest(path, input, session.meta.csrfToken, role === 'client' ? 'POST' : 'PATCH'),
       );
       setNotice(receipt ? 'Recepción confirmada.' : `Estado actualizado: ${labels[result.data.status]}.`);
-      setNote('');
+      setNote(null);
       reload();
     } catch (err) {
       if (err instanceof ApiError && err.code === 'INVALID_TRANSITION') {
@@ -533,6 +585,18 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
     }
   }
 
+  if (chat) return (
+    <>
+      <ScreenLead title={order ? (role === 'client' ? order.businessName : order.customerName) : 'Conversación'} />
+      <div className="workspace-actions">
+        <PixelLink icon="previous" href={route.parent + '/mensajes'}>Volver a mensajes</PixelLink>
+        <PixelLink icon="view" href={route.web + '/' + id}>Ver pedido</PixelLink>
+      </div>
+      {error ? <p role="alert">{error}</p> : !order ? <p role="status">Cargando conversación…</p> :
+        <OrderThread role={role} orderId={id} closed={['DELIVERED', 'CANCELLED'].includes(order.status)}
+          canWrite={!['DELIVERED', 'CANCELLED'].includes(order.status) && (role === 'client' || canManage)} />}
+    </>
+  );
   return (
     <>
       <ScreenLead title="Detalle del pedido" />
@@ -586,6 +650,9 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
                 onChange={(event) => setNote(event.target.value)}
                 disabled={busy}
               />
+              <PixelButton icon="save" disabled={busy || !note.trim() || note.trim() === order.pickupNote} onClick={() => void savePickup()}>
+                Guardar lugar y horario
+              </PixelButton>
             </div>
           )}
           <div className="workspace-actions">
@@ -617,18 +684,24 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
                 {' · '}
                 {line.presentation
                   ? presentationMoney(line.quantity, line.presentation, line.subtotal)
-                  : `${line.quantity} ${line.unit.label} × DOP ${line.unitPrice} = DOP ${line.subtotal}`}
+                  : `${line.quantity} ${line.unit.label} × RD$ ${line.unitPrice} = RD$ ${line.subtotal}`}
               </li>
             ))}
           </ul>
           <p>
-            <strong>Total: DOP {order.total}</strong>
+            <strong>Total: RD$ {order.total}</strong>
           </p>
           {order.status === 'DELIVERED' && role === 'client' && !order.receivedAt && (
             <PixelButton icon="confirm-state" disabled={busy} onClick={() => void change('DELIVERED', true)}>
               Confirmar recepción
             </PixelButton>
           )}
+          {order.receivedAt && <section aria-label="Reseñas de este pedido">
+            <h3>Reseñas de los productos</h3>
+            {order.lines.map(line => <LineReview key={line.productId} line={line} orderId={id}
+              review={order.reviews?.find(item => item.productId === line.productId)}
+              customer={role === 'client'} canReply={canManage} reload={reload} />)}
+          </section>}
           {order.receivedAt && <p>Recepción confirmada · <OrderDate value={order.receivedAt} /></p>}
           {order.status === 'DELIVERED' && (order.receivedAt || order.rating) && (
             <OrderRating
@@ -639,19 +712,12 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
             />
           )}
           <p>
-            Pago simulado {order.payment.status === 'voided' ? 'anulado' : 'aprobado'} · {pickup ? 'Retiro' : 'Envío'} DOP{' '}
+            Pago simulado {order.payment.status === 'voided' ? 'anulado' : 'aprobado'} · {pickup ? 'Retiro' : 'Envío'} RD${' '}
             {order.delivery?.cost ?? order.pickupCost}
           </p>
-          <OrderThread
-            role={role}
-            orderId={order.id}
-            closed={order.status === 'DELIVERED' || order.status === 'CANCELLED'}
-            canWrite={
-              order.status !== 'DELIVERED' &&
-              order.status !== 'CANCELLED' &&
-              (role === 'client' || session?.data.producerStatus === 'approved')
-            }
-          />
+          <PixelLink icon="edit" className="button" href={route.parent + '/mensajes/' + id}>
+            Abrir conversación
+          </PixelLink>
           <h3>Historial</h3>
           <ol>
             {order.history.map((event) => (
@@ -666,12 +732,12 @@ function OrderDetail({ role, id }: { role: Role; id: string }) {
   );
 }
 
-export function OrdersWorkspace({ role, id }: { role: Role; id?: string }) {
+export function OrdersWorkspace({ role, id, chat }: { role: Role; id?: string; chat?: boolean }) {
   return (
     <main id="contenido" tabIndex={-1} className="account-main">
       <ShoppingAccess>
         <WorkspaceAccess role={role}>
-          {id ? <OrderDetail key={id} role={role} id={id} /> : <OrdersList role={role} />}
+          {id ? <OrderDetail key={id} role={role} id={id} chat={chat} /> : <OrdersList role={role} />}
         </WorkspaceAccess>
       </ShoppingAccess>
     </main>
