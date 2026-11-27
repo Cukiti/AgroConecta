@@ -12,10 +12,12 @@ inicio de sesión se comprobaron en Render el 23 de noviembre de 2026.
 Los 36 archivos de imagen originales se restauraron y se verificaron por SHA-256.
 La recuperación por correo se verificó con Brevo en T-060.
 
-El servicio existente despliega cada actualización de la rama
-`codex/render-supabase`. Para publicar una entrega, prueba el commit en otra
-rama y espera a que pase el flujo Verify de GitHub. Después avanza la rama de
-Render al mismo commit y comprueba `/health` y el catálogo por HTTPS.
+Desde el 27-nov-2026 la rama de trabajo y de despliegue es `main` (se adelantó
+hasta `299e697`, que contenía todo `codex/render-supabase`). Si el panel de
+Render todavía apunta a `codex/render-supabase`, cámbialo en **Settings → Build &
+Deploy → Branch** a `main`. Auto-Deploy sigue desactivado: tras subir `main` y ver
+el flujo Verify de GitHub en verde, lanza **Manual Deploy → Deploy latest commit**
+y comprueba `/health` y el catálogo por HTTPS.
 
 ## Preparar los servicios gratuitos
 

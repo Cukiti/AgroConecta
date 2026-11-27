@@ -1,11 +1,16 @@
-# Hosting Firebase y migración Firestore (T-013)
+# Publicación actual: Render y Supabase
 
-La nueva arquitectura usa el repositorio privado GitHub `Cukiti/AgroConecta`,
-Firebase Hosting, Cloud Run y Firestore en el proyecto `agroconecta-2026`.
-[Configuración, pruebas y operación](docs/firebase.md).
-`DATABASE_PROVIDER=firestore` selecciona la persistencia nueva; el entorno SQL
-local y las instrucciones históricas que siguen se conservan para regresión.
-Las imágenes de nube usan un bucket privado y la API valida su acceso.
+La demo pública está en **https://agroconecta-r69f.onrender.com/** (Render Free +
+Supabase Free), desplegada desde la rama `main`. El repositorio es el privado
+GitHub `Cukiti/AgroConecta`.
+[Configuración, despliegue y operación](docs/render-supabase.md).
+
+La publicación anterior en Firebase (`https://agroconecta-2026.web.app`) está
+retirada y devuelve 404. [docs/firebase.md](docs/firebase.md) se conserva como
+referencia histórica; `DATABASE_PROVIDER=firestore` sigue disponible para
+pruebas con el emulador.
+
+Mejora visual pendiente: [prompts de rediseño premium](docs/prompts/mejora-visual-premium.md).
 
 # AgroConecta · entorno de desarrollo
 

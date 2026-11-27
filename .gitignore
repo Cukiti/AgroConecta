@@ -16,3 +16,8 @@ firestore-debug.*
 *-debug.log
 *service-account*.json
 *credentials*.json
+
+# Claves locales sueltas (no versionar)
+*apikey*.txt
+Clave*.txt
+*secret*.txt

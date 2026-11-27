@@ -619,3 +619,9 @@ La raíz y `/health` respondieron 200 por HTTPS. La API confirmó Supabase, cuat
 Con la facturación temporal habilitada por el usuario, se descargaron 36 archivos de Google Cloud y se compararon sus huellas con las del bucket anterior. Tras crear el respaldo local se desvinculó la facturación y se confirmó que volvió a quedar desactivada.
 
 Se restauraron los 36 archivos en el bucket privado de Supabase y se verificaron por SHA-256. La API pública de Render devolvió 20 variantes con el mismo contenido, y un archivo privado respondió 404 al solicitarlo sin sesión.
+
+## 2026-11-27 · main al día y plan de mejora visual
+
+`main` estaba en `25d9fa4` (4-nov), 34 commits por detrás de lo publicado. Se adelantó con fast-forward a `299e697` (= `origin/codex/render-supabase` = `codex/insignia-productor-verificado`). Los worktrees de `.local/` no tenían cambios pendientes. README, docs/firebase.md, docs/actualizar-con-doble-clic.md, docs/render-supabase.md y PROJECT.md apuntan ya a Render; Firebase queda como histórico.
+
+Revisión de la demo en Render (público a 375/1440 px y paneles de administrador, productor y cliente con sesión iniciada por el usuario): 17 errores graves recogidos en docs/prompts/mejora-visual-premium.md, con 14 prompts ordenados. No se cambió código de la aplicación. Pendiente: push de `main`, cambiar la rama del servicio en Render y la revisión visual del usuario.

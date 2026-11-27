@@ -1,5 +1,10 @@
 # Actualizar AgroConecta desde Windows
 
+> **Obsoleto.** Estos lanzadores publican en Firebase/Cloud Run
+> (`agroconecta-2026.web.app`), que está retirado y sin facturación. La
+> publicación actual es Render desde `main`; sigue
+> [docs/render-supabase.md](render-supabase.md).
+
 Los tres archivos están en la raíz del proyecto. Ábrelos con doble clic. Se abre una ventana con el progreso, que permanece abierta al terminar. No hace falta ejecutar como administrador.
 
 ## Primera vez o acceso caducado
