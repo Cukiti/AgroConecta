@@ -28,13 +28,11 @@ const dateFormat = new Intl.DateTimeFormat('es-DO', {
   timeZone: 'America/Santo_Domingo',
 });
 
-export function MessageCue({ role }: { role: Role }) {
-  const { data } = useRemote(routes[role].api, inboxSchema, LIVE_REFRESH_MS);
+export function useUnreadThreads(role: Role | null, identity?: string) {
+  const { data } = useRemote(role ? routes[role].api : null, inboxSchema, LIVE_REFRESH_MS, true, identity);
   const ready = useClientReady();
-  if (!ready || !data) return null;
-  const count = new Set(data.data.filter(hasUnreadMessages).map((thread) => thread.counterpartId ?? thread.orderId)).size;
-  if (!count) return null;
-  return <span className="cue">{count}</span>;
+  if (!ready || !data) return 0;
+  return new Set(data.data.filter(hasUnreadMessages).map((thread) => thread.counterpartId ?? thread.orderId)).size;
 }
 
 export function InboxWorkspace({ role }: { role: Role }) {

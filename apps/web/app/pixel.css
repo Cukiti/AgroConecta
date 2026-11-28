@@ -78,13 +78,6 @@
   border-radius: 12px;
   flex: 0 0 44px;
 }
-.site-header nav {
-  flex-wrap: wrap;
-  gap: 18px;
-}
-.site-header nav .pixel-control {
-  gap: 7px;
-}
 .brand-tree {
   --tree-width: 384px;
   width: var(--tree-width);
@@ -212,14 +205,8 @@
     margin-top: -20px;
     margin-bottom: 0;
   }
-  .site-header nav {
-    gap: 12px;
-  }
   .home-main .hero-actions {
     align-items: flex-start;
-  }
-  .site-header .brand {
-    gap: 8px;
   }
   .pixel-control {
     gap: 8px;

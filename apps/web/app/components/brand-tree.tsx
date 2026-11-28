@@ -18,7 +18,7 @@ export function BrandTree() {
       if (alive) setPlaying(false);
     };
     const start = () => {
-      if (!alive || motion.matches || document.hidden) return;
+      if (!alive || motion.matches || document.hidden || document.documentElement.dataset.reducedMotion === 'true') return;
       visited = true;
       clearTimeout(timer);
       setPlaying(true);
@@ -27,7 +27,7 @@ export function BrandTree() {
       }, 1200);
     };
     const prepare = () => {
-      if (motion.matches) return;
+      if (motion.matches || document.documentElement.dataset.reducedMotion === 'true') return;
       if (loaded) {
         start();
         return;

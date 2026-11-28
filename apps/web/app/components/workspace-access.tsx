@@ -41,28 +41,38 @@ export function WorkspaceAccess({ role, children }: { role: UserRole; children: 
 }
 export const LIVE_REFRESH_MS = 5000;
 
-export function useRemote<T>(path: string, schema: z.ZodType<T>, refreshMs?: number, keepDataOnError = true) {
+export function useRemote<T>(
+  path: string | null,
+  schema: z.ZodType<T>,
+  refreshMs?: number,
+  keepDataOnError = true,
+  identity?: string,
+) {
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{
     path: string;
+    identity?: string;
     data?: T;
     error?: string;
     code?: string;
     available?: string;
   } | null>(null);
   useEffect(() => {
+    if (!path) return;
     let active = true;
     apiRequest(path)
       .then((value) => {
         if (!active) return;
-        setResult({ path, data: schema.parse(value) });
+        setResult({ path, identity, data: schema.parse(value) });
       })
       .catch((error) => {
         if (!active) return;
         setResult((previous) => {
-          if (keepDataOnError && previous?.path === path && previous.data) return previous;
+          if (keepDataOnError && previous?.path === path && previous.identity === identity && previous.data)
+            return previous;
           return {
             path,
+            identity,
             code: error instanceof ApiError ? error.code : undefined,
             available: error instanceof ApiError ? error.available : undefined,
             error:
@@ -75,15 +85,15 @@ export function useRemote<T>(path: string, schema: z.ZodType<T>, refreshMs?: num
     return () => {
       active = false;
     };
-  }, [path, revision, schema, keepDataOnError]);
+  }, [path, revision, schema, keepDataOnError, identity]);
   useEffect(() => {
-    if (!refreshMs) return;
+    if (!path || !refreshMs) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') setRevision((value) => value + 1);
     }, refreshMs);
     return () => window.clearInterval(timer);
   }, [path, refreshMs]);
-  const current = result?.path === path ? result : null;
+  const current = result?.path === path && result.identity === identity ? result : null;
   return {
     data: current?.data,
     error: current?.data ? undefined : current?.error,

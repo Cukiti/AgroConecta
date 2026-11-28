@@ -12,12 +12,12 @@ import stageStyles from './personajes/role-stage.module.css';
 import { directCheckout, purchaseLogin, type PurchaseIntent } from '../lib/purchase-intent';
 import { touchCart } from './cart-cue';
 
-export function AuthForm({ mode, intent }: { mode: 'login' | 'register'; intent?: PurchaseIntent }) {
+export function AuthForm({ mode, intent, initialRole }: { mode: 'login' | 'register'; intent?: PurchaseIntent; initialRole?: Role }) {
   const authHref = (path: string) => intent ? purchaseLogin(intent, path) : path;
   const register = mode === 'register';
   const router = useRouter();
   const { session, accept } = useAuth();
-  const [role, setRole] = useState<Role | null>(null);
+  const [role, setRole] = useState<Role | null>(initialRole ?? null);
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState(false);
   const [error, setError] = useState('');

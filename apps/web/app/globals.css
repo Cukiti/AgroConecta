@@ -68,17 +68,6 @@ button[aria-busy='true'] {
 .full {
   width: 100%;
 }
-.site-header {
-  flex-wrap: wrap;
-  max-width: 1200px;
-  margin: auto;
-  padding: 26px 40px;
-  display: flex;
-  gap: 24px;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #dde4d8;
-}
 .brand {
   display: inline-flex;
   gap: 11px;
@@ -226,17 +215,6 @@ h2 {
   margin-bottom: 0;
   font-size: 0.95rem;
   max-width: 390px;
-}
-.site-footer {
-  margin: 38px auto 0;
-  max-width: 1200px;
-  padding: 28px 40px;
-  border-top: 1px solid #dde4d8;
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  color: #657362;
-  font-size: 0.8rem;
 }
 .auth-with-figures {
   box-sizing: border-box;
@@ -417,10 +395,6 @@ html[data-text-size]:not([data-text-size='100']) :is(.pixel-control, input:not([
   min-height: 2.75rem; max-width: 100%;
 }
 html[data-text-size]:not([data-text-size='100']) :is(h1,h2,h3,p,label,button,summary,.brand) { overflow-wrap: anywhere; }
-.accessibility-menu { max-width: 100%; }
-.accessibility-menu summary { cursor: pointer; padding: .65rem .25rem; color: #193d30; }
-.accessibility-menu fieldset { margin: .3rem 0; min-width: 0; border: 1px solid #90a991; border-radius: .5rem; }
-.accessibility-menu label { display: inline-flex; align-items: center; gap: .2rem; margin: .2rem; min-height: 2.75rem; }
 .line-review { padding-block: 1rem; border-top: 1px solid #c5d4c9; }
 .review-text { overflow-wrap: anywhere; white-space: pre-wrap; }
 .review-star { position: relative; display: grid; place-content: center; min-width: 2.75rem; min-height: 2.75rem; cursor: pointer; }
@@ -922,11 +896,6 @@ dd {
 }
 .screen-save { position: relative; }
 @media (max-width: 600px) {
-  .site-header {
-    padding: 18px 20px;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
   .brand {
     font-size: 1.15rem;
   }
@@ -975,11 +944,6 @@ dd {
   .intro-card + .intro-card {
     border-left: 0;
     border-top: 1px solid #dbe2d5;
-  }
-  .site-footer {
-    padding: 24px;
-    flex-direction: column;
-    gap: 10px;
   }
   .auth-main {
     padding: 0 16px;

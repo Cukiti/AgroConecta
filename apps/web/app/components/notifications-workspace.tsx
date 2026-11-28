@@ -9,14 +9,9 @@ import { useRemote, WorkspaceAccess } from './workspace-access';
 
 const dateFormat = new Intl.DateTimeFormat('es-DO', { dateStyle: 'medium', timeStyle: 'short' });
 
-export function NotificationLink() {
-  const { data } = useRemote('/notifications?pageSize=1', notificationsSchema, 12_000);
-  const unread = data?.meta.unreadEvents ?? data?.meta.unread ?? 0;
-  return (
-    <PixelLink icon="view" href="/notificaciones">
-      Notificaciones {unread > 0 && <span className="cue">{unread}</span>}
-    </PixelLink>
-  );
+export function useUnreadNotifications(enabled: boolean, identity?: string) {
+  const { data } = useRemote(enabled ? '/notifications?pageSize=1' : null, notificationsSchema, 12_000, true, identity);
+  return data?.meta.unreadEvents ?? data?.meta.unread ?? 0;
 }
 
 function NotificationList() {

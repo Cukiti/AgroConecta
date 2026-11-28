@@ -15,6 +15,8 @@
 
 ## Prompt 1 · Sistema de diseño
 
+Commit local `9ba4f40`.
+
 Servidor local de producción con Next y Nest en `127.0.0.1:4173`, Firestore emulado del proyecto `demo-agroconecta-premium` en `127.0.0.1:8188` y compras de ensayo activadas. En el navegador integrado, como visitante a 375 px, abrí `/`, observé el árbol y el valle, y pulsé «Ver el mercado». Llegué a `/productos`. Vi el encabezado, los filtros en una columna y el estado de catálogo vacío previo a cargar los datos ficticios. La cabecera ocupaba unos 250 px.
 
 Se añadieron tokens de color, superficie, espaciado y foco. Plus Jakarta Sans e Instrument Serif Italic se sirven localmente con `next/font/local`. Los botones muestran el significado de la acción por texto y estilo. Las cantidades reúnen los dos símbolos con su campo. Los precios se formatean en DOP. `/dev/ui` presenta los componentes con `AGRO_UI_PREVIEW=local` o en desarrollo.
@@ -36,6 +38,24 @@ En diálogos de baja, el botón que abrió el diálogo desaparece si la operaci�
 
 **Lighthouse móvil en la portada.** Edge sin interfaz y Lighthouse 12.8.2, con el mismo origen local y las dos fincas de ensayo. Una pasada por compilación dio 86 → 93 en rendimiento, 100 → 100 en accesibilidad, 96 → 96 en buenas prácticas y CLS 0 → 0. La segunda pasada supera las cuatro metas. El Prompt 12 requiere repetir la medición con el rediseño completo. [Antes](prompt-01/lighthouse-inicio-antes.json) · [Después](prompt-01/lighthouse-inicio-despues.json)
 
-## Prompt 2 · Punto de reanudación
+## Prompt 2 · Cabecera, navegación y pie
 
-Primer criterio pendiente: registrar en el navegador integrado la cabecera del bloque anterior con sesiones de visitante, cliente, productor y administrador, incluido el menú de accesibilidad al 200 %.
+La cabecera adherida reserva 69 px y reduce la superficie de fondo al desplazar sin mover el contenido. Los accesos móviles usan la altura medida de la barra inferior. Los destinos privados se distinguen del mercado en el menú. El pie usa una franja del valle y enlaces a la oferta pública y al registro.
+
+| Ruta y rol en el navegador integrado | Acción y observación |
+| --- | --- |
+| `/`, visitante, 375 px | La cabecera anterior midió 255 px al 100 % y 928 px al 200 % con Accesibilidad abierto. En la entrega el ajuste de texto vive en un panel fuera del flujo de la cabecera. |
+| `/admin/usuarios`, administrador, 375 px | Antes, la cabecera midió 249 px. Pulsé «Usuarios» en la barra nueva y se marcó como página actual. El menú carece de acceso a notificaciones para este rol. Con letra al 200 % y movimiento reducido, dos Escape devolvieron el foco primero a «Accesibilidad» y luego a «Abrir menú». Las preferencias permanecieron tras recargar. |
+| `/productor` y `/productor/productos`, productor, 320 y 375 px | Antes, el panel tenía una cabecera de 305 px a 375 y 227 px a 768. Abrí el panel desde «Panel» y el inventario desde «Mis productos». En la barra a 320 px pude leer las cinco etiquetas en una fila al 100 %. «Saltar al contenido» enfocó el elemento principal. |
+| `/carrito` y `/notificaciones`, cliente, 375, 768 y 1440 px | Pulsé Carrito en la barra de cinco destinos. La barra medía 63 px, igual al espacio reservado al pie. A 768 px la campana abrió Notificaciones. A 1440 px Escape devolvió el foco al avatar. |
+| `/notificaciones`, productor, 768 px | La campana mostró «Notificaciones 1» y Enter abrió la aprobación de la finca, marcada sin leer. La franja del pie mostró el valle tras ajustar el recorte. |
+| Ficha de plátano y finca El Conuco, visitante, 1440 px | Abrí la ficha desde Productos. La miga mostró Inicio → Productos → Frutas → Plátano del Conuco de ensayo. Desde el enlace de finca vi Inicio → Productores → Finca El Conuco de ensayo. El subrayado de sección dejó de animarse al activar Reducir movimiento. |
+| `/registro?rol=productor`, visitante, 1440 px | Pulsé «Vender en AgroConecta» en el pie y apareció «Nombre completo» en el registro de productor. |
+
+**Comprobaciones adicionales.** Edge confirmó que el menú abierto mantiene el foco al resolver una sesión demorada. A 320 px probó los cuatro ajustes de texto, controles táctiles de al menos 44 px, Escape, persistencia de preferencias y ausencia de animación del subrayado con movimiento reducido. La categoría en las migas describe la ficha. Su enlace filtrado depende de los filtros persistentes del catálogo del Prompt 4. [Prueba de navegación y tamaños](prompt-02/navegacion-320.json)
+
+**Capturas y comandos.** Se guardaron 51 capturas antes y 51 después a 375, 768 y 1440 px de 17 combinaciones de ruta, rol y datos. Sin desborde de documento a 320–1920 px en la matriz. `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test:pixel-web` y la suite B7 en Edge con Firestore aislado salieron 0. El intento que reutilizó el emulador de integración encontró dos productos ficticios con el mismo nombre. El emulador limpio resolvió la colisión de fixtures. [Comparación](prompt-02/capturas.md) · [Integración Edge](prompt-02/integracion-edge.json)
+
+## Prompt 3 · Punto de reanudación
+
+Primer criterio pendiente: abrir el Inicio como visitante tras el cambio de cabecera y registrar el hero, las acciones y las tarjetas de finca antes del rediseño.

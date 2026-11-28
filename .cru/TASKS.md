@@ -9,7 +9,7 @@ Desde el 2026-11-10 el prototipo se continúa en solitario. Otro integrante, un 
 
 ## En curso
 
-- [~] P-02 Cabecera, navegación y pie · hecho: navegación por rol, tablero móvil, accesibilidad, migas y pie · verif: 4 roles, foco, textos al 200 %, área segura y controles adheridos.
+- [~] P-03 Inicio · hecho: búsqueda y provincia, categorías, productos/fincas de la API y pasos · verif: hero móvil, rutas filtradas y fallbacks.
 
 ## Mejora visual premium
 
@@ -17,7 +17,7 @@ Especificación y criterios por pantalla en [los 14 prompts](../docs/prompts/mej
 
 - [x] P-00 Base de trabajo · hecho: `main` sincronizada, ascendencia verificada, enlaces actuales y claves fuera del índice · verif: [comprobaciones de Git y entorno](../docs/qa/2026-11-28/informe.md#prompt-0--base-de-trabajo).
 - [x] P-01 Sistema de diseño · hecho: tokens, fuentes, semántica de botones, cantidades compactas y galería interna · verif: [navegador integrado, 93 capturas y pruebas Edge](../docs/qa/2026-11-28/informe.md#prompt-1--sistema-de-diseño) · revisión: pendiente.
-- [ ] P-03 Inicio · hecho: búsqueda y provincia, categorías, productos/fincas de la API y pasos · verif: hero móvil, rutas filtradas y fallbacks.
+- [x] P-02 Cabecera, navegación y pie · hecho: navegación por rol, tablero móvil, accesibilidad, migas y pie · verif: [cuatro roles, foco, texto al 200 % y capturas](../docs/qa/2026-11-28/informe.md#prompt-2--cabecera-navegación-y-pie) · revisión: pendiente.
 - [ ] P-04 Catálogo · hecho: tarjetas, filtros reproducibles por URL, orden, paginación y fotos · verif: filtros, atrás, recarga, variante de imagen y estados sin foto.
 - [ ] P-05 Ficha · hecho: galería, compra, disponibilidad, reseñas y artículos relacionados · verif: cero/fracción, foco, zoom, toque y producto correcto en ambos CTA.
 - [ ] P-06 Fincas · hecho: directorio filtrable, portada, contacto, pestañas y catálogo · verif: perfil sin foto/descripción y vuelta desde producto retirado.

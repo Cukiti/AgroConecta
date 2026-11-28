@@ -5,9 +5,11 @@ import './globals.css';
 import './pixel.css';
 import './valley.css';
 import './ui.css';
+import './navigation.css';
 import { PixelMotionRoot } from './components/pixel-icon';
 import { AuthProvider } from './components/auth-provider';
 import { SiteHeader } from './components/site-header';
+import { SiteFooter } from './components/site-footer';
 
 const jakarta = localFont({
   src: './fonts/plus-jakarta-sans-latin-wght-normal.woff2',
@@ -42,9 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <SiteHeader />
           {children}
         </AuthProvider>
-        <footer className="site-footer">
-          AgroConecta <span>Conexiones que nacen del campo.</span>
-        </footer>
+        <SiteFooter />
       </body>
     </html>
   );

@@ -19,7 +19,7 @@ function PixelGlyph({ name, variant = 'on-light', state = 'idle' }: PixelIconPro
     const image = new window.Image();
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const prepare = () => {
-      if (requested || motion.matches) return;
+      if (requested || motion.matches || document.documentElement.dataset.reducedMotion === 'true') return;
       requested = true;
       image.onload = () => {
         if (alive) setReady(true);

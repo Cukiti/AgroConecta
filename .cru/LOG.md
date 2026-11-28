@@ -633,3 +633,7 @@ Antes de trabajar, `main`, `origin/main` y el remoto coincidían en `c3c9cab`. `
 ## 2026-11-28 · Mejora visual premium · Prompt 1
 
 Se adoptaron fuentes autoalojadas, colores semánticos, formato DOP y un selector compartido de una fila. Se comprobó el paso de 1 a 2 en la ficha, el cambio del subtotal en el carrito y el retorno del foco desde «Dar de baja» en el navegador integrado. Los botones móviles de compra, alta y perfil volvieron al flujo del documento para evitar que oculten controles. El ensayo de Edge pasó 62 comprobaciones y 16 auditorías axe. El informe enlaza las capturas y deja los defectos propios de otros bloques en sus tareas correspondientes. La referencia del Prompt 2 continúa con la navegación por rol.
+
+## 2026-11-28 · Mejora visual premium · Prompt 2
+
+La cabecera anterior de 249–305 px a 375 px según el rol pasó a 69 px. Se observaron las cuatro sesiones en el navegador integrado. Las preferencias de texto y movimiento se mantuvieron al recargar, la campana abrió la confirmación de finca y Escape devolvió el foco desde los paneles. Se distinguió el acceso privado a productos del catálogo en el menú. Compilación, tipos, lint, pixel art e integración Edge sobre un emulador limpio salieron 0. El [informe](../docs/qa/2026-11-28/informe.md#prompt-2--cabecera-navegación-y-pie) enlaza 102 capturas comparables y la prueba con sesión demorada.

@@ -1,0 +1,144 @@
+{
+  "slowSession": "passed",
+  "escape": "passed",
+  "reducedMotion": "passed",
+  "persistence": "passed",
+  "widths": [
+    {
+      "text": "100",
+      "header": 69,
+      "bottom": 63,
+      "width": 320,
+      "scrollWidth": 320,
+      "touch": [
+        [
+          "Panel",
+          62,
+          54
+        ],
+        [
+          "Productos",
+          62,
+          54
+        ],
+        [
+          "Pedidos",
+          62,
+          54
+        ],
+        [
+          "Mensajes",
+          62,
+          54
+        ],
+        [
+          "Cuenta",
+          62,
+          54
+        ]
+      ]
+    },
+    {
+      "text": "125",
+      "header": 69,
+      "bottom": 80,
+      "width": 320,
+      "scrollWidth": 320,
+      "touch": [
+        [
+          "Panel",
+          62,
+          71
+        ],
+        [
+          "Productos",
+          62,
+          71
+        ],
+        [
+          "Pedidos",
+          62,
+          71
+        ],
+        [
+          "Mensajes",
+          62,
+          71
+        ],
+        [
+          "Cuenta",
+          62,
+          71
+        ]
+      ]
+    },
+    {
+      "text": "150",
+      "header": 69,
+      "bottom": 86,
+      "width": 320,
+      "scrollWidth": 320,
+      "touch": [
+        [
+          "Panel",
+          62,
+          77
+        ],
+        [
+          "Productos",
+          62,
+          77
+        ],
+        [
+          "Pedidos",
+          62,
+          77
+        ],
+        [
+          "Mensajes",
+          62,
+          77
+        ],
+        [
+          "Cuenta",
+          62,
+          77
+        ]
+      ]
+    },
+    {
+      "text": "200",
+      "header": 69,
+      "bottom": 201,
+      "width": 320,
+      "scrollWidth": 320,
+      "touch": [
+        [
+          "Panel",
+          156,
+          64
+        ],
+        [
+          "Productos",
+          156,
+          64
+        ],
+        [
+          "Pedidos",
+          156,
+          64
+        ],
+        [
+          "Mensajes",
+          156,
+          64
+        ],
+        [
+          "Cuenta",
+          156,
+          64
+        ]
+      ]
+    }
+  ]
+}

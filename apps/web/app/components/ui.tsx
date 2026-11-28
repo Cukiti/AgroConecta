@@ -73,7 +73,7 @@ export function Modal({
   title: string;
   open: boolean;
   onDismiss: () => void;
-  placement?: 'center' | 'end';
+  placement?: 'center' | 'end' | 'popover';
   children: ReactNode;
 }) {
   const id = useId();

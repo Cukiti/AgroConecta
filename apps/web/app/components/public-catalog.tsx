@@ -2,6 +2,7 @@
 import { formatMoney, pluralize } from './format';
 import { QuantityStepper } from './quantity-stepper';
 import { StatusChip } from './ui';
+import { Breadcrumbs } from './breadcrumbs';
 import { PixelButton, PixelLink } from './pixel-controls';
 
 import Link from 'next/link';
@@ -592,14 +593,7 @@ export function PublicProducer({ id }: { id: string }) {
     );
   return (
     <>
-      <nav className="workspace-actions" aria-label="Ruta de navegación">
-        <PixelLink icon="brand-tree" href="/">
-          Inicio
-        </PixelLink>
-        <PixelLink icon="producers" href="/productores">
-          Productores
-        </PixelLink>
-      </nav>
+      <Breadcrumbs items={[{ href: '/productores', label: 'Productores' }]} current={profile.data?.data.businessName} />
       <Status status={profile.status} />
       {profile.data && (
         <section className="account-card">
@@ -729,14 +723,10 @@ export function PublicProduct({ id, initialQuantity }: { id: string; initialQuan
                     : 'Hasta tres decimales.';
   return (
     <>
-      <nav className="workspace-actions" aria-label="Ruta de navegación">
-        <PixelLink icon="brand-tree" href="/">
-          Inicio
-        </PixelLink>
-        <PixelLink icon="producers" href="/productores">
-          Productores
-        </PixelLink>
-      </nav>
+      <Breadcrumbs
+        items={[{ href: '/productos', label: 'Productos' }, ...(product ? [{ label: product.category.label }] : [])]}
+        current={product?.name}
+      />
       <Status status={resource.status} />
       {!product && (
         <PixelButton

@@ -114,7 +114,8 @@ test(
             .filter((node) => {
               const symbol = node.closest('.quantity-step') && ['−', '+'].includes(node.textContent);
               const confirmation = node.closest('dialog.ui-dialog form[method=dialog]');
-              return !symbol && !confirmation && !node.querySelector('.pixel-icon');
+              const navigationIcon = node.matches('.header-trigger') && node.querySelector('.nav-glyph, .nav-avatar');
+              return !symbol && !confirmation && !navigationIcon && !node.querySelector('.pixel-icon');
             })
             .map((node) => node.textContent),
         );
@@ -889,14 +890,23 @@ test(
               await visitor.goto(origin + '/productos/' + caja.id);
               await expect(visitor.getByText('Gracias por comprar en la finca.')).toBeVisible();
               await visitor.setViewportSize({ width: 360, height: 800 });
-              await visitor.getByText('Accesibilidad', {exact:true}).click();
+              const menuTrigger = visitor.getByRole('button', { name: 'Abrir menú', exact: true });
+              const openAccessibility = async () => {
+                await menuTrigger.click();
+                await visitor.getByRole('dialog', { name: 'Menú', exact: true })
+                  .getByRole('button', { name: 'Accesibilidad', exact: true }).click();
+              };
+              await openAccessibility();
               await visitor.getByRole('radio', {name:'200%'}).check();
               await expect.poll(() => visitor.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(361);
               await visitor.reload();
               await expect.poll(() => visitor.evaluate(() => document.documentElement.dataset.textSize)).toBe('200');
-              await visitor.getByText('Accesibilidad', {exact:true}).click();
+              await openAccessibility();
               await visitor.getByRole('radio', {name:'100%'}).check();
-              await visitor.getByText('Accesibilidad', {exact:true}).click();
+              await visitor.keyboard.press('Escape');
+              await expect(visitor.getByRole('button', { name: 'Accesibilidad', exact: true })).toBeFocused();
+              await visitor.keyboard.press('Escape');
+              await expect(menuTrigger).toBeFocused();
               const buyerSession = await buyerContext.request.get(origin + '/api/v1/auth/me');
               const closed = await buyerContext.request.post(
                 origin + `/api/v1/customer/orders/${orderId}/messages`,
