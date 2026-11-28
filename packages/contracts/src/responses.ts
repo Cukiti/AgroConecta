@@ -55,7 +55,7 @@ export const productSummarySchema = z.object({
 });
 export const productPublicSchema = productSummarySchema.extend({
   images: z.array(mediaSchema).min(1).max(5),
-  producer: z.object({ id: uuidSchema, businessName: z.string() }),
+  producer: z.object({ id: uuidSchema, businessName: z.string(), location: z.string().optional() }),
 });
 export const favoriteListSchema = z.object({ data: z.array(productPublicSchema) });
 export const productPrivateSchema = productPublicSchema.extend({
@@ -212,7 +212,7 @@ type ProductRecord = ProductVisibility & {
   unit: { code: string; label: string; quantityScale: number };
   category: { code: string; label: string };
   images: Array<{ position: number; media: { id: string; state: string } }>;
-  producer: ProducerVisibility & { id: string; businessName: string };
+  producer: ProducerVisibility & { id: string; businessName: string; location?: string };
   version: number;
   hiddenReason: string | null;
   presentation?: z.output<typeof presentationSchema>;
@@ -238,7 +238,11 @@ function productFields(row: ProductRecord) {
     category: row.category,
     coverImage: images[0],
     images,
-    producer: { id: row.producer.id, businessName: row.producer.businessName },
+    producer: {
+      id: row.producer.id,
+      businessName: row.producer.businessName,
+      ...(row.producer.location ? { location: row.producer.location } : {}),
+    },
     availability: stock === '0' ? 'sold_out' : 'available',
     ...(row.presentation
       ? {

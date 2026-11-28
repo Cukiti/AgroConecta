@@ -1,0 +1,28 @@
+{
+  "entorno": "Demo pública, solicitudes HTTPS anónimas de lectura",
+  "fecha": "2026-11-28",
+  "catalogo": {
+    "estado": 200,
+    "productos": 11
+  },
+  "imagenes": [
+    {
+      "producto": "Sandía orgánica",
+      "ruta": "/api/v1/media/22f16650-1bbf-427c-a48a-517cff76ff98",
+      "estatusMiniatura": 200,
+      "bytesMiniatura": 6582,
+      "estatusCompleta": 200,
+      "bytesCompleta": 73760,
+      "tipo": "image/webp"
+    },
+    {
+      "producto": "YAUTIA",
+      "ruta": "/api/v1/media/d1310991-7bc4-48dc-a208-99dfb5d298cf",
+      "estatusMiniatura": 200,
+      "bytesMiniatura": 20308,
+      "estatusCompleta": 200,
+      "bytesCompleta": 34978,
+      "tipo": "image/webp"
+    }
+  ]
+}

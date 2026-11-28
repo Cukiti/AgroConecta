@@ -7,13 +7,16 @@ export const emptyProductFilters = {
   location: '',
   minPrice: '',
   maxPrice: '',
+  sort: 'recent',
+  page: '1',
 };
 
 export type ProductFilters = typeof emptyProductFilters;
 
 export function catalogHref(filters: Partial<ProductFilters>) {
   const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+  for (const [key, value] of Object.entries(filters))
+    if (value && value !== emptyProductFilters[key as keyof ProductFilters]) query.set(key, value);
   return query.size ? `/productos?${query}` : '/productos';
 }
 
@@ -25,7 +28,7 @@ export function readProductFilters(params: Record<string, string | string[] | un
     });
   const result = productSearchQuerySchema.safeParse(Object.fromEntries(entries));
   if (!result.success) return emptyProductFilters;
-  const { q, categoryId, availability, location, minPrice, maxPrice } = result.data;
+  const { q, categoryId, availability, location, minPrice, maxPrice, sort, page } = result.data;
   return {
     q: q ?? '',
     categoryId: categoryId ?? '',
@@ -33,6 +36,8 @@ export function readProductFilters(params: Record<string, string | string[] | un
     location: location ?? '',
     minPrice: minPrice ?? '',
     maxPrice: maxPrice ?? '',
+    sort: sort ?? 'recent',
+    page: String(page),
   };
 }
 

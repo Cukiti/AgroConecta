@@ -2,7 +2,7 @@ import { directItemSchema, uuidSchema, z } from '@agroconecta/contracts';
 
 export const purchaseIntentSchema = directItemSchema.extend({
   producerId: uuidSchema,
-  action: z.enum(['buy', 'cart']),
+  action: z.enum(['buy', 'cart', 'quick-cart']),
 });
 export type PurchaseIntent = z.output<typeof purchaseIntentSchema>;
 

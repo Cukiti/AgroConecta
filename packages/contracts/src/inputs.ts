@@ -207,12 +207,15 @@ export const productSearchQuerySchema = paginationQuerySchema
     location: text(200).optional(),
     minPrice: decimal(2, 10, false).optional(),
     maxPrice: decimal(2, 10, false).optional(),
+    sort: z.enum(['recent', 'price_asc', 'price_desc']).optional(),
   })
   .refine(
     ({ minPrice, maxPrice }) => !minPrice || !maxPrice || Number(minPrice) <= Number(maxPrice),
     { path: ['maxPrice'], message: 'El precio máximo debe ser igual o mayor al mínimo' },
   );
 export const cartItemInputSchema = z.strictObject({ quantity: stockInputSchema });
+export const cartChangeInputSchema = cartItemInputSchema.extend({ increment: z.literal(true).optional() });
+export type CartChangeInput = z.output<typeof cartChangeInputSchema>;
 export const directItemSchema = cartItemInputSchema.extend({ productId: uuidSchema });
 export type DirectItem = z.output<typeof directItemSchema>;
 export type ProductSearchQuery = z.output<typeof productSearchQuerySchema>;

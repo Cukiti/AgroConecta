@@ -641,3 +641,7 @@ La cabecera anterior de 249–305 px a 375 px según el rol pasó a 69 px. Se ob
 ## 2026-11-28 · Mejora visual premium · Prompt 3
 
 Inicio reúne búsqueda con provincia, categorías, carrusel de productos, fincas verificadas y guía de compra. A 375 × 667 px el buscador y los dos CTA quedaron dentro de la primera pantalla. En el navegador integrado se verificaron el filtro La Vega, la vuelta desde un producto retirado, el avance del carrusel, la navegación con Tab y el acceso al registro productor. Las verificaciones de tipos, lint, compilación, pixel art e integración Edge salieron 0. El [informe](../docs/qa/2026-11-28/informe.md#prompt-3--inicio-búsqueda-y-mercado) enlaza 24 capturas comparables y las pruebas de reintento y foto fallida. Sigue Prompt 4.
+
+## 2026-11-28 · Mejora visual premium · Prompt 4
+
+El catálogo conserva los filtros y la página en la URL. Las tarjetas ofrecen Agregar y Guardar. El navegador integrado confirmó la página 2 con 13 productos ficticios, el panel de filtros al 200 % y el aumento del subtotal del plátano a RD$3,000.00 al agregar la segunda unidad. Los recursos públicos de Sandía orgánica y YAUTIA devolvieron 200. Edge probó las sustituciones al simular errores en las variantes. La integración pasó 62 comprobaciones. El [informe](../docs/qa/2026-11-28/informe.md#prompt-4--catálogo-y-tarjetas) enlaza 36 capturas y los registros. Sigue Prompt 5.

@@ -115,7 +115,8 @@ test(
               const symbol = node.closest('.quantity-step') && ['−', '+'].includes(node.textContent);
               const confirmation = node.closest('dialog.ui-dialog form[method=dialog]');
               const navigationIcon = node.matches('.header-trigger') && node.querySelector('.nav-glyph, .nav-avatar');
-              return !symbol && !confirmation && !navigationIcon && !node.querySelector('.pixel-icon');
+              const heart = node.matches('.favorite-heart') && node.querySelector('.favorite-heart-glyph');
+              return !symbol && !confirmation && !navigationIcon && !heart && !node.querySelector('.pixel-icon');
             })
             .map((node) => node.textContent),
         );
@@ -227,11 +228,17 @@ test(
         new Set([product.id, otherProduct]),
       );
       await visitor.goto(origin + '/productos');
+      const openFilters = async () => {
+        if (visitor.viewportSize().width <= 920)
+          await visitor.getByRole('button', { name: /^Filtros/ }).click();
+      };
+      await openFilters();
       await visitor.getByLabel('Producto o productor').fill('No existe ninguna cosecha con este nombre');
       await visitor.getByRole('button', {name: 'Buscar', exact: true}).click();
       await expect(visitor.getByText('No hay productos para estos filtros.')).toBeVisible();
-      await visitor.getByLabel('Producto o productor').fill('');
+      await visitor.locator('.catalog-results').getByRole('button', { name: 'Limpiar filtros', exact: true }).click();
       await expect(visitor.locator('[data-product-id]').first()).toBeVisible();
+      await openFilters();
       await visitor.getByLabel('Producto o productor').fill(business);
       await visitor.getByLabel('Categoría').selectOption('frutas');
       await visitor.getByRole('button', { name: 'Buscar', exact: true }).click();

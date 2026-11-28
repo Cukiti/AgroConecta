@@ -1,0 +1,9 @@
+{
+  "pageRecovery": true,
+  "debounceRetainsSpace": true,
+  "rangeError": true,
+  "escapeReturnsFocus": true,
+  "fullImageFallback": true,
+  "pixelFallback": true,
+  "axe": []
+}

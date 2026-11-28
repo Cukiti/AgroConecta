@@ -23,6 +23,9 @@ import {
   orderMessageListSchema,
   orderMessageSchema,
   inboxSchema,
+  dominicanProvinces,
+  normalizePlace,
+  provinceForLocation,
   type OrderStatusUpdate,
   type OrderMessageInput,
   type CheckoutInput,
@@ -678,6 +681,8 @@ export class FireDomain {
       value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
     const term = query.q ? normalize(query.q) : '';
     const location = query.location ? normalize(query.location) : '';
+    const selectedPlace = normalizePlace(query.location ?? '');
+    const province = dominicanProvinces.find((name) => normalizePlace(name) === selectedPlace);
     const min = query.minPrice ? scaled(query.minPrice, 2) : null;
     const max = query.maxPrice ? scaled(query.maxPrice, 2) : null;
     return this.auth.store.run(async (tx) => {
@@ -685,7 +690,14 @@ export class FireDomain {
         'products',
         query.categoryId ? [['categoryCode', query.categoryId]] : [],
       );
-      rows.sort((a, b) => a.name.localeCompare(b.name, 'es') || a.id.localeCompare(b.id));
+      rows.sort((a, b) => {
+        if (query.sort === 'recent') return b.createdAt - a.createdAt || a.id.localeCompare(b.id);
+        if (query.sort === 'price_asc' || query.sort === 'price_desc') {
+          const difference = Number(scaled(a.price, 2) - scaled(b.price, 2));
+          return difference * (query.sort === 'price_asc' ? 1 : -1) || a.id.localeCompare(b.id);
+        }
+        return a.name.localeCompare(b.name, 'es') || a.id.localeCompare(b.id);
+      });
       const views = [];
       for (const p of rows) {
         const price = scaled(p.price, 2);
@@ -700,7 +712,9 @@ export class FireDomain {
         const matchesProduct = !term || normalize(`${p.name} ${p.description}`).includes(term);
         if (location || !matchesProduct) {
           const profile = await tx.get<Profile>('profiles', p.producerId);
-          if (!profile || (location && !normalize(profile.location).includes(location))) continue;
+          if (!profile) continue;
+          if (province && provinceForLocation(profile.location) !== province) continue;
+          if (!province && location && !normalize(profile.location).includes(location)) continue;
           if (!matchesProduct && !normalize(profile.businessName).includes(term)) continue;
         }
         const row = await this.publicProduct(tx, p);
@@ -933,7 +947,7 @@ export class FireDomain {
       return { data: [...groups.values()] };
     });
   }
-  async changeCart(context: Context, productId: string, quantity?: string) {
+  async changeCart(context: Context, productId: string, quantity?: string, increment = false) {
     this.requireShopping();
     await this.auth.store.run(async (tx) => {
       const { user } = await this.auth.actor(tx, context, 'client');
@@ -950,14 +964,21 @@ export class FireDomain {
       const product = await tx.get<Product>('products', productId);
       const row = product ? await this.publicProduct(tx, product, user.id) : null;
       if (!row) throw new AuthError('NOT_FOUND', 404);
-      const selection = checkQuantitySelection(
+      const index = items.findIndex((item) => item.productId === productId);
+      let selection = checkQuantitySelection(
         quantity,
         row.stock,
         row.unit.quantityScale,
         row.minimumQuantity,
       );
       if (!selection.valid) throw this.invalid('quantity');
-      const index = items.findIndex((item) => item.productId === productId);
+      if (increment && index >= 0) {
+        const total = scaled(items[index].quantity, 3) + scaled(selection.quantity, 3);
+        const requested = stockSchema.safeParse(decimalString(total, 3));
+        if (!requested.success) throw this.invalid('quantity');
+        selection = checkQuantitySelection(requested.data, row.stock, row.unit.quantityScale, row.minimumQuantity);
+        if (!selection.valid) throw this.invalid('quantity');
+      }
       if (index < 0 && items.length >= 50) throw this.invalid('cart');
       const item = { productId, producerId: row.producerId, quantity: selection.quantity };
       const next =

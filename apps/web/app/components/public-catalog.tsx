@@ -1,14 +1,14 @@
 'use client';
-import { formatMoney, pluralize } from './format';
+import { formatMoney } from './format';
 import { QuantityStepper } from './quantity-stepper';
 import { Breadcrumbs } from './breadcrumbs';
 import { PixelButton, PixelLink } from './pixel-controls';
 
 import { useRouter } from 'next/navigation';
 import { directCheckout, purchaseLogin } from '../lib/purchase-intent';
-import { catalogHref, emptyProductFilters, type ProductFilters } from '../lib/catalog-query';
+import { catalogHref } from '../lib/catalog-query';
 import Image from 'next/image';
-import { useRef, useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import {
   z,
   producerSummarySchema,
@@ -46,10 +46,6 @@ const producersSchema = z.object({ data: z.array(producerSummarySchema), meta: m
 const producerSchema = z.object({ data: producerPublicSchema });
 const productsSchema = z.object({ data: z.array(productSummarySchema), meta: metaSchema });
 const productSchema = z.object({ data: productPublicSchema });
-const searchSchema = z.object({ data: z.array(productPublicSchema), meta: metaSchema });
-const categoriesSchema = z.object({
-  data: z.array(z.object({ code: z.string(), label: z.string() })),
-});
 
 function Status({ status }: { status: string }) {
   return status === 'error' ? (
@@ -108,192 +104,6 @@ function orderText(product: ProductSummary) {
   if (!canOrder(product)) return 'No alcanza el mínimo. No se puede pedir';
   return `Se puede pedir. Disponible: ${product.stock} ${product.unit.label}`;
 }
-export function ProductSearch({ initialFilters }: { initialFilters: ProductFilters }) {
-  const router = useRouter();
-  const currentHref = catalogHref(initialFilters);
-  const [previousHref, setPreviousHref] = useState(currentHref);
-  const [draft, setDraft] = useState(initialFilters);
-  const [page, setPage] = useState(1);
-  const [filterError, setFilterError] = useState('');
-  if (currentHref !== previousHref) {
-    setPreviousHref(currentHref);
-    setDraft(initialFilters);
-    setPage(1);
-    setFilterError('');
-  }
-  const query = new URLSearchParams({ page: String(page), pageSize: '12' });
-  for (const [key, value] of Object.entries(initialFilters)) if (value) query.set(key, value);
-  const result = useRemote(`/products?${query}`, searchSchema);
-  const categories = useRemote('/categories', categoriesSchema);
-  const formRef = useRef<HTMLFormElement>(null);
-  const filtering = currentHref !== '/productos';
-
-  function changeFilter(key: keyof ProductFilters, value: string) {
-    setDraft((previous) => ({ ...previous, [key]: value }));
-  }
-
-  function apply(form: HTMLFormElement) {
-    const data = new FormData(form);
-    const next = { ...emptyProductFilters };
-    for (const key of Object.keys(next) as (keyof typeof next)[])
-      next[key] = String(data.get(key) ?? '').trim();
-    if (!form.reportValidity()) return;
-    if (next.minPrice && next.maxPrice && Number(next.minPrice) > Number(next.maxPrice)) {
-      setFilterError('El precio máximo debe ser igual o mayor al mínimo.');
-      return;
-    }
-    setFilterError('');
-    const href = catalogHref(next);
-    if (href !== currentHref) router.push(href, { scroll: false });
-    else if (page > 1) setPage(1);
-    else result.reload();
-  }
-
-  function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    apply(event.currentTarget);
-  }
-
-  function clearFilters() {
-    setDraft(emptyProductFilters);
-    setPage(1);
-    setFilterError('');
-    if (filtering) router.push('/productos', { scroll: false });
-  }
-
-  return (
-    <>
-      <ScreenLead
-        title="Explorar productos"
-        lead="Elige una tarjeta para pedir."
-      />
-      <form className="account-card catalog-filters" ref={formRef} onSubmit={search}>
-        <div className="field">
-          <label htmlFor="catalog-search">Producto o productor</label>
-          <input id="catalog-search" name="q" type="search" maxLength={120} value={draft.q}
-            onChange={(event) => {
-              changeFilter('q', event.currentTarget.value);
-              if (!event.currentTarget.value.trim() && initialFilters.q) {
-                if (formRef.current) apply(formRef.current);
-              }
-            }}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="catalog-location">Ubicación del productor</label>
-          <input id="catalog-location" name="location" type="search" maxLength={200} value={draft.location} onChange={(event) => changeFilter('location', event.currentTarget.value)} />
-        </div>
-        <div className="field">
-          <label htmlFor="catalog-min-price">Precio mínimo (RD$)</label>
-          <input id="catalog-min-price" name="minPrice" inputMode="decimal" value={draft.minPrice} onChange={(event) => changeFilter('minPrice', event.currentTarget.value)} pattern="(0|[1-9][0-9]{0,9})([.][0-9]{1,2})?" />
-        </div>
-        <div className="field">
-          <label htmlFor="catalog-max-price">Precio máximo (RD$)</label>
-          <input id="catalog-max-price" name="maxPrice" inputMode="decimal" value={draft.maxPrice} onChange={(event) => changeFilter('maxPrice', event.currentTarget.value)} pattern="(0|[1-9][0-9]{0,9})([.][0-9]{1,2})?" />
-        </div>
-        <div className="field">
-          <label htmlFor="catalog-category">Categoría</label>
-          <select id="catalog-category" name="categoryId" value={draft.categoryId} onChange={(event) => {
-            changeFilter('categoryId', event.currentTarget.value);
-            if (formRef.current) apply(formRef.current);
-          }}>
-            <option value="">Todas</option>
-            {categories.data?.data.map((category) => (
-              <option key={category.code} value={category.code}>
-                {category.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        {categories.error && (
-          <p className="catalog-filter-note" role="alert">
-            No se pudieron cargar las categorías.{' '}
-            <PixelButton icon="refresh" type="button" onClick={categories.reload}>
-              Reintentar
-            </PixelButton>
-          </p>
-        )}
-        <div className="field">
-          <label htmlFor="catalog-availability">Disponibilidad</label>
-          <select
-            id="catalog-availability"
-            name="availability"
-            value={draft.availability}
-            onChange={(event) => {
-              changeFilter('availability', event.currentTarget.value);
-              if (formRef.current) apply(formRef.current);
-            }}
-          >
-            <option value="">Todas</option>
-            <option value="available">Disponible</option>
-            <option value="sold_out">Agotado</option>
-            <option value="below_minimum">Cantidad insuficiente para el pedido mínimo</option>
-          </select>
-        </div>
-        {filterError && <p className="catalog-filter-note" role="alert">{filterError}</p>}
-        <div className="workspace-actions">
-          <PixelButton icon="catalog" className="button">
-            Buscar
-          </PixelButton>
-          {filtering || filterError ? (
-            <PixelButton
-              icon="refresh"
-              type="button"
-              className="secondary"
-              onClick={clearFilters}
-            >
-              Limpiar
-            </PixelButton>
-          ) : null}
-        </div>
-      </form>
-      {result.error ? (
-        <p role="alert">
-          {result.error}{' '}
-          <PixelButton icon="refresh" onClick={result.reload}>
-            Reintentar
-          </PixelButton>
-        </p>
-      ) : !result.data ? (
-        <p role="status">Buscando productos…</p>
-      ) : !result.data.data.length ? (
-        filtering ? (
-          <p role="status">No hay productos para estos filtros.</p>
-        ) : (
-          <div className="notice">
-            <p role="status">Todavía no hay productos.</p>
-            <p>
-              Un productor los publica desde su panel. Si su cuenta está pendiente, se ven en
-              privado hasta que un administrador la apruebe.
-            </p>
-            <PixelLink icon="register" className="button" href="/registro">
-              Crear cuenta de productor
-            </PixelLink>
-            <PixelLink icon="producers" href="/productores">
-              Ver productores
-            </PixelLink>
-          </div>
-        )
-      ) : (
-        <>
-          <p role="status">{pluralize(result.data.meta.total, 'producto')}</p>
-          <div className="catalog-grid">
-            {result.data.data.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                businessName={product.producer.businessName}
-                returnTo={currentHref}
-              />
-            ))}
-          </div>
-          <Pagination page={page} pages={result.data.meta.totalPages} setPage={setPage} />
-        </>
-      )}
-    </>
-  );
-}
-
 function FavoriteButton({ productId }: { productId: string }) {
   const { session } = useAuth();
   const { data, error, reload } = useRemote('/customer/favorites', favoriteListSchema);

@@ -60,6 +60,8 @@ La cabecera adherida reserva 69 px y reduce la superficie de fondo al desplazar 
 
 ## Prompt 3 · Inicio, búsqueda y mercado
 
+Commit local `fda3d92`.
+
 La portada conserva el árbol, el valle y «Conectemos.». Añade un buscador con las 31 provincias y el Distrito Nacional, categorías y productos de la API, portadas de finca con iniciales cuando falta una foto, y los pasos para comprar y coordinar el retiro o la entrega. La API aporta totales de productores verificados y productos disponibles. El recuento de provincias cubiertas queda pendiente de un agregado de la API.
 
 | Ruta y rol en el navegador integrado | Acción y observación |
@@ -77,6 +79,22 @@ La búsqueda por ubicación usa el texto registrado de la finca. Aún puede coin
 
 **Fallos controlados en Edge.** Reintentar recuperó las categorías tras una petición abortada. Al fallar las miniaturas se mostraron sustitutos pixel y las fichas conservaron sus enlaces. [Resultados de error y reintento](prompt-03/estados-edge.json) · [Foto fallida y carrusel](prompt-03/inicio-visitante-1440-carrusel-foto-fallida-despues.jpg)
 
-## Prompt 4 · Punto de reanudación
+## Prompt 4 · Catálogo y tarjetas
 
-Primer criterio pendiente: reproducir el catálogo a 375 px con los filtros aplicados, comprobar la miniatura pública y la ruta de la ficha, y guardar la referencia visual del rediseño.
+El catálogo usa una cuadrícula de dos columnas hasta tableta y de tres a cuatro en escritorio. Los filtros se abren en un panel inferior en móvil. La búsqueda, la ubicación, la categoría, los precios, la disponibilidad, el orden y la página se representan en la URL. La coincidencia por provincia distingue Santiago de Santiago Rodríguez. Las tarjetas reúnen la foto 4:3, precio en DOP, disponibilidad, finca, Agregar y Guardar.
+
+| Ruta y rol en el navegador integrado | Acción y observación |
+| --- | --- |
+| `/productos`, visitante, 375 px | La referencia mostraba el formulario entero antes del catálogo. Con el panel inferior elegí Frutas, La Vega y RD$1,400–RD$1,600. Apareció el plátano de ensayo. Un máximo inferior al mínimo mostró el error de rango. Escape volvió a «Filtros (4)». |
+| `/productos`, visitante, 375 px con texto al 200 % | El documento midió 360 px con una ventana de 375 px. El ancho visible y el ancho total del panel coincidieron en 343 px. Los dos campos de precio quedaron dentro del panel. |
+| `/productos`, visitante, 768 y 1440 px | Vi dos columnas a 768 px y cuatro a 1440 px. Al cambiar a precio ascendente apareció primero el aguacate de RD$80. Escribir «plátano del» conservó el espacio durante la búsqueda. Tras entrar a la ficha y volver, reaparecieron la búsqueda y la ubicación La Vega. |
+| `/productos`, visitante, 1440 px | Con 13 productos ficticios, «Siguiente» mostró «Página 2 de 2» en `?page=2`, con una tarjeta. Abrí la ficha y usé Atrás. Volvieron la página 2 y su tarjeta. |
+| `/productos`, `/carrito` y Guardados, cliente, 375 px | «Agregar» mostró la confirmación. El carrito pasó a dos plátanos y RD$3,000.00. El otro productor conservó dos aguacates y RD$160.00. Guardar dejó el corazón activo y el plátano apareció en Guardados. Al terminar devolví la línea de plátano a una unidad. |
+
+**Fotos públicas.** Los cuatro recursos públicos de Sandía orgánica y YAUTIA respondieron con HTTP 200 y formato WebP en la consulta a Render. El fallo de la auditoría anterior quedó sin reproducir. La tarjeta intenta cargar la imagen completa si falla la miniatura y usa la ilustración de la categoría si fallan ambas. Edge reprodujo ambos fallos con peticiones controladas. [Respuestas públicas](prompt-04/medios-render.json) · [Prueba en Edge](prompt-04/estados-edge.json)
+
+**Capturas y comandos.** Se guardaron 18 capturas antes y 18 después a 375, 768 y 1440 px. Las medidas de 320–1920 px y los registros de imágenes quedaron en el índice. Salieron 0 tipos, lint, build y pixel art. Los contratos pasaron 8 de 8. La integración de Edge contra un emulador limpio pasó 62 comprobaciones después de actualizar el recorrido para abrir el nuevo panel móvil. [Comparación](prompt-04/capturas.md) · [Pixel art](prompt-04/t024-pixel-web.json) · [Integración Edge](prompt-04/integracion-edge.json)
+
+## Prompt 5 · Punto de reanudación
+
+Primer criterio pendiente · Observar en el navegador integrado la ficha de plátano y sus dos acciones con cantidad 2 a 375 px. Tomar la referencia a los tres anchos antes del rediseño de galería y panel de compra.

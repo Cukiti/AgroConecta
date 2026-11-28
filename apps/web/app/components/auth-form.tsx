@@ -124,7 +124,10 @@ export function AuthForm({ mode, intent, initialRole }: { mode: 'login' | 'regis
         else if (intent.action === 'buy') router.replace(directCheckout(intent));
         else {
           try {
-            await apiRequest('/customer/cart/items/' + intent.productId, { quantity: intent.quantity }, signedIn.meta.csrfToken, 'PUT');
+            await apiRequest('/customer/cart/items/' + intent.productId, {
+              quantity: intent.quantity,
+              ...(intent.action === 'quick-cart' ? { increment: true } : {}),
+            }, signedIn.meta.csrfToken, 'PUT');
             touchCart();
             router.replace('/carrito');
           } catch {

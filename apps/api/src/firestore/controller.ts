@@ -36,7 +36,8 @@ import {
   paginationQuerySchema,
   orderListQuerySchema,
   productSearchQuerySchema,
-  cartItemInputSchema,
+  cartChangeInputSchema,
+  type CartChangeInput,
   checkoutInputSchema,
   reservationInputSchema,
   type ReservationInput,
@@ -380,9 +381,9 @@ export class FireController {
   changeCart(
     @Req() req: FireRequest,
     @Param('id', new V(uuidSchema)) id: string,
-    @Body(new V(cartItemInputSchema)) input: { quantity: string },
+    @Body(new V(cartChangeInputSchema)) input: CartChangeInput,
   ) {
-    return this.domain.changeCart(req.fire!, id, input.quantity);
+    return this.domain.changeCart(req.fire!, id, input.quantity, input.increment);
   }
   @Delete('customer/cart/items/:id')
   @HttpCode(204)

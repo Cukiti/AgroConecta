@@ -1,4 +1,4 @@
-import { ProductSearch } from '../components/public-catalog';
+import { CatalogWorkspace } from '../components/catalog-workspace';
 import { ShoppingAccess } from '../components/shopping-access';
 import { readProductFilters } from '../lib/catalog-query';
 
@@ -9,9 +9,9 @@ export default async function ProductsPage({ searchParams }: {
 }) {
   const filters = readProductFilters(await searchParams);
   return (
-    <main id="contenido" tabIndex={-1} className="account-main">
+    <main id="contenido" tabIndex={-1} className="account-main catalog-page">
       <ShoppingAccess>
-        <ProductSearch initialFilters={filters} />
+        <CatalogWorkspace initialFilters={filters} />
       </ShoppingAccess>
     </main>
   );

@@ -2,7 +2,7 @@ import { PixelButton, PixelLink } from './components/pixel-controls';
 import { BrandTree } from './components/brand-tree';
 import { HomeAccountAction } from './components/home-account-action';
 import { HomeMarket } from './components/home-market';
-import { provinces } from './lib/provinces';
+import { dominicanProvinces } from '@agroconecta/contracts';
 import Image from 'next/image';
 
 export default function Home() {
@@ -38,7 +38,7 @@ export default function Home() {
                   <label htmlFor="home-province">Provincia</label>
                   <select id="home-province" name="location" defaultValue="">
                     <option value="">Todas</option>
-                    {provinces.map((province) => <option key={province} value={province}>{province}</option>)}
+                    {dominicanProvinces.map((province) => <option key={province} value={province}>{province}</option>)}
                   </select>
                 </div>
                 <PixelButton type="submit" icon="view" variant="secondary">Buscar</PixelButton>

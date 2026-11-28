@@ -1,4 +1,4 @@
-export const provinces = [
+export const dominicanProvinces = [
   'Azua',
   'Bahoruco',
   'Barahona',
@@ -32,3 +32,17 @@ export const provinces = [
   'Santo Domingo',
   'Valverde',
 ] as const;
+
+export function normalizePlace(value: string) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+const provinceNames = dominicanProvinces
+  .map((name) => ({ name, normalized: normalizePlace(name) }))
+  .sort((a, b) => b.normalized.length - a.normalized.length);
+
+export function provinceForLocation(value: string) {
+  const location = ` ${normalizePlace(value)} `;
+  return provinceNames.find(({ normalized }) => location.includes(` ${normalized} `))?.name;
+}

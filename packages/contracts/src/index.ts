@@ -9,3 +9,4 @@ export * from './reviews';
 export * from './notifications';
 export * from './delivery';
 export * from './wholesale';
+export * from './provinces';

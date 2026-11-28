@@ -9,7 +9,7 @@ Desde el 2026-11-10 el prototipo se continúa en solitario. Otro integrante, un 
 
 ## En curso
 
-- [~] P-04 Catálogo · hecho: tarjetas, filtros reproducibles por URL, orden, paginación y fotos · verif: filtros, atrás, recarga, variante de imagen y estados sin foto.
+- [~] P-05 Ficha · hecho: galería, compra, disponibilidad, reseñas y artículos relacionados · verif: cero/fracción, foco, zoom, toque y producto correcto en ambos CTA.
 
 ## Mejora visual premium
 
@@ -19,7 +19,7 @@ Especificación y criterios por pantalla en [los 14 prompts](../docs/prompts/mej
 - [x] P-01 Sistema de diseño · hecho: tokens, fuentes, semántica de botones, cantidades compactas y galería interna · verif: [navegador integrado, 93 capturas y pruebas Edge](../docs/qa/2026-11-28/informe.md#prompt-1--sistema-de-diseño) · revisión: pendiente.
 - [x] P-02 Cabecera, navegación y pie · hecho: navegación por rol, tablero móvil, accesibilidad, migas y pie · verif: [cuatro roles, foco, texto al 200 % y capturas](../docs/qa/2026-11-28/informe.md#prompt-2--cabecera-navegación-y-pie) · revisión: pendiente.
 - [x] P-03 Inicio · hecho: búsqueda con provincia, categorías, carrusel, fincas y guía de compra · verif: [navegador integrado, capturas y prueba de estados](../docs/qa/2026-11-28/informe.md#prompt-3--inicio-búsqueda-y-mercado) · revisión: pendiente.
-- [ ] P-05 Ficha · hecho: galería, compra, disponibilidad, reseñas y artículos relacionados · verif: cero/fracción, foco, zoom, toque y producto correcto en ambos CTA.
+- [x] P-04 Catálogo · hecho: tarjetas, filtros reproducibles por URL, orden, paginación y fotos · verif: [navegador integrado, fotos y Edge](../docs/qa/2026-11-28/informe.md#prompt-4--catálogo-y-tarjetas) · revisión: pendiente.
 - [ ] P-06 Fincas · hecho: directorio filtrable, portada, contacto, pestañas y catálogo · verif: perfil sin foto/descripción y vuelta desde producto retirado.
 - [ ] P-07 Carrito y compra · hecho: cantidades coherentes antes del checkout, reserva, entrega y éxito · verif: 2 × RD$1,500, reintento, doble activación, vencimiento, segunda finca y pedido productor.
 - [ ] P-08 Productor · hecho: panel, inventario, editor, perfil, entrega, pedidos, chat y cotizaciones · verif: errores por campo, foto, borrador, tarifa, acciones fijas y total persistido.

@@ -1,0 +1,851 @@
+[
+  {
+    "role": "visitante",
+    "route": "/productos",
+    "key": "catalogo",
+    "state": "cinco-productos",
+    "width": 375,
+    "status": 200,
+    "capture": "catalogo-visitante-375-cinco-productos-despues.jpg",
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos",
+    "key": "catalogo",
+    "state": "cinco-productos",
+    "width": 768,
+    "status": 200,
+    "capture": "catalogo-visitante-768-cinco-productos-despues.jpg",
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos",
+    "key": "catalogo",
+    "state": "cinco-productos",
+    "width": 1440,
+    "status": 200,
+    "capture": "catalogo-visitante-1440-cinco-productos-despues.jpg",
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos",
+    "key": "catalogo",
+    "state": "cinco-productos",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos",
+    "key": "catalogo",
+    "state": "cinco-productos",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos?categoryId=frutas&location=La+Vega&minPrice=1400&maxPrice=1600",
+    "key": "catalogo-filtrado",
+    "state": "frutas-la-vega",
+    "width": 375,
+    "status": 200,
+    "capture": "catalogo-filtrado-visitante-375-frutas-la-vega-despues.jpg",
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos?categoryId=frutas&location=La+Vega&minPrice=1400&maxPrice=1600",
+    "key": "catalogo-filtrado",
+    "state": "frutas-la-vega",
+    "width": 768,
+    "status": 200,
+    "capture": "catalogo-filtrado-visitante-768-frutas-la-vega-despues.jpg",
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos?categoryId=frutas&location=La+Vega&minPrice=1400&maxPrice=1600",
+    "key": "catalogo-filtrado",
+    "state": "frutas-la-vega",
+    "width": 1440,
+    "status": 200,
+    "capture": "catalogo-filtrado-visitante-1440-frutas-la-vega-despues.jpg",
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos?categoryId=frutas&location=La+Vega&minPrice=1400&maxPrice=1600",
+    "key": "catalogo-filtrado",
+    "state": "frutas-la-vega",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos?categoryId=frutas&location=La+Vega&minPrice=1400&maxPrice=1600",
+    "key": "catalogo-filtrado",
+    "state": "frutas-la-vega",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas-y-productos",
+    "width": 375,
+    "status": 200,
+    "capture": "inicio-visitante-375-fincas-y-productos-despues.jpg",
+    "heading": "El campo tiene mucho que ofrecer. Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas-y-productos",
+    "width": 768,
+    "status": 200,
+    "capture": "inicio-visitante-768-fincas-y-productos-despues.jpg",
+    "heading": "El campo tiene mucho que ofrecer. Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas-y-productos",
+    "width": 1440,
+    "status": 200,
+    "capture": "inicio-visitante-1440-fincas-y-productos-despues.jpg",
+    "heading": "El campo tiene mucho que ofrecer. Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas-y-productos",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "El campo tiene mucho que ofrecer. Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas-y-productos",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "El campo tiene mucho que ofrecer. Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "state": "catalogo-de-la-finca",
+    "width": 375,
+    "status": 200,
+    "capture": "finca-visitante-375-catalogo-de-la-finca-despues.jpg",
+    "heading": "Finca El Conuco de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "state": "catalogo-de-la-finca",
+    "width": 768,
+    "status": 200,
+    "capture": "finca-visitante-768-catalogo-de-la-finca-despues.jpg",
+    "heading": "Finca El Conuco de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "state": "catalogo-de-la-finca",
+    "width": 1440,
+    "status": 200,
+    "capture": "finca-visitante-1440-catalogo-de-la-finca-despues.jpg",
+    "heading": "Finca El Conuco de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "state": "catalogo-de-la-finca",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Finca El Conuco de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "state": "catalogo-de-la-finca",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Finca El Conuco de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/cuenta/guardados",
+    "key": "guardados",
+    "state": "sin-guardados",
+    "width": 375,
+    "status": 200,
+    "capture": "guardados-cliente-375-sin-guardados-despues.jpg",
+    "heading": "Guardados",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/cuenta/guardados",
+    "key": "guardados",
+    "state": "sin-guardados",
+    "width": 768,
+    "status": 200,
+    "capture": "guardados-cliente-768-sin-guardados-despues.jpg",
+    "heading": "Guardados",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/cuenta/guardados",
+    "key": "guardados",
+    "state": "sin-guardados",
+    "width": 1440,
+    "status": 200,
+    "capture": "guardados-cliente-1440-sin-guardados-despues.jpg",
+    "heading": "Guardados",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/cuenta/guardados",
+    "key": "guardados",
+    "state": "sin-guardados",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Guardados",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/cuenta/guardados",
+    "key": "guardados",
+    "state": "sin-guardados",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Guardados",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 375,
+    "status": 200,
+    "capture": "carrito-cliente-375-dos-fincas-despues.jpg",
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 653,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 653,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 653,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1380,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1380,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1380,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          653,
+          44,
+          44
+        ],
+        [
+          653,
+          136,
+          44
+        ],
+        [
+          653,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          1380,
+          44,
+          44
+        ],
+        [
+          1380,
+          136,
+          44
+        ],
+        [
+          1380,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          869,
+          44,
+          55
+        ],
+        [
+          869,
+          147,
+          55
+        ],
+        [
+          869,
+          44,
+          55
+        ]
+      ],
+      [
+        [
+          1775,
+          44,
+          55
+        ],
+        [
+          1775,
+          147,
+          55
+        ],
+        [
+          1775,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1023,
+          44,
+          66
+        ],
+        [
+          1023,
+          147,
+          66
+        ],
+        [
+          1023,
+          44,
+          66
+        ]
+      ],
+      [
+        [
+          2088,
+          44,
+          66
+        ],
+        [
+          2088,
+          147,
+          66
+        ],
+        [
+          2088,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1528,
+          44,
+          88
+        ],
+        [
+          1528,
+          147,
+          88
+        ],
+        [
+          1528,
+          44,
+          88
+        ]
+      ],
+      [
+        [
+          3105,
+          44,
+          88
+        ],
+        [
+          3105,
+          147,
+          88
+        ],
+        [
+          3105,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 768,
+    "status": 200,
+    "capture": "carrito-cliente-768-dos-fincas-despues.jpg",
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 562,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 562,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 562,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1110,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1110,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1110,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 1440,
+    "status": 200,
+    "capture": "carrito-cliente-1440-dos-fincas-despues.jpg",
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 586,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 586,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 586,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1144,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1144,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1144,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 772,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 772,
+          "w": 92,
+          "h": 44
+        },
+        {
+          "y": 772,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1566,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1566,
+          "w": 92,
+          "h": 44
+        },
+        {
+          "y": 1566,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 590,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 590,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 590,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1151,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1151,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1151,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  }
+]

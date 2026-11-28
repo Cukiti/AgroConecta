@@ -123,7 +123,7 @@ export function HomeMarket() {
           : !products.data.data.length ? <EmptyState title="Aún no hay productos disponibles" />
           : <HomeCarousel label="Productos frescos" className="fresh-carousel" indicators items={products.data.data.map((product) => ({
             id: product.id,
-            content: <ProductCard product={product} businessName={product.producer.businessName} />,
+            content: <ProductCard product={product} businessName={product.producer.businessName} producerLocation={product.producer.location} />,
           }))} />}
       </section>}
       <section className="home-shelf" aria-labelledby="home-producers-title" data-home-reveal>
