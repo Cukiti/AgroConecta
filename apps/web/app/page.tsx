@@ -1,7 +1,8 @@
-import { PixelLink } from './components/pixel-controls';
+import { PixelButton, PixelLink } from './components/pixel-controls';
 import { BrandTree } from './components/brand-tree';
 import { HomeAccountAction } from './components/home-account-action';
-import { HomeProducers } from './components/home-producers';
+import { HomeMarket } from './components/home-market';
+import { provinces } from './lib/provinces';
 import Image from 'next/image';
 
 export default function Home() {
@@ -23,23 +24,31 @@ export default function Home() {
           <div className="hero-garden">
             <BrandTree />
             <section className="hero hero-copy">
-              <span className="hero-tag">
-                <span aria-hidden="true">●</span> Productores y clientes, más cerca
-              </span>
               <h1>
-                El campo tiene mucho
-                <br />
-                que ofrecer.
-                <br />
+                El campo tiene mucho que ofrecer.{' '}
                 <em>Conectemos.</em>
               </h1>
-              <p>Publica o pide directo al productor. El retiro se coordina en el pedido.</p>
+              <p>Compra directo a productores dominicanos y coordina la entrega o el retiro en finca.</p>
+              <form action="/productos" method="get" className="home-search" aria-label="Buscar en el mercado">
+                <div className="field">
+                  <label htmlFor="home-query">¿Qué buscas hoy?</label>
+                  <input id="home-query" name="q" type="search" placeholder="Plátano, aguacate, habichuelas…" maxLength={120} />
+                </div>
+                <div className="field">
+                  <label htmlFor="home-province">Provincia</label>
+                  <select id="home-province" name="location" defaultValue="">
+                    <option value="">Todas</option>
+                    {provinces.map((province) => <option key={province} value={province}>{province}</option>)}
+                  </select>
+                </div>
+                <PixelButton type="submit" icon="view" variant="secondary">Buscar</PixelButton>
+              </form>
               <div className="hero-actions">
-                <PixelLink icon="catalog" className="button" href="/productos">
+                <PixelLink icon="catalog" variant="primary" href="/productos">
                   Ver el mercado
                 </PixelLink>
-                <PixelLink icon="producers" href="/productores">
-                  Explorar productores
+                <PixelLink icon="register" variant="accent" href="/registro?rol=productor">
+                  Vender mi cosecha
                 </PixelLink>
                 <HomeAccountAction />
               </div>
@@ -48,17 +57,15 @@ export default function Home() {
         </div>
       </div>
       <div className="home-main valley-content">
-        <HomeProducers />
-        <div className="home-cards">
-          <section className="intro-card">
-            <h2>Si cultivas</h2>
+        <HomeMarket />
+        <section className="home-sell" aria-labelledby="home-sell-title">
+          <div>
+            <h2 id="home-sell-title">Tu cosecha tiene un lugar en AgroConecta</h2>
             <p>Publica por caja, saco, docena o unidad.</p>
-          </section>
-          <section className="intro-card">
-            <h2>Si compras</h2>
-            <p>Entra al mercado, pide y habla en el pedido.</p>
-          </section>
-        </div>
+            <PixelLink icon="register" variant="accent" href="/registro?rol=productor">Vender mi cosecha</PixelLink>
+          </div>
+          <Image src="/personajes/productor-idle.webp" alt="" width={800} height={1200} sizes="(max-width: 600px) 100px, 180px" unoptimized />
+        </section>
       </div>
     </main>
   );

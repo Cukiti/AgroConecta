@@ -1,0 +1,343 @@
+[
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas-y-productos-de-ensayo",
+    "width": 375,
+    "status": 200,
+    "capture": "inicio-visitante-375-fincas-y-productos-de-ensayo-antes.jpg",
+    "heading": "El campo tiene muchoque ofrecer.Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas-y-productos-de-ensayo",
+    "width": 768,
+    "status": 200,
+    "capture": "inicio-visitante-768-fincas-y-productos-de-ensayo-antes.jpg",
+    "heading": "El campo tiene muchoque ofrecer.Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas-y-productos-de-ensayo",
+    "width": 1440,
+    "status": 200,
+    "capture": "inicio-visitante-1440-fincas-y-productos-de-ensayo-antes.jpg",
+    "heading": "El campo tiene muchoque ofrecer.Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas-y-productos-de-ensayo",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "El campo tiene muchoque ofrecer.Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas-y-productos-de-ensayo",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "El campo tiene muchoque ofrecer.Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos?q=pl%C3%A1tano&location=La+Vega",
+    "key": "busqueda",
+    "state": "platano-en-la-vega",
+    "width": 375,
+    "status": 200,
+    "capture": "busqueda-visitante-375-platano-en-la-vega-antes.jpg",
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos?q=pl%C3%A1tano&location=La+Vega",
+    "key": "busqueda",
+    "state": "platano-en-la-vega",
+    "width": 768,
+    "status": 200,
+    "capture": "busqueda-visitante-768-platano-en-la-vega-antes.jpg",
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos?q=pl%C3%A1tano&location=La+Vega",
+    "key": "busqueda",
+    "state": "platano-en-la-vega",
+    "width": 1440,
+    "status": 200,
+    "capture": "busqueda-visitante-1440-platano-en-la-vega-antes.jpg",
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos?q=pl%C3%A1tano&location=La+Vega",
+    "key": "busqueda",
+    "state": "platano-en-la-vega",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos?q=pl%C3%A1tano&location=La+Vega",
+    "key": "busqueda",
+    "state": "platano-en-la-vega",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "fincas",
+    "state": "sin-foto",
+    "width": 375,
+    "status": 200,
+    "capture": "fincas-visitante-375-sin-foto-antes.jpg",
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "fincas",
+    "state": "sin-foto",
+    "width": 768,
+    "status": 200,
+    "capture": "fincas-visitante-768-sin-foto-antes.jpg",
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "fincas",
+    "state": "sin-foto",
+    "width": 1440,
+    "status": 200,
+    "capture": "fincas-visitante-1440-sin-foto-antes.jpg",
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "fincas",
+    "state": "sin-foto",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "fincas",
+    "state": "sin-foto",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/registro?rol=productor",
+    "key": "registro-productor",
+    "state": "primer-campo",
+    "width": 375,
+    "status": 200,
+    "capture": "registro-productor-visitante-375-primer-campo-antes.jpg",
+    "heading": "Crea tu cuenta",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/registro?rol=productor",
+    "key": "registro-productor",
+    "state": "primer-campo",
+    "width": 768,
+    "status": 200,
+    "capture": "registro-productor-visitante-768-primer-campo-antes.jpg",
+    "heading": "Crea tu cuenta",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/registro?rol=productor",
+    "key": "registro-productor",
+    "state": "primer-campo",
+    "width": 1440,
+    "status": 200,
+    "capture": "registro-productor-visitante-1440-primer-campo-antes.jpg",
+    "heading": "Crea tu cuenta",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/registro?rol=productor",
+    "key": "registro-productor",
+    "state": "primer-campo",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Crea tu cuenta",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/registro?rol=productor",
+    "key": "registro-productor",
+    "state": "primer-campo",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Crea tu cuenta",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  }
+]

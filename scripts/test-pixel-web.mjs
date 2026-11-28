@@ -58,7 +58,7 @@ try {
   await expect(page.locator('.brand-tree')).toHaveAttribute('data-playing', 'false');
   assert.ok(
     report.initialPixelRequests.every((url) =>
-      /tree-desktop|brand-tree|catalog|producers|login|register|refresh/.test(url),
+      /tree-desktop|brand-tree|catalog|producers|login|register|refresh|view|edit/.test(url),
     ),
     'No administrative assets on home',
   );

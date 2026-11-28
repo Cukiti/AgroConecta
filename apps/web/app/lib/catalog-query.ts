@@ -1,0 +1,43 @@
+import { productSearchQuerySchema } from '@agroconecta/contracts';
+
+export const emptyProductFilters = {
+  q: '',
+  categoryId: '',
+  availability: '',
+  location: '',
+  minPrice: '',
+  maxPrice: '',
+};
+
+export type ProductFilters = typeof emptyProductFilters;
+
+export function catalogHref(filters: Partial<ProductFilters>) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+  return query.size ? `/productos?${query}` : '/productos';
+}
+
+export function readProductFilters(params: Record<string, string | string[] | undefined>) {
+  const entries = Object.keys(emptyProductFilters)
+    .flatMap((key) => {
+      const value = params[key];
+      return typeof value === 'string' && value.trim() ? [[key, value.trim()]] : [];
+    });
+  const result = productSearchQuerySchema.safeParse(Object.fromEntries(entries));
+  if (!result.success) return emptyProductFilters;
+  const { q, categoryId, availability, location, minPrice, maxPrice } = result.data;
+  return {
+    q: q ?? '',
+    categoryId: categoryId ?? '',
+    availability: availability ?? '',
+    location: location ?? '',
+    minPrice: minPrice ?? '',
+    maxPrice: maxPrice ?? '',
+  };
+}
+
+export function catalogReturnHref(value: unknown) {
+  if (typeof value !== 'string' || !value.startsWith('/productos?')) return '/productos';
+  const query = new URLSearchParams(value.slice('/productos?'.length));
+  return catalogHref(readProductFilters(Object.fromEntries(query)));
+}

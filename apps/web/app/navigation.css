@@ -257,9 +257,11 @@ html[data-reduced-motion='true'] .pixel-icon:is([data-state='idle'], [data-state
 
 @media (min-width: 768px) {
   .footer-landscape { background-image: url('/backgrounds/valley-desktop.webp'); background-position-y: 84%; }
+  .header-inner .brand { flex: 0 0 auto; }
   html[data-text-size='200'] .header-inner :is(.header-market, .header-actions) .nav-label { display: none; }
 }
 @media (min-width: 768px) and (max-width: 940px) {
+  html:is(:not([data-text-size]), [data-text-size='100']) .desktop-navigation .header-link:not([data-icon-only]) .nav-icon { display: none; }
   html:is([data-text-size='125'], [data-text-size='150']) .header-actions > .header-link .nav-label { display: none; }
   html[data-text-size='150'] .header-market .nav-label { display: none; }
 }

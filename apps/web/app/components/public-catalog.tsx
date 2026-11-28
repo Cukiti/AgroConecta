@@ -1,13 +1,12 @@
 'use client';
 import { formatMoney, pluralize } from './format';
 import { QuantityStepper } from './quantity-stepper';
-import { StatusChip } from './ui';
 import { Breadcrumbs } from './breadcrumbs';
 import { PixelButton, PixelLink } from './pixel-controls';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { directCheckout, purchaseLogin } from '../lib/purchase-intent';
+import { catalogHref, emptyProductFilters, type ProductFilters } from '../lib/catalog-query';
 import Image from 'next/image';
 import { useRef, useState, type FormEvent } from 'react';
 import {
@@ -34,6 +33,7 @@ import { usePublicResource } from './use-public-resource';
 import { PublicReviews } from './product-reviews';
 import { VerifiedProducer } from './verified-producer';
 import { ProducerCard } from './producer-card';
+import { ProductCard, canOrder, presentationText } from './product-card';
 import { ScreenLead } from './screen-lead';
 import { RequestWholesale } from './wholesale-workspace';
 const metaSchema = z.object({
@@ -43,14 +43,6 @@ const metaSchema = z.object({
   totalPages: z.number(),
 });
 const producersSchema = z.object({ data: z.array(producerSummarySchema), meta: metaSchema });
-const emptyProductFilters = {
-  q: '',
-  categoryId: '',
-  availability: '',
-  location: '',
-  minPrice: '',
-  maxPrice: '',
-};
 const producerSchema = z.object({ data: producerPublicSchema });
 const productsSchema = z.object({ data: z.array(productSummarySchema), meta: metaSchema });
 const productSchema = z.object({ data: productPublicSchema });
@@ -111,94 +103,34 @@ function Pagination({
     </nav>
   );
 }
-function presentationText(product: ProductSummary) {
-  const name = product.presentation
-    ? { unidad: 'Unidad', docena: 'Docena', caja: 'Caja', saco: 'Saco' }[product.presentation]
-    : product.unit.label;
-  return product.piecesPerPresentation
-    ? `Presentación: ${name} · ${pluralize(product.piecesPerPresentation, 'pieza')}`
-    : `Presentación: ${name}`;
-}
-function canOrder(product: ProductSummary) {
-  return (
-    product.availability !== 'sold_out' &&
-    !(
-      product.minimumQuantity &&
-      /^[0-9]+$/.test(product.stock) &&
-      BigInt(product.stock) < BigInt(product.minimumQuantity)
-    )
-  );
-}
 function orderText(product: ProductSummary) {
   if (product.availability === 'sold_out') return 'Agotado. No se puede pedir';
   if (!canOrder(product)) return 'No alcanza el mínimo. No se puede pedir';
   return `Se puede pedir. Disponible: ${product.stock} ${product.unit.label}`;
 }
-function ProductCard({
-  product,
-  businessName,
-  onRemove,
-  removing,
-}: {
-  product: ProductSummary;
-  businessName?: string;
-  onRemove?: () => void;
-  removing?: boolean;
-}) {
-  return (
-    <article className="public-card" data-product-id={product.id} data-stock={product.stock}>
-      <Link href={`/productos/${product.id}`} className="pixel-control catalog-hit">
-        <Image
-          src={`${apiBase}${product.coverImage.url}?variant=thumbnail`}
-          alt=""
-          width={280}
-          height={200}
-          unoptimized
-          className="catalog-photo"
-        />
-        <h3 className="catalog-title">{product.name}</h3>
-        <p className="catalog-blurb">{product.description}</p>
-        {businessName ? <p>{businessName}</p> : null}
-        <p>
-          <strong>{formatMoney(product.price)}</strong>
-        </p>
-        <p>{presentationText(product)}</p>
-        <p>
-          <StatusChip tone={product.availability === 'sold_out' ? 'danger' : canOrder(product) ? 'success' : 'warning'}>
-            {product.availability === 'sold_out'
-              ? 'Agotado'
-              : canOrder(product)
-                ? 'Disponible'
-                : 'Mínimo'}
-          </StatusChip>
-        </p>
-      </Link>
-      {onRemove ? (
-        <PixelButton
-          icon="remove-product"
-          type="button"
-          className="secondary"
-          disabled={removing}
-          aria-label={`Quitar ${product.name}`}
-          onClick={onRemove}
-        >
-          Quitar
-        </PixelButton>
-      ) : null}
-    </article>
-  );
-}
-
-export function ProductSearch() {
+export function ProductSearch({ initialFilters }: { initialFilters: ProductFilters }) {
+  const router = useRouter();
+  const currentHref = catalogHref(initialFilters);
+  const [previousHref, setPreviousHref] = useState(currentHref);
+  const [draft, setDraft] = useState(initialFilters);
   const [page, setPage] = useState(1);
-  const [filters, setFilters] = useState(emptyProductFilters);
   const [filterError, setFilterError] = useState('');
+  if (currentHref !== previousHref) {
+    setPreviousHref(currentHref);
+    setDraft(initialFilters);
+    setPage(1);
+    setFilterError('');
+  }
   const query = new URLSearchParams({ page: String(page), pageSize: '12' });
-  for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+  for (const [key, value] of Object.entries(initialFilters)) if (value) query.set(key, value);
   const result = useRemote(`/products?${query}`, searchSchema);
   const categories = useRemote('/categories', categoriesSchema);
   const formRef = useRef<HTMLFormElement>(null);
-  const filtering = Object.values(filters).some(Boolean);
+  const filtering = currentHref !== '/productos';
+
+  function changeFilter(key: keyof ProductFilters, value: string) {
+    setDraft((previous) => ({ ...previous, [key]: value }));
+  }
 
   function apply(form: HTMLFormElement) {
     const data = new FormData(form);
@@ -211,12 +143,10 @@ export function ProductSearch() {
       return;
     }
     setFilterError('');
-    const same = page === 1 && Object.keys(next).every((key) =>
-      next[key as keyof typeof next] === filters[key as keyof typeof filters],
-    );
-    setPage(1);
-    setFilters(next);
-    if (same) result.reload();
+    const href = catalogHref(next);
+    if (href !== currentHref) router.push(href, { scroll: false });
+    else if (page > 1) setPage(1);
+    else result.reload();
   }
 
   function search(event: FormEvent<HTMLFormElement>) {
@@ -225,10 +155,10 @@ export function ProductSearch() {
   }
 
   function clearFilters() {
-    formRef.current?.reset();
+    setDraft(emptyProductFilters);
     setPage(1);
     setFilterError('');
-    setFilters(emptyProductFilters);
+    if (filtering) router.push('/productos', { scroll: false });
   }
 
   return (
@@ -240,30 +170,33 @@ export function ProductSearch() {
       <form className="account-card catalog-filters" ref={formRef} onSubmit={search}>
         <div className="field">
           <label htmlFor="catalog-search">Producto o productor</label>
-          <input id="catalog-search" name="q" type="search" maxLength={120}
+          <input id="catalog-search" name="q" type="search" maxLength={120} value={draft.q}
             onChange={(event) => {
-              if (!event.currentTarget.value.trim() && filters.q) {
-                setPage(1);
-                setFilters((previous) => ({ ...previous, q: '' }));
+              changeFilter('q', event.currentTarget.value);
+              if (!event.currentTarget.value.trim() && initialFilters.q) {
+                if (formRef.current) apply(formRef.current);
               }
             }}
           />
         </div>
         <div className="field">
           <label htmlFor="catalog-location">Ubicación del productor</label>
-          <input id="catalog-location" name="location" type="search" maxLength={200} />
+          <input id="catalog-location" name="location" type="search" maxLength={200} value={draft.location} onChange={(event) => changeFilter('location', event.currentTarget.value)} />
         </div>
         <div className="field">
           <label htmlFor="catalog-min-price">Precio mínimo (RD$)</label>
-          <input id="catalog-min-price" name="minPrice" inputMode="decimal" pattern="(0|[1-9][0-9]{0,9})([.][0-9]{1,2})?" />
+          <input id="catalog-min-price" name="minPrice" inputMode="decimal" value={draft.minPrice} onChange={(event) => changeFilter('minPrice', event.currentTarget.value)} pattern="(0|[1-9][0-9]{0,9})([.][0-9]{1,2})?" />
         </div>
         <div className="field">
           <label htmlFor="catalog-max-price">Precio máximo (RD$)</label>
-          <input id="catalog-max-price" name="maxPrice" inputMode="decimal" pattern="(0|[1-9][0-9]{0,9})([.][0-9]{1,2})?" />
+          <input id="catalog-max-price" name="maxPrice" inputMode="decimal" value={draft.maxPrice} onChange={(event) => changeFilter('maxPrice', event.currentTarget.value)} pattern="(0|[1-9][0-9]{0,9})([.][0-9]{1,2})?" />
         </div>
         <div className="field">
           <label htmlFor="catalog-category">Categoría</label>
-          <select id="catalog-category" name="categoryId" onChange={() => formRef.current && apply(formRef.current)}>
+          <select id="catalog-category" name="categoryId" value={draft.categoryId} onChange={(event) => {
+            changeFilter('categoryId', event.currentTarget.value);
+            if (formRef.current) apply(formRef.current);
+          }}>
             <option value="">Todas</option>
             {categories.data?.data.map((category) => (
               <option key={category.code} value={category.code}>
@@ -285,7 +218,11 @@ export function ProductSearch() {
           <select
             id="catalog-availability"
             name="availability"
-            onChange={() => formRef.current && apply(formRef.current)}
+            value={draft.availability}
+            onChange={(event) => {
+              changeFilter('availability', event.currentTarget.value);
+              if (formRef.current) apply(formRef.current);
+            }}
           >
             <option value="">Todas</option>
             <option value="available">Disponible</option>
@@ -339,13 +276,14 @@ export function ProductSearch() {
         )
       ) : (
         <>
-          <p role="status">{result.data.meta.total} productos</p>
+          <p role="status">{pluralize(result.data.meta.total, 'producto')}</p>
           <div className="catalog-grid">
             {result.data.data.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}
                 businessName={product.producer.businessName}
+                returnTo={currentHref}
               />
             ))}
           </div>
@@ -652,7 +590,11 @@ export function PublicProducer({ id }: { id: string }) {
     </>
   );
 }
-export function PublicProduct({ id, initialQuantity }: { id: string; initialQuantity?: string }) {
+export function PublicProduct({ id, initialQuantity, returnTo = '/productos' }: {
+  id: string;
+  initialQuantity?: string;
+  returnTo?: string;
+}) {
   const resource = usePublicResource(`/products/${id}`, productSchema);
   const shopping = useShopping().data?.data.enabled;
   const [draft, setDraft] = useState<{ id: string; value: string } | null>(initialQuantity ? { id, value: initialQuantity } : null);
@@ -661,6 +603,9 @@ export function PublicProduct({ id, initialQuantity }: { id: string; initialQuan
       <section className="account-card">
         <h1>Producto no disponible</h1>
         <p>El producto no existe o ya no está disponible públicamente.</p>
+        <PixelLink icon="catalog" variant="primary" href={returnTo}>
+          Volver a productos
+        </PixelLink>
         <PixelLink icon="producers" href="/productores">
           Ver productores
         </PixelLink>
@@ -724,7 +669,10 @@ export function PublicProduct({ id, initialQuantity }: { id: string; initialQuan
   return (
     <>
       <Breadcrumbs
-        items={[{ href: '/productos', label: 'Productos' }, ...(product ? [{ label: product.category.label }] : [])]}
+        items={[{ href: returnTo, label: 'Productos' }, ...(product ? [{
+          label: product.category.label,
+          href: catalogHref({ categoryId: product.category.code }),
+        }] : [])]}
         current={product?.name}
       />
       <Status status={resource.status} />

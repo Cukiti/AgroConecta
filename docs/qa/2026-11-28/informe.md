@@ -40,6 +40,8 @@ En diálogos de baja, el botón que abrió el diálogo desaparece si la operaci�
 
 ## Prompt 2 · Cabecera, navegación y pie
 
+Commit local `6c4b2ac`.
+
 La cabecera adherida reserva 69 px y reduce la superficie de fondo al desplazar sin mover el contenido. Los accesos móviles usan la altura medida de la barra inferior. Los destinos privados se distinguen del mercado en el menú. El pie usa una franja del valle y enlaces a la oferta pública y al registro.
 
 | Ruta y rol en el navegador integrado | Acción y observación |
@@ -56,6 +58,25 @@ La cabecera adherida reserva 69 px y reduce la superficie de fondo al desplazar 
 
 **Capturas y comandos.** Se guardaron 51 capturas antes y 51 después a 375, 768 y 1440 px de 17 combinaciones de ruta, rol y datos. Sin desborde de documento a 320–1920 px en la matriz. `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test:pixel-web` y la suite B7 en Edge con Firestore aislado salieron 0. El intento que reutilizó el emulador de integración encontró dos productos ficticios con el mismo nombre. El emulador limpio resolvió la colisión de fixtures. [Comparación](prompt-02/capturas.md) · [Integración Edge](prompt-02/integracion-edge.json)
 
-## Prompt 3 · Punto de reanudación
+## Prompt 3 · Inicio, búsqueda y mercado
 
-Primer criterio pendiente: abrir el Inicio como visitante tras el cambio de cabecera y registrar el hero, las acciones y las tarjetas de finca antes del rediseño.
+La portada conserva el árbol, el valle y «Conectemos.». Añade un buscador con las 31 provincias y el Distrito Nacional, categorías y productos de la API, portadas de finca con iniciales cuando falta una foto, y los pasos para comprar y coordinar el retiro o la entrega. La API aporta totales de productores verificados y productos disponibles. El recuento de provincias cubiertas queda pendiente de un agregado de la API.
+
+| Ruta y rol en el navegador integrado | Acción y observación |
+| --- | --- |
+| `/`, visitante, 375 × 667 px | El inicio anterior mostraba el primer CTA a partir del píxel vertical 737 en la prueba a 375 px de ancho. Con el rediseño, el buscador terminaba a 593 px y «Ver el mercado» y «Vender mi cosecha» a 660 px. Abrí el registro de productor y apareció «Nombre completo». |
+| `/` y `/productos`, visitante, 375 px | Escribí «plátano», elegí La Vega y envié. Apareció Plátano del Conuco de ensayo y la URL quedó en `/productos?q=pl%C3%A1tano&location=La+Vega`. Tras recargar, los dos campos mantuvieron los valores. Después de abrir la ficha y pulsar la miga «Productos», regresé a la misma búsqueda. |
+| `/productos`, visitante, 768 px | Desde Inicio pulsé «Tubérculos». El selector abrió en esa categoría. Cambié a Frutas y comprobé que el filtro se aplicó y que el foco quedó en el selector. |
+| Ficha de plátano retirada y `/productos`, visitante, 768 px | Retiré temporalmente el producto de ensayo con la cuenta productora en el emulador. El sondeo de la ficha mostró «Producto no disponible». «Volver a productos» recuperó La Vega y «plátano» y mostró el estado vacío correspondiente. Al cerrar la prueba volví a publicar el artículo de ensayo. |
+| `/`, visitante, 375 px y texto al 200 % | Con Tab desde la búsqueda llegué a Provincia. El campo, el selector y «Buscar» se mantuvieron en el ancho visible. La medida del documento fue 360 px frente a 375 px de ventana. |
+| `/`, visitante, 375 y 1440 px | En móvil Tab desplazó la segunda tarjeta completa y el indicador cambió a posición 2 de 2. En escritorio, con cinco productos ficticios, pulsé «Siguiente» y vi la cuarta tarjeta del segundo tramo, Yautía de ensayo. La tarjeta sin foto de finca mostró el valle y las iniciales. Desde Los Cocos abrí la ficha de esa finca. |
+
+La búsqueda por ubicación usa el texto registrado de la finca. Aún puede coincidir «Santiago» con «Santiago Rodríguez» por la búsqueda de subcadena existente. La precisión provincial y la prueba de todas las combinaciones de precio y categoría corresponden al Prompt 4.
+
+**Capturas y comandos.** Se guardaron 12 capturas antes y 12 después a 375, 768 y 1440 px. Sin desborde de documento en la matriz de 320 a 1920 px. Tipos, lint, compilación, `npm run test:pixel-web` e integración B7 en Edge salieron 0. La prueba de zoom al 200 % detectó una rejilla demasiado rígida. Se ajustó el formulario al ancho real de la tarjeta. Para que la portada siga visible sin JavaScript, el indicador de carga de Next se limitó a los segmentos públicos de productos y productores. El resto de las pantallas conserva sus estados de carga de datos. [Comparación](prompt-03/capturas.md) · [Integración Edge](prompt-03/integracion-edge.json)
+
+**Fallos controlados en Edge.** Reintentar recuperó las categorías tras una petición abortada. Al fallar las miniaturas se mostraron sustitutos pixel y las fichas conservaron sus enlaces. [Resultados de error y reintento](prompt-03/estados-edge.json) · [Foto fallida y carrusel](prompt-03/inicio-visitante-1440-carrusel-foto-fallida-despues.jpg)
+
+## Prompt 4 · Punto de reanudación
+
+Primer criterio pendiente: reproducir el catálogo a 375 px con los filtros aplicados, comprobar la miniatura pública y la ruta de la ficha, y guardar la referencia visual del rediseño.

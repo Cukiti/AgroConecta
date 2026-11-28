@@ -637,3 +637,7 @@ Se adoptaron fuentes autoalojadas, colores semánticos, formato DOP y un selecto
 ## 2026-11-28 · Mejora visual premium · Prompt 2
 
 La cabecera anterior de 249–305 px a 375 px según el rol pasó a 69 px. Se observaron las cuatro sesiones en el navegador integrado. Las preferencias de texto y movimiento se mantuvieron al recargar, la campana abrió la confirmación de finca y Escape devolvió el foco desde los paneles. Se distinguió el acceso privado a productos del catálogo en el menú. Compilación, tipos, lint, pixel art e integración Edge sobre un emulador limpio salieron 0. El [informe](../docs/qa/2026-11-28/informe.md#prompt-2--cabecera-navegación-y-pie) enlaza 102 capturas comparables y la prueba con sesión demorada.
+
+## 2026-11-28 · Mejora visual premium · Prompt 3
+
+Inicio reúne búsqueda con provincia, categorías, carrusel de productos, fincas verificadas y guía de compra. A 375 × 667 px el buscador y los dos CTA quedaron dentro de la primera pantalla. En el navegador integrado se verificaron el filtro La Vega, la vuelta desde un producto retirado, el avance del carrusel, la navegación con Tab y el acceso al registro productor. Las verificaciones de tipos, lint, compilación, pixel art e integración Edge salieron 0. El [informe](../docs/qa/2026-11-28/informe.md#prompt-3--inicio-búsqueda-y-mercado) enlaza 24 capturas comparables y las pruebas de reintento y foto fallida. Sigue Prompt 4.
