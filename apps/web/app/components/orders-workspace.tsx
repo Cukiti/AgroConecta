@@ -1,16 +1,18 @@
 'use client';
+import { formatMoney } from './format';
 import { confirmAction } from './confirm-action';
+import { StatusChip } from './ui';
 
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import {
+  presentationCount,
   nextOrderStatus,
   orderDetailSchema,
   orderListSchema,
   orderMessageListSchema,
   inboxSchema,
   deliveryLabels,
-  presentationMoney,
   z,
   type OrderStatus,
 } from '@agroconecta/contracts';
@@ -47,6 +49,15 @@ const labels: Record<OrderStatus, string> = {
   DELIVERED: 'Entregado',
   CANCELLED: 'Cancelado',
 };
+const orderTone = {
+  PENDING: 'warning',
+  CONFIRMED: 'info',
+  PREPARING: 'info',
+  READY_FOR_PICKUP: 'info',
+  SHIPPED: 'info',
+  DELIVERED: 'success',
+  CANCELLED: 'danger',
+} as const satisfies Record<OrderStatus, string>;
 const actionLabels: Partial<Record<OrderStatus, string>> = {
   CONFIRMED: 'Confirmar pedido',
   PREPARING: 'Empezar preparación',
@@ -252,7 +263,7 @@ function OrdersList({ role }: { role: Role }) {
             <article className="account-card order-card" key={order.id}>
               <h2>{role === 'producer' ? order.customerName : order.businessName}</h2>
               <p>
-                <span className="badge">{labels[order.status]}</span>
+                <StatusChip tone={orderTone[order.status]}>{labels[order.status]}</StatusChip>
                 {fresh.has(order.id) ? <span className="cue">Nuevo</span> : null}
               </p>
               <p>
@@ -263,14 +274,14 @@ function OrdersList({ role }: { role: Role }) {
                   <li key={line.productId}>
                     {line.name} ·{' '}
                     {line.presentation
-                      ? presentationMoney(line.quantity, line.presentation, line.subtotal)
+                      ? `${presentationCount(line.quantity, line.presentation)} · ${formatMoney(line.subtotal)}`
                       : `${line.quantity} ${line.unit.label}`}
                   </li>
                 ))}
               </ul>
               {order.lines.length > 2 && <p>+{order.lines.length - 2}</p>}
               <p>
-                <strong>Total: RD$ {order.total}</strong>
+                <strong>Total: {formatMoney(order.total)}</strong>
               </p>
               {order.rating ? <p>Atención del productor · ★ {order.rating}/5</p> : null}
               <PixelLink
@@ -548,7 +559,10 @@ function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolea
     if (!session || busy) return;
     if (
       status === 'CANCELLED' &&
-      !(await confirmAction('¿Cancelar este pedido y devolver los productos al inventario?'))
+      !(await confirmAction(
+        '¿Cancelar este pedido y devolver los productos al inventario?',
+        role === 'client' ? 'Cancelar pedido' : 'Rechazar pedido',
+      ))
     )
       return;
     setBusy(true);
@@ -669,7 +683,7 @@ function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolea
             {(role === 'client' || canManage) && order.status === 'PENDING' && (
               <PixelButton
                 icon="remove-product"
-                className="secondary"
+                variant="danger-outline"
                 disabled={busy}
                 onClick={() => void change('CANCELLED')}
               >
@@ -683,13 +697,13 @@ function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolea
                 <Link href={`/productos/${line.productId}`}>{line.name}</Link>
                 {' · '}
                 {line.presentation
-                  ? presentationMoney(line.quantity, line.presentation, line.subtotal)
-                  : `${line.quantity} ${line.unit.label} × RD$ ${line.unitPrice} = RD$ ${line.subtotal}`}
+                  ? `${presentationCount(line.quantity, line.presentation)} · ${formatMoney(line.subtotal)}`
+                  : `${line.quantity} ${line.unit.label} × ${formatMoney(line.unitPrice)} = ${formatMoney(line.subtotal)}`}
               </li>
             ))}
           </ul>
           <p>
-            <strong>Total: RD$ {order.total}</strong>
+            <strong>Total: {formatMoney(order.total)}</strong>
           </p>
           {order.status === 'DELIVERED' && role === 'client' && !order.receivedAt && (
             <PixelButton icon="confirm-state" disabled={busy} onClick={() => void change('DELIVERED', true)}>
@@ -712,8 +726,8 @@ function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolea
             />
           )}
           <p>
-            Pago simulado {order.payment.status === 'voided' ? 'anulado' : 'aprobado'} · {pickup ? 'Retiro' : 'Envío'} RD${' '}
-            {order.delivery?.cost ?? order.pickupCost}
+            Pago simulado {order.payment.status === 'voided' ? 'anulado' : 'aprobado'} · {pickup ? 'Retiro' : 'Envío'}{' '}
+            {formatMoney(order.delivery?.cost ?? order.pickupCost)}
           </p>
           <PixelLink icon="edit" className="button" href={route.parent + '/mensajes/' + id}>
             Abrir conversación

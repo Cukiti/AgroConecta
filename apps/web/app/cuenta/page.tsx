@@ -113,8 +113,8 @@ export default function AccountPage() {
             }}
           />
         </div>
-        <PixelButton icon="save" type="submit" disabled={saving || name.trim() === user.name}>
-          {saving ? 'Guardando…' : 'Guardar nombre'}
+        <PixelButton icon="save" type="submit" aria-busy={saving} disabled={saving || name.trim() === user.name}>
+          Guardar nombre
         </PixelButton>
       </form>
       {notice && <p role="status">{notice}</p>}

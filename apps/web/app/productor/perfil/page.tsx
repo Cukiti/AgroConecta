@@ -236,12 +236,12 @@ function ProfileEditor() {
         {allowed && (
           <PixelButton
             icon="save"
-            className="screen-save"
+            className="form-submit"
             pixelState={saveIconState}
             disabled={busy}
             type="submit"
           >
-            {busy ? 'Procesando…' : 'Guardar perfil'}
+            Guardar perfil
           </PixelButton>
         )}
       </form>
@@ -251,7 +251,7 @@ function ProfileEditor() {
           className="secondary"
           disabled={busy}
           onClick={async () => {
-            if (await confirmAction('Recargar descartará los cambios sin guardar. ¿Continuar?')) {
+            if (await confirmAction('Recargar descartará los cambios sin guardar. ¿Continuar?', 'Descartar y recargar')) {
               setSaved(null);
               setPhoto(undefined);
               setError('');

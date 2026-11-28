@@ -1,4 +1,5 @@
 'use client';
+import { formatMoney } from './format';
 
 import { useState, type FormEvent } from 'react';
 import {
@@ -148,7 +149,7 @@ function QuoteCard({ quote, onChange }: { quote: Quote; onChange: () => void }) 
       {quote.offer ? (
         <>
           <p>
-            <strong>Precio ofrecido: RD$ {quote.offer.total}</strong>
+            <strong>Precio ofrecido: {formatMoney(quote.offer.total)}</strong>
           </p>
           <p>
             Fecha de entrega:{' '}

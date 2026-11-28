@@ -1,0 +1,2521 @@
+[
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas cargadas",
+    "width": 375,
+    "status": 200,
+    "capture": "inicio-visitante-375-fincas-cargadas-despues.jpg",
+    "heading": "El campo tiene muchoque ofrecer.Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas cargadas",
+    "width": 768,
+    "status": 200,
+    "capture": "inicio-visitante-768-fincas-cargadas-despues.jpg",
+    "heading": "El campo tiene muchoque ofrecer.Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas cargadas",
+    "width": 1440,
+    "status": 200,
+    "capture": "inicio-visitante-1440-fincas-cargadas-despues.jpg",
+    "heading": "El campo tiene muchoque ofrecer.Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas cargadas",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "El campo tiene muchoque ofrecer.Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas cargadas",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "El campo tiene muchoque ofrecer.Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos",
+    "key": "catalogo",
+    "state": "dos productos",
+    "width": 375,
+    "status": 200,
+    "capture": "catalogo-visitante-375-dos-productos-despues.jpg",
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos",
+    "key": "catalogo",
+    "state": "dos productos",
+    "width": 768,
+    "status": 200,
+    "capture": "catalogo-visitante-768-dos-productos-despues.jpg",
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos",
+    "key": "catalogo",
+    "state": "dos productos",
+    "width": 1440,
+    "status": 200,
+    "capture": "catalogo-visitante-1440-dos-productos-despues.jpg",
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos",
+    "key": "catalogo",
+    "state": "dos productos",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos",
+    "key": "catalogo",
+    "state": "dos productos",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Explorar productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "180 unidades",
+    "width": 375,
+    "status": 200,
+    "capture": "ficha-visitante-375-180-unidades-despues.jpg",
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1128,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1128,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1128,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1128,
+          44,
+          44
+        ],
+        [
+          1128,
+          136,
+          44
+        ],
+        [
+          1128,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1379,
+          44,
+          55
+        ],
+        [
+          1379,
+          189,
+          55
+        ],
+        [
+          1379,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1602,
+          44,
+          66
+        ],
+        [
+          1602,
+          189,
+          66
+        ],
+        [
+          1602,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          2472,
+          44,
+          88
+        ],
+        [
+          2472,
+          189,
+          88
+        ],
+        [
+          2472,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "180 unidades",
+    "width": 768,
+    "status": 200,
+    "capture": "ficha-visitante-768-180-unidades-despues.jpg",
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 996,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 996,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 996,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "180 unidades",
+    "width": 1440,
+    "status": 200,
+    "capture": "ficha-visitante-1440-180-unidades-despues.jpg",
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 887,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 887,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 887,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "180 unidades",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1178,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1178,
+          "w": 134,
+          "h": 44
+        },
+        {
+          "y": 1178,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "180 unidades",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 890,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 890,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 890,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "fincas",
+    "state": "sin foto",
+    "width": 375,
+    "status": 200,
+    "capture": "fincas-visitante-375-sin-foto-despues.jpg",
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "fincas",
+    "state": "sin foto",
+    "width": 768,
+    "status": 200,
+    "capture": "fincas-visitante-768-sin-foto-despues.jpg",
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "fincas",
+    "state": "sin foto",
+    "width": 1440,
+    "status": 200,
+    "capture": "fincas-visitante-1440-sin-foto-despues.jpg",
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "fincas",
+    "state": "sin foto",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "fincas",
+    "state": "sin foto",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos fincas",
+    "width": 375,
+    "status": 200,
+    "capture": "carrito-cliente-375-dos-fincas-despues.jpg",
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 889,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 889,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 889,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1616,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1616,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1616,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          889,
+          44,
+          44
+        ],
+        [
+          889,
+          136,
+          44
+        ],
+        [
+          889,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          1616,
+          44,
+          44
+        ],
+        [
+          1616,
+          136,
+          44
+        ],
+        [
+          1616,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1160,
+          44,
+          55
+        ],
+        [
+          1160,
+          147,
+          55
+        ],
+        [
+          1160,
+          44,
+          55
+        ]
+      ],
+      [
+        [
+          2066,
+          44,
+          55
+        ],
+        [
+          2066,
+          147,
+          55
+        ],
+        [
+          2066,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1369,
+          44,
+          66
+        ],
+        [
+          1369,
+          147,
+          66
+        ],
+        [
+          1369,
+          44,
+          66
+        ]
+      ],
+      [
+        [
+          2434,
+          44,
+          66
+        ],
+        [
+          2434,
+          147,
+          66
+        ],
+        [
+          2434,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          2171,
+          44,
+          88
+        ],
+        [
+          2171,
+          147,
+          88
+        ],
+        [
+          2171,
+          44,
+          88
+        ]
+      ],
+      [
+        [
+          3748,
+          44,
+          88
+        ],
+        [
+          3748,
+          147,
+          88
+        ],
+        [
+          3748,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos fincas",
+    "width": 768,
+    "status": 200,
+    "capture": "carrito-cliente-768-dos-fincas-despues.jpg",
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 720,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 720,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 720,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1268,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1268,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1268,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos fincas",
+    "width": 1440,
+    "status": 200,
+    "capture": "carrito-cliente-1440-dos-fincas-despues.jpg",
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 682,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 682,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 682,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1240,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1240,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1240,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos fincas",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1008,
+          "w": 92,
+          "h": 44
+        },
+        {
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1802,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1802,
+          "w": 92,
+          "h": 44
+        },
+        {
+          "y": 1802,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos fincas",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 686,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 686,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 686,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1247,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1247,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1247,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "checkout",
+    "state": "un producto",
+    "width": 375,
+    "status": 200,
+    "capture": "checkout-cliente-375-un-producto-despues.jpg",
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "checkout",
+    "state": "un producto",
+    "width": 768,
+    "status": 200,
+    "capture": "checkout-cliente-768-un-producto-despues.jpg",
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "checkout",
+    "state": "un producto",
+    "width": 1440,
+    "status": 200,
+    "capture": "checkout-cliente-1440-un-producto-despues.jpg",
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "checkout",
+    "state": "un producto",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "checkout",
+    "state": "un producto",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/cuenta",
+    "key": "cuenta",
+    "state": "nombre sin cambios",
+    "width": 375,
+    "status": 200,
+    "capture": "cuenta-productor-375-nombre-sin-cambios-despues.jpg",
+    "heading": "Hola, Productor de ensayo",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/cuenta",
+    "key": "cuenta",
+    "state": "nombre sin cambios",
+    "width": 768,
+    "status": 200,
+    "capture": "cuenta-productor-768-nombre-sin-cambios-despues.jpg",
+    "heading": "Hola, Productor de ensayo",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/cuenta",
+    "key": "cuenta",
+    "state": "nombre sin cambios",
+    "width": 1440,
+    "status": 200,
+    "capture": "cuenta-productor-1440-nombre-sin-cambios-despues.jpg",
+    "heading": "Hola, Productor de ensayo",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/cuenta",
+    "key": "cuenta",
+    "state": "nombre sin cambios",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Hola, Productor de ensayo",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/cuenta",
+    "key": "cuenta",
+    "state": "nombre sin cambios",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Hola, Productor de ensayo",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "state": "dos fincas",
+    "width": 375,
+    "status": 200,
+    "capture": "panel-productor-375-dos-fincas-despues.jpg",
+    "heading": "Panel del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "state": "dos fincas",
+    "width": 768,
+    "status": 200,
+    "capture": "panel-productor-768-dos-fincas-despues.jpg",
+    "heading": "Panel del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "state": "dos fincas",
+    "width": 1440,
+    "status": 200,
+    "capture": "panel-productor-1440-dos-fincas-despues.jpg",
+    "heading": "Panel del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "state": "dos fincas",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Panel del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "state": "dos fincas",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Panel del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "state": "un producto",
+    "width": 375,
+    "status": 200,
+    "capture": "inventario-productor-375-un-producto-despues.jpg",
+    "heading": "Mis productos",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1421,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1421,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1421,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1421,
+          44,
+          44
+        ],
+        [
+          1421,
+          136,
+          44
+        ],
+        [
+          1421,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1680,
+          44,
+          55
+        ],
+        [
+          1680,
+          147,
+          55
+        ],
+        [
+          1680,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1971,
+          44,
+          66
+        ],
+        [
+          1971,
+          147,
+          66
+        ],
+        [
+          1971,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          2902,
+          44,
+          88
+        ],
+        [
+          2902,
+          147,
+          88
+        ],
+        [
+          2902,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "state": "un producto",
+    "width": 768,
+    "status": 200,
+    "capture": "inventario-productor-768-un-producto-despues.jpg",
+    "heading": "Mis productos",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1148,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1148,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1148,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "state": "un producto",
+    "width": 1440,
+    "status": 200,
+    "capture": "inventario-productor-1440-un-producto-despues.jpg",
+    "heading": "Mis productos",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1049,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1049,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1049,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "state": "un producto",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Mis productos",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1489,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1489,
+          "w": 92,
+          "h": 44
+        },
+        {
+          "y": 1489,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "state": "un producto",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Mis productos",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1055,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1055,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1055,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/371e8572-1120-4a8b-8ae2-96acbbce455c/editar",
+    "key": "editar",
+    "state": "producto guardado",
+    "width": 375,
+    "status": 200,
+    "capture": "editar-productor-375-producto-guardado-despues.jpg",
+    "heading": "Editar producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1000,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1000,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1000,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/371e8572-1120-4a8b-8ae2-96acbbce455c/editar",
+    "key": "editar",
+    "state": "producto guardado",
+    "width": 768,
+    "status": 200,
+    "capture": "editar-productor-768-producto-guardado-despues.jpg",
+    "heading": "Editar producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 936,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 936,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 936,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/371e8572-1120-4a8b-8ae2-96acbbce455c/editar",
+    "key": "editar",
+    "state": "producto guardado",
+    "width": 1440,
+    "status": 200,
+    "capture": "editar-productor-1440-producto-guardado-despues.jpg",
+    "heading": "Editar producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 867,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 867,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 867,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/371e8572-1120-4a8b-8ae2-96acbbce455c/editar",
+    "key": "editar",
+    "state": "producto guardado",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Editar producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1022,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1022,
+          "w": 134,
+          "h": 44
+        },
+        {
+          "y": 1022,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/371e8572-1120-4a8b-8ae2-96acbbce455c/editar",
+    "key": "editar",
+    "state": "producto guardado",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Editar producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 870,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 870,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 870,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "state": "formulario vacío",
+    "width": 375,
+    "status": 200,
+    "capture": "alta-productor-375-formulario-vacio-despues.jpg",
+    "heading": "Nuevo producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1085,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1085,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1085,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1085,
+          44,
+          44
+        ],
+        [
+          1085,
+          136,
+          44
+        ],
+        [
+          1085,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1289,
+          44,
+          55
+        ],
+        [
+          1289,
+          189,
+          55
+        ],
+        [
+          1289,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1612,
+          44,
+          66
+        ],
+        [
+          1612,
+          189,
+          66
+        ],
+        [
+          1612,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          2365,
+          44,
+          88
+        ],
+        [
+          2365,
+          189,
+          88
+        ],
+        [
+          2365,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "state": "formulario vacío",
+    "width": 768,
+    "status": 200,
+    "capture": "alta-productor-768-formulario-vacio-despues.jpg",
+    "heading": "Nuevo producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 965,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 965,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 965,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "state": "formulario vacío",
+    "width": 1440,
+    "status": 200,
+    "capture": "alta-productor-1440-formulario-vacio-despues.jpg",
+    "heading": "Nuevo producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 875,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 875,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 875,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "state": "formulario vacío",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Nuevo producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1129,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1129,
+          "w": 134,
+          "h": 44
+        },
+        {
+          "y": 1129,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "state": "formulario vacío",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Nuevo producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 877,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 877,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 877,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "state": "modalidad predeterminada",
+    "width": 375,
+    "status": 200,
+    "capture": "entregas-productor-375-modalidad-predeterminada-despues.jpg",
+    "heading": "Entregas y retiro",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "state": "modalidad predeterminada",
+    "width": 768,
+    "status": 200,
+    "capture": "entregas-productor-768-modalidad-predeterminada-despues.jpg",
+    "heading": "Entregas y retiro",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "state": "modalidad predeterminada",
+    "width": 1440,
+    "status": 200,
+    "capture": "entregas-productor-1440-modalidad-predeterminada-despues.jpg",
+    "heading": "Entregas y retiro",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "state": "modalidad predeterminada",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Entregas y retiro",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "state": "modalidad predeterminada",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Entregas y retiro",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "state": "sin foto",
+    "width": 375,
+    "status": 200,
+    "capture": "perfil-productor-375-sin-foto-despues.jpg",
+    "heading": "Perfil de productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "state": "sin foto",
+    "width": 768,
+    "status": 200,
+    "capture": "perfil-productor-768-sin-foto-despues.jpg",
+    "heading": "Perfil de productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "state": "sin foto",
+    "width": 1440,
+    "status": 200,
+    "capture": "perfil-productor-1440-sin-foto-despues.jpg",
+    "heading": "Perfil de productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "state": "sin foto",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Perfil de productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "state": "sin foto",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Perfil de productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "admin",
+    "route": "/admin/productos",
+    "key": "moderacion",
+    "state": "dos productos",
+    "width": 375,
+    "status": 200,
+    "capture": "moderacion-admin-375-dos-productos-despues.jpg",
+    "heading": "Moderación de productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "admin",
+    "route": "/admin/productos",
+    "key": "moderacion",
+    "state": "dos productos",
+    "width": 768,
+    "status": 200,
+    "capture": "moderacion-admin-768-dos-productos-despues.jpg",
+    "heading": "Moderación de productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "admin",
+    "route": "/admin/productos",
+    "key": "moderacion",
+    "state": "dos productos",
+    "width": 1440,
+    "status": 200,
+    "capture": "moderacion-admin-1440-dos-productos-despues.jpg",
+    "heading": "Moderación de productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "admin",
+    "route": "/admin/productos",
+    "key": "moderacion",
+    "state": "dos productos",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Moderación de productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "admin",
+    "route": "/admin/productos",
+    "key": "moderacion",
+    "state": "dos productos",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Moderación de productos",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "admin",
+    "route": "/admin/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "revision",
+    "state": "finca aprobada",
+    "width": 375,
+    "status": 200,
+    "capture": "revision-admin-375-finca-aprobada-despues.jpg",
+    "heading": "Administración",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "admin",
+    "route": "/admin/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "revision",
+    "state": "finca aprobada",
+    "width": 768,
+    "status": 200,
+    "capture": "revision-admin-768-finca-aprobada-despues.jpg",
+    "heading": "Administración",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "admin",
+    "route": "/admin/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "revision",
+    "state": "finca aprobada",
+    "width": 1440,
+    "status": 200,
+    "capture": "revision-admin-1440-finca-aprobada-despues.jpg",
+    "heading": "Administración",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "admin",
+    "route": "/admin/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "revision",
+    "state": "finca aprobada",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Administración",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "admin",
+    "route": "/admin/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "revision",
+    "state": "finca aprobada",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Administración",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "visitante",
+    "route": "/dev/ui",
+    "key": "galeria",
+    "state": "componentes",
+    "width": 375,
+    "status": 200,
+    "capture": "galeria-visitante-375-componentes-despues.jpg",
+    "heading": "Componentes de AgroConecta",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1007,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1007,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1007,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/dev/ui",
+    "key": "galeria",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1007,
+          44,
+          44
+        ],
+        [
+          1007,
+          136,
+          44
+        ],
+        [
+          1007,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/dev/ui",
+    "key": "galeria",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1087,
+          44,
+          55
+        ],
+        [
+          1087,
+          192,
+          55
+        ],
+        [
+          1087,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/dev/ui",
+    "key": "galeria",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1284,
+          44,
+          66
+        ],
+        [
+          1284,
+          213,
+          66
+        ],
+        [
+          1284,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/dev/ui",
+    "key": "galeria",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1955,
+          44,
+          88
+        ],
+        [
+          1955,
+          213,
+          88
+        ],
+        [
+          1955,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/dev/ui",
+    "key": "galeria",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "visitante",
+    "route": "/dev/ui",
+    "key": "galeria",
+    "state": "componentes",
+    "width": 768,
+    "status": 200,
+    "capture": "galeria-visitante-768-componentes-despues.jpg",
+    "heading": "Componentes de AgroConecta",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 715,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 715,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 715,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/dev/ui",
+    "key": "galeria",
+    "state": "componentes",
+    "width": 1440,
+    "status": 200,
+    "capture": "galeria-visitante-1440-componentes-despues.jpg",
+    "heading": "Componentes de AgroConecta",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 531,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 531,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 531,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/dev/ui",
+    "key": "galeria",
+    "state": "componentes",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Componentes de AgroConecta",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 1006,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1006,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1006,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/dev/ui",
+    "key": "galeria",
+    "state": "componentes",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Componentes de AgroConecta",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 533,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 533,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 533,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  }
+]

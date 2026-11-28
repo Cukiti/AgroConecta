@@ -1,4 +1,7 @@
 'use client';
+import { formatMoney, pluralize } from './format';
+import { QuantityStepper } from './quantity-stepper';
+import { StatusChip } from './ui';
 import { PixelButton, PixelLink } from './pixel-controls';
 
 import Link from 'next/link';
@@ -112,7 +115,7 @@ function presentationText(product: ProductSummary) {
     ? { unidad: 'Unidad', docena: 'Docena', caja: 'Caja', saco: 'Saco' }[product.presentation]
     : product.unit.label;
   return product.piecesPerPresentation
-    ? `Presentación: ${name} · ${product.piecesPerPresentation} piezas`
+    ? `Presentación: ${name} · ${pluralize(product.piecesPerPresentation, 'pieza')}`
     : `Presentación: ${name}`;
 }
 function canOrder(product: ProductSummary) {
@@ -156,17 +159,17 @@ function ProductCard({
         <p className="catalog-blurb">{product.description}</p>
         {businessName ? <p>{businessName}</p> : null}
         <p>
-          <strong>RD$ {product.price}</strong>
+          <strong>{formatMoney(product.price)}</strong>
         </p>
         <p>{presentationText(product)}</p>
         <p>
-          <span className="badge">
+          <StatusChip tone={product.availability === 'sold_out' ? 'danger' : canOrder(product) ? 'success' : 'warning'}>
             {product.availability === 'sold_out'
               ? 'Agotado'
               : canOrder(product)
                 ? 'Disponible'
                 : 'Mínimo'}
-          </span>
+          </StatusChip>
         </p>
       </Link>
       {onRemove ? (
@@ -444,11 +447,12 @@ function AddToCart({ producerId, productId, quantity }: { producerId: string; pr
       <PixelButton
         aria-busy={busy}
         icon="add-product"
-        className="screen-save"
+        variant="accent"
+        className="form-submit"
         disabled={!quantity || busy}
         onClick={() => void save()}
       >
-        {busy ? 'Guardando…' : 'Agregar al carrito'}
+        Agregar al carrito
       </PixelButton>
       {session && <PixelLink icon="catalog" className="button" href="/carrito">
         Ver carrito
@@ -769,7 +773,7 @@ export function PublicProduct({ id, initialQuantity }: { id: string; initialQuan
           <p className="public-description">{product.description}</p>
           <p>
             <strong>
-              RD$ {product.price} / {product.unit.label}
+              {formatMoney(product.price)} / {product.unit.label}
             </strong>
           </p>
           <p>{presentationText(product)}</p>
@@ -780,7 +784,7 @@ export function PublicProduct({ id, initialQuantity }: { id: string; initialQuan
                 {product.wholesaleTiers.map((tier) => (
                   <li key={tier.minimum}>
                     Desde {product.presentation ? presentationCount(tier.minimum, product.presentation) : tier.minimum}
-                    {' · '}RD$ {tier.price} por {product.unit.label.toLowerCase()}
+                    {' · '}{formatMoney(tier.price)} por {product.unit.label.toLowerCase()}
                     {' · '}{Math.round((1 - Number(tier.price) / Number(product.price)) * 1000) / 10}% de descuento
                   </li>
                 ))}
@@ -804,27 +808,16 @@ export function PublicProduct({ id, initialQuantity }: { id: string; initialQuan
             <label htmlFor="quantity">
               Cantidad en {counted ?? product.unit.label}
             </label>
-            <div className="quantity-step">
-              <PixelButton
-                icon="previous"
-                type="button"
-                className="secondary"
-                aria-label="Restar"
-                disabled={!current || blocked || !less || less === quantity}
-                onClick={() =>
-                  setQuantity(
-                    stepQuantity(
-                      quantity,
-                      -1,
-                      product.stock,
-                      product.unit.quantityScale,
-                      product.minimumQuantity,
-                    ),
-                  )
-                }
-              >
-                −
-              </PixelButton>
+            <QuantityStepper
+              decrease={{
+                disabled: !current || blocked || !less || less === quantity,
+                onClick: () => less && setQuantity(less),
+              }}
+              increase={{
+                disabled: !current || blocked || !more || more === quantity,
+                onClick: () => more && setQuantity(more),
+              }}
+            >
               <input
                 id="quantity"
                 type="text"
@@ -836,27 +829,7 @@ export function PublicProduct({ id, initialQuantity }: { id: string; initialQuan
                 aria-invalid={current && !!quantity && !selection?.valid}
                 aria-describedby={message ? 'quantity-help quantity-status' : 'quantity-help'}
               />
-              <PixelButton
-                icon="next"
-                type="button"
-                className="secondary"
-                aria-label="Sumar"
-                disabled={!current || blocked || !more || more === quantity}
-                onClick={() =>
-                  setQuantity(
-                    stepQuantity(
-                      quantity,
-                      1,
-                      product.stock,
-                      product.unit.quantityScale,
-                      product.minimumQuantity,
-                    ),
-                  )
-                }
-              >
-                +
-              </PixelButton>
-            </div>
+            </QuantityStepper>
             <small id="quantity-help">
               {product.presentation
                 ? blocked
@@ -873,10 +846,10 @@ export function PublicProduct({ id, initialQuantity }: { id: string; initialQuan
             ) : null}
             {current && !blocked && selection?.valid && !!product.wholesaleTiers?.length && (
               <p>
-                RD$ {purchaseUnitPrice(product.price, product.wholesaleTiers, selection.quantity)} por {product.unit.label.toLowerCase()}
-                {' · '}Importe RD$ {formatCents(purchaseSubtotal(
+                {formatMoney(purchaseUnitPrice(product.price, product.wholesaleTiers, selection.quantity))} por {product.unit.label.toLowerCase()}
+                {' · '}Importe {formatMoney(formatCents(purchaseSubtotal(
                   purchaseUnitPrice(product.price, product.wholesaleTiers, selection.quantity), selection.quantity,
-                ))}
+                )))}
               </p>
             )}
           </div>

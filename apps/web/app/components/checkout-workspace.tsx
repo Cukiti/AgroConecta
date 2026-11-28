@@ -1,14 +1,15 @@
 'use client';
+import { formatMoney } from './format';
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  presentationCount,
   checkoutInputSchema,
   deliveryLabels,
   checkoutQuoteSchema,
   checkoutResultSchema,
   stockReservationSchema,
   type StockReservation,
-  presentationMoney,
   type CheckoutInput,
   type DirectItem,
   type CheckoutResult,
@@ -168,7 +169,7 @@ export function CheckoutWorkspace({ producerId, directItem }: { producerId: stri
         <section className="account-card">
           <h2>Pedido de demostración creado</h2>
           <p>
-            <strong>RD$ {result.total}</strong>
+            <strong>{formatMoney(result.total)}</strong>
           </p>
           <PixelLink icon="view" className="button" href={`/cuenta/pedidos/${result.orderId}`}>
             Ver mi pedido
@@ -205,12 +206,12 @@ export function CheckoutWorkspace({ producerId, directItem }: { producerId: stri
                   <li key={line.productId}>
                     <strong>{line.name}</strong> ·{' '}
                     {line.presentation
-                      ? presentationMoney(line.quantity, line.presentation, line.subtotal)
-                      : `${line.quantity} ${line.unit.label} × RD$ ${line.unitPrice} = RD$ ${line.subtotal}`}
+                      ? `${presentationCount(line.quantity, line.presentation)} · ${formatMoney(line.subtotal)}`
+                      : `${line.quantity} ${line.unit.label} × ${formatMoney(line.unitPrice)} = ${formatMoney(line.subtotal)}`}
                   </li>
                 ))}
               </ul>
-              <p>Subtotal: RD$ {summary.subtotal}</p>
+              <p>Subtotal: {formatMoney(summary.subtotal)}</p>
               {summary.deliveryOptions && summary.deliveryOptions.length > 1 && (
                 <div className="field">
                   <label htmlFor="checkout-delivery">Modalidad de entrega</label>
@@ -222,13 +223,13 @@ export function CheckoutWorkspace({ producerId, directItem }: { producerId: stri
                   }}>
                     {summary.deliveryOptions.map((option) => (
                       <option key={option.id ?? 'pickup'} value={option.id ?? ''}>
-                        {deliveryLabels[option.mode]} · {option.place} · RD$ {option.cost}
+                        {deliveryLabels[option.mode]} · {option.place} · {formatMoney(option.cost)}
                       </option>
                     ))}
                   </select>
                 </div>
               )}
-              <p>{deliveryLabels[summary.fulfillment]}: RD$ {delivery?.cost ?? summary.pickupCost}</p>
+              <p>{deliveryLabels[summary.fulfillment]}: {formatMoney(delivery?.cost ?? summary.pickupCost)}</p>
               {delivery && <p>{summary.fulfillment === 'pickup' ? 'Punto de retiro' : 'Zona'}: {delivery.place}</p>}
               {summary.fulfillment !== 'pickup' && (
                 <div className="field">
@@ -237,7 +238,7 @@ export function CheckoutWorkspace({ producerId, directItem }: { producerId: stri
                 </div>
               )}
               <p>
-                <strong>Total: RD$ {summary.total}</strong>
+                <strong>Total: {formatMoney(summary.total)}</strong>
               </p>
               <div className="workspace-actions">
                 {held ? (
@@ -248,8 +249,8 @@ export function CheckoutWorkspace({ producerId, directItem }: { producerId: stri
                 ) : (
                   <>
                     {hold && <p role="status">Se venció la reserva. Puedes reservar otra vez si quedan existencias.</p>}
-                    <PixelButton icon="confirm-state" className="button screen-save" disabled={busy || requiresReview} onClick={() => void reserve()}>
-                      {busy ? 'Reservando…' : 'Reservar por 15 minutos'}
+                    <PixelButton icon="confirm-state" className="button screen-save" aria-busy={busy} disabled={busy || requiresReview} onClick={() => void reserve()}>
+                      Reservar por 15 minutos
                     </PixelButton>
                   </>
                 )}

@@ -629,3 +629,7 @@ Revisión de la demo en Render (público a 375/1440 px y paneles de administrado
 ## 2026-11-28 · Mejora visual premium · Prompt 0
 
 Antes de trabajar, `main`, `origin/main` y el remoto coincidían en `c3c9cab`. `git pull --ff-only` confirmó que la rama estaba al día y `299e697` es ancestro. Los tres worktrees auxiliares estaban limpios. Los TXT de claves están ignorados por el repositorio y fuera del índice. La raíz real ya tenía cambios en `next-env.d.ts`, el prompt y evidencia de auditoría sin seguimiento. Se actualizó el enlace histórico a la demo vigente de Render. La auditoría local y las comprobaciones están en el [informe del 28 de noviembre](../docs/qa/2026-11-28/informe.md).
+
+## 2026-11-28 · Mejora visual premium · Prompt 1
+
+Se adoptaron fuentes autoalojadas, colores semánticos, formato DOP y un selector compartido de una fila. Se comprobó el paso de 1 a 2 en la ficha, el cambio del subtotal en el carrito y el retorno del foco desde «Dar de baja» en el navegador integrado. Los botones móviles de compra, alta y perfil volvieron al flujo del documento para evitar que oculten controles. El ensayo de Edge pasó 62 comprobaciones y 16 auditorías axe. El informe enlaza las capturas y deja los defectos propios de otros bloques en sus tareas correspondientes. La referencia del Prompt 2 continúa con la navegación por rol.

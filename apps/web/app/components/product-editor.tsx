@@ -1,4 +1,6 @@
 'use client';
+import { formatMoney, pluralize } from './format';
+import { QuantityStepper } from './quantity-stepper';
 import { confirmAction } from './confirm-action';
 import { PixelButton, PixelLink } from './pixel-controls';
 
@@ -10,6 +12,7 @@ import {
   productUpdateInputSchema,
   presentationPlural,
   presentationSchema,
+  priceSchema,
   validateQuantityForScale,
   z,
   type ProductPrivate,
@@ -49,6 +52,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   );
   const [previewName, setPreviewName] = useState(initial?.name ?? '');
   const [previewPrice, setPreviewPrice] = useState(initial?.price ?? '');
+  const validPreviewPrice = priceSchema.safeParse(previewPrice);
   const [previewStock, setPreviewStock] = useState(initial?.stock ?? '');
   const [stockDraft, setStockDraft] = useState(initial?.stock ?? '');
   const [category, setCategory] = useState(initial?.category.code ?? '');
@@ -326,17 +330,16 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                 }
               </label>
               {name === 'stock' ? (
-                <div className="quantity-step">
-                  <PixelButton
-                    icon="previous"
-                    type="button"
-                    className="secondary"
-                    aria-label="Restar"
-                    disabled={busy || restricted || stockDraft.trim() === '0'}
-                    onClick={() => changeStock(-1)}
-                  >
-                    −
-                  </PixelButton>
+                <QuantityStepper
+                  decrease={{
+                    disabled: busy || restricted || stockDraft.trim() === '0',
+                    onClick: () => changeStock(-1),
+                  }}
+                  increase={{
+                    disabled: busy || restricted,
+                    onClick: () => changeStock(1),
+                  }}
+                >
                   <input
                     name="stock"
                     id="stock"
@@ -352,17 +355,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                     aria-describedby={fields.stock ? 'stock-error' : undefined}
                     required
                   />
-                  <PixelButton
-                    icon="next"
-                    type="button"
-                    className="secondary"
-                    aria-label="Sumar"
-                    disabled={busy || restricted}
-                    onClick={() => changeStock(1)}
-                  >
-                    +
-                  </PixelButton>
-                </div>
+                </QuantityStepper>
               ) : name === 'description' ? (
                 <textarea
                   name={name}
@@ -425,7 +418,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
               <p>
                 {saved.presentation
                   ? `${presentationLabels[saved.presentation]}${
-                      saved.piecesPerPresentation ? ` · ${saved.piecesPerPresentation} piezas` : ''
+                      saved.piecesPerPresentation ? ` · ${pluralize(saved.piecesPerPresentation, 'pieza')}` : ''
                     }`
                   : saved.unit.label}{' '}
                 · {saved.unit.quantityScale === 0 ? 'Cantidades enteras' : 'Hasta tres decimales'}.
@@ -602,13 +595,13 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             <h2>Así se verá en el mercado</h2>
             <p>{previewName || 'Nombre del producto'}</p>
             <p>
-              <strong>RD$ {previewPrice || '—'}</strong>
+              <strong>{validPreviewPrice.success ? formatMoney(validPreviewPrice.data) : 'RD$ —'}</strong>
             </p>
             <p>
               Presentación:{' '}
               {presentation
                 ? `${presentationLabels[presentation as keyof typeof presentationLabels]}${
-                    pieces ? ` · ${pieces} piezas` : ''
+                    pieces ? ` · ${pluralize(pieces, 'pieza')}` : ''
                   }`
                 : '—'}
             </p>
@@ -646,11 +639,11 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
           <PixelButton
             icon="save"
             pixelState={saveIconState}
-            className="screen-save"
+            className="form-submit"
             type="submit"
             disabled={busy || !categories.data}
           >
-            {busy ? 'Procesando…' : 'Guardar producto'}
+            Guardar producto
           </PixelButton>
         )}
       </form>
@@ -664,7 +657,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             className="secondary"
             disabled={busy}
             onClick={async () => {
-              if (!(await confirmAction('Se perderán los cambios sin guardar. ¿Recargar?'))) return;
+              if (!(await confirmAction('Se perderán los cambios sin guardar. ¿Recargar?', 'Descartar y recargar'))) return;
               setSaveIconState('idle');
               setUploadIconState('idle');
               setBusy(true);

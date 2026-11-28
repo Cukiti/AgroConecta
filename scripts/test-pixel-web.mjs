@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { chromium, expect } from 'playwright/test';
 import { freePort } from './testing/postgres.mjs';
 const require = createRequire(import.meta.url);
+const evidenceDir = process.env.AGRO_PIXEL_EVIDENCE_DIR ?? '.cru/evidence';
 const origin = `http://127.0.0.1:${await freePort()}`;
 const child = spawn(
   process.execPath,
@@ -56,7 +58,7 @@ try {
   await expect(page.locator('.brand-tree')).toHaveAttribute('data-playing', 'false');
   assert.ok(
     report.initialPixelRequests.every((url) =>
-      /tree-desktop|brand-tree|producers|login|register/.test(url),
+      /tree-desktop|brand-tree|catalog|producers|login|register|refresh/.test(url),
     ),
     'No administrative assets on home',
   );
@@ -124,7 +126,8 @@ try {
       await page.locator('.hero-copy').evaluate((el) => getComputedStyle(el).backgroundColor),
       'rgb(255, 253, 246)',
     );
-    const screen = `.cru/evidence/t024-home-${width}.png`;
+    await mkdir(evidenceDir, { recursive: true });
+    const screen = join(evidenceDir, `t024-home-${width}.png`);
     await page.screenshot({ path: screen, fullPage: true });
     report.screens.push(screen);
   }
@@ -184,6 +187,6 @@ try {
 } finally {
   await browser?.close();
   child.kill();
-  await mkdir('.cru/evidence', { recursive: true });
-  await writeFile('.cru/evidence/t024-pixel-web.json', JSON.stringify(report, null, 2) + '\n');
+  await mkdir(evidenceDir, { recursive: true });
+  await writeFile(join(evidenceDir, 't024-pixel-web.json'), JSON.stringify(report, null, 2) + '\n');
 }

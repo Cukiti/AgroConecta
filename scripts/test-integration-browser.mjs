@@ -111,7 +111,11 @@ test(
         .locator('button')
         .evaluateAll((nodes) =>
           nodes
-            .filter((node) => !node.querySelector('.pixel-icon'))
+            .filter((node) => {
+              const symbol = node.closest('.quantity-step') && ['−', '+'].includes(node.textContent);
+              const confirmation = node.closest('dialog.ui-dialog form[method=dialog]');
+              return !symbol && !confirmation && !node.querySelector('.pixel-icon');
+            })
             .map((node) => node.textContent),
         );
       assert.deepEqual(undecorated, [], `Controles con icono: ${label}`);
@@ -313,7 +317,7 @@ test(
           has: buyer.getByRole('heading', { name: `${business} Cooperativa`, exact: true }),
         });
         await group.getByRole('link', { name: 'Revisar compra' }).click();
-        await expect(buyer.getByText('Total: RD$ 201.00', { exact: true })).toBeVisible();
+        await expect(buyer.getByText('Total: RD$201.00', { exact: true })).toBeVisible();
         await expect(
           buyer.getByText('Pago simulado · no se realizará ningún cobro.', { exact: true }),
         ).toBeVisible();
@@ -336,7 +340,7 @@ test(
         ).toBeVisible();
         await buyer.getByRole('link', { name: 'Ver mi pedido' }).click();
         await expect(buyer.getByRole('heading', { name: 'Detalle del pedido' })).toBeVisible();
-        await expect(buyer.getByText('Pago simulado aprobado · Retiro RD$ 0.00')).toBeVisible();
+        await expect(buyer.getByText('Pago simulado aprobado · Retiro RD$0.00')).toBeVisible();
         const orderId = new URL(buyer.url()).pathname.split('/').at(-1);
         const pickup = await pickupContext.newPage();
         await login(pickup, pickupProducerEmail);
@@ -392,8 +396,8 @@ test(
         await buyer.getByRole('button', { name: 'Simular pago aprobado' }).click();
         await buyer.getByRole('link', { name: 'Ver mi pedido' }).click();
         await buyer.getByRole('button', { name: 'Cancelar pedido', exact: true }).click();
-        await buyer.getByRole('dialog').getByRole('button', { name: 'Confirmar', exact: true }).click();
-        await expect(buyer.getByText('Pago simulado anulado · Retiro RD$ 0.00')).toBeVisible();
+        await buyer.getByRole('dialog').getByRole('button', { name: 'Cancelar pedido', exact: true }).click();
+        await expect(buyer.getByText('Pago simulado anulado · Retiro RD$0.00')).toBeVisible();
         assert.equal(
           await store.run(async (tx) => (await tx.get('products', otherProduct)).stock),
           '1',
@@ -579,7 +583,7 @@ test(
             });
             await expect(privateCard.getByText('Privado', { exact: true })).toBeVisible();
             await expect(privateCard.getByText('Presentación: Caja · 24 piezas')).toBeVisible();
-            await expect(privateCard.getByText('RD$ 100.50')).toBeVisible();
+            await expect(privateCard.getByText('RD$100.50')).toBeVisible();
             await expect(privateCard.getByText('Cantidad disponible: 24')).toBeVisible();
             await audit(owner, `${scenario.name}: mis productos`);
             await responsive(owner, `${scenario.name}: mis productos`);
@@ -664,7 +668,7 @@ test(
             await audit(admin, `${scenario.name}: revisión administrativa`);
             await responsive(admin, `${scenario.name}: revisión administrativa`);
             await admin.getByRole('button', { name: 'Confirmar cambio de estado' }).click();
-            await admin.getByRole('dialog').getByRole('button', { name: 'Confirmar', exact: true }).click();
+            await admin.getByRole('dialog').getByRole('button', { name: 'Aprobar finca', exact: true }).click();
             await expect(
               admin.getByRole('status').filter({ hasText: 'Estado actualizado y registrado.' }),
             ).toBeVisible();
@@ -725,9 +729,9 @@ test(
               await owner.getByLabel('Precio total ofrecido (RD$)').fill('2300');
               await owner.getByLabel('Fecha de entrega', { exact: true }).fill(deliveryDate);
               await owner.getByRole('button', { name: 'Enviar cotización' }).click();
-              await expect(owner.getByText('Precio ofrecido: RD$ 2300.00')).toBeVisible();
+              await expect(owner.getByText('Precio ofrecido: RD$2,300.00')).toBeVisible();
               await offerLink.click();
-              await expect(buyer.getByText('Precio ofrecido: RD$ 2300.00')).toBeVisible();
+              await expect(buyer.getByText('Precio ofrecido: RD$2,300.00')).toBeVisible();
               await expect(buyer.locator('time', { hasText: deliveryDate })).toBeVisible();
               report.checks.push(`${scenario.name}: solicitud de cotización y respuesta con precio y fecha desde las cuentas de comprador y productor`);
 
@@ -745,23 +749,23 @@ test(
               await addBoxes.click();
               await expect(buyer.getByText('Cantidad guardada en tu carrito.')).toBeVisible();
               await buyer.getByRole('link', { name: 'Ver carrito', exact: true }).click();
-              await expect(buyer.getByText('5 cajas · RD$ 100.50')).toBeVisible();
+              await expect(buyer.getByText('5 cajas · RD$100.50')).toBeVisible();
               await buyer.getByRole('link', { name: 'Revisar compra' }).click();
-              await expect(buyer.getByText('5 cajas · RD$ 502.50')).toBeVisible();
+              await expect(buyer.getByText('5 cajas · RD$502.50')).toBeVisible();
               await expect(
                 buyer.getByText('Pago simulado · no se realizará ningún cobro.', { exact: true }),
               ).toBeVisible();
               const deliverySelect = buyer.getByLabel('Modalidad de entrega');
               const pickupId = await deliverySelect.inputValue();
-              await deliverySelect.selectOption({ label: 'Mensajería · Santiago · RD$ 75.00' });
-              await expect(buyer.getByText('Total: RD$ 577.50', { exact: true })).toBeVisible();
+              await deliverySelect.selectOption({ label: 'Mensajería · Santiago · RD$75.00' });
+              await expect(buyer.getByText('Total: RD$577.50', { exact: true })).toBeVisible();
               await buyer.getByRole('button', { name: 'Reservar por 15 minutos' }).click();
               const pay = buyer.getByRole('button', { name: 'Simular pago aprobado' });
               await expect(pay).toBeDisabled();
               await buyer.getByLabel('Dirección de entrega').fill('Calle de ensayo 10');
               await expect(pay).toBeEnabled();
               await deliverySelect.selectOption(pickupId);
-              await expect(buyer.getByText('Total: RD$ 502.50', { exact: true })).toBeVisible();
+              await expect(buyer.getByText('Total: RD$502.50', { exact: true })).toBeVisible();
               await expect(buyer.getByLabel('Dirección de entrega')).toHaveCount(0);
               report.checks.push(`${scenario.name}: el productor configura mensajería y el cliente comprueba tarifa, dirección obligatoria y cambio a retiro antes de pagar`);
               await buyer.getByRole('button', { name: 'Simular pago aprobado' }).click();
@@ -769,14 +773,14 @@ test(
                 buyer.getByRole('heading', { name: 'Pedido de demostración creado' }),
               ).toBeVisible();
               await buyer.getByRole('link', { name: 'Ver mi pedido' }).click();
-              await expect(buyer.getByText('5 cajas · RD$ 502.50')).toBeVisible();
+              await expect(buyer.getByText('5 cajas · RD$502.50')).toBeVisible();
               await expect.poll(
                 () => inbox.messages.some((message) => message.to.includes(buyerEmail) && message.subject.includes('Pago simulado aprobado')) &&
                   inbox.messages.some((message) => message.to.includes(mail) && message.subject.includes('Nuevo pedido')),
                 { timeout: 35000 },
               ).toBe(true);
               await owner.goto(origin + '/productor/pedidos');
-              await expect(owner.getByText('5 cajas · RD$ 502.50')).toBeVisible();
+              await expect(owner.getByText('5 cajas · RD$502.50')).toBeVisible();
               const orderId = new URL(buyer.url()).pathname.split('/').at(-1);
               await buyer.getByRole('link', { name: 'Abrir conversación' }).click();
               await buyer.getByRole('textbox', { name: 'Mensaje', exact: true }).fill('¿A qué hora retiro?');
@@ -881,7 +885,7 @@ test(
               await owner.goto(origin + '/productor');
               await owner.getByLabel('Período de ventas').selectOption('year');
               await expect(owner.getByRole('heading', { name: 'Ventas de la demostración' })).toBeVisible();
-              await expect(owner.getByRole('listitem').filter({hasText: 'Cajas B7'})).toContainText('RD$ 502.50');
+              await expect(owner.getByRole('listitem').filter({hasText: 'Cajas B7'})).toContainText('RD$502.50');
               await visitor.goto(origin + '/productos/' + caja.id);
               await expect(visitor.getByText('Gracias por comprar en la finca.')).toBeVisible();
               await visitor.setViewportSize({ width: 360, height: 800 });
@@ -942,7 +946,7 @@ test(
               await visitor.screenshot({ path: join(process.env.AGRO_UI_CAPTURE_DIR, 'cantidad-y-minimo.png') });
             }
             await ownCard.getByRole('button', { name: 'Ocultar Cajas B7' }).click();
-            await owner.getByRole('dialog').getByRole('button', { name: 'Confirmar', exact: true }).click();
+            await owner.getByRole('dialog').getByRole('button', { name: 'Ocultar producto', exact: true }).click();
             await expect(
               owner.getByRole('status').filter({ hasText: /salió del mercado/ }),
             ).toBeVisible();
@@ -1115,7 +1119,7 @@ test(
               .getByLabel('Motivo (obligatorio para rechazo o suspensión)')
               .fill('Ensayo de suspensión');
             await admin.getByRole('button', { name: 'Confirmar cambio de estado' }).click();
-            await admin.getByRole('dialog').getByRole('button', { name: 'Confirmar', exact: true }).click();
+            await admin.getByRole('dialog').getByRole('button', { name: 'Suspender finca', exact: true }).click();
             await expect(
               admin.getByRole('status').filter({ hasText: 'Estado actualizado y registrado.' }),
             ).toBeVisible();

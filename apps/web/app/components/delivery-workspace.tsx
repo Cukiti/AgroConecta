@@ -127,7 +127,7 @@ function DeliveryEditor({ initial }: { initial: DeliveryOption[] }) {
           <PixelButton
             icon="remove-product"
             type="button"
-            className="secondary"
+            variant="danger-outline"
             disabled={options.length === 1}
             onClick={() => {
               setSaved(false);
@@ -142,6 +142,7 @@ function DeliveryEditor({ initial }: { initial: DeliveryOption[] }) {
         <PixelButton
           icon="next"
           type="button"
+          variant="secondary"
           disabled={busy || options.length >= 20}
           onClick={() => {
             setSaved(false);

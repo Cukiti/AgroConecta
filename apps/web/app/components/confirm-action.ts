@@ -1,8 +1,16 @@
-/** Accessible confirmation for actions started by a user in the browser. */
-export function confirmAction(message: string): Promise<boolean> {
-  const trigger = document.activeElement;
+import { openDialog } from './dialog-focus';
+
+let activeConfirmation: HTMLDialogElement | undefined;
+
+export function confirmAction(
+  message: string,
+  action: string,
+  variant: 'primary' | 'danger' = 'danger',
+): Promise<boolean> {
+  if (activeConfirmation) return Promise.resolve(false);
   const dialog = document.createElement('dialog');
-  dialog.className = 'confirm-action';
+  activeConfirmation = dialog;
+  dialog.className = 'ui-dialog';
   dialog.setAttribute('aria-label', message);
   const prompt = document.createElement('p');
   prompt.textContent = message;
@@ -11,26 +19,21 @@ export function confirmAction(message: string): Promise<boolean> {
   form.className = 'workspace-actions';
   const back = document.createElement('button');
   back.value = 'cancel';
-  back.className = 'pixel-control secondary';
+  back.className = 'btn btn-secondary';
   back.textContent = 'Volver';
   back.autofocus = true;
   const confirm = document.createElement('button');
   confirm.value = 'confirm';
-  confirm.className = 'pixel-control';
-  confirm.textContent = 'Confirmar';
+  confirm.className = `btn btn-${variant}`;
+  confirm.textContent = action;
   form.append(back, confirm);
   dialog.append(prompt, form);
   document.body.append(dialog);
   return new Promise((resolve) => {
-    dialog.addEventListener(
-      'close',
-      () => {
-        dialog.remove();
-        if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
-        resolve(dialog.returnValue === 'confirm');
-      },
-      { once: true },
-    );
-    dialog.showModal();
+    openDialog(dialog, () => {
+      activeConfirmation = undefined;
+      dialog.remove();
+      resolve(dialog.returnValue === 'confirm');
+    });
   });
 }

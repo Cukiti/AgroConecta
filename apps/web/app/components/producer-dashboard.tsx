@@ -1,4 +1,5 @@
 'use client';
+import { formatMoney, pluralize } from './format';
 
 import { useState } from 'react';
 import { VerifiedProducer } from './verified-producer';
@@ -113,11 +114,11 @@ export function ProducerDashboard() {
             </div>
           </dl>
           <h3>Ventas de la demostración</h3>
-          <p>RD$ {overview.sales.revenue} en mercancía · {overview.sales.delivered} pedidos entregados</p>
+          <p>{formatMoney(overview.sales.revenue)} en mercancía · {pluralize(overview.sales.delivered, 'pedido entregado', 'pedidos entregados')}</p>
           {overview.sales.topProducts.length > 0 && <>
             <h4>Productos más pedidos</h4>
             <ol>{overview.sales.topProducts.map(item => <li key={item.productId}>
-              {item.name} · {item.orders} {item.orders === 1 ? 'pedido' : 'pedidos'} · RD$ {item.revenue}
+              {item.name} · {pluralize(item.orders, 'pedido')} · {formatMoney(item.revenue)}
             </li>)}</ol>
           </>}
           {overview.active === 0 && <p>Aún no tienes productos activos.</p>}

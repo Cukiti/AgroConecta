@@ -1,11 +1,13 @@
 'use client';
+import { formatMoney } from './format';
+import { QuantityStepper } from './quantity-stepper';
 
 import { useState } from 'react';
 import {
+  presentationCount,
   cartSchema,
   checkQuantitySelection,
   presentationPlural,
-  presentationMoney,
   purchaseUnitPrice,
   purchaseSubtotal,
   formatCents,
@@ -109,12 +111,12 @@ function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
           'Producto fuera del catálogo'
         )}
       </h3>
-      {product && (
+      {product && unitPrice !== null && (
         <p>
           {product.presentation
-            ? `${presentationMoney(item.quantity, product.presentation, unitPrice!)} por ${product.unit.label}`
-            : `RD$ ${unitPrice} / ${product.unit.label}`}
-          {subtotal !== null && <> · Importe RD$ {formatCents(subtotal)}</>}
+            ? `${presentationCount(item.quantity, product.presentation)} · ${formatMoney(unitPrice)} por ${product.unit.label}`
+            : `${formatMoney(unitPrice)} / ${product.unit.label}`}
+          {subtotal !== null && <> · Importe {formatMoney(formatCents(subtotal))}</>}
         </p>
       )}
       {available ? (
@@ -123,17 +125,16 @@ function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
             Cantidad de {product.name} (
             {product.presentation ? presentationPlural(product.presentation) : product.unit.label})
           </label>
-          <div className="quantity-step">
-            <PixelButton
-              icon="previous"
-              type="button"
-              className="secondary"
-              aria-label="Restar"
-              disabled={busy || less === quantity}
-              onClick={() => less && void change(false, less)}
-            >
-              −
-            </PixelButton>
+          <QuantityStepper
+            decrease={{
+              disabled: busy || less === quantity,
+              onClick: () => less && void change(false, less),
+            }}
+            increase={{
+              disabled: busy || more === quantity,
+              onClick: () => more && void change(false, more),
+            }}
+          >
             <input
               id={`cart-${item.productId}`}
               value={quantity}
@@ -143,17 +144,7 @@ function CartLine({ item, reload }: { item: CartItem; reload: () => void }) {
               disabled={busy}
               aria-invalid={!selection?.valid}
             />
-            <PixelButton
-              icon="next"
-              type="button"
-              className="secondary"
-              aria-label="Sumar"
-              disabled={busy || more === quantity}
-              onClick={() => more && void change(false, more)}
-            >
-              +
-            </PixelButton>
-          </div>
+          </QuantityStepper>
           {!selection?.valid && (
             <p role="status">
               {selection?.reason === 'below_minimum'
@@ -247,7 +238,7 @@ export function CartWorkspace() {
             <div className="workspace-actions">
               {group.subtotal !== null ? (
                 <>
-                <p>Subtotal: RD$ {formatCents(group.subtotal)}</p>
+                <p>Subtotal: {formatMoney(formatCents(group.subtotal))}</p>
                 <PixelLink
                   icon="confirm-state"
                   className="button screen-save"
@@ -263,7 +254,7 @@ export function CartWorkspace() {
           </section>
         ))
       )}
-      {total !== null && <p><strong>Total de productos: RD$ {formatCents(total)}</strong></p>}
+      {total !== null && <p><strong>Total de productos: {formatMoney(formatCents(total))}</strong></p>}
     </>
   );
 }

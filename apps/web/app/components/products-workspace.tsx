@@ -1,4 +1,7 @@
 'use client';
+import { formatMoney, pluralize } from './format';
+import { QuantityStepper } from './quantity-stepper';
+import { StatusChip } from './ui';
 import { confirmAction } from './confirm-action';
 import { PixelButton, PixelLink } from './pixel-controls';
 
@@ -65,7 +68,11 @@ function ModerationForm({ product, done }: { product: ProductPrivate; done: () =
       setError('Indica un motivo de hasta 1000 caracteres.');
       return;
     }
-    if (!await confirmAction(`¿${action} «${product.name}»?`))
+    if (!await confirmAction(
+      `¿${action} «${product.name}»?`,
+      hidden ? 'Ocultar producto' : 'Retirar moderación',
+      hidden ? 'danger' : 'primary',
+    ))
       return;
     setBusy(true);
     try {
@@ -106,6 +113,7 @@ function ModerationForm({ product, done }: { product: ProductPrivate; done: () =
       )}
       <PixelButton
         icon={hidden ? 'hide' : 'view'}
+        variant={hidden ? 'danger-outline' : 'primary'}
         pixelState={busy ? 'pending' : error ? 'error' : 'idle'}
         disabled={busy}
       >
@@ -119,7 +127,7 @@ function presentationLine(product: ProductPrivate) {
     ? { unidad: 'Unidad', docena: 'Docena', caja: 'Caja', saco: 'Saco' }[product.presentation]
     : product.unit.label;
   return product.piecesPerPresentation
-    ? `Presentación: ${name} · ${product.piecesPerPresentation} piezas`
+    ? `Presentación: ${name} · ${pluralize(product.piecesPerPresentation, 'pieza')}`
     : `Presentación: ${name}`;
 }
 function listingLabel(product: ProductPrivate) {
@@ -133,6 +141,13 @@ function listingLabel(product: ProductPrivate) {
   if (product.availability === 'sold_out' || belowMinimum) return 'Agotado';
   return 'Público';
 }
+const listingTone = {
+  'Dado de baja': 'danger',
+  'Oculto por moderación': 'warning',
+  Privado: 'neutral',
+  Agotado: 'danger',
+  Público: 'success',
+} as const;
 function bumpStock(current: string, direction: 1 | -1, scale: 0 | 3) {
   const trimmed = current.trim() || '0';
   try {
@@ -194,17 +209,18 @@ function StockForm({ product, done }: { product: ProductPrivate; done: () => voi
     <form onSubmit={submit} aria-busy={busy}>
       <div className="field">
         <label htmlFor={`stock-${product.id}`}>Cantidad disponible de {product.name}</label>
-        <div className="quantity-step">
-          <PixelButton
-            icon="previous"
-            type="button"
-            className="secondary"
-            aria-label={`Restar a la cantidad disponible de ${product.name}`}
-            disabled={busy || stock.trim() === '0'}
-            onClick={() => setStock((value) => bumpStock(value, -1, scale))}
-          >
-            −
-          </PixelButton>
+        <QuantityStepper
+          decrease={{
+            'aria-label': `Restar a la cantidad disponible de ${product.name}`,
+            disabled: busy || stock.trim() === '0',
+            onClick: () => setStock((value) => bumpStock(value, -1, scale)),
+          }}
+          increase={{
+            'aria-label': `Sumar a la cantidad disponible de ${product.name}`,
+            disabled: busy,
+            onClick: () => setStock((value) => bumpStock(value, 1, scale)),
+          }}
+        >
           <input
             id={`stock-${product.id}`}
             name="stock"
@@ -215,17 +231,7 @@ function StockForm({ product, done }: { product: ProductPrivate; done: () => voi
             disabled={busy}
             aria-invalid={error ? true : undefined}
           />
-          <PixelButton
-            icon="next"
-            type="button"
-            className="secondary"
-            aria-label={`Sumar a la cantidad disponible de ${product.name}`}
-            disabled={busy}
-            onClick={() => setStock((value) => bumpStock(value, 1, scale))}
-          >
-            +
-          </PixelButton>
-        </div>
+        </QuantityStepper>
       </div>
       {error && (
         <p role="alert" className="form-error">
@@ -266,6 +272,7 @@ function ProducerCard({
     if (
       !hidden && !await confirmAction(
         `¿Ocultar «${product.name}»? Dejará de verse en el mercado. Los pedidos ya hechos se conservan.`,
+        'Ocultar producto',
       )
     )
       return;
@@ -304,11 +311,11 @@ function ProducerCard({
       />
       <h3>{product.name}</h3>
       <p>
-        <strong>RD$ {product.price}</strong>
+        <strong>{formatMoney(product.price)}</strong>
       </p>
       <p>{presentationLine(product)}</p>
       <p>Cantidad disponible: {product.stock}</p>
-      <span className="badge">{listingLabel(product)}</span>
+      <StatusChip tone={listingTone[listingLabel(product)]}>{listingLabel(product)}</StatusChip>
       {product.hiddenReason && <p>Motivo de moderación: {product.hiddenReason}</p>}
       {error && (
         <p role="alert" className="form-error">
@@ -335,6 +342,7 @@ function ProducerCard({
           <PixelButton
             icon={hidden ? 'view' : 'hide'}
             type="button"
+            variant={hidden ? 'primary' : 'danger-outline'}
             pixelState={hiding ? 'pending' : 'idle'}
             disabled={hiding || !!busy}
             aria-label={`${hidden ? 'Mostrar' : 'Ocultar'} ${product.name}`}
@@ -348,11 +356,11 @@ function ProducerCard({
             icon="remove-product"
             type="button"
             pixelState={busy === product.id ? 'pending' : 'idle'}
-            className="secondary"
+            variant="danger-outline"
             disabled={!!busy || hiding}
             onClick={() => onRemove(product)}
           >
-            {busy === product.id ? 'Procesando…' : 'Dar de baja'}
+            Dar de baja
           </PixelButton>
         )}
       </div>
@@ -387,6 +395,7 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
       busy ||
       !await confirmAction(
         `¿Dar de baja «${product.name}»? Se retirará del catálogo y se conservará su registro.`,
+        'Dar de baja',
       )
     )
       return;
@@ -507,7 +516,7 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
           <p role="status">Cargando productos…</p>
         ) : (
           <>
-            <p>{data.meta.total} productos encontrados.</p>
+            <p>{pluralize(data.meta.total, 'producto')} en la lista.</p>
             {!data.data.length && <p>No hay productos en esta página.</p>}
             {admin ? (
               <ul className="workspace-list">
@@ -531,7 +540,7 @@ function ProductsList({ admin, initialProducer }: { admin: boolean; initialProdu
                       {product.producer.businessName} · {product.category.label}
                     </span>
                     <span>
-                      RD$ {product.price} / {product.unit.label} · Disponible: {product.stock}{' '}
+                      {formatMoney(product.price)} / {product.unit.label} · Disponible: {product.stock}{' '}
                       {product.availability === 'sold_out' ? '· Agotado' : ''}
                     </span>
                     <span className="badge">{product.hiddenReason ? 'Oculto por moderación' : productStates[product.derivedVisibility]}</span>

@@ -1,4 +1,5 @@
 'use client';
+import { pluralize } from './format';
 import { confirmAction } from './confirm-action';
 import { PixelButton, PixelLink } from './pixel-controls';
 
@@ -58,6 +59,8 @@ function ProducerReview({ id, updated }: { id: string; updated: () => void }) {
     if (
       !(await confirmAction(
         `¿Confirmas cambiar el estado de ${profile.businessName} a «${producerStates[parsed.data.status]}»?`,
+        { approved: 'Aprobar finca', rejected: 'Rechazar finca', suspended: 'Suspender finca' }[parsed.data.status],
+        parsed.data.status === 'approved' ? 'primary' : 'danger',
       ))
     )
       return;
@@ -156,7 +159,7 @@ function ProducerReview({ id, updated }: { id: string; updated: () => void }) {
             disabled={busy}
             type="submit"
           >
-            {busy ? 'Guardando…' : 'Confirmar cambio de estado'}
+            Confirmar cambio de estado
           </PixelButton>
         </form>
       ) : (
@@ -334,7 +337,7 @@ function ProducersList({
           <p role="status">Cargando productores…</p>
         ) : (
           <>
-            <p>{data.meta.total} productores encontrados.</p>
+            <p>{pluralize(data.meta.total, 'productor', 'productores')} en la lista.</p>
             {!data.data.length && <p>No hay productores para esta página y estado.</p>}
             <ul className="workspace-list">
               {data.data.map((profile) => (
