@@ -117,9 +117,12 @@ test(
                 ? document.querySelector(`[data-product-id="${id}"]`)
                 : document.querySelector('[data-testid="product-stock"]');
             const text = element?.textContent ?? '';
+            const stockLabel = value === '0' ? 'Agotado'
+              : kind === 'detail' ? `Disponible: ${value} `
+              : Number(value) <= 5 ? 'Pocas unidades' : 'Disponible';
             if (
               element?.getAttribute('data-stock') === value &&
-              (value === '0' ? text.includes('Agotado') : text.includes(`Disponible: ${value} `))
+              text.includes(stockLabel)
             )
               return Date.now();
             return false;
@@ -253,7 +256,7 @@ test(
           detail.goto(`${origin}/productos/${product.id}`),
         ]);
         await Promise.all([stock(catalog, '10', 'catalog'), stock(detail, '10', 'detail')]);
-        await detail.getByRole('link', { name: 'Mi cuenta', exact: true }).waitFor();
+        await detail.getByRole('button', { name: /^Menú de mi cuenta/ }).waitFor();
         await detail.locator('#quantity').fill('5.125');
         await pause(300);
         const states = await Promise.all([
@@ -456,7 +459,7 @@ test(
             'Medición local no acredita producción o redes arbitrarias',
           ],
         };
-        const evidenceDir = resolve(projectRoot, '.cru/evidence');
+        const evidenceDir = resolve(projectRoot, process.env.AGRO_REALTIME_EVIDENCE_DIR ?? '.cru/evidence');
         await mkdir(evidenceDir, { recursive: true });
         await writeFile(
           join(evidenceDir, 'b6-realtime.json'),

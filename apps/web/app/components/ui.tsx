@@ -68,12 +68,16 @@ export function Modal({
   open,
   onDismiss,
   placement = 'center',
+  className = '',
+  onKeyDown,
   children,
 }: {
   title: string;
   open: boolean;
   onDismiss: () => void;
   placement?: 'center' | 'end' | 'popover' | 'bottom';
+  className?: string;
+  onKeyDown?: ComponentProps<'dialog'>['onKeyDown'];
   children: ReactNode;
 }) {
   const id = useId();
@@ -85,7 +89,7 @@ export function Modal({
     return openDialog(dialog.current, () => dismiss.current());
   }, [open]);
   return (
-    <dialog ref={dialog} className="ui-dialog" data-placement={placement} aria-labelledby={id}>
+    <dialog ref={dialog} className={`ui-dialog ${className}`} data-placement={placement} aria-labelledby={id} onKeyDown={onKeyDown}>
       <div className="ui-dialog-heading">
         <h2 id={id}>{title}</h2>
         <PixelButton type="button" icon="previous" variant="ghost" onClick={onDismiss}>Cerrar</PixelButton>

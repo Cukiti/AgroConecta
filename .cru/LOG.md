@@ -645,3 +645,7 @@ Inicio reúne búsqueda con provincia, categorías, carrusel de productos, finca
 ## 2026-11-28 · Mejora visual premium · Prompt 4
 
 El catálogo conserva los filtros y la página en la URL. Las tarjetas ofrecen Agregar y Guardar. El navegador integrado confirmó la página 2 con 13 productos ficticios, el panel de filtros al 200 % y el aumento del subtotal del plátano a RD$3,000.00 al agregar la segunda unidad. Los recursos públicos de Sandía orgánica y YAUTIA devolvieron 200. Edge probó las sustituciones al simular errores en las variantes. La integración pasó 62 comprobaciones. El [informe](../docs/qa/2026-11-28/informe.md#prompt-4--catálogo-y-tarjetas) enlaza 36 capturas y los registros. Sigue Prompt 5.
+
+## 2026-11-28 · Mejora visual premium · Prompt 5
+
+Se rediseñaron la galería, compra, finca y reseñas. En el navegador integrado distinguí cero de fracción y toqué «Comprar ahora» a 375 px con texto al 200 %. La compra abrió para dos plátanos y RD$3,000.00. Al usar «Agregar al carrito», el grupo de aguacates conservó sus dos unidades. El sondeo de Edge observó diez cambios de existencias en un máximo de 2,008 ms en la ficha. Tipos, lint, build, contratos, sondeo, pixel art e integración pasaron. El [informe](../docs/qa/2026-11-28/informe.md#prompt-5--ficha-de-producto) enlaza 24 capturas comparables y las pruebas de galería, reseñas y actualización. Sigue Prompt 6.

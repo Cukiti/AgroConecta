@@ -1,12 +1,7 @@
 'use client';
-import { formatMoney } from './format';
-import { QuantityStepper } from './quantity-stepper';
 import { Breadcrumbs } from './breadcrumbs';
 import { PixelButton, PixelLink } from './pixel-controls';
 
-import { useRouter } from 'next/navigation';
-import { directCheckout, purchaseLogin } from '../lib/purchase-intent';
-import { catalogHref } from '../lib/catalog-query';
 import Image from 'next/image';
 import { useState } from 'react';
 import {
@@ -14,28 +9,15 @@ import {
   producerSummarySchema,
   producerPublicSchema,
   productSummarySchema,
-  productPublicSchema,
   favoriteListSchema,
-  checkQuantitySelection,
-  presentationCount,
-  presentationPlural,
-  purchaseUnitPrice,
-  purchaseSubtotal,
-  formatCents,
-  stepQuantity,
-  type ProductSummary,
 } from '@agroconecta/contracts';
-import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
-import { touchCart } from './cart-cue';
+import { apiBase, apiRequest, useAuth } from './auth-provider';
 import { useRemote } from './workspace-access';
-import { useShopping } from './shopping-access';
 import { usePublicResource } from './use-public-resource';
-import { PublicReviews } from './product-reviews';
 import { VerifiedProducer } from './verified-producer';
 import { ProducerCard } from './producer-card';
-import { ProductCard, canOrder, presentationText } from './product-card';
+import { ProductCard } from './product-card';
 import { ScreenLead } from './screen-lead';
-import { RequestWholesale } from './wholesale-workspace';
 const metaSchema = z.object({
   page: z.number(),
   pageSize: z.number(),
@@ -45,7 +27,6 @@ const metaSchema = z.object({
 const producersSchema = z.object({ data: z.array(producerSummarySchema), meta: metaSchema });
 const producerSchema = z.object({ data: producerPublicSchema });
 const productsSchema = z.object({ data: z.array(productSummarySchema), meta: metaSchema });
-const productSchema = z.object({ data: productPublicSchema });
 
 function Status({ status }: { status: string }) {
   return status === 'error' ? (
@@ -99,124 +80,6 @@ function Pagination({
     </nav>
   );
 }
-function orderText(product: ProductSummary) {
-  if (product.availability === 'sold_out') return 'Agotado. No se puede pedir';
-  if (!canOrder(product)) return 'No alcanza el mínimo. No se puede pedir';
-  return `Se puede pedir. Disponible: ${product.stock} ${product.unit.label}`;
-}
-function FavoriteButton({ productId }: { productId: string }) {
-  const { session } = useAuth();
-  const { data, error, reload } = useRemote('/customer/favorites', favoriteListSchema);
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState('');
-  const saved = data?.data.some((product) => product.id === productId) ?? false;
-  async function toggle() {
-    if (!session || busy) return;
-    setBusy(true);
-    setFailure('');
-    try {
-      await apiRequest(
-        `/customer/favorites/${productId}`,
-        {},
-        session.meta.csrfToken,
-        saved ? 'DELETE' : 'PUT',
-      );
-      reload();
-    } catch {
-      setFailure('No se pudo guardar.');
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <>
-      <PixelButton
-        icon="save"
-        type="button"
-        className="secondary"
-        disabled={busy}
-        onClick={() => void toggle()}
-      >
-        {saved ? 'Quitar' : 'Guardar'}
-      </PixelButton>
-      {failure ? <p role="alert">{failure}</p> : null}
-      {error ? (
-        <PixelButton icon="refresh" type="button" className="secondary" onClick={reload}>
-          Reintentar
-        </PixelButton>
-      ) : null}
-    </>
-  );
-}
-
-function AddToCart({ producerId, productId, quantity }: { producerId: string; productId: string; quantity?: string }) {
-  const router = useRouter();
-  const { session, loading } = useAuth();
-  const shopping = useShopping().data?.data.enabled;
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
-  const [error, setError] = useState('');
-  if (!shopping || loading) return null;
-  if (session && session.data.role !== 'client') return <p>Para comprar necesitas una cuenta de cliente.</p>;
-  function buy() {
-    if (!quantity) return;
-    const item = { producerId, productId, quantity };
-    router.push(session ? directCheckout(item) : purchaseLogin({ ...item, action: 'buy' }));
-  }
-
-  async function save() {
-    if (!quantity || busy) return;
-    if (!session) {
-      router.push(purchaseLogin({ producerId, productId, quantity, action: 'cart' }));
-      return;
-    }
-    setBusy(true);
-    setNotice('');
-    setError('');
-    try {
-      await apiRequest(`/customer/cart/items/${productId}`, { quantity }, session.meta.csrfToken, 'PUT');
-      touchCart();
-      setNotice('Cantidad guardada en tu carrito.');
-    } catch (failure) {
-      setError(
-        failure instanceof ApiError && [400, 404].includes(failure.status)
-          ? 'No se pudo agregar. Comprueba la disponibilidad, la cantidad o el límite de 50 productos en el carrito.'
-          : 'No pudimos guardar la cantidad. Comprueba tu sesión y vuelve a intentarlo.',
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="workspace-actions">
-      <PixelButton icon="confirm-state" type="button" disabled={!quantity || busy} onClick={buy}>
-        Comprar ahora
-      </PixelButton>
-      <PixelButton
-        aria-busy={busy}
-        icon="add-product"
-        variant="accent"
-        className="form-submit"
-        disabled={!quantity || busy}
-        onClick={() => void save()}
-      >
-        Agregar al carrito
-      </PixelButton>
-      {session && <PixelLink icon="catalog" className="button" href="/carrito">
-        Ver carrito
-      </PixelLink>}
-      {session && <FavoriteButton productId={productId} />}
-      {notice && <p role="status">{notice}</p>}
-      {error && (
-        <p role="alert" className="form-error">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
 export function SavedProducts() {
   const { session } = useAuth();
   const { data, error, reload } = useRemote('/customer/favorites', favoriteListSchema);
@@ -396,220 +259,6 @@ export function PublicProducer({ id }: { id: string }) {
           </div>
           <Pagination page={page} pages={catalog.data.meta.totalPages} setPage={setPage} />
         </>
-      )}
-    </>
-  );
-}
-export function PublicProduct({ id, initialQuantity, returnTo = '/productos' }: {
-  id: string;
-  initialQuantity?: string;
-  returnTo?: string;
-}) {
-  const resource = usePublicResource(`/products/${id}`, productSchema);
-  const shopping = useShopping().data?.data.enabled;
-  const [draft, setDraft] = useState<{ id: string; value: string } | null>(initialQuantity ? { id, value: initialQuantity } : null);
-  if (resource.status === 'not_found')
-    return (
-      <section className="account-card">
-        <h1>Producto no disponible</h1>
-        <p>El producto no existe o ya no está disponible públicamente.</p>
-        <PixelLink icon="catalog" variant="primary" href={returnTo}>
-          Volver a productos
-        </PixelLink>
-        <PixelLink icon="producers" href="/productores">
-          Ver productores
-        </PixelLink>
-        <PixelButton icon="refresh" className="secondary" onClick={resource.reload}>
-          Reintentar
-        </PixelButton>
-      </section>
-    );
-  const product = resource.data?.data;
-  const blocked = !!product && !canOrder(product);
-  const initial = product && !blocked
-    ? checkQuantitySelection(
-        product.minimumQuantity ?? '1', product.stock, product.unit.quantityScale, product.minimumQuantity,
-      )
-    : undefined;
-  const quantity = draft?.id === id ? draft.value : initial?.valid ? initial.quantity : '';
-  const setQuantity = (value: string) => setDraft({ id, value });
-  const selection = product
-    ? checkQuantitySelection(
-        quantity,
-        product.stock,
-        product.unit.quantityScale,
-        product.minimumQuantity,
-      )
-    : undefined;
-  const current = resource.status === 'ready';
-  const counted = product?.presentation ? presentationPlural(product.presentation) : undefined;
-  const less =
-    product &&
-    stepQuantity(
-      quantity,
-      -1,
-      product.stock,
-      product.unit.quantityScale,
-      product.minimumQuantity,
-    );
-  const more =
-    product &&
-    stepQuantity(quantity, 1, product.stock, product.unit.quantityScale, product.minimumQuantity);
-  const message = !current
-    ? ''
-    : blocked
-      ? product?.availability === 'sold_out'
-        ? 'Este producto está agotado.'
-        : 'Podrás pedirlo cuando el productor reponga existencias o ajuste el mínimo.'
-      : selection?.valid
-        ? ''
-        : selection?.reason === 'sold_out'
-          ? 'Este producto está agotado.'
-          : selection?.reason === 'below_minimum' && product?.presentation
-            ? `El mínimo es ${presentationCount(product.minimumQuantity ?? '1', product.presentation)}.`
-            : selection?.reason === 'below_minimum'
-              ? `El mínimo es ${product!.minimumQuantity} ${product!.unit.label}.`
-              : selection?.reason === 'exceeds_stock'
-                ? `La cantidad supera el inventario. Quedan ${product!.stock} ${counted ?? product!.unit.label}.`
-                : product?.presentation
-                  ? 'Pide una cantidad entera.'
-                  : product?.unit.quantityScale === 0
-                    ? 'Pide una cantidad entera.'
-                    : 'Hasta tres decimales.';
-  return (
-    <>
-      <Breadcrumbs
-        items={[{ href: returnTo, label: 'Productos' }, ...(product ? [{
-          label: product.category.label,
-          href: catalogHref({ categoryId: product.category.code }),
-        }] : [])]}
-        current={product?.name}
-      />
-      <Status status={resource.status} />
-      {!product && (
-        <PixelButton
-          icon="refresh"
-          className="secondary"
-          disabled={resource.status === 'pending'}
-          onClick={resource.reload}
-        >
-          Actualizar disponibilidad
-        </PixelButton>
-      )}
-      {product && (
-        <section className="account-card">
-          <h1>{product.name}</h1>
-          <p>
-            <PixelLink icon="producers" href={`/productores/${product.producer.id}`}>
-              {product.producer.businessName}&nbsp;<VerifiedProducer />
-            </PixelLink>{' '}
-            · {product.category.label}
-          </p>
-          <div className="product-images">
-            {product.images.map((image, index) => (
-              <Image
-                key={image.id}
-                src={`${apiBase}${image.url}`}
-                width={320}
-                height={240}
-                unoptimized
-                alt={`${product.name}, imagen ${index + 1}`}
-                className="catalog-photo"
-              />
-            ))}
-          </div>
-          <p className="public-description">{product.description}</p>
-          <p>
-            <strong>
-              {formatMoney(product.price)} / {product.unit.label}
-            </strong>
-          </p>
-          <p>{presentationText(product)}</p>
-          {!!product.wholesaleTiers?.length && (
-            <>
-              <h2>Precios por volumen</h2>
-              <ul>
-                {product.wholesaleTiers.map((tier) => (
-                  <li key={tier.minimum}>
-                    Desde {product.presentation ? presentationCount(tier.minimum, product.presentation) : tier.minimum}
-                    {' · '}{formatMoney(tier.price)} por {product.unit.label.toLowerCase()}
-                    {' · '}{Math.round((1 - Number(tier.price) / Number(product.price)) * 1000) / 10}% de descuento
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          <div className="stock-row">
-            <p data-testid="product-stock" data-stock={product.stock}>
-              {orderText(product)}
-            </p>
-            <PixelButton
-              icon="refresh"
-              className="secondary"
-              disabled={resource.status === 'pending'}
-              onClick={resource.reload}
-            >
-              Actualizar disponibilidad
-            </PixelButton>
-          </div>
-          <div className="field">
-            <label htmlFor="quantity">
-              Cantidad en {counted ?? product.unit.label}
-            </label>
-            <QuantityStepper
-              decrease={{
-                disabled: !current || blocked || !less || less === quantity,
-                onClick: () => less && setQuantity(less),
-              }}
-              increase={{
-                disabled: !current || blocked || !more || more === quantity,
-                onClick: () => more && setQuantity(more),
-              }}
-            >
-              <input
-                id="quantity"
-                type="text"
-                inputMode={product.unit.quantityScale === 0 ? 'numeric' : 'decimal'}
-                value={quantity}
-                onChange={(event) => setQuantity(event.target.value)}
-                maxLength={15}
-                disabled={!current || blocked}
-                aria-invalid={current && !!quantity && !selection?.valid}
-                aria-describedby={message ? 'quantity-help quantity-status' : 'quantity-help'}
-              />
-            </QuantityStepper>
-            <small id="quantity-help">
-              {product.presentation
-                ? blocked
-                  ? `Mínimo: ${presentationCount(product.minimumQuantity ?? '1', product.presentation)}. Disponibles: ${presentationCount(product.stock, product.presentation)}.`
-                  : `De ${product.minimumQuantity ?? '1'} a ${product.stock} ${counted}.`
-                : product.unit.quantityScale === 0
-                  ? 'Cantidades enteras.'
-                  : 'Hasta tres decimales.'}
-            </small>
-            {message ? (
-              <p id="quantity-status" role="status">
-                {message}
-              </p>
-            ) : null}
-            {current && !blocked && selection?.valid && !!product.wholesaleTiers?.length && (
-              <p>
-                {formatMoney(purchaseUnitPrice(product.price, product.wholesaleTiers, selection.quantity))} por {product.unit.label.toLowerCase()}
-                {' · '}Importe {formatMoney(formatCents(purchaseSubtotal(
-                  purchaseUnitPrice(product.price, product.wholesaleTiers, selection.quantity), selection.quantity,
-                )))}
-              </p>
-            )}
-          </div>
-          <AddToCart
-            key={product.id}
-            producerId={product.producer.id}
-            productId={product.id}
-            quantity={current && !blocked && selection?.valid ? selection.quantity : undefined}
-          />
-          {shopping && current && <RequestWholesale product={product} />}
-          {shopping && <PublicReviews productId={product.id} />}
-        </section>
       )}
     </>
   );

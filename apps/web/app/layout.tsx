@@ -7,6 +7,7 @@ import './valley.css';
 import './ui.css';
 import './navigation.css';
 import './catalog.css';
+import './product-detail.css';
 import { PixelMotionRoot } from './components/pixel-icon';
 import { AuthProvider } from './components/auth-provider';
 import { SiteHeader } from './components/site-header';

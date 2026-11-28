@@ -22,5 +22,7 @@ export type ProductReview = z.output<typeof productReviewSchema>;
 export const productReviewsSchema = z.object({
   data: z.array(productReviewSchema),
   average: z.number().nullable(),
+  distribution: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative(),
+    z.number().int().nonnegative(), z.number().int().nonnegative(), z.number().int().nonnegative()]).optional(),
   meta: z.object({ total: z.number(), totalPages: z.number() }),
 });

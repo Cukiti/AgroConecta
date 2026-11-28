@@ -1,0 +1,1296 @@
+[
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "platano",
+    "width": 375,
+    "status": 200,
+    "capture": "ficha-visitante-375-platano-despues.jpg",
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 101,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          796,
+          44,
+          44
+        ],
+        [
+          796,
+          101,
+          44
+        ],
+        [
+          796,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          774,
+          44,
+          55
+        ],
+        [
+          774,
+          101,
+          55
+        ],
+        [
+          774,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1370,
+          44,
+          66
+        ],
+        [
+          1370,
+          80,
+          66
+        ],
+        [
+          1370,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1704,
+          44,
+          88
+        ],
+        [
+          1704,
+          225,
+          88
+        ],
+        [
+          1704,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "platano",
+    "width": 768,
+    "status": 200,
+    "capture": "ficha-visitante-768-platano-despues.jpg",
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 654,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 654,
+          "w": 85,
+          "h": 44
+        },
+        {
+          "y": 654,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "platano",
+    "width": 1440,
+    "status": 200,
+    "capture": "ficha-visitante-1440-platano-despues.jpg",
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 758,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 758,
+          "w": 127,
+          "h": 44
+        },
+        {
+          "y": 758,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "platano",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 71,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "platano",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 762,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 762,
+          "w": 126,
+          "h": 44
+        },
+        {
+          "y": 762,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/ef2e5c60-ba6c-49e8-ac57-118439601005",
+    "key": "ficha",
+    "state": "aguacate",
+    "width": 375,
+    "status": 200,
+    "capture": "ficha-visitante-375-aguacate-despues.jpg",
+    "heading": "Aguacate de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 101,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/ef2e5c60-ba6c-49e8-ac57-118439601005",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          796,
+          44,
+          44
+        ],
+        [
+          796,
+          101,
+          44
+        ],
+        [
+          796,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/ef2e5c60-ba6c-49e8-ac57-118439601005",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          774,
+          44,
+          55
+        ],
+        [
+          774,
+          101,
+          55
+        ],
+        [
+          774,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/ef2e5c60-ba6c-49e8-ac57-118439601005",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1226,
+          44,
+          66
+        ],
+        [
+          1226,
+          80,
+          66
+        ],
+        [
+          1226,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/ef2e5c60-ba6c-49e8-ac57-118439601005",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1461,
+          44,
+          88
+        ],
+        [
+          1461,
+          225,
+          88
+        ],
+        [
+          1461,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/ef2e5c60-ba6c-49e8-ac57-118439601005",
+    "key": "ficha",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/ef2e5c60-ba6c-49e8-ac57-118439601005",
+    "key": "ficha",
+    "state": "aguacate",
+    "width": 768,
+    "status": 200,
+    "capture": "ficha-visitante-768-aguacate-despues.jpg",
+    "heading": "Aguacate de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 620,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 620,
+          "w": 85,
+          "h": 44
+        },
+        {
+          "y": 620,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/ef2e5c60-ba6c-49e8-ac57-118439601005",
+    "key": "ficha",
+    "state": "aguacate",
+    "width": 1440,
+    "status": 200,
+    "capture": "ficha-visitante-1440-aguacate-despues.jpg",
+    "heading": "Aguacate de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 705,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 705,
+          "w": 127,
+          "h": 44
+        },
+        {
+          "y": 705,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/ef2e5c60-ba6c-49e8-ac57-118439601005",
+    "key": "ficha",
+    "state": "aguacate",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Aguacate de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 71,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/ef2e5c60-ba6c-49e8-ac57-118439601005",
+    "key": "ficha",
+    "state": "aguacate",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Aguacate de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 709,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 709,
+          "w": 126,
+          "h": 44
+        },
+        {
+          "y": 709,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c?quantity=2",
+    "key": "ficha",
+    "state": "dos-unidades",
+    "width": 375,
+    "status": 200,
+    "capture": "ficha-cliente-375-dos-unidades-despues.jpg",
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 733,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 733,
+          "w": 101,
+          "h": 44
+        },
+        {
+          "y": 733,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c?quantity=2",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          733,
+          44,
+          44
+        ],
+        [
+          733,
+          101,
+          44
+        ],
+        [
+          733,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c?quantity=2",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          711,
+          44,
+          55
+        ],
+        [
+          711,
+          101,
+          55
+        ],
+        [
+          711,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c?quantity=2",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1370,
+          44,
+          66
+        ],
+        [
+          1370,
+          80,
+          66
+        ],
+        [
+          1370,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c?quantity=2",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1704,
+          44,
+          88
+        ],
+        [
+          1704,
+          225,
+          88
+        ],
+        [
+          1704,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c?quantity=2",
+    "key": "ficha",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "cliente",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c?quantity=2",
+    "key": "ficha",
+    "state": "dos-unidades",
+    "width": 768,
+    "status": 200,
+    "capture": "ficha-cliente-768-dos-unidades-despues.jpg",
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 654,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 654,
+          "w": 85,
+          "h": 44
+        },
+        {
+          "y": 654,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c?quantity=2",
+    "key": "ficha",
+    "state": "dos-unidades",
+    "width": 1440,
+    "status": 200,
+    "capture": "ficha-cliente-1440-dos-unidades-despues.jpg",
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 758,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 758,
+          "w": 127,
+          "h": 44
+        },
+        {
+          "y": 758,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c?quantity=2",
+    "key": "ficha",
+    "state": "dos-unidades",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 733,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 733,
+          "w": 71,
+          "h": 44
+        },
+        {
+          "y": 733,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c?quantity=2",
+    "key": "ficha",
+    "state": "dos-unidades",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 762,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 762,
+          "w": 126,
+          "h": 44
+        },
+        {
+          "y": 762,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 375,
+    "status": 200,
+    "capture": "carrito-cliente-375-dos-fincas-despues.jpg",
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 679,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 679,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 679,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1405,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1405,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1405,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          679,
+          44,
+          44
+        ],
+        [
+          679,
+          136,
+          44
+        ],
+        [
+          679,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          1405,
+          44,
+          44
+        ],
+        [
+          1405,
+          136,
+          44
+        ],
+        [
+          1405,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          901,
+          44,
+          55
+        ],
+        [
+          901,
+          147,
+          55
+        ],
+        [
+          901,
+          44,
+          55
+        ]
+      ],
+      [
+        [
+          1807,
+          44,
+          55
+        ],
+        [
+          1807,
+          147,
+          55
+        ],
+        [
+          1807,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1023,
+          44,
+          66
+        ],
+        [
+          1023,
+          147,
+          66
+        ],
+        [
+          1023,
+          44,
+          66
+        ]
+      ],
+      [
+        [
+          2088,
+          44,
+          66
+        ],
+        [
+          2088,
+          147,
+          66
+        ],
+        [
+          2088,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1528,
+          44,
+          88
+        ],
+        [
+          1528,
+          147,
+          88
+        ],
+        [
+          1528,
+          44,
+          88
+        ]
+      ],
+      [
+        [
+          3105,
+          44,
+          88
+        ],
+        [
+          3105,
+          147,
+          88
+        ],
+        [
+          3105,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 768,
+    "status": 200,
+    "capture": "carrito-cliente-768-dos-fincas-despues.jpg",
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 562,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 562,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 562,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1110,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1110,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1110,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 1440,
+    "status": 200,
+    "capture": "carrito-cliente-1440-dos-fincas-despues.jpg",
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 586,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 586,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 586,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1144,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1144,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1144,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 797,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 797,
+          "w": 92,
+          "h": 44
+        },
+        {
+          "y": 797,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1592,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1592,
+          "w": 92,
+          "h": 44
+        },
+        {
+          "y": 1592,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 590,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 590,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 590,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1151,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1151,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1151,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  }
+]

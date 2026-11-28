@@ -665,7 +665,10 @@ export class FireDomain {
       const rows = await tx.list<StoredReview>('productReviews', [['productId', id]]);
       rows.sort((a,b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));
       const page = this.page(rows, query);
+      const distribution = [0, 0, 0, 0, 0];
+      for (const row of rows) distribution[row.score - 1] += 1;
       return { ...page, data: page.data.map(row => this.reviewView(row)),
+        distribution,
         average: rows.length ? Math.round(rows.reduce((sum,row) => sum + row.score, 0) * 10 / rows.length) / 10 : null };
     });
   }

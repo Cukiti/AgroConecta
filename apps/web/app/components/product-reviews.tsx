@@ -5,7 +5,19 @@ import { productReviewsSchema, reviewPhrases, type ProductReview } from '@agroco
 import { apiRequest, useAuth } from './auth-provider';
 import { PixelButton } from './pixel-controls';
 import { useRemote } from './workspace-access';
+import { pluralize } from './format';
 
+const reviewDate = new Intl.DateTimeFormat('es-DO', {
+  timeZone: 'America/Santo_Domingo', day: 'numeric', month: 'short', year: 'numeric',
+});
+const ratingNumber = new Intl.NumberFormat('es-DO', { maximumFractionDigits: 1 });
+
+function Stars({ score }: { score: number }) {
+  const filled = Math.round(score);
+  return <span className="detail-stars" role="img" aria-label={ratingNumber.format(score) + ' de 5 estrellas'}>
+    {'★'.repeat(filled)}{'☆'.repeat(5 - filled)}
+  </span>;
+}
 function ReviewText({ review }: { review: ProductReview }) {
   return (
     <div className="review-text">
@@ -37,7 +49,7 @@ export function PublicReviews({ productId }: { productId: string }) {
     productReviewsSchema,
   );
   return (
-    <section className="account-card" aria-label="Reseñas de compradores">
+    <section className="detail-reviews" aria-label="Reseñas de compradores">
       <h2>Reseñas de compradores</h2>
       {error ? (
         <p role="alert">
@@ -52,15 +64,37 @@ export function PublicReviews({ productId }: { productId: string }) {
         <p>Este producto todavía no tiene reseñas.</p>
       ) : (
         <>
-          <p>
-            ★ {data.average} de 5 · {data.meta.total} {data.meta.total === 1 ? 'reseña' : 'reseñas'}
-          </p>
-          <ul>
-            {data.data.map((review, i) => (
-              <li key={page + '-' + i}>
-                <ReviewText review={review} />
-              </li>
-            ))}
+          <div className="detail-review-summary">
+            <p><strong>{ratingNumber.format(data.average ?? 0)}</strong> de 5<br />
+              <Stars score={data.average ?? 0} /><br />
+              {pluralize(data.meta.total, 'reseña')}
+            </p>
+            {data.distribution && <ol className="detail-review-distribution" aria-label="Reseñas por número de estrellas">
+              {[5, 4, 3, 2, 1].map((stars) => {
+                const count = data.distribution?.[stars - 1] ?? 0;
+                return <li key={stars} aria-label={`${pluralize(stars, 'estrella')}, ${pluralize(count, 'reseña')}`}>
+                  <span>{stars} ★</span>
+                  <span className="detail-review-track" aria-hidden="true">
+                    <span style={{ width: `${100 * count / data.meta.total}%` }} />
+                  </span>
+                  <span>{count}</span>
+                </li>;
+              })}
+            </ol>}
+          </div>
+          <ul className="detail-review-list">
+            {data.data.map((review, i) => <li key={page + '-' + i} className="detail-review-card">
+              <div className="detail-review-author">
+                <span className="detail-review-avatar" aria-hidden="true">CC</span>
+                <div><strong>Compra confirmada</strong><br />
+                  <time dateTime={review.createdAt}>{reviewDate.format(new Date(review.createdAt))}</time>
+                </div>
+              </div>
+              <Stars score={review.score} />
+              {review.phrase && <h3>{review.phrase}</h3>}
+              {review.comment && <p>{review.comment}</p>}
+              {review.reply && <p className="detail-review-reply"><strong>Respuesta del productor</strong><br />{review.reply}</p>}
+            </li>)}
           </ul>
           {data.meta.totalPages > 1 && (
             <div className="workspace-actions">

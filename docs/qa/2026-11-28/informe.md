@@ -81,6 +81,8 @@ La búsqueda por ubicación usa el texto registrado de la finca. Aún puede coin
 
 ## Prompt 4 · Catálogo y tarjetas
 
+Commit local `6507e1a`.
+
 El catálogo usa una cuadrícula de dos columnas hasta tableta y de tres a cuatro en escritorio. Los filtros se abren en un panel inferior en móvil. La búsqueda, la ubicación, la categoría, los precios, la disponibilidad, el orden y la página se representan en la URL. La coincidencia por provincia distingue Santiago de Santiago Rodríguez. Las tarjetas reúnen la foto 4:3, precio en DOP, disponibilidad, finca, Agregar y Guardar.
 
 | Ruta y rol en el navegador integrado | Acción y observación |
@@ -95,6 +97,23 @@ El catálogo usa una cuadrícula de dos columnas hasta tableta y de tres a cuatr
 
 **Capturas y comandos.** Se guardaron 18 capturas antes y 18 después a 375, 768 y 1440 px. Las medidas de 320–1920 px y los registros de imágenes quedaron en el índice. Salieron 0 tipos, lint, build y pixel art. Los contratos pasaron 8 de 8. La integración de Edge contra un emulador limpio pasó 62 comprobaciones después de actualizar el recorrido para abrir el nuevo panel móvil. [Comparación](prompt-04/capturas.md) · [Pixel art](prompt-04/t024-pixel-web.json) · [Integración Edge](prompt-04/integracion-edge.json)
 
-## Prompt 5 · Punto de reanudación
+## Prompt 5 · Ficha de producto
 
-Primer criterio pendiente · Observar en el navegador integrado la ficha de plátano y sus dos acciones con cantidad 2 a 375 px. Tomar la referencia a los tres anchos antes del rediseño de galería y panel de compra.
+La ficha muestra galería ampliable, compra y existencias en dos columnas en escritorio. El panel de móvil al 100 y 125 % lleva un selector compartido, el total y los dos botones sobre la navegación. Al 150 y 200 % los controles pasan al flujo del documento. Los totales aplican el precio por volumen correspondiente a la cantidad. La ficha distingue cero, fracción, mínimo e inventario insuficiente. El sondeo existente actualiza las existencias y mantiene un botón de reintento accesible.
+
+| Ruta y rol en el navegador integrado | Acción y observación |
+| --- | --- |
+| Ficha de plátano, cliente, 375 × 667 px | En la ficha anterior los dos botones de compra estaban presentes al desplazarse. La foto midió 262 px. En la nueva ficha los botones aparecieron sobre la navegación. Escribí 0 y vi «La cantidad debe ser mayor que cero». Escribí 1.5 y vi «Pide una cantidad entera». Con 2 el total mostró RD$3,000.00. |
+| Misma ficha, cliente, 375 px | Seleccioné la segunda miniatura, abrí «Ampliar foto 2» y avancé con Flecha derecha. El diálogo mostró «Foto 3 de 3». Escape cerró y devolvió el foco al control de ampliación de la foto visible. |
+| Misma ficha y carrito, cliente, 375 px | Desde la zona de reseñas comprobé en la pantalla el centro de los dos botones. Toqué «Agregar al carrito». Vi la confirmación y el carrito mostró 2 unidades de plátano por RD$3,000.00. La finca de aguacates conservó 2 unidades por RD$160.00. |
+| Misma ficha y compra, cliente, 375 px y texto al 200 % | Los botones quedaron en el flujo del panel. El documento midió 360 px con una ventana de 375 px. Toqué el centro de «Comprar ahora». «Confirmar compra» mostró el plátano, 2 unidades y total RD$3,000.00. Salí antes de confirmar el pedido. |
+| Misma ficha, cliente, 1440 px | La foto anterior medía 320 px. En el nuevo diseño la galería midió 639 px y el panel 463 px. Vi las miniaturas, el sello en la tarjeta de la finca y los controles de compra alineados. |
+| Misma ficha, cliente, 768 px | Vi tres reseñas de ensayo, promedio 3.7, desglose con una reseña de 5, una de 4 y una de 2 estrellas, fechas locales y la respuesta de la finca. El carrusel mostró los productos de El Conuco. |
+
+**Reseñas y existencias.** La distribución corresponde al total de reseñas incluso al pedir una por página. Las tarjetas usan «Compra confirmada» porque la respuesta pública conserva la identidad de las cuentas compradoras. La prueba B6 observó diez cambios en la ficha en hasta 2,008 ms y en el catálogo de la finca en hasta 2,013 ms. También pasó pérdida de conexión, reintento, ocultación, reverificación por foco y retirada del perfil. El gesto horizontal se probó con toque simulado en Edge. [Sondeo](prompt-05/b6-realtime.md) · [Estados en Edge](prompt-05/estados-edge.json) · [Reseñas a 768 px](prompt-05/ficha-visitante-768-resenas-despues.jpg)
+
+**Capturas y comandos.** Comparé 12 capturas antes y 12 después a 375, 768 y 1440 px. Los registros de 320 a 1920 px y las escalas de texto al 100, 125, 150 y 200 % quedaron sin desbordamiento, imágenes rotas o controles de compra por debajo de 44 px. Tipos, lint, compilación, contratos, pixel art, sondeo e integración Edge pasaron. [Comparación](prompt-05/capturas.md) · [Integración Edge](prompt-05/integracion-edge.json)
+
+## Prompt 6 · Punto de reanudación
+
+Primer criterio pendiente · Desde la ficha de ensayo, abrir el directorio y la finca sin foto ni descripción a 375 px y guardar su referencia antes de rediseñar las dos pantallas.

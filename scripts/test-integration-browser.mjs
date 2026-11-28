@@ -116,7 +116,8 @@ test(
               const confirmation = node.closest('dialog.ui-dialog form[method=dialog]');
               const navigationIcon = node.matches('.header-trigger') && node.querySelector('.nav-glyph, .nav-avatar');
               const heart = node.matches('.favorite-heart') && node.querySelector('.favorite-heart-glyph');
-              return !symbol && !confirmation && !navigationIcon && !heart && !node.querySelector('.pixel-icon');
+              const thumbnail = node.closest('.detail-thumbnails') && node.querySelector('img');
+              return !symbol && !confirmation && !navigationIcon && !heart && !thumbnail && !node.querySelector('.pixel-icon');
             })
             .map((node) => node.textContent),
         );
