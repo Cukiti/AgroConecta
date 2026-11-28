@@ -9,7 +9,25 @@ Desde el 2026-11-10 el prototipo se continúa en solitario. Otro integrante, un 
 
 ## En curso
 
-Ninguna.
+- [~] P-01 Sistema de diseño · hecho: tokens y fuentes adaptables, variantes de botón, cantidades compactas y componentes accesibles · verif: galería interna, ficha, carrito, inventario y diálogos en navegador integrado y Edge.
+
+## Mejora visual premium
+
+Especificación y criterios por pantalla en [los 14 prompts](../docs/prompts/mejora-visual-premium.md). Evidencia local y punto de reanudación en [el informe del 28 de noviembre](../docs/qa/2026-11-28/informe.md).
+
+- [x] P-00 Base de trabajo · hecho: `main` sincronizada, ascendencia verificada, enlaces actuales y claves fuera del índice · verif: [comprobaciones de Git y entorno](../docs/qa/2026-11-28/informe.md#prompt-0--base-de-trabajo).
+- [ ] P-02 Cabecera, navegación y pie · hecho: navegación por rol, tablero móvil, accesibilidad, migas y pie · verif: 4 roles, foco, textos al 200 %, área segura y controles adheridos.
+- [ ] P-03 Inicio · hecho: búsqueda y provincia, categorías, productos/fincas de la API y pasos · verif: hero móvil, rutas filtradas y fallbacks.
+- [ ] P-04 Catálogo · hecho: tarjetas, filtros reproducibles por URL, orden, paginación y fotos · verif: filtros, atrás, recarga, variante de imagen y estados sin foto.
+- [ ] P-05 Ficha · hecho: galería, compra, disponibilidad, reseñas y artículos relacionados · verif: cero/fracción, foco, zoom, toque y producto correcto en ambos CTA.
+- [ ] P-06 Fincas · hecho: directorio filtrable, portada, contacto, pestañas y catálogo · verif: perfil sin foto/descripción y vuelta desde producto retirado.
+- [ ] P-07 Carrito y compra · hecho: cantidades coherentes antes del checkout, reserva, entrega y éxito · verif: 2 × RD$1,500, reintento, doble activación, vencimiento, segunda finca y pedido productor.
+- [ ] P-08 Productor · hecho: panel, inventario, editor, perfil, entrega, pedidos, chat y cotizaciones · verif: errores por campo, foto, borrador, tarifa, acciones fijas y total persistido.
+- [ ] P-09 Administración · hecho: listas, revisión con foco, filtros y contexto por rol · verif: abrir/cerrar, conservar página, moderar con motivo y abrir notificaciones directamente.
+- [ ] P-10 Cliente · hecho: cuenta, pedidos, mensajes, señales de lectura y guardados · verif: retorno tras login, historial cerrado, reseñas y oferta de la otra cuenta.
+- [ ] P-11 Acceso · hecho: registro y recuperación, protección de URL y formularios accesibles · verif: envío temprano, duplicado, regreso a Guardados y enlace inválido.
+- [ ] P-12 Estados globales · hecho: carga, reintento, errores localizados, imágenes y movimiento · verif: desconexión, consola, contraste y Lighthouse comparable.
+- [ ] P-13 QA final · hecho: script y matriz de las 33 rutas y pantallas incorporadas · verif: Edge, navegador integrado, anchos, texto, foco, capturas, métricas e informe final.
 
 ## Pendiente
 

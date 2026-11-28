@@ -625,3 +625,7 @@ Se restauraron los 36 archivos en el bucket privado de Supabase y se verificaron
 `main` estaba en `25d9fa4` (4-nov), 34 commits por detrás de lo publicado. Se adelantó con fast-forward a `299e697` (= `origin/codex/render-supabase` = `codex/insignia-productor-verificado`). Los worktrees de `.local/` no tenían cambios pendientes. README, docs/firebase.md, docs/actualizar-con-doble-clic.md, docs/render-supabase.md y PROJECT.md apuntan ya a Render; Firebase queda como histórico.
 
 Revisión de la demo en Render (público a 375/1440 px y paneles de administrador, productor y cliente con sesión iniciada por el usuario): 17 errores graves recogidos en docs/prompts/mejora-visual-premium.md, con 14 prompts ordenados. No se cambió código de la aplicación. Pendiente: push de `main`, cambiar la rama del servicio en Render y la revisión visual del usuario.
+
+## 2026-11-28 · Mejora visual premium · Prompt 0
+
+Antes de trabajar, `main`, `origin/main` y el remoto coincidían en `c3c9cab`. `git pull --ff-only` confirmó que la rama estaba al día y `299e697` es ancestro. Los tres worktrees auxiliares estaban limpios. Los TXT de claves están ignorados por el repositorio y fuera del índice. La raíz real ya tenía cambios en `next-env.d.ts`, el prompt y evidencia de auditoría sin seguimiento. Se actualizó el enlace histórico a la demo vigente de Render. La auditoría local y las comprobaciones están en el [informe del 28 de noviembre](../docs/qa/2026-11-28/informe.md).

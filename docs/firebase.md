@@ -6,8 +6,8 @@
 > devuelve 404 y la facturación de Google Cloud está desactivada. Este documento
 > se conserva para el emulador de Firestore y como registro.
 
-Despliegue HTTPS comprobado el 2026-11-04:
-[Abrir AgroConecta](https://agroconecta-2026.web.app).
+El despliegue HTTPS del 2026-11-04 usó `agroconecta-2026.web.app`.
+[Abrir la demo actual de AgroConecta en Render](https://agroconecta-r69f.onrender.com/).
 Catálogo inicial cargado y administrador Cukiti creado. No se importaron los
 usuarios ni productos del entorno SQL local.
 
