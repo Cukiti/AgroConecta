@@ -7,27 +7,24 @@ Las tareas T-001 a T-005 son preparación documental; T-006 a T-012 implementan 
 
 Desde el 2026-11-10 el prototipo se continúa en solitario. Otro integrante, un Product Owner y el merge a develop no bloquean el trabajo. Alcance vigente: prototipo para presentar la idea, con lo básico funcionando (specs/alcance-prototipo.md). No iniciar módulos avanzados o comprobaciones de producción sin petición. Conservar evidencia histórica sin dar por cumplida la Definition of Done de equipo ni usar garantías de producción pendientes para frenar mejoras autorizadas de la demo.
 
-## En curso
-
-- [~] P-06 Fincas · hecho: directorio filtrable, portada, contacto, pestañas y catálogo · verif: perfil sin foto/descripción y vuelta desde producto retirado.
-
 ## Mejora visual premium
 
 Especificación y criterios por pantalla en [los 14 prompts](../docs/prompts/mejora-visual-premium.md). Evidencia local y punto de reanudación en [el informe del 28 de noviembre](../docs/qa/2026-11-28/informe.md).
 
 - [x] P-00 Base de trabajo · hecho: `main` sincronizada, ascendencia verificada, enlaces actuales y claves fuera del índice · verif: [comprobaciones de Git y entorno](../docs/qa/2026-11-28/informe.md#prompt-0--base-de-trabajo).
-- [x] P-01 Sistema de diseño · hecho: tokens, fuentes, semántica de botones, cantidades compactas y galería interna · verif: [navegador integrado, 93 capturas y pruebas Edge](../docs/qa/2026-11-28/informe.md#prompt-1--sistema-de-diseño) · revisión: pendiente.
-- [x] P-02 Cabecera, navegación y pie · hecho: navegación por rol, tablero móvil, accesibilidad, migas y pie · verif: [cuatro roles, foco, texto al 200 % y capturas](../docs/qa/2026-11-28/informe.md#prompt-2--cabecera-navegación-y-pie) · revisión: pendiente.
-- [x] P-03 Inicio · hecho: búsqueda con provincia, categorías, carrusel, fincas y guía de compra · verif: [navegador integrado, capturas y prueba de estados](../docs/qa/2026-11-28/informe.md#prompt-3--inicio-búsqueda-y-mercado) · revisión: pendiente.
-- [x] P-04 Catálogo · hecho: tarjetas, filtros reproducibles por URL, orden, paginación y fotos · verif: [navegador integrado, fotos y Edge](../docs/qa/2026-11-28/informe.md#prompt-4--catálogo-y-tarjetas) · revisión: pendiente.
-- [x] P-05 Ficha · hecho: galería, compra, disponibilidad, reseñas y artículos relacionados · verif: [toques, zoom, foco y regresiones en Edge](../docs/qa/2026-11-28/informe.md#prompt-5--ficha-de-producto) · revisión: pendiente.
-- [ ] P-07 Carrito y compra · hecho: cantidades coherentes antes del checkout, reserva, entrega y éxito · verif: 2 × RD$1,500, reintento, doble activación, vencimiento, segunda finca y pedido productor.
-- [ ] P-08 Productor · hecho: panel, inventario, editor, perfil, entrega, pedidos, chat y cotizaciones · verif: errores por campo, foto, borrador, tarifa, acciones fijas y total persistido.
-- [ ] P-09 Administración · hecho: listas, revisión con foco, filtros y contexto por rol · verif: abrir/cerrar, conservar página, moderar con motivo y abrir notificaciones directamente.
-- [ ] P-10 Cliente · hecho: cuenta, pedidos, mensajes, señales de lectura y guardados · verif: retorno tras login, historial cerrado, reseñas y oferta de la otra cuenta.
-- [ ] P-11 Acceso · hecho: registro y recuperación, protección de URL y formularios accesibles · verif: envío temprano, duplicado, regreso a Guardados y enlace inválido.
-- [ ] P-12 Estados globales · hecho: carga, reintento, errores localizados, imágenes y movimiento · verif: desconexión, consola, contraste y Lighthouse comparable.
-- [ ] P-13 QA final · hecho: script y matriz de las 33 rutas y pantallas incorporadas · verif: Edge, navegador integrado, anchos, texto, foco, capturas, métricas e informe final.
+- [x] P-01 Sistema de diseño · hecho: tokens, fuentes, semántica de botones, cantidades compactas y galería interna · verif: [navegador integrado, 93 capturas y pruebas Edge](../docs/qa/2026-11-28/informe.md#prompt-1--sistema-de-diseño) · revisado ✔ 2026-11-29 (diseño final).
+- [x] P-02 Cabecera, navegación y pie · hecho: navegación por rol, tablero móvil, accesibilidad, migas y pie · verif: [cuatro roles, foco, texto al 200 % y capturas](../docs/qa/2026-11-28/informe.md#prompt-2--cabecera-navegación-y-pie) · revisado ✔ 2026-11-29 (diseño final).
+- [x] P-03 Inicio · hecho: búsqueda con provincia, categorías, carrusel, fincas y guía de compra · verif: [navegador integrado, capturas y prueba de estados](../docs/qa/2026-11-28/informe.md#prompt-3--inicio-búsqueda-y-mercado) · revisado ✔ 2026-11-29 (diseño final).
+- [x] P-04 Catálogo · hecho: tarjetas, filtros reproducibles por URL, orden, paginación y fotos · verif: [navegador integrado, fotos y Edge](../docs/qa/2026-11-28/informe.md#prompt-4--catálogo-y-tarjetas) · revisado ✔ 2026-11-29 (diseño final).
+- [x] P-05 Ficha · hecho: galería, compra, disponibilidad, reseñas y artículos relacionados · verif: [toques, zoom, foco y regresiones en Edge](../docs/qa/2026-11-28/informe.md#prompt-5--ficha-de-producto) · revisado ✔ 2026-11-29 (diseño final).
+- [x] P-06 Fincas · hecho: filtros por nombre y provincia, portada, contacto, pestañas, catálogo y regreso desde una ficha retirada · verif: [Edge y navegador integrado](../docs/qa/2026-11-28/informe.md#prompt-6--directorio-y-perfil-de-fincas) · ✔ 2026-11-28 · revisado ✔ 2026-11-29 (diseño final).
+- [x] P-07 Carrito y compra · hecho: edición directa con guardado automático, entrega, reserva y pedido confirmado · verif: [2 × RD$1,500 en ambos navegadores, segunda finca, vencimiento y reintento](../docs/qa/2026-11-28/informe.md#prompt-7--carrito-y-confirmación-de-compra) · ✔ 2026-11-28 · revisado ✔ 2026-11-29 (diseño final).
+- [x] P-08 Productor · hecho: panel, inventario, editor, perfil, entrega, pedidos, chat y cotizaciones · verif: [existencias y tarifas persistidas, pedido entregado e historial en ambos navegadores](../docs/qa/2026-11-28/informe.md#prompt-8--panel-del-productor) · ✔ 2026-11-28 · revisado ✔ 2026-11-29 (diseño final).
+- [x] P-09 Administración · hecho: listas, revisión con foco, filtros y notificaciones por rol · verif: [filtros combinados, página conservada, motivo persistido y acceso directo en ambos navegadores](../docs/qa/2026-11-28/informe.md#prompt-9--panel-de-administración) · ✔ 2026-11-28 · revisado ✔ 2026-11-29 (diseño final).
+- [x] P-10 Cliente · hecho: cuenta, pedidos, reseñas, notificaciones y guardados · verif: [regreso tras iniciar sesión, historial, reseñas y notificaciones en ambos navegadores](../docs/qa/2026-11-28/informe.md#prompt-10--panel-del-cliente) · ✔ 2026-11-28 · revisado ✔ 2026-11-29 (diseño final).
+- [x] P-11 Acceso · hecho: registro por pasos, inicio de sesión y recuperación · verif: Edge y navegador integrado comprobaron el envío por pasos, el regreso a Guardados y los enlaces inválidos. Edge verificó también el envío duplicado y el foco del correo ya registrado · evidencia: [informe](../docs/qa/2026-11-28/informe.md#prompt-11--registro-inicio-de-sesión-y-recuperación) · ✔ 2026-11-28 · revisado ✔ 2026-11-29 (diseño final)
+- [x] P-12 Estados globales · hecho: transiciones, carga por pantalla, avisos con reintento, errores localizados e imágenes responsive · verif: carga, desconexión y reintento en Edge y navegador integrado. Las medianas de Lighthouse móvil alcanzaron las cuatro metas en inicio y catálogo · [evidencia](../docs/qa/2026-11-28/informe.md#prompt-12--microinteracciones-rendimiento-y-estados-globales) · ✔ 2026-11-29 · revisado ✔ 2026-11-29 (diseño final)
+- [x] P-13 QA final · hecho: script y matriz de las 36 rutas, incluidas las incorporadas y la 404 · verif: 240 capturas de 48 escenarios en Edge, 48 auditorías axe sin infracciones y recorrido en el navegador integrado a 375 px con texto al 200 % · [evidencia](../docs/qa/2026-11-29/informe.md) · ✔ 2026-11-29 · revisado ✔ 2026-11-29 (diseño final)
 
 ## Pendiente
 

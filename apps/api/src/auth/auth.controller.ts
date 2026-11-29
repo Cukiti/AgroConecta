@@ -5,6 +5,7 @@ import {
   registerInputSchema,
   resetRequestInputSchema,
   resetConfirmInputSchema,
+  resetTokenInputSchema,
   accountNameInputSchema,
   type ResetRequestInput,
   type ResetConfirmInput,
@@ -40,6 +41,12 @@ export class AuthController {
     @Body(new ContractValidationPipe(resetRequestInputSchema)) input: ResetRequestInput,
   ) {
     return this.resets.request(input.email);
+  }
+  @Post('password-reset/check')
+  @HttpCode(200)
+  @UseGuards(OriginGuard, PublicRateGuard)
+  resetCheck(@Body(new ContractValidationPipe(resetTokenInputSchema)) input: { token: string }) {
+    return this.resets.check(input.token);
   }
   @Post('password-reset/confirm')
   @HttpCode(200)
@@ -78,6 +85,16 @@ export class AuthController {
   me(@Req() request: AuthRequest) {
     const context = request.auth!;
     return this.auth.response(context.user, context.session);
+  }
+  @Get('session')
+  async session(@Req() request: AuthRequest) {
+    try {
+      const { user, session } = await this.auth.authenticate(sessionToken(request));
+      return { session: this.auth.response(user, session) };
+    } catch (error) {
+      if (!(error instanceof AuthError) || error.getStatus() !== 401) throw error;
+      return { session: null };
+    }
   }
   @Patch('account')
   @UseGuards(OriginGuard, SessionGuard, CsrfGuard)

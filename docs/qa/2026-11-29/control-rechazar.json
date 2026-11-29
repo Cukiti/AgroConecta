@@ -1,0 +1,14 @@
+{
+  "before": {
+    "width": 228.671875,
+    "height": 58,
+    "visibleHeight": 18.453125
+  },
+  "after": {
+    "width": 228.671875,
+    "height": 58,
+    "visibleHeight": 58
+  },
+  "focus": true,
+  "escape": true
+}

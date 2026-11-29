@@ -151,6 +151,7 @@ export const inboxThreadSchema = z.object({
 });
 export const inboxSchema = z.object({ data: z.array(inboxThreadSchema) });
 export const orderListSchema = z.object({
+  counts: z.object({ all: z.number().int().nonnegative(), open: z.number().int().nonnegative(), done: z.number().int().nonnegative() }).optional(),
   data: z.array(
     checkoutSummarySchema.pick({ businessName: true, currency: true, total: true }).extend({
       ...orderFields,

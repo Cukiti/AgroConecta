@@ -12,6 +12,7 @@ interface Options<T> {
   notFound: (error: unknown) => boolean;
   intervalMs?: number;
   timeoutMs?: number;
+  initialTimeoutMs?: number;
 }
 export const PUBLIC_POLL_INTERVAL_MS = 2000;
 export const PUBLIC_REQUEST_TIMEOUT_MS = 2500;
@@ -45,11 +46,13 @@ export function createPublicPoller<T>(options: Options<T>) {
     const request = new AbortController();
     controller = request;
     let timedOut = false;
+    const timeoutMs = (!snapshot.data ? options.initialTimeoutMs : undefined)
+      ?? options.timeoutMs ?? PUBLIC_REQUEST_TIMEOUT_MS;
     const timeout = setTimeout(() => {
       timedOut = true;
       request.abort();
       if (!disposed && version === generation) emit({ ...snapshot, status: 'error' });
-    }, options.timeoutMs ?? PUBLIC_REQUEST_TIMEOUT_MS);
+    }, timeoutMs);
     try {
       const data = await options.load(request.signal);
       if (!disposed && version === generation && !request.signal.aborted && eligible())

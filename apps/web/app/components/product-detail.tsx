@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { rememberSavedProduct, savedLogin } from '../lib/saved-intent';
 import {
   z, favoriteListSchema, checkQuantitySelection, formatCents, presentationCount, presentationPlural,
   producerPublicSchema, productPublicSchema, productSummarySchema, purchaseSubtotal,
@@ -9,7 +10,9 @@ import {
 } from '@agroconecta/contracts';
 import { catalogHref } from '../lib/catalog-query';
 import { directCheckout, purchaseLogin } from '../lib/purchase-intent';
-import { apiRequest, ApiError, useAuth } from './auth-provider';
+import { contactAllowsWhatsApp, dominicanPhone } from '../lib/public-phone';
+import { apiRequest, ApiError, NetworkError, useAuth } from './auth-provider';
+import { useFeedback, WakeNotice } from './app-feedback';
 import { Breadcrumbs } from './breadcrumbs';
 import { touchCart } from './cart-cue';
 import { CatalogPhoto } from './catalog-photo';
@@ -21,11 +24,11 @@ import { ProductGallery } from './product-gallery';
 import { PublicReviews } from './product-reviews';
 import { QuantityStepper } from './quantity-stepper';
 import { useShopping } from './shopping-access';
-import { EmptyState, Skeleton, StatusChip, Toast } from './ui';
+import { EmptyState, Skeleton, StatusChip } from './ui';
 import { usePublicResource } from './use-public-resource';
 import { VerifiedProducer } from './verified-producer';
 import { RequestWholesale } from './wholesale-workspace';
-import { useRemote } from './workspace-access';
+import { LastUpdated, useRemote } from './workspace-access';
 import type { PublicSnapshot } from '../lib/public-poller';
 
 const productSchema = z.object({ data: productPublicSchema });
@@ -56,8 +59,12 @@ function Availability({ status, updatedAt, reload }: PublicSnapshot<unknown> & {
     <div className="detail-availability" data-state={status}>
       {status === 'ready' && <span className="detail-live-dot" aria-hidden="true" />}
       <span role={status === 'error' ? 'alert' : undefined}>{label}</span>
-      <PixelButton icon="refresh" type="button" variant="ghost" aria-label="Actualizar disponibilidad"
-        pixelState={status === 'pending' ? 'pending' : 'idle'} onClick={reload} disabled={status === 'pending'} />
+      {status !== 'ready' && status !== 'pending' && <LastUpdated value={updatedAt} />}
+      <PixelButton icon="refresh" type="button" variant="ghost"
+        aria-label={status === 'error' ? undefined : 'Actualizar disponibilidad'}
+        pixelState={status === 'pending' ? 'pending' : 'idle'} onClick={reload} disabled={status === 'pending'}>
+        {status === 'error' ? 'Reintentar' : null}
+      </PixelButton>
     </div>
   );
 }
@@ -103,14 +110,13 @@ function BuyingDock({ enabled, children }: { enabled: boolean; children: ReactNo
 
 function FavoriteButton({ productId }: { productId: string }) {
   const { session } = useAuth();
+  const notify = useFeedback();
   const { data, error, reload } = useRemote('/customer/favorites', favoriteListSchema);
   const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState('');
   const saved = data?.data.some((product) => product.id === productId) ?? false;
   async function toggle() {
     if (!session || busy) return;
     setBusy(true);
-    setFailure('');
     try {
       await apiRequest(
         `/customer/favorites/${productId}`,
@@ -119,8 +125,10 @@ function FavoriteButton({ productId }: { productId: string }) {
         saved ? 'DELETE' : 'PUT',
       );
       reload();
-    } catch {
-      setFailure('No se pudo guardar.');
+      notify({ message: saved ? 'Producto quitado de Guardados.' : 'Producto guardado.', tone: 'success' });
+    } catch (error) {
+      notify({ message: 'No se pudo actualizar Guardados.', tone: 'danger',
+        retry: error instanceof NetworkError ? () => void toggle() : undefined });
     } finally {
       setBusy(false);
     }
@@ -136,7 +144,6 @@ function FavoriteButton({ productId }: { productId: string }) {
       >
         {saved ? 'Quitar' : 'Guardar'}
       </PixelButton>
-      {failure ? <p role="alert">{failure}</p> : null}
       {error ? (
         <PixelButton icon="refresh" type="button" className="secondary" onClick={reload}>
           Reintentar
@@ -155,12 +162,13 @@ function BuyPanel({ product, status, updatedAt, reload, initialQuantity, enabled
   enabled: boolean;
 }) {
   const { session, loading } = useAuth();
+  const notify = useFeedback();
   const router = useRouter();
   const submitting = useRef(false);
   const navigating = useRef(false);
+  const saveButton = useRef<HTMLButtonElement>(null);
   const [navigationPending, startNavigation] = useTransition();
   const [busy, setBusy] = useState(false);
-  const [feedback, setFeedback] = useState<{ message: string; tone: 'success' | 'danger' }>();
   const [draft, setDraft] = useState(initialQuantity);
   useEffect(() => {
     if (!navigationPending) navigating.current = false;
@@ -221,14 +229,14 @@ function BuyPanel({ product, status, updatedAt, reload, initialQuantity, enabled
     }
     submitting.current = true;
     setBusy(true);
-    setFeedback(undefined);
     try {
       await apiRequest(`/customer/cart/items/${product.id}`, { quantity: selected }, session.meta.csrfToken, 'PUT');
       touchCart();
-      setFeedback({ message: 'Cantidad guardada en tu carrito.', tone: 'success' });
+      notify({ message: 'Cantidad guardada en tu carrito.', tone: 'success' });
     } catch (error) {
-      setFeedback({
+      notify({
         tone: 'danger',
+        retry: error instanceof NetworkError ? () => saveButton.current?.click() : undefined,
         message: error instanceof ApiError && [400, 404].includes(error.status)
           ? 'No se pudo agregar. Comprueba la cantidad y las existencias.'
           : 'No pudimos guardar la cantidad. Comprueba tu sesión y vuelve a intentarlo.',
@@ -290,19 +298,19 @@ function BuyPanel({ product, status, updatedAt, reload, initialQuantity, enabled
         {validation && <p className="detail-quantity-status" id="quantity-status" role="status">{validation}</p>}
         {canBuy && <div className="detail-purchase-actions">
           <PixelButton icon="confirm-state" type="button" disabled={!selected || working} onClick={buy}>Comprar ahora</PixelButton>
-          <PixelButton icon="add-product" type="button" variant="accent" disabled={!selected || working}
+          <PixelButton ref={saveButton} icon="add-product" type="button" variant="accent" disabled={!selected || working}
             aria-busy={busy} onClick={() => void save()}>Agregar al carrito</PixelButton>
         </div>}
-        <div className="detail-feedback">
-          <Toast message={feedback?.message ?? ''} tone={feedback?.tone ?? 'info'} />
-        </div>
       </BuyingDock>
       <p className="detail-delivery">Retiro en finca o entrega según el productor.</p>
       <p id="quantity-help" className="detail-help">{blocked && product.presentation
         ? `Mínimo: ${presentationCount(minimum, product.presentation)}. Disponibles: ${presentationCount(product.stock, product.presentation)}.`
         : help} La selección no reserva existencias.</p>
       {enabled && !loading && session && !canBuy && <p>Para comprar necesitas una cuenta de cliente.</p>}
-      {canBuy && session && <div className="detail-account-actions"><PixelLink icon="catalog" href="/carrito">Ver carrito</PixelLink><FavoriteButton productId={product.id} /></div>}
+      {canBuy && !loading && <div className="detail-account-actions">
+        {session ? <><PixelLink icon="catalog" href="/carrito">Ver carrito</PixelLink><FavoriteButton productId={product.id} /></>
+          : <PixelLink icon="save" href={savedLogin(product.id)} onNavigate={() => rememberSavedProduct(product.id)}>Guardar</PixelLink>}
+      </div>}
     </section>
   );
 }
@@ -315,9 +323,7 @@ function DetailFarm({ product }: { product: ProductPublic }) {
   const name = farm?.businessName ?? product.producer.businessName;
   const initials = name.trim().split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join('').toLocaleUpperCase('es-DO');
   const contact = farm?.publicContact ?? '';
-  const phoneText = contact.match(/(?:\+1[\s.-]*)?\(?8(?:09|29|49)\)?[\s.-]*\d{3}[\s.-]*\d{4}/)?.[0];
-  const phone = phoneText?.replace(/\D/g, '');
-  const international = phone?.length === 10 ? '1' + phone : phone;
+  const international = dominicanPhone(contact);
   return (
     <section className="detail-farm" aria-labelledby="detail-farm-name">
       <div className="detail-farm-photo" aria-hidden="true">
@@ -331,7 +337,8 @@ function DetailFarm({ product }: { product: ProductPublic }) {
       <div className="detail-farm-actions">
         <PixelLink icon="producers" href={url}>Ver perfil</PixelLink>
         {international && <>
-          <a className="btn btn-secondary" href={`https://wa.me/${international}`} target="_blank" rel="noreferrer">WhatsApp</a>
+          {contactAllowsWhatsApp(contact) &&
+            <a className="btn btn-secondary" href={`https://wa.me/${international}`} target="_blank" rel="noreferrer">WhatsApp</a>}
           <a className="btn btn-secondary" href={`tel:+${international}`}>Llamar</a>
         </>}
         {contact && !international && <p>{contact}</p>}
@@ -368,21 +375,27 @@ export function PublicProduct({ id, initialQuantity, returnTo = '/productos' }: 
   const resource = usePublicResource(`/products/${id}`, productSchema);
   const shopping = useShopping().data?.data.enabled === true;
   const product = resource.data?.data;
+  const fromFarm = returnTo.startsWith('/productores/');
   return (
     <>
-      <Breadcrumbs items={[{ href: returnTo, label: 'Productos' }, ...(product ? [{
+      <Breadcrumbs items={[{ href: returnTo, label: fromFarm ? 'Finca' : 'Productos' }, ...(product ? [{
         label: product.category.label, href: catalogHref({ categoryId: product.category.code }),
       }] : [])]} current={product?.name} />
       {resource.status === 'not_found' ? (
         <section className="detail-error">
           <h1>Producto no disponible</h1>
-          <EmptyState title="Este producto ya no está en el mercado" action={<PixelLink icon="catalog" variant="primary" href={returnTo}>Volver a productos</PixelLink>} />
+          <EmptyState title="Este producto ya no está en el mercado" action={
+            <PixelLink icon={fromFarm ? 'producers' : 'catalog'} variant="primary" href={returnTo}>
+              {fromFarm ? 'Volver a la finca' : 'Volver a productos'}
+            </PixelLink>
+          } />
           <PixelLink icon="producers" href="/productores">Ver productores</PixelLink>
           <PixelButton icon="refresh" className="secondary" onClick={resource.reload}>Reintentar</PixelButton>
         </section>
       ) : !product ? (
         <section className="detail-error">
           {resource.status === 'pending' ? <div className="detail-layout" role="status">
+            <WakeNotice />
             <span className="visually-hidden">Cargando detalle…</span>
             <Skeleton height="clamp(13rem, 42vw, 32rem)" /><Skeleton height="13rem" />
           </div> : <><h1>Detalle de producto</h1>

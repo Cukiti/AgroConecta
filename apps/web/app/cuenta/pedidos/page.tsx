@@ -5,6 +5,7 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function CustomerOrdersPage() {
-  return <OrdersWorkspace role="client" />;
+export default async function CustomerOrdersPage({ searchParams }: { searchParams: Promise<{ vista?: string | string[] }> }) {
+  const { vista } = await searchParams;
+  return <OrdersWorkspace role="client" initialView={vista === 'historial' ? 'done' : vista === 'en-curso' ? 'open' : 'all'} />;
 }

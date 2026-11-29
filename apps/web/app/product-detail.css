@@ -5,6 +5,7 @@
   padding: clamp(16px, 2.6vw, 40px) clamp(16px, 3vw, 40px) 48px;
 }
 .detail-main :is(h1, h2, h3, p) { overflow-wrap: anywhere; }
+#cotizacion > summary { padding-block: 10px; min-block-size: var(--touch); cursor: pointer; }
 .detail-main > .breadcrumb { margin-block-end: 22px; }
 .detail-layout {
   display: grid;
@@ -181,9 +182,6 @@ html:not([data-reduced-motion="true"]) .detail-live-dot { animation: detail-live
 }
 .detail-purchase-actions button { min-height: 48px; padding-inline: 6px; }
 .detail-purchase-actions button .pixel-label { min-width: 0; }
-.detail-feedback { grid-column: 1 / -1; }
-.detail-feedback:not(:has(.toast-message:not(:empty))) { position: absolute; }
-.detail-feedback .toast-message { box-shadow: none; font-size: .85rem; }
 .detail-help, .detail-delivery { color: var(--c-neutral); font-size: .85rem; }
 .detail-account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .detail-description { grid-area: description; display: grid; gap: 15px; }

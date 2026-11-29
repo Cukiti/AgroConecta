@@ -12,3 +12,4 @@ export default function RecoveryPage() {
     </main>
   );
 }
+import '../auth.css';

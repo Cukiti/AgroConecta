@@ -282,12 +282,31 @@ test(
         assert.equal((await register(rejectionMail)).status, 201);
         const rejected = await login(rejectionMail);
         const rejectedProfile = await data('/producer/profile', rejected);
+        const reviewPath = `/admin/productores/${rejectedProfile.id}`;
+        const pendingNotice = (await data('/notifications', admin)).find(
+          (notice) => notice.kind === 'producer_pending' && notice.href === reviewPath,
+        );
+        assert.equal(pendingNotice?.detail, rejectedProfile.businessName);
+        assert.equal(pendingNotice.readAt, null);
+        assert.equal((await patch(`/notifications/${pendingNotice.id}/read`, rejected, {})).status, 404);
+        assert.equal((await patch('/notifications/read-all', { ...admin, csrf: undefined }, {})).status, 403);
+        assert.equal((await patch('/notifications/read-all', admin, {})).status, 204);
+        assert.ok((await data('/notifications', admin)).find((notice) => notice.id === pendingNotice.id).readAt);
+        assert.equal((await data('/notifications', owner)).find((notice) => notice.kind === 'producer_approved').readAt, null);
+        const producerDetail = await data(`/admin/producers/${rejectedProfile.id}`, admin);
+        assert.equal(producerDetail.representative, 'Identidad privada');
+        assert.equal('representative' in rejectedProfile, false);
         assert.equal((await patch('/admin/producers/' + rejectedProfile.id + '/status', admin,
           { status: 'rejected', version: rejectedProfile.version, reason: 'Datos de la finca incompletos' })).status, 200);
         const pendingMail = await listRows('notifications');
         assert.ok(pendingMail.some(n => n.recipientId === rejected.user.id && n.kind === 'producer_rejected' &&
           n.detail === 'Datos de la finca incompletos' && n.emailPending));
-        producerPublicSchema.parse(await data(`/producers/${profile.id}`));
+        const publicProfile = producerPublicSchema.parse(await data(`/producers/${profile.id}`));
+        assert.ok(publicProfile.memberSince);
+        const directory = new URLSearchParams({ q: 'FÍNCA de ensáyo', province: 'Santiago' });
+        assert.ok((await data(`/producers?${directory}`)).some((row) => row.id === profile.id));
+        directory.set('province', 'Santiago Rodríguez');
+        assert.ok(!(await data(`/producers?${directory}`)).some((row) => row.id === profile.id));
         const view = productPublicSchema.parse(await data(`/products/${product.id}`));
         assert.equal(view.stock, '12.125');
         assert.equal((await request(`/media/${asset}`)).status, 200);
@@ -1082,6 +1101,10 @@ test(
           for (const period of ['week', 'month', 'year']) {
             const sales = (await data('/producer/overview?period=' + period, owner)).sales;
             assert.ok(sales.topProducts.some(row => row.productId === item.id && row.revenue === '540.00'));
+            assert.ok(sales.series.length > 0);
+            const bucketTotal = sales.series.reduce((sum, point) => sum + Number(point.revenue.replace('.', '')), 0);
+            assert.equal(bucketTotal, Number(sales.revenue.replace('.', '')));
+            assert.ok(sales.topProducts.some(row => row.productId === item.id && row.photo));
             assert.equal((await data('/producer/overview?period=' + period, other)).sales.topProducts.some(row => row.productId === item.id), false);
           }
           assert.equal(publicReviews.meta.total, 1);
@@ -1342,6 +1365,8 @@ test(
         await app.get(FireReset).whenIdle();
         assert.equal(sent.length, 1);
         const token = new URL(sent[0].link).hash.split('=')[1];
+        const check = () => request('/auth/password-reset/check', { body: { token } });
+        assert.deepEqual((await (await check()).json()).data, { valid: true });
         const persisted = await getRow('resets', digest(token));
         assert.ok(!JSON.stringify(persisted).includes(token));
         mailer.send = async () => { throw new Error('SMTP temporalmente inaccesible'); };
@@ -1353,6 +1378,7 @@ test(
           request('/auth/password-reset/confirm', { body: { token, password: replacement } });
         const responses = await Promise.all([confirm(), confirm()]);
         assert.deepEqual(responses.map((r) => r.status).sort(), [200, 400]);
+        assert.deepEqual((await (await check()).json()).data, { valid: false });
         assert.equal((await request('/auth/me', owner)).status, 401);
         owner = await login(ownerEmail, replacement);
       });

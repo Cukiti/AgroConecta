@@ -1,7 +1,7 @@
 'use client';
 import { formatMoney } from './format';
 import { confirmAction } from './confirm-action';
-import { StatusChip } from './ui';
+import { EmptyState, StatusChip } from './ui';
 
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
@@ -22,10 +22,11 @@ import { PixelButton, PixelLink } from './pixel-controls';
 import { ShoppingAccess } from './shopping-access';
 import { LineReview } from './product-reviews';
 import { ScreenLead } from './screen-lead';
-import { LIVE_REFRESH_MS, useRemote, WorkspaceAccess } from './workspace-access';
+import { LIVE_REFRESH_MS, LiveRefresh, useRemote, WorkspaceAccess } from './workspace-access';
 
 
 type Role = 'client' | 'producer';
+type OrderView = 'all' | 'open' | 'done';
 const routes = {
   client: {
     api: '/customer/orders',
@@ -58,6 +59,7 @@ const orderTone = {
   DELIVERED: 'success',
   CANCELLED: 'danger',
 } as const satisfies Record<OrderStatus, string>;
+const closedStatuses = new Set(['DELIVERED', 'CANCELLED']);
 const actionLabels: Partial<Record<OrderStatus, string>> = {
   CONFIRMED: 'Confirmar pedido',
   PREPARING: 'Empezar preparación',
@@ -70,6 +72,7 @@ const dateFormat = new Intl.DateTimeFormat('es-DO', {
   timeStyle: 'short',
   timeZone: 'America/Santo_Domingo',
 });
+const dayFormat = new Intl.DateTimeFormat('es-DO', { dateStyle: 'long', timeZone: 'America/Santo_Domingo' });
 
 const placeSchema = z.object({ data: z.object({ location: z.string() }) });
 
@@ -144,27 +147,24 @@ function OrderRating({
   );
 }
 
-function OrderSteps({ status, pickup }: { status: OrderStatus; pickup: boolean }) {
-  if (status === 'CANCELLED')
-    return (
-      <div className="order-steps" aria-label="Estado del pedido">
-        <span className="current">Cancelado</span>
-      </div>
-    );
-  const flow: OrderStatus[] = ['PENDING', 'CONFIRMED', 'PREPARING', pickup ? 'READY_FOR_PICKUP' : 'SHIPPED', 'DELIVERED'];
+function OrderSteps({ status, pickup, history }: {
+  status: OrderStatus;
+  pickup: boolean;
+  history: z.output<typeof orderDetailSchema>['data']['history'];
+}) {
+  const flow: OrderStatus[] = status === 'CANCELLED'
+    ? [...new Set([...history.map((event) => event.status), 'CANCELLED' as const])]
+    : ['PENDING', 'CONFIRMED', 'PREPARING', pickup ? 'READY_FOR_PICKUP' : 'SHIPPED', 'DELIVERED'];
   const current = flow.indexOf(status);
   return (
-    <div className="order-steps" aria-label="Estado del pedido">
-      {flow.map((step, index) => (
-        <span
-          key={step}
-          className={index === current ? 'current' : index < current ? 'done' : undefined}
-          aria-current={index === current ? 'step' : undefined}
-        >
-          {labels[step]}
-        </span>
-      ))}
-    </div>
+    <ol className="producer-order-steps" aria-label="Estado del pedido">
+      {flow.map((step, index) => {
+        const when = history.find((event) => event.status === step)?.at;
+        return <li key={step} aria-current={index === current ? 'step' : undefined} data-done={index < current || undefined}>
+          <strong>{labels[step]}</strong>{when && <OrderDate value={when} />}
+        </li>;
+      })}
+    </ol>
   );
 }
 
@@ -172,17 +172,17 @@ function OrderDate({ value }: { value: string }) {
   return <time dateTime={value}>{dateFormat.format(new Date(value))}</time>;
 }
 
-function OrdersList({ role }: { role: Role }) {
+function OrdersList({ role, initialView }: { role: Role; initialView: OrderView }) {
   const route = routes[role];
   const [page, setPage] = useState(1);
-  const [view, setView] = useState<'all' | 'open' | 'done'>('all');
+  const [view, setView] = useState<OrderView>(initialView);
   const [status, setStatus] = useState('');
   const [date, setDate] = useState('');
   const filters = new URLSearchParams({ page: String(page), pageSize: '10' });
   if (view !== 'all') filters.set('view', view);
   if (status) filters.set('status', status);
   if (date) filters.set('date', date);
-  const { data, error, reload } = useRemote(
+  const { data, error, reload, stale, updatedAt } = useRemote(
     `${route.api}?${filters}`,
     orderListSchema,
     LIVE_REFRESH_MS,
@@ -195,6 +195,7 @@ function OrdersList({ role }: { role: Role }) {
   const fresh = new Set(
     (inbox.data?.data ?? []).filter((thread) => thread.unseen).map((thread) => thread.orderId),
   );
+  if (data && page > Math.max(1, data.meta.totalPages)) setPage(Math.max(1, data.meta.totalPages));
   const views = [
     ['all', 'Todos'],
     ['open', 'En curso'],
@@ -203,25 +204,16 @@ function OrdersList({ role }: { role: Role }) {
   return (
     <>
       <ScreenLead title={route.title} />
-      <div className="workspace-actions">
+    <div className="workspace-actions">
         <PixelLink icon="previous" href={route.parent}>
           {role === 'client' ? 'Volver a mi cuenta' : 'Volver al panel'}
         </PixelLink>
         <PixelLink icon="edit" href={role === 'client' ? '/cuenta/mensajes' : '/productor/mensajes'}>
           Mensajes
         </PixelLink>
-        <PixelButton
-          icon="refresh"
-          className="secondary"
-          onClick={() => {
-            reload();
-            inbox.reload();
-          }}
-        >
-          Actualizar pedidos
-        </PixelButton>
+        <LiveRefresh label="Actualizar pedidos" reload={() => { reload(); inbox.reload(); }} stale={stale} updatedAt={updatedAt} />
       </div>
-      <div className="view-switch" role="group" aria-label="Vista de pedidos">
+      <div className="producer-order-tabs" role="group" aria-label="Vista de pedidos">
         {views.map(([id, label]) => (
           <PixelButton
             key={id}
@@ -235,30 +227,32 @@ function OrdersList({ role }: { role: Role }) {
             }}
           >
             {label}
+            {data?.counts && <> <span className="producer-count">{data.counts[id]}</span></>}
           </PixelButton>
         ))}
       </div>
-      <div className="workspace-actions">
-        <label>Estado del pedido <select value={status} onChange={e => { setStatus(e.target.value); setView('all'); setPage(1); }}>
+      <div className="producer-order-filters">
+        <div className="field"><label htmlFor="orders-filter-status">Estado del pedido</label><select id="orders-filter-status" value={status} onChange={e => {
+          const value = e.target.value;
+          setStatus(value);
+          if (role === 'producer' || (value && view === 'done' && !closedStatuses.has(value)) ||
+              (value && view === 'open' && closedStatuses.has(value))) setView('all');
+          setPage(1);
+        }}>
           <option value="">Todos los estados</option>
           {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select></label>
-        <label>Fecha del pedido <input type="date" value={date} onChange={e => { setDate(e.target.value); setPage(1); }} /></label>
+        </select></div>
+        <div className="field"><label htmlFor="orders-filter-date">Fecha del pedido</label><input id="orders-filter-date" type="date" value={date} onChange={e => { setDate(e.target.value); setPage(1); }} /></div>
       </div>
       {error ? (
         <p role="alert">{error}</p>
       ) : !data ? (
         <p role="status">Cargando pedidos…</p>
       ) : data.data.length === 0 ? (
-        <p role="status">
-          {status || date ? 'No hay pedidos con esos filtros.' : view === 'open'
-            ? 'Nada en curso.'
-            : view === 'done'
-              ? 'Nada en el historial.'
-              : 'Aún no hay pedidos.'}
-        </p>
+        <EmptyState title={status || date ? 'No hay pedidos con esos filtros' : view === 'open'
+          ? 'No hay pedidos en curso' : view === 'done' ? 'No hay pedidos en el historial' : 'Aún no hay pedidos'} />
       ) : (
-        <div className="catalog-grid">
+        <div className="producer-order-grid">
           {data.data.map((order) => (
             <article className="account-card order-card" key={order.id}>
               <h2>{role === 'producer' ? order.customerName : order.businessName}</h2>
@@ -288,7 +282,9 @@ function OrdersList({ role }: { role: Role }) {
                 icon="view"
                 className="button"
                 href={`${route.web}/${order.id}`}
-                aria-label={`Ver pedido ${order.id}`}
+                aria-label={role === 'producer'
+                  ? `Ver pedido de ${order.customerName} del ${dayFormat.format(new Date(order.createdAt))}`
+                  : `Ver pedido de ${order.businessName} del ${dayFormat.format(new Date(order.createdAt))}`}
               >
                 Ver pedido
               </PixelLink>
@@ -340,7 +336,7 @@ function OrderThread({
   const list = useRef<HTMLUListElement>(null);
   const nearBottom = useRef(true);
   const previousHeight = useRef(0);
-  const { data, error, reload } = useRemote(
+  const { data, error, reload, stale, updatedAt } = useRemote(
     `${routes[role].api}/${orderId}/messages?limit=${limit}`,
     orderMessageListSchema,
     LIVE_REFRESH_MS,
@@ -430,16 +426,14 @@ function OrderThread({
     }
   }
   return (
-    <section id="chat" aria-label="Hilo del pedido">
+    <section id="chat" aria-label="Hilo del pedido" className={role === 'producer' ? 'producer-chat' : undefined}>
       <div className="chat-bar">
-        <h3>Chat</h3>
-        <PixelButton icon="refresh" className="secondary" disabled={busy} onClick={reload}>
-          Actualizar mensajes
-        </PixelButton>
+        <h2>Chat</h2>
+        <LiveRefresh label="Actualizar mensajes" disabled={busy} reload={reload} stale={stale} updatedAt={updatedAt} />
       </div>
-      {closed && (
+      {closed && <div className="notice" role="status"><strong>Pedido cerrado</strong>
         <p>El pedido está cerrado. Aquí puedes leer la conversación.</p>
-      )}
+      </div>}
       {!closed && !canWrite && <p>Solo lectura.</p>}
       {error ? (
         <p role="alert">{error}</p>
@@ -458,8 +452,10 @@ function OrderThread({
           const el = event.currentTarget;
           nearBottom.current = el.scrollHeight - el.clientHeight - el.scrollTop < 48;
         }}>
-          {visible.data.map((message) => (
-            <li key={message.id} className={message.role === role ? 'mine' : 'theirs'}>
+          {visible.data.flatMap((message, index) => {
+            const day = dayFormat.format(new Date(message.createdAt));
+            const previousDay = index ? dayFormat.format(new Date(visible.data[index - 1].createdAt)) : undefined;
+            const bubble = <li key={message.id} className={message.role === role ? 'mine' : 'theirs'}>
               <p>
                 <strong>{message.authorName}</strong> · <OrderDate value={message.createdAt} />
               </p>
@@ -476,13 +472,15 @@ function OrderThread({
                   />
                 </a>
               )}
-            </li>
-          ))}
+            </li>;
+            return role === 'producer' && day !== previousDay
+              ? [<li className="chat-day" key={`day-${day}`}>{day}</li>, bubble] : [bubble];
+          })}
         </ul>
         </>
       )}
       {canWrite && (
-        <form onSubmit={(event) => void send(event)}>
+        <form className={role === 'producer' ? 'producer-chat-composer' : undefined} onSubmit={(event) => void send(event)}>
           <div className="field chat-field">
             <label htmlFor={`message-${orderId}`}>Mensaje</label>
             <div className="chat-compose">
@@ -526,7 +524,7 @@ function OrderThread({
 function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolean }) {
   const route = routes[role];
   const { session, refresh } = useAuth();
-  const { data, error, code, reload } = useRemote(
+  const { data, error, code, reload, stale, updatedAt } = useRemote(
     `${route.api}/${id}`,
     orderDetailSchema,
     LIVE_REFRESH_MS,
@@ -537,6 +535,7 @@ function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolea
   const [notice, setNotice] = useState('');
   const [failure, setFailure] = useState('');
   const order = data?.data;
+  const closed = order?.status === 'DELIVERED' || order?.status === 'CANCELLED';
   const canManage = role === 'producer' && session?.data.producerStatus === 'approved';
   const pickup = order?.fulfillment === 'pickup';
   const next = canManage && order
@@ -607,20 +606,18 @@ function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolea
         <PixelLink icon="view" href={route.web + '/' + id}>Ver pedido</PixelLink>
       </div>
       {error ? <p role="alert">{error}</p> : !order ? <p role="status">Cargando conversación…</p> :
-        <OrderThread role={role} orderId={id} closed={['DELIVERED', 'CANCELLED'].includes(order.status)}
-          canWrite={!['DELIVERED', 'CANCELLED'].includes(order.status) && (role === 'client' || canManage)} />}
+        <OrderThread role={role} orderId={id} closed={closed}
+          canWrite={!closed && (role === 'client' || canManage)} />}
     </>
   );
   return (
     <>
       <ScreenLead title="Detalle del pedido" />
       <div className="workspace-actions">
-        <PixelLink icon="previous" href={route.web}>
+        <PixelLink icon="previous" href={role === 'client' && closed ? `${route.web}?vista=historial` : route.web}>
           Volver a pedidos
         </PixelLink>
-        <PixelButton icon="refresh" className="secondary" disabled={busy} onClick={reload}>
-          Actualizar pedido
-        </PixelButton>
+        <LiveRefresh label="Actualizar pedido" disabled={busy} reload={reload} stale={stale} updatedAt={updatedAt} />
       </div>
       {notice && <p role="status">{notice}</p>}
       {failure && (
@@ -638,7 +635,7 @@ function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolea
           <p>
             <OrderDate value={order.createdAt} />
           </p>
-          <OrderSteps status={order.status} pickup={pickup} />
+          <OrderSteps status={order.status} pickup={pickup} history={order.history} />
           {!pickup && (
             <p>
               <strong>{deliveryLabels[order.fulfillment]}</strong> · {order.delivery?.place}<br />
@@ -669,7 +666,7 @@ function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolea
               </PixelButton>
             </div>
           )}
-          <div className="workspace-actions">
+          <div className={next && role === 'producer' ? 'workspace-actions producer-actions producer-order-actions' : 'workspace-actions'}>
             {next && (
               <PixelButton
                 icon="confirm-state"
@@ -691,7 +688,7 @@ function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolea
               </PixelButton>
             )}
           </div>
-          <ul>
+          <ul className="order-product-lines">
             {order.lines.map((line) => (
               <li key={line.productId}>
                 <Link href={`/productos/${line.productId}`}>{line.name}</Link>
@@ -705,12 +702,19 @@ function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolea
           <p>
             <strong>Total: {formatMoney(order.total)}</strong>
           </p>
+          {role === 'client' && <div className="workspace-actions">
+            <PixelLink icon="edit" variant={closed ? 'secondary' : 'primary'} href={route.parent + '/mensajes/' + id}>
+              {closed ? 'Ver conversación' : 'Escribir al productor'}
+            </PixelLink>
+            {order.receivedAt && (order.reviews?.length ?? 0) < order.lines.length &&
+              <PixelLink icon="review" variant="secondary" href="#resenas">Dejar reseña</PixelLink>}
+          </div>}
           {order.status === 'DELIVERED' && role === 'client' && !order.receivedAt && (
             <PixelButton icon="confirm-state" disabled={busy} onClick={() => void change('DELIVERED', true)}>
               Confirmar recepción
             </PixelButton>
           )}
-          {order.receivedAt && <section aria-label="Reseñas de este pedido">
+          {order.receivedAt && <section id="resenas" className="order-review-section" aria-label="Reseñas de este pedido">
             <h3>Reseñas de los productos</h3>
             {order.lines.map(line => <LineReview key={line.productId} line={line} orderId={id}
               review={order.reviews?.find(item => item.productId === line.productId)}
@@ -726,32 +730,25 @@ function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolea
             />
           )}
           <p>
-            Pago simulado {order.payment.status === 'voided' ? 'anulado' : 'aprobado'} · {pickup ? 'Retiro' : 'Envío'}{' '}
+            {role === 'producer' ? (order.payment.status === 'voided' ? 'Anulado' : 'Pedido registrado')
+              : `Pago simulado ${order.payment.status === 'voided' ? 'anulado' : 'aprobado'}`} · {pickup ? 'Retiro' : 'Envío'}{' '}
             {formatMoney(order.delivery?.cost ?? order.pickupCost)}
           </p>
-          <PixelLink icon="edit" className="button" href={route.parent + '/mensajes/' + id}>
+          {role === 'producer' && <PixelLink icon="edit" className="button" href={route.parent + '/mensajes/' + id}>
             Abrir conversación
-          </PixelLink>
-          <h3>Historial</h3>
-          <ol>
-            {order.history.map((event) => (
-              <li key={event.status}>
-                {labels[event.status]} · <OrderDate value={event.at} />
-              </li>
-            ))}
-          </ol>
+          </PixelLink>}
         </section>
       )}
     </>
   );
 }
 
-export function OrdersWorkspace({ role, id, chat }: { role: Role; id?: string; chat?: boolean }) {
+export function OrdersWorkspace({ role, id, chat, initialView = 'all' }: { role: Role; id?: string; chat?: boolean; initialView?: OrderView }) {
   return (
     <main id="contenido" tabIndex={-1} className="account-main">
       <ShoppingAccess>
         <WorkspaceAccess role={role}>
-          {id ? <OrderDetail key={id} role={role} id={id} chat={chat} /> : <OrdersList role={role} />}
+          {id ? <OrderDetail key={id} role={role} id={id} chat={chat} /> : <OrdersList key={initialView} role={role} initialView={initialView} />}
         </WorkspaceAccess>
       </ShoppingAccess>
     </main>

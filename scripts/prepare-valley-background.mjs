@@ -17,5 +17,10 @@ await sharp(source)
   .resize(800, 800, { fit: 'cover', position: 'south' })
   .webp({ quality: 80, effort: 5 })
   .toFile(`${target}/valley-mobile.webp`);
-for (const name of ['valley-desktop.webp', 'valley-mobile.webp'])
+await mkdir(`${target}/compact`, { recursive: true });
+await sharp(`${target}/valley-mobile.webp`)
+  .resize({ width: 640, withoutEnlargement: true })
+  .webp({ quality: 72, effort: 5 })
+  .toFile(`${target}/compact/valley-mobile.webp`);
+for (const name of ['valley-desktop.webp', 'valley-mobile.webp', 'compact/valley-mobile.webp'])
   console.log(`${name}: ${(await stat(`${target}/${name}`)).size} bytes`);

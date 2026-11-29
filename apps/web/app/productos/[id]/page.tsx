@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { stockSchema, uuidSchema } from '@agroconecta/contracts';
 import { PublicProduct } from '../../components/product-detail';
 import { catalogReturnHref } from '../../lib/catalog-query';
+import '../../valley.css';
+import '../../product-detail.css';
 export const metadata: Metadata = { title: 'Detalle de producto · AgroConecta' };
 export default async function ProductPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ quantity?: string; volver?: string }> }) {
   const parsed = uuidSchema.safeParse((await params).id);

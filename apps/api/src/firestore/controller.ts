@@ -23,6 +23,7 @@ import {
   loginInputSchema,
   resetRequestInputSchema,
   resetConfirmInputSchema,
+  resetTokenInputSchema,
   accountNameInputSchema,
   profileUpdateInputSchema,
   producerStatusInputSchema,
@@ -34,6 +35,7 @@ import {
   mediaUploadFieldsSchema,
   mediaQuerySchema,
   paginationQuerySchema,
+  producerSearchQuerySchema,
   orderListQuerySchema,
   productSearchQuerySchema,
   cartChangeInputSchema,
@@ -58,6 +60,7 @@ import {
   type SalesPeriod,
   adminProducerQuerySchema,
   adminProductQuerySchema,
+  adminUserQuerySchema,
   uuidSchema,
   type RegisterInput,
   type LoginInput,
@@ -74,6 +77,7 @@ import {
   type MediaUploadFields,
   type MediaQuery,
   type PaginationQuery,
+  type ProducerSearchQuery,
   type OrderListQuery,
   type ProductSearchQuery,
   type CheckoutInput,
@@ -84,6 +88,7 @@ import {
   type OrderRatingInput,
   type OrderMessageInput,
   type AdminProducerQuery,
+  type AdminUserQuery,
   type AdminProductQuery,
 } from '@agroconecta/contracts';
 import { ContractValidationPipe as V } from '../contracts/contract-validation.pipe';
@@ -166,6 +171,15 @@ export class FireController {
     const c = req.fire!;
     return this.auth.response(c.user, c.session, c.profile);
   }
+  @Get('auth/session') async session(@Req() req: FireRequest) {
+    try {
+      const { user, session, profile } = await this.auth.authenticate(sessionToken(req));
+      return { session: this.auth.response(user, session, profile) };
+    } catch (error) {
+      if (!(error instanceof AuthError) || error.getStatus() !== 401) throw error;
+      return { session: null };
+    }
+  }
   @Patch('auth/account')
   @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
   rename(@Req() req: FireRequest, @Body(new V(accountNameInputSchema)) input: AccountNameInput) {
@@ -204,6 +218,12 @@ export class FireController {
   resetRequest(@Body(new V(resetRequestInputSchema)) input: ResetRequestInput) {
     return this.resets.request(input.email);
   }
+  @Post('auth/password-reset/check')
+  @HttpCode(200)
+  @UseGuards(OriginGuard, PublicRateGuard)
+  resetCheck(@Body(new V(resetTokenInputSchema)) input: { token: string }) {
+    return this.resets.check(input.token);
+  }
   @Post('auth/password-reset/confirm')
   @HttpCode(200)
   @UseGuards(OriginGuard, PublicRateGuard)
@@ -220,6 +240,12 @@ export class FireController {
   @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
   readNotification(@Req() req: FireRequest, @Param('id', new V(uuidSchema)) id: string) {
     return this.notifications.read(req.fire!, id);
+  }
+  @Patch('notifications/read-all')
+  @HttpCode(204)
+  @UseGuards(OriginGuard, FireSessionGuard, FireCsrfGuard)
+  readNotifications(@Req() req: FireRequest) {
+    return this.notifications.readAll(req.fire!);
   }
   @Get('wholesale-quotes')
   @UseGuards(FireSessionGuard)
@@ -259,9 +285,12 @@ export class FireController {
   }
   @Get('admin/users') @UseGuards(FireSessionGuard) users(
     @Req() req: FireRequest,
-    @Query(new V(paginationQuerySchema)) query: PaginationQuery,
+    @Query(new V(adminUserQuerySchema)) query: AdminUserQuery,
   ) {
     return this.domain.adminUsers(req.fire!, query);
+  }
+  @Get('admin/overview') @UseGuards(FireSessionGuard) adminOverview(@Req() req: FireRequest) {
+    return this.domain.adminOverview(req.fire!);
   }
   @Get('admin/producers') @UseGuards(FireSessionGuard) producers(
     @Req() req: FireRequest,
@@ -349,7 +378,7 @@ export class FireController {
   ) {
     return this.domain.hide(req.fire!, id, input);
   }
-  @Get('producers') publicProducers(@Query(new V(paginationQuerySchema)) query: PaginationQuery) {
+  @Get('producers') publicProducers(@Query(new V(producerSearchQuerySchema)) query: ProducerSearchQuery) {
     return this.domain.producers(query);
   }
   @Get('producers/:id') publicProducer(@Param('id', new V(uuidSchema)) id: string) {
@@ -363,6 +392,10 @@ export class FireController {
   }
   @Get('shopping') shopping() {
     return { data: { enabled: this.domain.shoppingEnabled() } };
+  }
+  @Get('catalog') async catalog(@Query(new V(productSearchQuerySchema)) query: ProductSearchQuery) {
+    if (!this.domain.shoppingEnabled()) return { enabled: false };
+    return { enabled: true, ...await this.domain.searchProducts(query) };
   }
   @Get('products') searchProducts(
     @Query(new V(productSearchQuerySchema)) query: ProductSearchQuery,

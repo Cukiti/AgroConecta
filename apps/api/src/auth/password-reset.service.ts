@@ -98,6 +98,13 @@ export class PasswordResetService implements OnModuleDestroy {
       throw new Error('RESET_MAIL_FAILED');
     }
   }
+  async check(token: string) {
+    const candidate = await this.prisma.passwordReset.findFirst({
+      where: { tokenHash: digest(token), usedAt: null, revokedAt: null, expiresAt: { gt: this.clock.now() }, user: { active: true } },
+      select: { id: true },
+    });
+    return { data: { valid: candidate !== null } };
+  }
 
   async confirm(input: ResetConfirmInput) {
     const tokenHash = digest(input.token);

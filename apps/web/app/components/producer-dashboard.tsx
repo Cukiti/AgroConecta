@@ -1,13 +1,16 @@
 'use client';
-import { formatMoney, pluralize } from './format';
 
 import { useState } from 'react';
-import { VerifiedProducer } from './verified-producer';
 import Link from 'next/link';
-import { z, approvalStatusSchema } from '@agroconecta/contracts';
+import { approvalStatusSchema, z, type SalesPeriod } from '@agroconecta/contracts';
 import { useAuth } from './auth-provider';
+import { CatalogPhoto } from './catalog-photo';
+import { formatMoney, pluralize } from './format';
 import { PixelButton, PixelLink } from './pixel-controls';
+import { PixelIcon } from './pixel-icon';
 import { ScreenLead } from './screen-lead';
+import { useShopping } from './shopping-access';
+import { VerifiedProducer } from './verified-producer';
 import { LIVE_REFRESH_MS, producerStates, useRemote } from './workspace-access';
 
 const overviewSchema = z.object({
@@ -19,111 +22,119 @@ const overviewSchema = z.object({
     pendingOrders: z.number().int().nonnegative(),
     ratingCount: z.number().int().nonnegative(),
     ratingAverage: z.number().nullable(),
-    sales: z.object({ revenue: z.string(), delivered: z.number(), topProducts: z.array(
-      z.object({ productId: z.string(), name: z.string(), orders: z.number(), revenue: z.string() })
-    ) }),
+    lowStock: z.array(z.object({ id: z.uuid(), name: z.string(), stock: z.string() })),
+    sales: z.object({
+      revenue: z.string(), delivered: z.number(),
+      series: z.array(z.object({ date: z.iso.date(), revenue: z.string() })),
+      topProducts: z.array(z.object({
+        productId: z.uuid(), name: z.string(), orders: z.number(), revenue: z.string(), photo: z.string().nullable(),
+      })),
+    }),
   }),
 });
+const fullDate = new Intl.DateTimeFormat('es-DO', { month: 'short', day: 'numeric', timeZone: 'America/Santo_Domingo' });
+const monthLabel = new Intl.DateTimeFormat('es-DO', { month: 'short', timeZone: 'America/Santo_Domingo' });
+const weekday = new Intl.DateTimeFormat('es-DO', { weekday: 'short', timeZone: 'America/Santo_Domingo' });
+
+function SalesChart({ sales, period }: { sales: z.output<typeof overviewSchema>['data']['sales']; period: SalesPeriod }) {
+  const max = Math.max(1, ...sales.series.map(({ revenue }) => Number(revenue)));
+  return (
+    <>
+      <ol className="producer-sales-chart" aria-label="Ventas del período por fecha" data-period={period}>
+        {sales.series.map(({ date, revenue }, i) => {
+          const when = new Date(date + 'T12:00:00Z');
+          const label = period === 'year' ? monthLabel.format(when).slice(0, 3)
+            : period === 'week' ? weekday.format(when).slice(0, 3) : String(when.getUTCDate());
+          const show = period !== 'month' || i === 0 || i % 7 === 0;
+          return (
+            <li key={date} title={fullDate.format(when) + ' · ' + formatMoney(revenue)}>
+              <span className="visually-hidden">{fullDate.format(when)} · {formatMoney(revenue)}</span>
+              <div className="producer-sales-track" aria-hidden="true">
+                <span style={{ height: Math.max(2, Number(revenue) / max * 100) + '%' }} />
+              </div>
+              <span aria-hidden="true" className="producer-sales-tick">{show ? label : ''}</span>
+            </li>
+          );
+        })}
+      </ol>
+      {sales.delivered === 0 && <p>Aún no hay ventas en este período.</p>}
+    </>
+  );
+}
 
 export function ProducerDashboard() {
   const { session } = useAuth();
-  const [period, setPeriod] = useState('month');
+  const [period, setPeriod] = useState<SalesPeriod>('month');
+  const shopping = useShopping().data?.data.enabled === true;
   const { data, error, reload } = useRemote('/producer/overview?period=' + period, overviewSchema, LIVE_REFRESH_MS);
   const overview = data?.data;
   const status = session?.data.producerStatus;
   const canAdd = status === 'pending' || status === 'approved';
   return (
     <>
-      <ScreenLead title="Panel del productor" lead="Publica y atiende pedidos.">
-        {canAdd && (
-          <PixelLink icon="add-product" className="button" href="/productor/productos/nuevo">
-            Publicar producto
-          </PixelLink>
-        )}
+      <ScreenLead title="Panel del productor" lead="Organiza el inventario y atiende tus pedidos.">
+        {canAdd && <PixelLink icon="add-product" variant="primary" href="/productor/productos/nuevo">Publicar producto</PixelLink>}
       </ScreenLead>
-      <nav className="action-hub" aria-label="Panel del productor">
-        <PixelLink icon="account" className="secondary action-tile" href="/productor/perfil">
-          Mi perfil
-        </PixelLink>
-        <PixelLink icon="catalog" className="secondary action-tile" href="/productor/entregas">
-          Entregas y retiro
-        </PixelLink>
-        <PixelLink icon="catalog" className="secondary action-tile" href="/productor/productos">
-          Productos e inventario
-        </PixelLink>
-        <PixelLink icon="view" className="secondary action-tile" href="/productor/pedidos">
-          Pedidos
-        </PixelLink>
-        <PixelLink icon="edit" className="secondary action-tile" href="/productor/mensajes">
-          Mensajes
-        </PixelLink>
-        <PixelLink icon="view" className="secondary action-tile" href="/cotizaciones">
-          Cotizaciones
-        </PixelLink>
-      </nav>
-      {status && !canAdd && (
-        <p className="notice" role="status">
-          El estado de tu cuenta es {producerStates[status]}. No puedes añadir ni editar mercancía.
-          Puedes consultar lo que ya guardaste en Productos e inventario.
-        </p>
-      )}
-      <label className="field">Período de ventas
-        <select value={period} onChange={e => setPeriod(e.target.value)}>
-          <option value="week">Esta semana</option><option value="month">Este mes</option><option value="year">Este año</option>
-        </select>
-      </label>
-      {error ? (
-        <p role="alert">
-          {error}{' '}
-          <PixelButton icon="refresh" onClick={reload}>
-            Reintentar
-          </PixelButton>
-        </p>
-      ) : !overview ? (
-        <p role="status">Cargando resumen…</p>
-      ) : (
-        <section className="account-card">
-          <h2>{overview.businessName}{overview.approvalStatus === 'approved' && <>&nbsp;<VerifiedProducer /></>}</h2>
-          <p>{producerStates[overview.approvalStatus]}</p>
-          {overview.ratingCount > 0 ? <p>★ {overview.ratingAverage}/5</p> : null}
-          {overview.approvalStatus === 'pending' && <p>Tu finca aparecerá en el mercado cuando aprueben tu cuenta.</p>}
-          <dl className="stat-grid">
+      {status && !canAdd && <p className="notice" role="status">
+        El estado de tu cuenta es {producerStates[status]}. Puedes consultar el inventario.
+      </p>}
+      {error ? <p role="alert">{error} <PixelButton icon="refresh" onClick={reload}>Reintentar</PixelButton></p>
+        : !overview ? <p role="status">Cargando resumen…</p> : (
+        <>
+          <header className="producer-dashboard-intro">
             <div>
-              <dt>Productos activos</dt>
-              <dd>
-                <Link href="/productor/productos" aria-label={`${overview.active} productos activos`}>
-                  {overview.active}
-                </Link>
-              </dd>
+              <h2>{overview.businessName} {overview.approvalStatus === 'approved' && <VerifiedProducer />}</h2>
+              <p>{producerStates[overview.approvalStatus]}
+              {overview.ratingCount > 0 && <> · ★ {overview.ratingAverage}/5</>}</p>
             </div>
-            <div>
-              <dt>Productos agotados</dt>
-              <dd>
-                <Link href="/productor/productos" aria-label={`${overview.soldOut} productos agotados`}>
-                  {overview.soldOut}
-                </Link>
-              </dd>
-            </div>
-            <div>
-              <dt>Pedidos pendientes</dt>
-              <dd>
-                <Link href="/productor/pedidos" aria-label={`${overview.pendingOrders} pedidos pendientes`}>
-                  {overview.pendingOrders}
-                </Link>
-              </dd>
-            </div>
+            {shopping && <span className="purchase-demo">Modo demostración</span>}
+          </header>
+          {overview.approvalStatus === 'pending' && <p className="notice">Tu finca aparecerá en el mercado cuando aprueben tu cuenta.</p>}
+          <dl className="producer-kpis">
+            <div><dt>Productos activos</dt><dd><Link href="/productor/productos" aria-label={pluralize(overview.active, 'producto activo', 'productos activos')}>{overview.active}</Link></dd></div>
+            <div><dt>Productos agotados</dt><dd><Link href="/productor/productos" aria-label={pluralize(overview.soldOut, 'producto agotado', 'productos agotados')}>{overview.soldOut}</Link></dd></div>
+            <div><dt>Pedidos pendientes</dt><dd><Link href="/productor/pedidos" aria-label={pluralize(overview.pendingOrders, 'pedido pendiente', 'pedidos pendientes')}>{overview.pendingOrders}</Link></dd></div>
+            <div><dt>Ventas del período</dt><dd>{formatMoney(overview.sales.revenue)}</dd></div>
           </dl>
-          <h3>Ventas de la demostración</h3>
-          <p>{formatMoney(overview.sales.revenue)} en mercancía · {pluralize(overview.sales.delivered, 'pedido entregado', 'pedidos entregados')}</p>
-          {overview.sales.topProducts.length > 0 && <>
-            <h4>Productos más pedidos</h4>
-            <ol>{overview.sales.topProducts.map(item => <li key={item.productId}>
-              {item.name} · {pluralize(item.orders, 'pedido')} · {formatMoney(item.revenue)}
-            </li>)}</ol>
-          </>}
-          {overview.active === 0 && <p>Aún no tienes productos activos.</p>}
-        </section>
+        </>
       )}
+      <section className="producer-panel producer-sales">
+        <header>
+          <h2>Ventas</h2>
+          <label className="field">Período de ventas
+            <select value={period} onChange={(event) => setPeriod(event.target.value as SalesPeriod)}>
+              <option value="week">Esta semana</option>
+              <option value="month">Este mes</option>
+              <option value="year">Este año</option>
+            </select>
+          </label>
+        </header>
+        {overview && <>
+          <SalesChart sales={overview.sales} period={period} />
+          <p>{formatMoney(overview.sales.revenue)} en mercancía · {pluralize(overview.sales.delivered, 'pedido entregado', 'pedidos entregados')}</p>
+        </>}
+      </section>
+      {overview && <div className="producer-dashboard-grid">
+        <section className="producer-panel">
+          <h2>Productos más pedidos</h2>
+          {overview.sales.topProducts.length ? <ol className="producer-top-products">{overview.sales.topProducts.map((item) => (
+            <li key={item.productId}>
+              <div className="producer-thumb"><CatalogPhoto path={item.photo ?? undefined} fallback={<PixelIcon name="catalog" />} /></div>
+              <div><strong>{item.name}</strong><p>{pluralize(item.orders, 'pedido')} · {formatMoney(item.revenue)}</p></div>
+            </li>
+          ))}</ol> : <p>Aparecerán aquí cuando entregues pedidos.</p>}
+        </section>
+        <section className="producer-panel">
+          <h2>Requiere atención</h2>
+          {overview.pendingOrders ? <PixelLink icon="review" href="/productor/pedidos">
+            {pluralize(overview.pendingOrders, 'pedido por confirmar', 'pedidos por confirmar')}
+          </PixelLink> : null}
+          {overview.lowStock.length > 0 && <ul>{overview.lowStock.map(({ id, name, stock }) => (
+            <li key={id}><Link href={'/productor/productos/' + id + '/editar'}>{name}</Link> · {stock} disponibles</li>
+          ))}</ul>}
+          {!overview.pendingOrders && !overview.lowStock.length && <p>Estás al día.</p>}
+        </section>
+      </div>}
     </>
   );
 }

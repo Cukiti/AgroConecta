@@ -4,12 +4,15 @@ import { HomeAccountAction } from './components/home-account-action';
 import { HomeMarket } from './components/home-market';
 import { dominicanProvinces } from '@agroconecta/contracts';
 import Image from 'next/image';
+import producerArt from '../public/personajes/productor-idle.webp';
+import './valley.css';
 
 export default function Home() {
   return (
     <main id="contenido" tabIndex={-1} className="home-valley">
       <div className="valley-hero">
         <picture className="valley-landscape">
+          <source media="(max-width: 480px)" srcSet="/backgrounds/compact/valley-mobile.webp" />
           <source media="(max-width: 760px)" srcSet="/backgrounds/valley-mobile.webp" />
           <Image
             src="/backgrounds/valley-desktop.webp"
@@ -18,6 +21,7 @@ export default function Home() {
             alt=""
             unoptimized
             loading="eager"
+            fetchPriority="high"
           />
         </picture>
         <div className="home-main">
@@ -64,7 +68,7 @@ export default function Home() {
             <p>Publica por caja, saco, docena o unidad.</p>
             <PixelLink icon="register" variant="accent" href="/registro?rol=productor">Vender mi cosecha</PixelLink>
           </div>
-          <Image src="/personajes/productor-idle.webp" alt="" width={800} height={1200} sizes="(max-width: 600px) 100px, 180px" unoptimized />
+          <Image src={producerArt} alt="" sizes="(max-width: 760px) 94px, 180px" placeholder="blur" />
         </section>
       </div>
     </main>

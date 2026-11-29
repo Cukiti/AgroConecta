@@ -31,10 +31,20 @@ export const producerSummarySchema = z.object({
 export const producerPublicSchema = producerSummarySchema.extend({
   description: z.string(),
   publicContact: z.string().nullable(),
+  memberSince: z.iso.datetime().optional(),
 });
 export const producerPrivateSchema = producerPublicSchema.extend({
   version: versionSchema,
   approvalStatus: approvalStatusSchema,
+});
+export const adminProducerSchema = producerPrivateSchema.extend({
+  representative: z.string(),
+});
+export const adminOverviewSchema = z.object({
+  producers: z.record(approvalStatusSchema, z.number().int().nonnegative()),
+  activeProducers: z.number().int().nonnegative(),
+  hiddenProducts: z.number().int().nonnegative(),
+  newUsers: z.number().int().nonnegative(),
 });
 export const productSummarySchema = z.object({
   id: uuidSchema,
@@ -134,6 +144,7 @@ export type ProductPublic = z.output<typeof productPublicSchema>;
 export type ProductPrivate = z.output<typeof productPrivateSchema>;
 export type CurrentUser = z.output<typeof currentUserSchema>;
 export type ProducerPrivate = z.output<typeof producerPrivateSchema>;
+export type AdminProducer = z.output<typeof adminProducerSchema>;
 export type AdminUser = z.output<typeof adminUserSchema>;
 export type ErrorResponse = z.output<typeof errorResponseSchema>;
 export type DataResponse<T> = { data: T };
@@ -172,6 +183,7 @@ type ProducerRecord = ProducerVisibility & {
   publicContact: string | null;
   photo: { id: string } | null;
   version: number;
+  createdAt?: Date | number;
 };
 const media = (id: string) => ({ id, url: `/api/v1/media/${encodeURIComponent(id)}` });
 const iso = (value: Date | string | null) =>
@@ -192,7 +204,10 @@ export function toProducerSummary(row: ProducerRecord) {
 }
 export function toProducerPublic(row: ProducerRecord) {
   if (!isProducerPublic(row)) throw new Error('Productor no público');
-  return producerPublicSchema.parse(producerFields(row));
+  return producerPublicSchema.parse({
+    ...producerFields(row),
+    memberSince: row.createdAt === undefined ? undefined : new Date(row.createdAt).toISOString(),
+  });
 }
 export function toProducerPrivate(row: ProducerRecord) {
   return producerPrivateSchema.parse({
@@ -200,6 +215,9 @@ export function toProducerPrivate(row: ProducerRecord) {
     version: row.version,
     approvalStatus: row.approvalStatus,
   });
+}
+export function toAdminProducer(row: ProducerRecord, representative: string) {
+  return adminProducerSchema.parse({ ...toProducerPrivate(row), representative });
 }
 type ProductRecord = ProductVisibility & {
   id: string;

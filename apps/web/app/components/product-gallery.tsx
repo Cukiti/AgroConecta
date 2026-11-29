@@ -57,7 +57,7 @@ export function ProductGallery({ product }: { product: ProductPublic }) {
           onTouchStart={start} onTouchEnd={finish} onTouchCancel={() => { origin.current = null; }}
           onClick={(event) => { if (!event.detail || Date.now() - swipeAt.current > 450) setOpen(true); }}>
           <CatalogPhoto key={photo?.id} path={photo?.url} cover initialVariant="full"
-            alt={`${product.name}, imagen ${index + 1}`} fallback={fallback} />
+            alt={`${product.name}, imagen ${index + 1}`} fallback={fallback} sizes="(max-width: 920px) 100vw, 52vw" eager />
           <span className="detail-zoom"><PixelIcon name="review" /> Ampliar</span>
         </button>
         {images.length > 1 && <div className="detail-gallery-arrows">
@@ -73,7 +73,7 @@ export function ProductGallery({ product }: { product: ProductPublic }) {
               <li key={image.id}>
                 <button type="button" aria-label={`Ver foto ${i + 1}`} aria-pressed={index === i}
                   onClick={() => setSelected(i)}>
-                  <CatalogPhoto path={image.url} fallback={fallback} cover />
+                  <CatalogPhoto path={image.url} fallback={fallback} cover sizes="52px" />
                 </button>
               </li>
             ))}
@@ -89,7 +89,7 @@ export function ProductGallery({ product }: { product: ProductPublic }) {
           <>
             <div className="detail-lightbox-photo" onTouchStart={start} onTouchEnd={finish}>
               <CatalogPhoto key={photo?.id} path={photo?.url} initialVariant="full"
-                alt={`${product.name}, imagen ${index + 1}`} fallback={fallback} />
+                alt={`${product.name}, imagen ${index + 1}`} fallback={fallback} sizes="(max-width: 980px) 100vw, 920px" eager />
             </div>
             <div className="detail-lightbox-nav">
               {images.length > 1 && <PixelButton icon="previous" variant="secondary" aria-label="Foto anterior" onClick={() => move(-1)} />}

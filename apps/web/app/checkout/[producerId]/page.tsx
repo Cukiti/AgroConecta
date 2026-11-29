@@ -3,6 +3,7 @@ import { directItemSchema, uuidSchema } from '@agroconecta/contracts';
 import { CheckoutWorkspace } from '../../components/checkout-workspace';
 import { ShoppingAccess } from '../../components/shopping-access';
 import { WorkspaceAccess } from '../../components/workspace-access';
+import '../../purchase.css';
 
 export const metadata = {
   title: 'Confirmar compra · AgroConecta',
@@ -22,7 +23,7 @@ export default async function CheckoutPage({
   const direct = directItemSchema.safeParse({ productId, quantity });
   if ((productId !== undefined || quantity !== undefined) && !direct.success) notFound();
   return (
-    <main id="contenido" tabIndex={-1} className="account-main">
+    <main id="contenido" tabIndex={-1} className="account-main purchase-main">
       <ShoppingAccess>
         <WorkspaceAccess role="client">
           <CheckoutWorkspace key={[id.data, productId, quantity].join(':')} producerId={id.data} directItem={direct.data} />

@@ -1,0 +1,46 @@
+{
+  "notes": [
+    {
+      "check": "Filtros",
+      "combinacion": "nombre sin tilde, productor, activa",
+      "emptyState": true,
+      "disabledUser": true,
+      "shortDate": true
+    },
+    {
+      "check": "Revisión de productores",
+      "pageBefore": 2,
+      "pageAfter": 2,
+      "keyboardOpen": true,
+      "escape": true,
+      "focusRestored": true,
+      "representative": true
+    },
+    {
+      "check": "Notificaciones",
+      "directReview": true,
+      "markRead": true,
+      "role": "admin",
+      "producerRejectionRequiresReason": true
+    },
+    {
+      "check": "Moderación de productos",
+      "dialog": true,
+      "requiredReason": true,
+      "persistedReason": "Etiquetado incompleto en la ficha de ensayo.",
+      "publicResource": 404,
+      "auditReason": true,
+      "focusRestored": true
+    }
+  ],
+  "audits": [
+    {
+      "name": "Revisión a 1440 px",
+      "violations": []
+    },
+    {
+      "name": "Moderación con motivo a 375 px",
+      "violations": []
+    }
+  ]
+}

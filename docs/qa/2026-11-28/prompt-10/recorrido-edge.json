@@ -1,0 +1,57 @@
+{
+  "evidence": [
+    {
+      "check": "Regreso a Guardados",
+      "directReturn": true,
+      "emptyAction": true,
+      "urlAloneDoesNotSave": true,
+      "guestHeartSaved": true,
+      "heartPressed": true
+    },
+    {
+      "check": "Historial",
+      "counts": {
+        "open": 1,
+        "history": 2
+      },
+      "deliveredAndCancelled": true,
+      "filterDelivered": true,
+      "datedTimeline": true,
+      "readOnlyChat": true
+    },
+    {
+      "check": "Reseñas",
+      "receipt": true,
+      "keyboardStars": 4,
+      "publication": true,
+      "visibleAfterReload": true,
+      "visibleOnProduct": true
+    },
+    {
+      "check": "Notificaciones",
+      "groups": [
+        "Hoy",
+        "Ayer",
+        "fecha"
+      ],
+      "individual": true,
+      "routeToChat": true,
+      "markedOnOpen": true,
+      "bulkAcrossPages": true
+    }
+  ],
+  "audits": [
+    {
+      "name": "Guardados con producto",
+      "violations": []
+    },
+    {
+      "name": "Reseña publicada a 375 px",
+      "violations": []
+    },
+    {
+      "name": "Notificaciones agrupadas a 375 px",
+      "violations": []
+    }
+  ]
+}

@@ -171,6 +171,15 @@ test('paginación/query no coerciona booleanos ambiguos, arreglos o valores fuer
   assert.deepEqual(c.paginationMeta(1, 20, 0), { page: 1, pageSize: 20, total: 0, totalPages: 0 });
 });
 
+test('ubica municipios y distingue provincias con nombres parecidos', () => {
+  assert.equal(c.provinceForLocation('constánza'), 'La Vega');
+  assert.equal(c.provinceForLocation('Sector X, Juan Santiago'), 'Elías Piña');
+  assert.equal(c.provinceForLocation('San Ignacio de Sabaneta, Santiago Rodríguez'), 'Santiago Rodríguez');
+  assert.equal(c.provinceForLocation('Santo Domingo de Guzmán'), 'Distrito Nacional');
+  assert.equal(c.provinceForLocation('Montecristi'), 'Monte Cristi');
+  assert.equal(c.provinceForLocation('Zona sin provincia identificable'), undefined);
+});
+
 test('JSON rechaza duplicados también escapados/anidados antes de perder claves', () => {
   for (const source of [
     '{"role":"client","role":"admin"}',

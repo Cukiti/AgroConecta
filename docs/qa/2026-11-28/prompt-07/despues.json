@@ -1,0 +1,673 @@
+[
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 375,
+    "status": 200,
+    "capture": "carrito-cliente-375-dos-fincas-despues.jpg",
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 503,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 503,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 503,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1130,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1130,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1130,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          503,
+          44,
+          44
+        ],
+        [
+          503,
+          136,
+          44
+        ],
+        [
+          503,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          1130,
+          44,
+          44
+        ],
+        [
+          1130,
+          136,
+          44
+        ],
+        [
+          1130,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          586,
+          44,
+          55
+        ],
+        [
+          586,
+          192,
+          55
+        ],
+        [
+          586,
+          44,
+          55
+        ]
+      ],
+      [
+        [
+          1300,
+          44,
+          55
+        ],
+        [
+          1300,
+          192,
+          55
+        ],
+        [
+          1300,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          761,
+          44,
+          66
+        ],
+        [
+          761,
+          221,
+          66
+        ],
+        [
+          761,
+          44,
+          66
+        ]
+      ],
+      [
+        [
+          1659,
+          44,
+          66
+        ],
+        [
+          1659,
+          221,
+          66
+        ],
+        [
+          1659,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1047,
+          44,
+          88
+        ],
+        [
+          1047,
+          221,
+          88
+        ],
+        [
+          1047,
+          44,
+          88
+        ]
+      ],
+      [
+        [
+          2346,
+          44,
+          88
+        ],
+        [
+          2346,
+          221,
+          88
+        ],
+        [
+          2346,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 768,
+    "status": 200,
+    "capture": "carrito-cliente-768-dos-fincas-despues.jpg",
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 422,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 422,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 422,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 966,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 966,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 966,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 1440,
+    "status": 200,
+    "capture": "carrito-cliente-1440-dos-fincas-despues.jpg",
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 455,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 455,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 455,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 867,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 867,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 867,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 526,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 526,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 526,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1174,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1174,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 1174,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/carrito",
+    "key": "carrito",
+    "state": "dos-fincas",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Mi carrito",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 458,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 458,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 458,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 873,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 873,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 873,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "compra",
+    "state": "platanos",
+    "width": 375,
+    "status": 200,
+    "capture": "compra-cliente-375-platanos-despues.jpg",
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "compra",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "compra",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "compra",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "compra",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "compra",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "compra",
+    "state": "platanos",
+    "width": 768,
+    "status": 200,
+    "capture": "compra-cliente-768-platanos-despues.jpg",
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "compra",
+    "state": "platanos",
+    "width": 1440,
+    "status": 200,
+    "capture": "compra-cliente-1440-platanos-despues.jpg",
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "compra",
+    "state": "platanos",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "compra",
+    "state": "platanos",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7?productId=371e8572-1120-4a8b-8ae2-96acbbce455c&quantity=2",
+    "key": "compra",
+    "state": "directa",
+    "width": 375,
+    "status": 200,
+    "capture": "compra-cliente-375-directa-despues.jpg",
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7?productId=371e8572-1120-4a8b-8ae2-96acbbce455c&quantity=2",
+    "key": "compra",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7?productId=371e8572-1120-4a8b-8ae2-96acbbce455c&quantity=2",
+    "key": "compra",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7?productId=371e8572-1120-4a8b-8ae2-96acbbce455c&quantity=2",
+    "key": "compra",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7?productId=371e8572-1120-4a8b-8ae2-96acbbce455c&quantity=2",
+    "key": "compra",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7?productId=371e8572-1120-4a8b-8ae2-96acbbce455c&quantity=2",
+    "key": "compra",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7?productId=371e8572-1120-4a8b-8ae2-96acbbce455c&quantity=2",
+    "key": "compra",
+    "state": "directa",
+    "width": 768,
+    "status": 200,
+    "capture": "compra-cliente-768-directa-despues.jpg",
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7?productId=371e8572-1120-4a8b-8ae2-96acbbce455c&quantity=2",
+    "key": "compra",
+    "state": "directa",
+    "width": 1440,
+    "status": 200,
+    "capture": "compra-cliente-1440-directa-despues.jpg",
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7?productId=371e8572-1120-4a8b-8ae2-96acbbce455c&quantity=2",
+    "key": "compra",
+    "state": "directa",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "cliente",
+    "route": "/checkout/d0d48549-b37e-4978-8b0a-05e4c29a67a7?productId=371e8572-1120-4a8b-8ae2-96acbbce455c&quantity=2",
+    "key": "compra",
+    "state": "directa",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Confirmar compra",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  }
+]

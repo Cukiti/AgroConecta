@@ -8,6 +8,8 @@ import {
   toProductPublic,
   toProductSummary,
   toAdminUser,
+  toAdminProducer,
+  adminOverviewSchema,
   paginationMeta,
   validateQuantityForScale,
   checkQuantitySelection,
@@ -26,6 +28,7 @@ import {
   dominicanProvinces,
   normalizePlace,
   provinceForLocation,
+  matchesProducerFilters,
   type OrderStatusUpdate,
   type OrderMessageInput,
   type CheckoutInput,
@@ -41,6 +44,7 @@ import {
   type WholesaleQuoteRequest,
   type WholesaleQuoteOffer,
   type ProductSearchQuery,
+  type ProducerSearchQuery,
   type ProductSummary,
   type ProfileUpdateInput,
   type ProducerStatusInput,
@@ -52,6 +56,7 @@ import {
   type OrderListQuery,
   type AdminProducerQuery,
   type AdminProductQuery,
+  type AdminUserQuery,
 } from '@agroconecta/contracts';
 import { FireAuth, digest } from './auth.service';
 import type { UnitOfWork } from './marketplace-store';
@@ -153,6 +158,7 @@ export class FireDomain {
     return {
       ...p,
       user: { active: user.active && user.role === 'producer' },
+      representative: user.name,
       photo: photo?.state === 'ready' ? { id: photo.id } : null,
     };
   }
@@ -250,20 +256,43 @@ export class FireDomain {
       return { data: toProducerPrivate(await this.profileRecord(tx, next)) };
     });
   }
-  async adminUsers(context: Context, query: PaginationQuery) {
+  async adminOverview(context: Context) {
     return this.auth.store.run(async (tx) => {
       await this.auth.actor(tx, context, 'admin');
-      const rows = (await tx.list<User>('users')).sort(
+      const [profiles, products, users] = await Promise.all([
+        tx.list<Profile>('profiles'), tx.list<Product>('products'), tx.list<User>('users'),
+      ]);
+      const producers = { pending: 0, approved: 0, rejected: 0, suspended: 0 };
+      const activeProducers = new Set(users.filter((user) => user.active && user.role === 'producer').map((user) => user.id));
+      for (const profile of profiles) producers[profile.approvalStatus] += 1;
+      const cutoff = this.auth.now() - 7 * 24 * 60 * 60 * 1000;
+      return { data: adminOverviewSchema.parse({
+        producers,
+        activeProducers: profiles.filter((profile) => profile.approvalStatus === 'approved' && activeProducers.has(profile.userId)).length,
+        hiddenProducts: products.filter((product) => product.hiddenAt !== null && product.deletedAt === null).length,
+        newUsers: users.filter((user) => user.createdAt >= cutoff).length,
+      }) };
+    });
+  }
+  async adminUsers(context: Context, query: AdminUserQuery) {
+    return this.auth.store.run(async (tx) => {
+      await this.auth.actor(tx, context, 'admin');
+      const search = query.q ? normalizePlace(query.q) : '';
+      const rows = (await tx.list<User>('users', query.role ? [['role', query.role]] : []))
+        .filter((user) => (query.active === undefined || query.active === user.active) &&
+          (!search || [user.name, user.emailCanonical].some((value) => normalizePlace(value).includes(search))))
+        .sort(
         (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id),
       );
+      const page = this.page(rows, query);
       const views = [];
-      for (const user of rows) {
+      for (const user of page.data) {
         const profile = user.producerId ? await tx.get<Profile>('profiles', user.producerId) : null;
         views.push(
           toAdminUser({ ...user, createdAt: new Date(user.createdAt), producerProfile: profile }),
         );
       }
-      return this.page(views, query);
+      return { data: views, meta: page.meta };
     });
   }
   async adminProducers(context: Context, query: AdminProducerQuery) {
@@ -274,9 +303,10 @@ export class FireDomain {
       ).sort(
         (a, b) => a.businessName.localeCompare(b.businessName, 'es') || a.id.localeCompare(b.id),
       );
+      const page = this.page(rows, query);
       const views = [];
-      for (const p of rows) views.push(toProducerPrivate(await this.profileRecord(tx, p)));
-      return this.page(views, query);
+      for (const p of page.data) views.push(await this.adminProducerView(tx, p));
+      return { data: views, meta: page.meta };
     });
   }
   async adminProducer(context: Context, id: string) {
@@ -284,8 +314,12 @@ export class FireDomain {
       await this.auth.actor(tx, context, 'admin');
       const p = await tx.get<Profile>('profiles', id);
       if (!p) throw new AuthError('NOT_FOUND', 404);
-      return { data: toProducerPrivate(await this.profileRecord(tx, p)) };
+      return { data: await this.adminProducerView(tx, p) };
     });
+  }
+  private async adminProducerView(tx: UnitOfWork, profile: Profile) {
+    const record = await this.profileRecord(tx, profile);
+    return toAdminProducer(record, record.representative);
   }
   async moderate(context: Context, id: string, input: ProducerStatusInput) {
     const result = await this.auth.store.run(async (tx) => {
@@ -331,7 +365,7 @@ export class FireDomain {
         reason: input.reason ?? null,
         createdAt: this.auth.now(),
       });
-      return { data: toProducerPrivate(await this.profileRecord(tx, next)) };
+      return { data: await this.adminProducerView(tx, next) };
     });
     if (input.status === 'approved' || input.status === 'rejected') void this.notifications.flush();
     return result;
@@ -552,9 +586,10 @@ export class FireDomain {
             (query.deleted === undefined || query.deleted === (p.deletedAt !== null)),
         )
         .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+      const page = this.page(rows, query);
       const views = [];
-      for (const p of rows) views.push(toProductPrivate(await this.productRecord(tx, p)));
-      return this.page(views, query);
+      for (const p of page.data) views.push(toProductPrivate(await this.productRecord(tx, p)));
+      return { data: views, meta: page.meta };
     });
   }
   async hide(context: Context, id: string, input: ProductVisibilityInput) {
@@ -612,17 +647,21 @@ export class FireDomain {
       ratingAverage: Math.round((stat.sum / stat.count) * 10) / 10,
     };
   }
-  async producers(query: PaginationQuery) {
+  async producers(query: ProducerSearchQuery) {
     return this.auth.store.run(async (tx) => {
-      const stats = this.ratingMap(await tx.list<Order>('orders'));
-      const rows = (await tx.list<Profile>('profiles', [['approvalStatus', 'approved']])).sort(
-        (a, b) => a.businessName.localeCompare(b.businessName, 'es') || a.id.localeCompare(b.id),
-      );
-      const views = [];
+      const rows = (await tx.list<Profile>('profiles', [['approvalStatus', 'approved']]))
+        .filter((profile) => matchesProducerFilters(profile, query))
+        .sort((a, b) => a.businessName.localeCompare(b.businessName, 'es') || a.id.localeCompare(b.id));
+      const visible = [];
       for (const p of rows)
-        if (this.visible(p, await tx.get<User>('users', p.userId)))
-          views.push(this.rated(toProducerSummary(await this.profileRecord(tx, p)), stats));
-      return this.page(views, query);
+        if (this.visible(p, await tx.get<User>('users', p.userId))) visible.push(p);
+      const { data, meta } = this.page(visible, query);
+      if (!data.length) return { data: [], meta };
+      const stats = this.ratingMap(await tx.list<Order>('orders'));
+      const views = [];
+      for (const p of data)
+        views.push(this.rated(toProducerSummary(await this.profileRecord(tx, p)), stats));
+      return { data: views, meta };
     });
   }
   async producer(id: string) {
@@ -701,17 +740,32 @@ export class FireDomain {
         }
         return a.name.localeCompare(b.name, 'es') || a.id.localeCompare(b.id);
       });
-      const views = [];
-      for (const p of rows) {
+      const now = this.auth.now();
+      const candidates = rows.filter((p) => {
+        if (p.hiddenAt !== null || p.deletedAt !== null || !p.imageAssetIds.length) return false;
         const price = scaled(p.price, 2);
-        if ((min !== null && price < min) || (max !== null && price > max)) continue;
-        const stock = scaled(p.stock, 3) - heldQuantity(p, this.auth.now());
+        if ((min !== null && price < min) || (max !== null && price > max)) return false;
+        const stock = scaled(p.stock, 3) - heldQuantity(p, now);
         const availability = stock === 0n
           ? 'sold_out'
           : p.minimumQuantity && stock < scaled(p.minimumQuantity, 3)
             ? 'below_minimum'
             : 'available';
-        if (query.availability && availability !== query.availability) continue;
+        return !query.availability || availability === query.availability;
+      });
+      const profileIds = [...new Set(candidates.map((p) => p.producerId))];
+      await tx.prefetch('profiles', profileIds);
+      const profiles = (await Promise.all(profileIds.map((id) => tx.get<Profile>('profiles', id))))
+        .filter((profile) => profile !== null);
+      await tx.prefetch('users', profiles.map((profile) => profile.userId));
+      await tx.prefetch('units', candidates.map((product) => product.unitCode));
+      await tx.prefetch('categories', candidates.map((product) => product.categoryCode));
+      await tx.prefetch('media', [
+        ...candidates.flatMap((product) => product.imageAssetIds),
+        ...profiles.flatMap((profile) => profile.photoAssetId ? [profile.photoAssetId] : []),
+      ]);
+      const views = [];
+      for (const p of candidates) {
         const matchesProduct = !term || normalize(`${p.name} ${p.description}`).includes(term);
         if (location || !matchesProduct) {
           const profile = await tx.get<Profile>('profiles', p.producerId);
@@ -828,12 +882,20 @@ export class FireDomain {
     else start.setUTCMonth(0, 1);
     const firstDate = start.toISOString().slice(0, 10);
     const totals = new Map<string, { name: string; orders: number; cents: bigint }>();
+    const buckets = new Map<string, bigint>();
+    for (const cursor = new Date(start); cursor.toISOString().slice(0, 10) <= today;) {
+      const date = cursor.toISOString().slice(0, 10);
+      buckets.set(date, 0n);
+      if (period === 'year') cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+      else cursor.setUTCDate(cursor.getUTCDate() + 1);
+    }
     let revenue = 0n;
     let delivered = 0;
     for (const order of orders) {
       if (order.status !== 'DELIVERED') continue;
       const date = localDate.format(order.history.find(event => event.status === 'DELIVERED')?.at ?? order.updatedAt);
       if (date < firstDate || date > today) continue;
+      const bucket = period === 'year' ? date.slice(0, 7) + '-01' : date;
       delivered++;
       for (const line of order.lines) {
         const item = totals.get(line.productId) ?? { name: line.name, orders: 0, cents: 0n };
@@ -842,6 +904,7 @@ export class FireDomain {
         item.cents += amount;
         totals.set(line.productId, item);
         revenue += amount;
+        buckets.set(bucket, (buckets.get(bucket) ?? 0n) + amount);
       }
     }
     const topProducts = [...totals.entries()].sort(([idA,a], [idB,b]) =>
@@ -849,7 +912,9 @@ export class FireDomain {
     ).slice(0, 5).map(([productId,item]) => ({
       productId, name: item.name, orders: item.orders, revenue: decimalString(item.cents, 2),
     }));
-    return { revenue: decimalString(revenue, 2), delivered, topProducts };
+    return { revenue: decimalString(revenue, 2), delivered, topProducts,
+      series: [...buckets].map(([date, amount]) => ({ date, revenue: decimalString(amount, 2) })),
+    };
   }
 
   async producerOverview(context: Context, period: SalesPeriod = 'month') {
@@ -861,14 +926,21 @@ export class FireDomain {
       const active = rows.filter((p) => p.deletedAt === null && p.hiddenAt === null);
       const rated = orders.filter((order) => order.rating);
       const ratingCount = rated.length;
+      const sales = this.salesSummary(orders, period);
+      const photos = new Map(rows.map((p) => [p.id, p.imageAssetIds[0]]));
       return {
         data: {
           businessName: actor.profile!.businessName,
           approvalStatus: actor.profile!.approvalStatus,
-          sales: this.salesSummary(orders, period),
+          sales: { ...sales, topProducts: sales.topProducts.map((item) => ({
+            ...item, photo: photos.get(item.productId) ? `/api/v1/media/${photos.get(item.productId)}` : null,
+          })) },
           active: active.length,
           soldOut: active.filter((p) => p.stock === '0').length,
           pendingOrders: orders.filter((order) => order.status === 'PENDING').length,
+          lowStock: active.filter((p) => Number(p.stock) > 0 && Number(p.stock) <= 5)
+            .sort((a, b) => Number(a.stock) - Number(b.stock) || a.id.localeCompare(b.id))
+            .slice(0, 5).map(({ id, name, stock }) => ({ id, name, stock })),
           ratingCount,
           ratingAverage: ratingCount
             ? Math.round((rated.reduce((sum, order) => sum + (order.rating ?? 0), 0) / ratingCount) * 10) / 10
@@ -1294,9 +1366,12 @@ export class FireDomain {
       const filter: [string, string] =
         role === 'client' ? ['customerId', actor.user.id] : ['producerId', actor.profile!.id];
       const open = new Set(['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'SHIPPED']);
-      const orders = (await tx.list<Order>('orders', [filter])).filter((order) =>
+      const dated = (await tx.list<Order>('orders', [filter])).filter((order) =>
+        (!query.date || localDate.format(order.createdAt) === query.date),
+      );
+      const openCount = dated.filter((order) => open.has(order.status)).length;
+      const orders = dated.filter((order) =>
         (!query.status || order.status === query.status) &&
-        (!query.date || localDate.format(order.createdAt) === query.date) &&
         (query.view === 'open'
           ? open.has(order.status)
           : query.view === 'done'
@@ -1307,6 +1382,7 @@ export class FireDomain {
       const page = this.page(orders, query);
       return orderListSchema.parse({
         ...page,
+        counts: { all: dated.length, open: openCount, done: dated.length - openCount },
         data: await Promise.all(
           page.data.map(async (order) => ({
             ...order,

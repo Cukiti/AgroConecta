@@ -5,7 +5,7 @@ import { confirmAction } from './confirm-action';
 import { PixelButton, PixelLink } from './pixel-controls';
 
 import Image from 'next/image';
-import { useState, type FormEvent, type ChangeEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   productPrivateSchema,
   productCreateInputSchema,
@@ -21,6 +21,7 @@ import { apiBase, apiRequest, ApiError, useAuth } from './auth-provider';
 import { ScreenLead } from './screen-lead';
 import { producerStates, useRemote } from './workspace-access';
 import { PixelIcon, type PixelState } from './pixel-icon';
+import { useProducerDraft } from './use-producer-draft';
 const categoriesSchema = z.object({
   data: z.array(z.object({ code: z.string(), label: z.string() })),
 });
@@ -39,7 +40,14 @@ export const productStates = {
 };
 type TierDraft = { id: string; minimum: string; price: string };
 
-export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
+export function ProductEditor({ initial, inDrawer = false, onDirtyChange, onBusyChange, onSaved, onClose }: {
+  initial?: ProductPrivate;
+  inDrawer?: boolean;
+  onDirtyChange?: (dirty: boolean) => void;
+  onBusyChange?: (busy: boolean) => void;
+  onSaved?: () => void;
+  onClose?: () => void;
+}) {
   const { session, refresh } = useAuth();
   const categories = useRemote('/categories', categoriesSchema);
   const [saved, setSaved] = useState<ProductPrivate | undefined>(initial);
@@ -63,6 +71,11 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   const [reloadKey, setReloadKey] = useState(0);
   const [saveIconState, setSaveIconState] = useState<PixelState>('idle');
   const [uploadIconState, setUploadIconState] = useState<PixelState>('idle');
+  const [dirty, setDirty] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number }>();
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
+  useProducerDraft(dirty, '¿Descartar los cambios de este producto?');
   const stockKey = `${saved?.id ?? ''}:${saved?.version ?? ''}:${saved?.stock ?? ''}`;
   const [appliedStock, setAppliedStock] = useState(stockKey);
   if (appliedStock !== stockKey) {
@@ -72,20 +85,31 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   }
   const restricted =
     !['pending', 'approved'].includes(session!.data.producerStatus ?? '') || !!saved?.deletedAt;
-  async function upload(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.target;
-    const files = [...(input.files ?? [])];
-    if (!files.length) return;
+  function markDirty(value = true) {
+    setDirty(value);
+    onDirtyChange?.(value);
+  }
+  function clearField(name: string) {
+    if (!fields[name]) return;
+    setFields((current) => {
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
+    if (Object.keys(fields).length === 1) setError('');
+  }
+  async function upload(files: File[]) {
+    if (!files.length || busy || restricted) return;
     setSaveIconState('idle');
     setError('');
     setNotice('');
     if (files.length + images.length > 5 || files.some((file) => file.size > 5 * 1024 * 1024)) {
       setError('Usa de una a cinco imágenes, de hasta 5 MB cada una.');
-      input.value = '';
       return;
     }
     setBusy(true);
     setUploadIconState('pending');
+    setProgress({ done: 0, total: files.length });
     const loaded: string[] = [];
     try {
       for (const file of files) {
@@ -103,6 +127,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
         if (!response.ok)
           throw new ApiError(response.status, result.error?.code ?? 'INTERNAL_ERROR');
         loaded.push(z.object({ data: z.object({ id: z.uuid() }) }).parse(result).data.id);
+        setProgress({ done: loaded.length, total: files.length });
       }
       setNotice('Imágenes cargadas de forma privada. Guarda el producto para asociarlas.');
       setUploadIconState('success');
@@ -119,8 +144,12 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
       );
     } finally {
       setImages((current) => [...current, ...loaded]);
+      if (loaded.length) {
+        markDirty();
+        clearField('imageAssetIds');
+      }
       setBusy(false);
-      input.value = '';
+      setProgress(undefined);
     }
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -171,7 +200,9 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             ? 'Revisa los campos señalados. Hace falta al menos una foto cargada. Las fotos que sí se cargaron se conservan.'
             : 'Revisa los campos señalados. Las fotos ya cargadas se conservan.',
       );
-      (form.elements.namedItem(Object.keys(errors)[0]) as HTMLElement)?.focus();
+      Array.from(form.elements).find((element): element is HTMLInputElement =>
+        element instanceof HTMLElement && element.getAttribute('name') === Object.keys(errors)[0],
+      )?.focus();
       return;
     }
     const scale = saved?.unit.quantityScale ?? (presentation ? 0 : undefined);
@@ -196,6 +227,8 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
         ),
       );
       setSaved(result.data);
+      markDirty(false);
+      onSaved?.();
       setSaveIconState('success');
       setImages(result.data.images.map((image) => image.id));
       setNotice(
@@ -236,6 +269,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   const currentCategories = categories.data?.data ?? [];
   const stockScale: 0 | 3 = saved ? (saved.presentation ? 0 : saved.unit.quantityScale) : 0;
   function changeStock(direction: 1 | -1) {
+    markDirty();
     const trimmed = stockDraft.trim() || '0';
     const match = /^(\d+)(?:\.(\d{1,3}))?$/.exec(trimmed);
     let next = direction > 0 ? '1' : '0';
@@ -259,11 +293,11 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
   const blockedStatus = status === 'rejected' || status === 'suspended';
   const selectedPresentation = presentationSchema.safeParse(saved?.presentation ?? presentation);
   return (
-    <section className="account-card">
-      <ScreenLead
+    <section className={inDrawer ? 'producer-editor' : 'producer-panel producer-editor'}>
+      {!inDrawer && <ScreenLead
         title={saved ? 'Editar producto' : 'Nuevo producto'}
         lead="Presentación, precio y stock."
-      />
+      />}
       {saved && <p className="badge">{saved.hiddenReason ? 'Oculto por moderación' : productStates[saved.derivedVisibility]}</p>}
       {restricted && saved?.deletedAt && (
         <p className="notice">Este producto está dado de baja. Puedes consultarlo, no editarlo.</p>
@@ -286,7 +320,6 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
           en el catálogo público.
         </p>
       )}
-      <p className="notice">Escribe el precio en pesos dominicanos (RD$) por unidad, caja, docena o saco, según lo que vendas.</p>
       {categories.error && (
         <p role="alert" className="form-error">
           No pudimos cargar las categorías. Pulsa reintentar para poder elegir una.{' '}
@@ -301,19 +334,32 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
         </p>
       )}
       <form
+        className="producer-editor-form"
         key={`${saved?.version ?? 'new'}:${reloadKey}`}
         onSubmit={submit}
         onChange={(event) => {
           setSaveIconState('idle');
+          markDirty();
           const data = new FormData(event.currentTarget);
           setPreviewName(String(data.get('name') ?? ''));
           setPreviewPrice(String(data.get('price') ?? ''));
           setPreviewStock(String(data.get('stock') ?? ''));
+          const control: EventTarget = event.target;
+          if (!(control instanceof HTMLInputElement || control instanceof HTMLSelectElement ||
+            control instanceof HTMLTextAreaElement)) return;
+          const value = control.value.trim();
+          if (control.name === 'stock') {
+            try { validateQuantityForScale(value, stockScale); clearField('stock'); } catch { /* Keep the error. */ }
+          } else if (control.name === 'price' ? priceSchema.safeParse(value).success
+            : ['minimumQuantity', 'piecesPerPresentation'].includes(control.name) ? /^[1-9]\d{0,10}$/.test(value)
+            : ['name', 'description', 'categoryCode', 'presentation'].includes(control.name) && !!value) {
+            clearField(control.name);
+          }
         }}
         noValidate
         aria-busy={busy}
       >
-        <fieldset className="profile-fields" disabled={busy || restricted}>
+        <fieldset className="profile-fields producer-editor-fields" disabled={busy || restricted}>
           {(['name', 'description', 'price', 'stock'] as const).map((name) => (
             <div className="field" key={name}>
               <label htmlFor={name}>
@@ -383,6 +429,18 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                   {fields[name]}
                 </p>
               )}
+              {name === 'name' && /\p{Lu}/u.test(previewName) && !/\p{Ll}/u.test(previewName) &&
+                previewName.trim().length >= 3 && <div className="producer-case-suggestion">
+                  <span>Las mayúsculas normales ayudan a leer el nombre.</span>
+                  <PixelButton icon="edit" type="button" variant="ghost" onClick={(event) => {
+                    const input = event.currentTarget.form?.elements.namedItem('name');
+                    if (!(input instanceof HTMLInputElement)) return;
+                    const lower = input.value.toLocaleLowerCase('es-DO');
+                    input.value = lower.replace(/\p{L}/u, (letter) => letter.toLocaleUpperCase('es-DO'));
+                    setPreviewName(input.value);
+                    markDirty();
+                  }}>Usar mayúsculas normales</PixelButton>
+                </div>}
             </div>
           ))}
           <div className="field">
@@ -517,34 +575,59 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                         ? { ...item, price: event.target.value } : item))} />
                   </div>
                   <PixelButton type="button" icon="remove-product" className="secondary"
-                    onClick={() => setTiers((items) => items.filter((item) => item.id !== tier.id))}>
+                    onClick={() => {
+                      markDirty();
+                      setTiers((items) => items.filter((item) => item.id !== tier.id));
+                    }}>
                     Quitar tramo
                   </PixelButton>
                 </div>
               ))}
               <PixelButton type="button" icon="next" className="secondary" disabled={tiers.length >= 10}
-                onClick={() => setTiers((items) => [...items, { id: crypto.randomUUID(), minimum: '', price: '' }])}>
+                onClick={() => {
+                  markDirty();
+                  setTiers((items) => [...items, { id: crypto.randomUUID(), minimum: '', price: '' }]);
+                }}>
                 Añadir tramo
               </PixelButton>
               {fields.wholesaleTiers && <p className="field-error">Revisa los mínimos y los precios de los tramos.</p>}
             </fieldset>
           )}
-          <div className="field">
+          <div className="field producer-media-field">
+            <div className="producer-drop-zone" data-dragging={dragging || undefined}
+              onDragOver={(event) => { event.preventDefault(); if (!busy && !restricted) setDragging(true); }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragging(false);
+                void upload(Array.from(event.dataTransfer.files));
+              }}>
             <label htmlFor="images" className="pixel-file-label">
               <PixelIcon name="upload" state={uploadIconState} />
               Imágenes (una a cinco)
             </label>
             <p id="images-help">
-              La primera será portada. JPG, PNG o WebP, hasta 5 MB y 20 megapíxeles; sin animación.
+              Arrastra las fotos o selecciónalas. La primera será portada. JPG, PNG o WebP, hasta 5 MB y 20 megapíxeles.
             </p>
             <input
               id="images"
+              name="imageAssetIds"
               type="file"
               accept="image/jpeg,image/png,image/webp"
               multiple
-              onChange={(event) => void upload(event)}
-              aria-describedby="images-help"
+              onChange={(event) => {
+                const files = Array.from(event.currentTarget.files ?? []);
+                event.currentTarget.value = '';
+                void upload(files);
+              }}
+              aria-describedby={fields.imageAssetIds ? 'images-help images-error' : 'images-help'}
+              aria-invalid={!!fields.imageAssetIds}
             />
+            </div>
+            {progress && <div className="producer-upload-progress">
+              <progress value={progress.done} max={progress.total} aria-label="Progreso de carga de imágenes" />
+              <span>{progress.done} de {progress.total}</span>
+            </div>}
             <ol className="product-images">
               {images.map((id, index) => (
                 <li key={id}>
@@ -561,13 +644,14 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                       type="button"
                       className="secondary"
                       disabled={index === 0}
-                      onClick={() =>
+                      onClick={() => {
+                        markDirty();
                         setImages((current) => {
                           const next = [...current];
                           [next[index - 1], next[index]] = [next[index], next[index - 1]];
                           return next;
-                        })
-                      }
+                        });
+                      }}
                     >
                       Subir imagen {index + 1}
                     </PixelButton>
@@ -575,9 +659,10 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                       icon="remove-image"
                       type="button"
                       className="secondary"
-                      onClick={() =>
-                        setImages((current) => current.filter((value) => value !== id))
-                      }
+                      onClick={() => {
+                        markDirty();
+                        setImages((current) => current.filter((value) => value !== id));
+                      }}
                     >
                       Quitar imagen {index + 1}
                     </PixelButton>
@@ -586,27 +671,29 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
               ))}
             </ol>
             {fields.imageAssetIds && (
-              <p className="field-error">Selecciona de una a cinco imágenes válidas.</p>
+              <p id="images-error" className="field-error">Selecciona de una a cinco imágenes válidas.</p>
             )}
           </div>
         </fieldset>
-        {!saved && (
-          <article className="public-card" aria-label="Vista previa del producto">
+          <article className="public-card producer-editor-preview" aria-label="Vista previa del producto">
             <h2>Así se verá en el mercado</h2>
+            {images[0] && <Image src={`${apiBase}/api/v1/media/${images[0]}?variant=thumbnail`}
+              width={400} height={300} alt="" unoptimized />}
             <p>{previewName || 'Nombre del producto'}</p>
             <p>
               <strong>{validPreviewPrice.success ? formatMoney(validPreviewPrice.data) : 'RD$ —'}</strong>
             </p>
             <p>
               Presentación:{' '}
-              {presentation
-                ? `${presentationLabels[presentation as keyof typeof presentationLabels]}${
-                    pieces ? ` · ${pluralize(pieces, 'pieza')}` : ''
+              {selectedPresentation.success
+                ? `${presentationLabels[selectedPresentation.data]}${
+                    (saved?.piecesPerPresentation ?? pieces) ? ` · ${pluralize(saved?.piecesPerPresentation ?? pieces, 'pieza')}` : ''
                   }`
-                : '—'}
+                : saved?.unit.label ?? '—'}
             </p>
             <p>
-              {!previewStock || !minimum
+              {saved && !saved.presentation ? `Cantidad disponible: ${previewStock || '—'}`
+                : !previewStock || !minimum
                 ? 'Escribe cuántos tienes disponibles y el mínimo que se puede pedir.'
                 : !/^(0|[1-9][0-9]*)$/.test(previewStock) || !/^[1-9][0-9]*$/.test(minimum)
                   ? 'Usa cantidades enteras para las existencias y el pedido mínimo.'
@@ -624,7 +711,7 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                   : 'Al guardar se indicará si queda privado o público.'}
             </p>
           </article>
-        )}
+        <div className="producer-actions producer-editor-actions">
         {error && (
           <p role="alert" className="form-error">
             {error}
@@ -635,6 +722,8 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             {notice}
           </p>
         )}
+        {inDrawer && <PixelButton type="button" icon="previous" variant="secondary" disabled={busy}
+          onClick={onClose}>Cancelar</PixelButton>}
         {!restricted && (
           <PixelButton
             icon="save"
@@ -646,18 +735,17 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
             Guardar producto
           </PixelButton>
         )}
+        </div>
       </form>
       <div className="workspace-actions">
-        <PixelLink icon="previous" href="/productor/productos">
-          Volver a mis productos
-        </PixelLink>
+        {!inDrawer && <PixelLink icon="previous" href="/productor/productos">Volver a mis productos</PixelLink>}
         {saved && (
           <PixelButton
             icon="refresh"
             className="secondary"
             disabled={busy}
             onClick={async () => {
-              if (!(await confirmAction('Se perderán los cambios sin guardar. ¿Recargar?', 'Descartar y recargar'))) return;
+              if (dirty && !(await confirmAction('Se perderán los cambios sin guardar. ¿Recargar?', 'Descartar y recargar'))) return;
               setSaveIconState('idle');
               setUploadIconState('idle');
               setBusy(true);
@@ -668,9 +756,14 @@ export function ProductEditor({ initial }: { initial?: ProductPrivate }) {
                 setSaved(result.data);
                 setImages(result.data.images.map((image) => image.id));
                 setCategory(result.data.category.code);
+                setPreviewName(result.data.name);
+                setPreviewPrice(result.data.price);
+                setMinimum(result.data.minimumQuantity ?? (result.data.presentation ? '1' : ''));
+                setTiers((result.data.wholesaleTiers ?? []).map((tier, index) => ({ ...tier, id: String(index) })));
                 setFields({});
                 setError('');
                 setNotice('Datos recargados.');
+                markDirty(false);
                 setReloadKey((value) => value + 1);
               } catch {
                 setError('No pudimos recargar. Tus cambios se conservan.');

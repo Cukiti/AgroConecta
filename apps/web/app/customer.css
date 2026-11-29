@@ -1,0 +1,97 @@
+.client-account, .client-saved, .notification-workspace { overflow-wrap: anywhere; }
+.client-account .account-heading { justify-content: flex-start; align-items: center; gap: 12px 16px; }
+.client-account .account-heading h1 { margin: 0; }
+.client-account .account-heading p { margin: 4px 0 0; }
+.client-avatar {
+  display: grid;
+  place-items: center;
+  width: clamp(54px, 10vw, 84px);
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--c-primary-100);
+  color: var(--c-primary-700);
+  font-size: var(--type-h2);
+  font-weight: 750;
+}
+.client-account .name-row { flex-wrap: wrap; align-items: end; }
+.client-account .name-row .field { flex: 0 1 29rem; min-width: 0; width: 100%; }
+.client-shortcuts { display: grid; justify-content: stretch; margin: 20px 0 24px; }
+.client-shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 10px;
+}
+.client-shortcut {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: 14px;
+  color: var(--c-primary-700);
+  font-weight: 720;
+  text-decoration: none;
+}
+.client-shortcut:is(:hover, :focus-visible) { border-color: var(--c-primary); background: var(--c-primary-50); }
+.client-shortcut-count { grid-column: 2; font-size: var(--type-h2); line-height: 1.12; font-variant-numeric: tabular-nums; }
+.client-shortcut-links { margin: 0; gap: 8px 16px; }
+.client-saved .empty-state { padding: clamp(16px, 4vw, 32px); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); }
+.client-saved .product-card-actions { justify-content: flex-end; }
+.live-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  color: var(--c-neutral-700);
+  font-size: var(--type-small);
+}
+:is(.live-refresh, .notification-group) button:has(.visually-hidden) { justify-content: center; gap: 0; min-width: var(--touch); min-height: var(--touch); }
+.notification-heading, .notification-heading > .workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.notification-heading h1, .notification-heading > .workspace-actions { margin: 0; }
+.notification-group h2 { margin: 18px 0 6px; font-size: var(--type-small); color: var(--c-neutral-700); }
+.notification-group ul {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  list-style: none;
+}
+.notification-group li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.notification-group li[data-unread] { background: var(--c-primary-50); }
+.notification-group li:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+.notification-group li:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+.notification-group li + li { border-top: 1px solid var(--c-border); }
+.notification-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 8px clamp(8px, 2vw, 16px);
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.notification-row:is(:hover, :focus-visible) h3 { text-decoration: underline; }
+.notification-row h3, .notification-row p { margin: 0 0 4px; }
+.notification-row time { color: var(--c-neutral-700); font-size: var(--type-small); }
+.notification-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--c-primary-100); }
+.notification-dot { width: .55em; height: .55em; border-radius: 50%; background: var(--c-info); }
+.notification-mark { margin-inline-end: 4px; }
+.order-review-section { scroll-margin-block-start: 6rem; }
+.order-review-section .line-review { border-color: var(--c-border); }
+@media (max-width: 420px) {
+  .client-shortcut { padding: 10px; }
+  .client-shortcut > .pixel-icon { --pixel-size: 24px; }
+  .notification-row { column-gap: 6px; }
+  .notification-icon { width: 32px; height: 32px; }
+  .notification-icon > .pixel-icon { --pixel-size: 24px; }
+}

@@ -1,4 +1,4 @@
-import { productSearchQuerySchema } from '@agroconecta/contracts';
+import { productSearchQuerySchema, uuidSchema } from '@agroconecta/contracts';
 
 export const emptyProductFilters = {
   q: '',
@@ -12,6 +12,12 @@ export const emptyProductFilters = {
 };
 
 export type ProductFilters = typeof emptyProductFilters;
+
+export function catalogApiPath(filters: ProductFilters) {
+  const query = new URLSearchParams({ pageSize: '12' });
+  for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+  return `/catalog?${query}`;
+}
 
 export function catalogHref(filters: Partial<ProductFilters>) {
   const query = new URLSearchParams();
@@ -42,7 +48,10 @@ export function readProductFilters(params: Record<string, string | string[] | un
 }
 
 export function catalogReturnHref(value: unknown) {
-  if (typeof value !== 'string' || !value.startsWith('/productos?')) return '/productos';
+  if (typeof value !== 'string') return '/productos';
+  if (value.startsWith('/productores/') && uuidSchema.safeParse(value.slice('/productores/'.length)).success)
+    return value;
+  if (!value.startsWith('/productos?')) return '/productos';
   const query = new URLSearchParams(value.slice('/productos?'.length));
   return catalogHref(readProductFilters(Object.fromEntries(query)));
 }

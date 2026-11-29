@@ -12,6 +12,7 @@ import {
 } from '@agroconecta/contracts';
 import { apiRequest, ApiError, useAuth } from './auth-provider';
 import { PixelButton, PixelLink } from './pixel-controls';
+import { EmptyState } from './ui';
 import { useRemote, WorkspaceAccess } from './workspace-access';
 
 const detailSchema = z.object({ data: wholesaleQuoteSchema });
@@ -215,7 +216,9 @@ function QuotesList() {
       </p>
     );
   if (!data) return <p role="status">Cargando cotizaciones…</p>;
-  if (!data.data.length) return <p>Aún no hay cotizaciones.</p>;
+  if (!data.data.length) return <EmptyState title="Aún no hay cotizaciones">
+    <p>Aquí verás las solicitudes de compra por volumen de colmados y mayoristas.</p>
+  </EmptyState>;
   return (
     <>
       {data.data.map((quote) => (
@@ -242,11 +245,11 @@ function QuotesList() {
   );
 }
 
-function QuoteDetail({ id }: { id: string }) {
+function QuoteDetail({ id, base }: { id: string; base: string }) {
   const { data, error, reload } = useRemote(`/wholesale-quotes/${id}`, detailSchema, 12_000);
   return (
     <>
-      <PixelLink icon="previous" href="/cotizaciones">
+      <PixelLink icon="previous" href={base}>
         Ver todas las cotizaciones
       </PixelLink>
       {error ? (
@@ -265,13 +268,13 @@ function QuoteDetail({ id }: { id: string }) {
   );
 }
 
-export function WholesaleWorkspace({ id }: { id?: string }) {
+export function WholesaleWorkspace({ id, producerOnly = false }: { id?: string; producerOnly?: boolean }) {
   const { session } = useAuth();
   return (
     <main id="contenido" tabIndex={-1} className="account-main">
-      <WorkspaceAccess role={session?.data.role === 'producer' ? 'producer' : 'client'}>
+      <WorkspaceAccess role={producerOnly || session?.data.role === 'producer' ? 'producer' : 'client'}>
         <h1>Cotizaciones por volumen</h1>
-        {id ? <QuoteDetail key={id} id={id} /> : <QuotesList />}
+        {id ? <QuoteDetail key={id} id={id} base={producerOnly ? '/productor/cotizaciones' : '/cotizaciones'} /> : <QuotesList />}
       </WorkspaceAccess>
     </main>
   );

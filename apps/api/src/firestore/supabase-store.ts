@@ -14,18 +14,34 @@ type DocumentRow = { collection: Table; id: string; data: Entity };
 
 class PostgresUnitOfWork implements UnitOfWork {
   private readonly writes = new Map<string, DocumentRow>();
+  private readonly prefetched = new Map<string, Entity | null>();
 
   constructor(private readonly client: PoolClient) {}
 
   async get<T extends Entity>(table: Table, id: string): Promise<T | null> {
-    const pending = this.writes.get(documentKey(table, id));
+    const key = documentKey(table, id);
+    const pending = this.writes.get(key);
     if (pending) return pending.data as T;
+    if (this.prefetched.has(key)) return this.prefetched.get(key) as T | null;
 
     const result = await this.client.query<{ data: T }>(
       'SELECT data FROM agroconecta.documents WHERE collection = $1 AND id = $2',
       [table, id],
     );
     return result.rows[0]?.data ?? null;
+  }
+  async prefetch(table: Table, ids: readonly string[]) {
+    const missing = [...new Set(ids)].filter((id) => {
+      const key = documentKey(table, id);
+      return !this.writes.has(key) && !this.prefetched.has(key);
+    });
+    if (!missing.length) return;
+    const result = await this.client.query<{ id: string; data: Entity }>(
+      'SELECT id, data FROM agroconecta.documents WHERE collection = $1 AND id = ANY($2::text[])',
+      [table, missing],
+    );
+    const rows = new Map(result.rows.map(({ id, data }) => [id, data]));
+    for (const id of missing) this.prefetched.set(documentKey(table, id), rows.get(id) ?? null);
   }
 
   async list<T extends Entity>(table: Table, filters: Filters = []): Promise<T[]> {

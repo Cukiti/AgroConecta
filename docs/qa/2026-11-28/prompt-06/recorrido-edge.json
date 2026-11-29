@@ -1,0 +1,42 @@
+[
+  {
+    "check": "Filtros",
+    "widths": [
+      375
+    ],
+    "initial": 3,
+    "santiagoRodriguez": 0,
+    "santiago": 1,
+    "combinedMismatch": 0,
+    "combinedLaVega": 2,
+    "cleared": 3,
+    "accentInsensitive": true,
+    "covers": "16:9",
+    "layoutStableOnRefocus": true
+  },
+  {
+    "check": "Vuelta a la finca",
+    "observedWithdrawal": true,
+    "origin": "/productores/d1f80e46-a70f-4213-8384-902492d47144",
+    "confirmedOnProfile": true,
+    "removedProductAbsent": true,
+    "invalidOriginFallsBack": true,
+    "initialVisibilityRestored": true
+  },
+  {
+    "check": "Perfil",
+    "visit": "Los Cocos",
+    "placeholder": true,
+    "keyboardTabs": true,
+    "profileWithPhoto": true,
+    "description": true,
+    "publicContact": true,
+    "ambiguousContactLeftAsText": true,
+    "ratings": true,
+    "noChatForVisitor": true,
+    "closedConversationIgnored": true,
+    "unrelatedConversationIgnored": true,
+    "applicableOrderLinked": true,
+    "populatedProfileAndInbox": "respuestas simuladas sobre una sesión cliente real de ensayo"
+  }
+]

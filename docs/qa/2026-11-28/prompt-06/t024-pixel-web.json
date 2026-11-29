@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-28T21:32:36.716Z",
+  "environment": "Windows Edge headless, compiled Next standalone; no API/auth assertions here",
+  "checks": [
+    "Hero text contrast >= 4.5:1 against opaque surfaces",
+    "Initial image requests only for home; atlas loads on focus; 32px frames",
+    "360/768/1280, correct tree variant, no tree/title overlap, 200% CSS zoom without horizontal overflow",
+    "Reduced motion has static tree/icons and no atlas downloads",
+    "Injected atlas failure preserves static PNG and named link",
+    "Blocked landscape keeps readable heading, opaque panel and usable CTA",
+    "SSR without JavaScript preserves full tree, icon PNGs, link and text"
+  ],
+  "initialPixelRequests": [
+    "/pixel/tree-desktop.png",
+    "/pixel/brand-tree-on-light.png",
+    "/pixel/catalog-on-light.png",
+    "/pixel/producers-on-light.png",
+    "/pixel/login-on-light.png",
+    "/pixel/register-on-light.png",
+    "/pixel/view-on-light.png",
+    "/pixel/catalog-on-dark.png",
+    "/pixel/edit-on-light.png",
+    "/pixel/tree-desktop.sheet.png",
+    "/pixel/tree-desktop.sheet.png",
+    "/pixel/refresh-on-light.png"
+  ],
+  "screens": [
+    "C:\\Users\\ander\\PROYECTOS\\Paginas_Web_VSCode\\AgroConecta\\docs\\qa\\2026-11-28\\prompt-06\\t024-home-360.png",
+    "C:\\Users\\ander\\PROYECTOS\\Paginas_Web_VSCode\\AgroConecta\\docs\\qa\\2026-11-28\\prompt-06\\t024-home-768.png",
+    "C:\\Users\\ander\\PROYECTOS\\Paginas_Web_VSCode\\AgroConecta\\docs\\qa\\2026-11-28\\prompt-06\\t024-home-1280.png"
+  ],
+  "contrast": [
+    {
+      "selector": "H1.",
+      "ratio": 12.141931995601011
+    },
+    {
+      "selector": "EM.",
+      "ratio": 5.2423272886490135
+    },
+    {
+      "selector": "P.",
+      "ratio": 5.823575394325103
+    },
+    {
+      "selector": "A.pixel-control pixel-link btn btn-primary btn-md ",
+      "ratio": 7.836098219196564
+    },
+    {
+      "selector": "A.pixel-control pixel-link btn btn-accent btn-md ",
+      "ratio": 4.913294387577077
+    }
+  ],
+  "status": "passed"
+}

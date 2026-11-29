@@ -11,6 +11,7 @@ export function usePublicResource<T>(path: string, schema: z.ZodType<T>) {
     const poller = createPublicPoller<T>({
       visible: () => document.visibilityState === 'visible',
       online: () => navigator.onLine,
+      initialTimeoutMs: 25_000,
       notFound: (error) => error instanceof ApiError && error.status === 404,
       load: async (signal) => {
         const response = await fetch(`${apiBase}/api/v1${path}`, {

@@ -12,3 +12,4 @@ export default function ResetPage() {
     </main>
   );
 }
+import '../auth.css';

@@ -1,11 +1,9 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { authResponseSchema, type AuthResponse } from '@agroconecta/contracts';
+import { authResponseSchema, z, type AuthResponse } from '@agroconecta/contracts';
+import { apiBase } from '../lib/api-url';
 
-export const apiBase = (process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:3001').replace(
-  /\/$/,
-  '',
-);
+export { apiBase };
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -16,27 +14,42 @@ export class ApiError extends Error {
     super(code);
   }
 }
+export class NetworkError extends Error {
+  constructor(public unsent: boolean, options?: ErrorOptions) {
+    super('No se pudo conectar con AgroConecta.', options);
+  }
+}
 export async function apiRequest(
   path: string,
   body?: unknown,
   csrfToken?: string,
   method: 'POST' | 'PUT' | 'PATCH' | 'DELETE' = 'POST',
+  signal?: AbortSignal,
 ) {
-  const response = await fetch(`${apiBase}/api/v1${path}`, {
-    method: body === undefined ? 'GET' : method,
-    credentials: 'include',
-    cache: 'no-store',
-    headers:
-      body === undefined
-        ? {}
-        : {
-            'Content-Type': 'application/json',
-            ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
-          },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new NetworkError(true);
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase}/api/v1${path}`, {
+      method: body === undefined ? 'GET' : method,
+      credentials: 'include',
+      cache: 'no-store',
+      signal,
+      headers: body === undefined ? {} : {
+        'Content-Type': 'application/json',
+        ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+  } catch (cause) {
+    if (signal?.aborted) throw cause;
+    throw new NetworkError(false, { cause });
+  }
   if (response.status === 204) return null;
-  const result = await response.json();
+  const result = await response.json().catch((error) => {
+    if (signal?.aborted) throw error;
+    if (response.ok) throw new NetworkError(false, { cause: error });
+    return {};
+  });
   if (!response.ok)
     throw new ApiError(
       response.status,
@@ -60,6 +73,10 @@ const authIssues = {
   expired: 'Tu sesión venció. Inicia sesión de nuevo.',
 };
 const AuthContext = createContext<AuthState | null>(null);
+const sessionResponseSchema = z.object({ session: authResponseSchema.nullable() });
+async function readSession(signal = AbortSignal.timeout(25_000)) {
+  return sessionResponseSchema.parse(await apiRequest('/auth/session', undefined, undefined, 'POST', signal)).session;
+}
 export const useAuth = () => {
   const value = useContext(AuthContext);
   if (!value) throw new Error('AuthProvider requerido');
@@ -74,18 +91,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refresh = useCallback(async () => {
     const current = ++version.current;
     try {
-      const result = authResponseSchema.parse(await apiRequest('/auth/me'));
+      const result = await readSession();
       if (current === version.current) {
         setSession(result);
         setIssue(null);
       }
-    } catch (failure) {
-      if (current === version.current) {
-        if (failure instanceof ApiError && failure.status === 401) {
-          setSession(null);
-          setIssue(null);
-        } else setIssue('unverified');
-      }
+    } catch {
+      if (current === version.current) setIssue('unverified');
     } finally {
       if (current === version.current) setLoading(false);
     }
@@ -98,12 +110,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     lastActivity.current = Date.now();
   }, []);
   const logout = useCallback(async () => {
-    let csrfToken: string | undefined;
-    try {
-      csrfToken = authResponseSchema.parse(await apiRequest('/auth/me')).meta.csrfToken;
-    } catch (failure) {
-      if (!(failure instanceof ApiError) || failure.status !== 401) throw failure;
-    }
+    const csrfToken = (await readSession())?.meta.csrfToken;
     await apiRequest('/auth/logout', {}, csrfToken);
     version.current++;
     setSession(null);
@@ -112,19 +119,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true;
     const current = ++version.current;
-    apiRequest('/auth/me')
+    const controller = new AbortController();
+    readSession(AbortSignal.any([controller.signal, AbortSignal.timeout(25_000)]))
       .then((value) => {
         if (active && current === version.current) {
-          setSession(authResponseSchema.parse(value));
+          setSession(value);
           setIssue(null);
         }
       })
-      .catch((failure) => {
+      .catch(() => {
         if (active && current === version.current) {
-          if (failure instanceof ApiError && failure.status === 401) {
-            setSession(null);
-            setIssue(null);
-          } else setIssue('unverified');
+          setIssue('unverified');
         }
       })
       .finally(() => {
@@ -132,6 +137,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
     return () => {
       active = false;
+      controller.abort();
     };
   }, []);
   useEffect(() => {

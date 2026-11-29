@@ -1,8 +1,8 @@
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { currentUserSchema, type RegisterInput, type LoginInput } from '@agroconecta/contracts';
+import { callsOnlyContactSuffix, currentUserSchema, type RegisterInput, type LoginInput } from '@agroconecta/contracts';
 import { MarketplaceStore, type UnitOfWork } from './marketplace-store';
-import type { User, Profile, Session, EmailIndex, Context } from './models';
+import type { User, Profile, Session, EmailIndex, Context, Notification } from './models';
 import { PasswordService } from '../auth/password.service';
 import { AuthError } from '../auth/auth.error';
 import { AuthRateLimiter } from '../auth/auth-rate-limiter';
@@ -70,6 +70,7 @@ export class FireAuth {
       const now = this.now(),
         id = randomUUID(),
         producerId = input.role === 'producer' ? randomUUID() : null;
+      const administrators = input.role === 'producer' ? await tx.list<User>('users', [['role', 'admin']]) : [];
       const user: User = {
         id,
         name: input.name,
@@ -87,20 +88,29 @@ export class FireAuth {
       };
       tx.put('users', user);
       tx.put<EmailIndex>('emails', { id: emailId, userId: id });
-      if (input.role === 'producer')
+      if (input.role === 'producer') {
         tx.put<Profile>('profiles', {
           id: producerId!,
           userId: id,
           businessName: input.producer.businessName,
           location: input.producer.location,
           description: '',
-          publicContact: null,
+          publicContact: input.producer.publicPhone ? input.producer.publicPhone + callsOnlyContactSuffix : null,
           photoAssetId: null,
           approvalStatus: 'pending',
           version: 1,
           createdAt: now,
           updatedAt: now,
         });
+        for (const admin of administrators) {
+          if (!admin.active) continue;
+          tx.put<Notification>('notifications', {
+            id: randomUUID(), recipientId: admin.id, kind: 'producer_pending',
+            title: 'Finca pendiente de revisión', detail: input.producer.businessName,
+            href: `/admin/productores/${producerId}`, createdAt: now, readAt: null,
+          });
+        }
+      }
       return { id, role: user.role, message: 'Cuenta creada. Ya puedes iniciar sesión.' };
     });
   }

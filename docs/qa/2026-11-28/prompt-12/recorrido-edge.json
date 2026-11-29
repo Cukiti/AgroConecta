@@ -1,0 +1,24 @@
+{
+  "browser": "Edge",
+  "version": "158.0.4370.45",
+  "checks": [
+    "Navegación con View Transition, sesión anónima 200, favicon 200 y consola de visitante limpia",
+    "Panel móvil con foco visible, Tab circular, Escape restaura foco y fotos con variantes responsive",
+    "Ruta inexistente devuelve 404 y ofrece salida en español",
+    "Skeleton inmediato, árbol a los 2 s, movimiento reducido y reemplazo por resultados",
+    "Desconexión real, datos ya vistos conservados, error al cambiar orden y reintento con el filtro intacto",
+    "Servicio desactivado muestra su propio mensaje",
+    "Aviso global con Reintentar y confirmaciones de guardar, quitar y añadir con barra móvil libre"
+  ],
+  "axe": [
+    {
+      "name": "Filtros en panel móvil",
+      "violations": []
+    },
+    {
+      "name": "Catálogo sin conexión",
+      "violations": []
+    }
+  ],
+  "consoleErrors": []
+}

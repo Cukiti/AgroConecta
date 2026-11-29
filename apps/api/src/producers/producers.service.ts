@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import {
   toProducerPrivate,
+  toAdminProducer,
   toAdminUser,
+  adminOverviewSchema,
   paginationMeta,
   type ProfileUpdateInput,
   type ProducerStatusInput,
-  type PaginationQuery,
+  type AdminUserQuery,
   type AdminProducerQuery,
 } from '@agroconecta/contracts';
 import type { Prisma } from '../generated/prisma/client';
@@ -108,14 +110,32 @@ export class ProducersService {
       };
     });
   }
-  async users(query: PaginationQuery) {
+  async overview() {
+    const cutoff = new Date(this.clock.now().getTime() - 7 * 24 * 60 * 60 * 1000);
+    return this.db.$transaction(async (tx) => {
+      const groups = await tx.producerProfile.groupBy({ by: ['approvalStatus'], _count: true });
+      const producers = { pending: 0, approved: 0, rejected: 0, suspended: 0 };
+      for (const group of groups) producers[group.approvalStatus] = group._count;
+      const activeProducers = await tx.producerProfile.count({ where: { approvalStatus: 'approved', user: { active: true, role: 'producer' } } });
+      const hiddenProducts = await tx.product.count({ where: { hiddenAt: { not: null }, deletedAt: null } });
+      const newUsers = await tx.user.count({ where: { createdAt: { gte: cutoff } } });
+      return { data: adminOverviewSchema.parse({ producers, activeProducers, hiddenProducts, newUsers }) };
+    }, { isolationLevel: 'RepeatableRead' });
+  }
+  async users(query: AdminUserQuery) {
+    const where: Prisma.UserWhereInput = { role: query.role, active: query.active };
+    if (query.q) where.OR = [
+      { name: { contains: query.q, mode: 'insensitive' } },
+      { emailCanonical: { contains: query.q, mode: 'insensitive' } },
+    ];
     return this.db.$transaction(
       async (tx) => {
-        const total = await tx.user.count();
+        const total = await tx.user.count({ where });
         const offset = (query.page - 1) * query.pageSize;
         if (offset >= total)
           return { data: [], meta: paginationMeta(query.page, query.pageSize, total) };
         const rows = await tx.user.findMany({
+          where,
           skip: (query.page - 1) * query.pageSize,
           take: query.pageSize,
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -145,7 +165,7 @@ export class ProducersService {
           include,
         });
         return {
-          data: rows.map(toProducerPrivate),
+          data: rows.map((row) => toAdminProducer(row, row.user.name)),
           meta: paginationMeta(query.page, query.pageSize, total),
         };
       },
@@ -155,7 +175,7 @@ export class ProducersService {
   async detail(id: string) {
     const row = await this.db.producerProfile.findUnique({ where: { id }, include });
     if (!row) throw new AuthError('NOT_FOUND', 404);
-    return { data: toProducerPrivate(row) };
+    return { data: toAdminProducer(row, row.user.name) };
   }
   async moderate(context: AuthContext, id: string, input: ProducerStatusInput) {
     return this.db.$transaction(async (tx) => {
@@ -190,11 +210,8 @@ export class ProducersService {
           reason: input.reason ?? null,
         },
       });
-      return {
-        data: toProducerPrivate(
-          await tx.producerProfile.findUniqueOrThrow({ where: { id }, include }),
-        ),
-      };
+      const updated = await tx.producerProfile.findUniqueOrThrow({ where: { id }, include });
+      return { data: toAdminProducer(updated, updated.user.name) };
     });
   }
 }

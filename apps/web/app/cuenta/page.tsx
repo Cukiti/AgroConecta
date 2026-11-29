@@ -2,10 +2,13 @@
 import { PixelButton, PixelLink } from '../components/pixel-controls';
 
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { accountNameInputSchema } from '@agroconecta/contracts';
-import { apiRequest, ApiError, useAuth } from '../components/auth-provider';
+import { apiRequest, ApiError, NetworkError, useAuth } from '../components/auth-provider';
+import { useFeedback } from '../components/app-feedback';
 import { useShopping } from '../components/shopping-access';
+import { CustomerShortcuts } from '../components/customer-shortcuts';
+import { StatusChip } from '../components/ui';
 const states = {
   pending: 'Pendiente de aprobación',
   approved: 'Aprobado',
@@ -14,11 +17,12 @@ const states = {
 };
 export default function AccountPage() {
   const { session, loading, error, refresh, logout } = useAuth();
+  const notify = useFeedback();
   const shopping = useShopping().data?.data.enabled;
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState('');
-  const [notice, setNotice] = useState('');
+  const renameForm = useRef<HTMLFormElement>(null);
   const [name, setName] = useState(session?.data.name ?? '');
   const [synced, setSynced] = useState(session?.data.name ?? '');
   if (session && synced !== session.data.name) {
@@ -30,7 +34,6 @@ export default function AccountPage() {
     event.preventDefault();
     if (!session || saving) return;
     const parsed = accountNameInputSchema.safeParse({ name });
-    setNotice('');
     setFailure('');
     if (!parsed.success) {
       setFailure('Escribe un nombre de hasta 120 caracteres, sin HTML.');
@@ -40,8 +43,13 @@ export default function AccountPage() {
     try {
       await apiRequest('/auth/account', parsed.data, session.meta.csrfToken, 'PATCH');
       await refresh();
-      setNotice('Nombre guardado.');
+      notify({ message: 'Nombre guardado.', tone: 'success' });
     } catch (err) {
+      if (err instanceof NetworkError) {
+        notify({ message: 'No se guardó el nombre. Comprueba tu conexión.', tone: 'danger',
+          retry: () => renameForm.current?.requestSubmit() });
+        return;
+      }
       setFailure(
         err instanceof ApiError && err.status === 400
           ? 'Revisa el nombre e inténtalo de nuevo.'
@@ -91,15 +99,16 @@ export default function AccountPage() {
   const role =
     user.role === 'producer' ? 'Productor' : user.role === 'admin' ? 'Administrador' : 'Cliente';
   return (
-    <main id="contenido" tabIndex={-1} className="account-main">
+    <main id="contenido" tabIndex={-1} className={user.role === 'client' ? 'account-main client-account' : 'account-main'}>
       <div className="account-heading">
+        {user.role === 'client' && <span className="client-avatar" aria-hidden="true">{user.name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join('').toLocaleUpperCase('es-DO')}</span>}
         <div>
           <h1>Hola, {user.name}</h1>
           <p className="muted">{user.email}</p>
         </div>
-        <span className="badge">{role}</span>
+        {user.role === 'client' ? <StatusChip tone="info">{role}</StatusChip> : <span className="badge">{role}</span>}
       </div>
-      <form className="name-row" onSubmit={(event) => void saveName(event)}>
+      <form ref={renameForm} className="name-row" onSubmit={(event) => void saveName(event)}>
         <div className="field">
           <label htmlFor="account-name">Nombre</label>
           <input
@@ -109,7 +118,6 @@ export default function AccountPage() {
             required
             onChange={(event) => {
               setName(event.target.value);
-              setNotice('');
             }}
           />
         </div>
@@ -117,7 +125,6 @@ export default function AccountPage() {
           Guardar nombre
         </PixelButton>
       </form>
-      {notice && <p role="status">{notice}</p>}
       {error && (
         <p className="form-error" role="alert">
           {error}
@@ -131,38 +138,33 @@ export default function AccountPage() {
           Estado: {states[user.producerStatus]}.
         </p>
       )}
-      <nav className="action-hub" aria-label="Qué quieres hacer">
+      {user.role === 'admin' ? <nav className="admin-account-links" aria-label="Accesos de administración">
+        <section className="account-card"><h2>Gestión</h2><ul>
+          <li><PixelLink icon="administration" variant="secondary" href="/admin/productores">Revisar productores</PixelLink></li>
+          <li><PixelLink icon="hide" variant="secondary" href="/admin/productos">Moderar productos</PixelLink></li>
+          <li><PixelLink icon="account" variant="secondary" href="/admin/usuarios">Usuarios</PixelLink></li>
+        </ul></section>
+        <section className="account-card"><h2>Mercado público</h2><ul>
+          <li><PixelLink icon="catalog" variant="secondary" href="/productos">Mercado</PixelLink></li>
+          <li><PixelLink icon="producers" variant="secondary" href="/productores">Directorio de productores</PixelLink></li>
+        </ul></section>
+      </nav> : user.role === 'client' ? <CustomerShortcuts identity={user.id} shopping={shopping === true} /> : <nav className="action-hub" aria-label="Qué quieres hacer">
         <PixelLink icon="catalog" className="button action-tile" href="/productos">
           Mercado
         </PixelLink>
         <PixelLink icon="producers" className="secondary action-tile" href="/productores">
           Productores
         </PixelLink>
-        {shopping && user.role === 'client' && (
-          <PixelLink icon="catalog" className="secondary action-tile" href="/carrito">
-            Carrito
-          </PixelLink>
-        )}
-        {shopping && user.role === 'client' && (
-          <PixelLink icon="save" className="secondary action-tile" href="/cuenta/guardados">
-            Guardados
-          </PixelLink>
-        )}
-        {shopping && user.role === 'client' && (
-          <PixelLink icon="view" className="button action-tile" href="/cuenta/pedidos">
-            Pedidos
-          </PixelLink>
-        )}
-        {shopping && (user.role === 'client' || user.role === 'producer') && (
+        {shopping && (
           <PixelLink icon="view" className="secondary action-tile" href="/cotizaciones">
             Cotizaciones
           </PixelLink>
         )}
-        {shopping && (user.role === 'client' || user.role === 'producer') && (
+        {shopping && (
           <PixelLink
             icon="edit"
             className="secondary action-tile"
-            href={user.role === 'client' ? '/cuenta/mensajes' : '/productor/mensajes'}
+            href="/productor/mensajes"
           >
             Mensajes
           </PixelLink>
@@ -197,21 +199,7 @@ export default function AccountPage() {
             Perfil
           </PixelLink>
         )}
-        {user.role === 'admin' && (
-          <PixelLink
-            icon="administration"
-            className="button action-tile"
-            href="/admin/productores"
-          >
-            Revisar
-          </PixelLink>
-        )}
-        {user.role === 'admin' && (
-          <PixelLink icon="hide" className="secondary action-tile" href="/admin/productos">
-            Moderar
-          </PixelLink>
-        )}
-      </nav>
+      </nav>}
       {failure && (
         <p role="alert" className="form-error">
           {failure}

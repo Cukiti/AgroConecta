@@ -1,0 +1,49 @@
+{
+  "evidence": [
+    {
+      "check": "Registro por pasos",
+      "firstScreen": "1366×768",
+      "keyboardRole": true,
+      "earlySubmitBlocked": true,
+      "doubleSubmitOnce": true,
+      "officialProvince": true,
+      "phoneMask": "829-555-0145",
+      "callsOnly": true,
+      "duplicateFieldFocus": true
+    },
+    {
+      "check": "Regreso a Guardados",
+      "throughRegistration": true,
+      "loginReturn": true,
+      "emptyState": true
+    },
+    {
+      "check": "Recuperación",
+      "invalid": [
+        "ausente",
+        "malformado",
+        "desconocido",
+        "vencido",
+        "usado"
+      ],
+      "fragmentCleared": true,
+      "validLinkSurvivesReload": true,
+      "neutralRequest": true,
+      "loginBeforeHydrationProtected": true
+    }
+  ],
+  "audits": [
+    {
+      "name": "Selección de rol 1366 × 768",
+      "violations": []
+    },
+    {
+      "name": "Datos de finca",
+      "violations": []
+    },
+    {
+      "name": "Enlace inválido a 375 px",
+      "violations": []
+    }
+  ]
+}

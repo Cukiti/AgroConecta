@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { toCurrentUser, type LoginInput, type RegisterInput } from '@agroconecta/contracts';
+import { callsOnlyContactSuffix, toCurrentUser, type LoginInput, type RegisterInput } from '@agroconecta/contracts';
 import type { Prisma, Session } from '../generated/prisma/client';
 import { PrismaService } from '../prisma.service';
 import { PasswordService } from './password.service';
@@ -46,6 +46,7 @@ export class AuthService {
                     create: {
                       businessName: input.producer.businessName,
                       location: input.producer.location,
+                      publicContact: input.producer.publicPhone ? input.producer.publicPhone + callsOnlyContactSuffix : null,
                       approvalStatus: 'pending',
                     },
                   },

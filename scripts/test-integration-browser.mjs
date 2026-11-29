@@ -26,23 +26,18 @@ const { provisionFireAdmin } = require('../apps/api/dist/firestore/provision-adm
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function completeRegistration(page, role, values) {
-  const steps = [
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  for (const [label, value] of [
     ['Nombre completo', values.name],
     ['Correo electrónico', values.email],
-    ['Contraseña', values.password, true],
-  ];
+    ['Contraseña', values.password],
+  ]) await page.getByLabel(label, { exact: true }).fill(value);
   if (role === 'Productor') {
-    steps.push(['Nombre de tu negocio o finca', values.business]);
-    steps.push(['Ubicación', values.location, true]);
+    await page.getByRole('button', { name: 'Siguiente', exact: true }).click();
+    await page.getByLabel('Nombre de tu negocio o finca', { exact: true }).fill(values.business);
+    await page.getByRole('combobox', { name: 'Provincia', exact: true }).selectOption(values.location);
   }
-  for (let index = 0; index < steps.length; index += 1) {
-    const [label, value, exact] = steps[index];
-    await page.getByLabel(label, exact ? { exact: true } : undefined).fill(value);
-    const last = index === steps.length - 1;
-    await page
-      .getByRole('button', { name: last ? 'Crear cuenta' : 'Siguiente', exact: true })
-      .click();
-  }
+  await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
 }
 
 test(
@@ -117,7 +112,8 @@ test(
               const navigationIcon = node.matches('.header-trigger') && node.querySelector('.nav-glyph, .nav-avatar');
               const heart = node.matches('.favorite-heart') && node.querySelector('.favorite-heart-glyph');
               const thumbnail = node.closest('.detail-thumbnails') && node.querySelector('img');
-              return !symbol && !confirmation && !navigationIcon && !heart && !thumbnail && !node.querySelector('.pixel-icon');
+              const tab = node.matches('[role="tab"][aria-selected][aria-controls]') && node.closest('[role="tablist"]');
+              return !symbol && !confirmation && !navigationIcon && !heart && !thumbnail && !tab && !node.querySelector('.pixel-icon');
             })
             .map((node) => node.textContent),
         );
@@ -271,12 +267,11 @@ test(
         const field = buyer.getByLabel(/Cantidad de Mangos B7/);
         await expect(field).toHaveValue('1.125');
         await field.fill('2.125');
-        await buyer.getByRole('button', { name: 'Guardar cantidad' }).click();
-        await expect(buyer.getByRole('button', { name: 'Guardar cantidad' })).toBeDisabled();
+        await expect(buyer.getByText('Cantidad actualizada', { exact: true })).toBeVisible();
         await buyer.reload();
         await expect(field).toHaveValue('2.125');
         await other.goto(origin + '/carrito');
-        await expect(other.getByText('Tu carrito está vacío.')).toBeVisible();
+        await expect(other.getByRole('heading', { name: 'Tu carrito está vacío' })).toBeVisible();
         const csrf = (await (await buyerContext.request.get(origin + '/api/v1/auth/me')).json())
           .meta.csrfToken;
         const url = origin + `/api/v1/customer/cart/items/${otherProduct}`;
@@ -311,7 +306,7 @@ test(
           .getByRole('article')
           .filter({ hasText: 'Producto fuera del catálogo' });
         await expect(unavailable).toBeVisible();
-        await unavailable.getByRole('button', { name: 'Quitar del carrito' }).click();
+        await unavailable.getByRole('button', { name: 'Quitar producto no disponible del carrito' }).click();
         await expect(unavailable).toHaveCount(0);
         await expect(field).toHaveValue('2.125');
         report.checks.push(
@@ -320,32 +315,34 @@ test(
         await store.run(async (tx) =>
           tx.put('products', { ...(await tx.get('products', otherProduct)), hiddenAt: null }),
         );
-        assert.equal((await put('2')).status(), 204);
+        assert.equal((await put('1')).status(), 204);
         await buyer.reload();
         const group = buyer.locator('section').filter({
           has: buyer.getByRole('heading', { name: `${business} Cooperativa`, exact: true }),
         });
-        await group.getByRole('link', { name: 'Revisar compra' }).click();
-        await expect(buyer.getByText('Total: RD$201.00', { exact: true })).toBeVisible();
-        await expect(
-          buyer.getByText('Pago simulado · no se realizará ningún cobro.', { exact: true }),
-        ).toBeVisible();
+        await group.getByLabel(/Cantidad de/).fill('2');
+        await group.getByRole('button', { name: 'Revisar compra' }).click();
+        const summaryTotal = buyer.getByRole('complementary', { name: 'Resumen del pedido' }).locator('.purchase-total dd');
+        await expect(summaryTotal).toHaveText('RD$201.00');
+        await expect(buyer.getByText('Modo demostración', { exact: true })).toBeVisible();
         await responsive(buyer, `${label}: checkout`);
         await audit(buyer, `${label}: checkout`);
-        await buyer.getByRole('button', { name: 'Reservar por 15 minutos' }).click();
-        const expiry = buyer.locator('time[datetime]');
+        await buyer.getByRole('button', { name: 'Continuar a confirmar' }).click();
+        const expiry = buyer.getByRole('timer');
         await expect(expiry).toBeVisible();
-        const originalExpiry = await expiry.getAttribute('datetime');
+        const originalExpiry = await expiry.getAttribute('data-expires-at');
         await buyer.reload();
-        await expect(expiry).toHaveAttribute('datetime', originalExpiry);
-        await buyer.getByRole('button', { name: 'Simular pago rechazado' }).click();
+        await buyer.getByRole('button', { name: 'Continuar a confirmar' }).click();
+        await expect(expiry).toHaveAttribute('data-expires-at', originalExpiry);
+        await buyer.locator('details.purchase-demo summary').click();
+        await buyer.getByRole('button', { name: 'Probar rechazo' }).click();
         await expect(
-          buyer.getByText('Pago simulado rechazado. Los productos siguen en tu carrito.'),
+          buyer.getByText('No se confirmó el pedido. Los productos siguen en tu carrito.'),
         ).toBeVisible();
-        await buyer.getByRole('button', { name: 'Reservar por 15 minutos' }).click();
-        await buyer.getByRole('button', { name: 'Simular pago aprobado' }).click();
+        await buyer.getByRole('button', { name: 'Volver a reservar' }).click();
+        await buyer.getByRole('button', { name: 'Reservar y confirmar pedido' }).click();
         await expect(
-          buyer.getByRole('heading', { name: 'Pedido de demostración creado' }),
+          buyer.getByRole('heading', { name: 'Pedido confirmado', exact: true }),
         ).toBeVisible();
         await buyer.getByRole('link', { name: 'Ver mi pedido' }).click();
         await expect(buyer.getByRole('heading', { name: 'Detalle del pedido' })).toBeVisible();
@@ -355,11 +352,14 @@ test(
         await login(pickup, pickupProducerEmail);
         await pickup.getByRole('link', { name: 'Panel del productor' }).click();
         await expect(pickup.locator('dl div').filter({ hasText: 'Pedidos pendientes' }).locator('dd')).toHaveText('1');
-        await pickup.getByRole('link', { name: 'Pedidos', exact: true }).click();
+        await pickup.getByRole('navigation', { name: 'Panel del productor' })
+          .getByRole('link', { name: 'Pedidos 1 pendiente', exact: true }).click();
         await expect(pickup.getByRole('heading', { name: 'Pedidos del productor' })).toBeVisible();
         await responsive(pickup, `${label}: lista de pedidos`);
         await audit(pickup, `${label}: lista de pedidos`);
-        await pickup.getByRole('link', { name: `Ver pedido ${orderId}` }).click();
+        const producerOrder = pickup.locator(`a[href="/productor/pedidos/${orderId}"]`);
+        await expect(producerOrder).toHaveAccessibleName(/^Ver pedido de .+ del /);
+        await producerOrder.click();
         await pickup.getByRole('button', { name: 'Confirmar pedido', exact: true }).click();
         await pickup.getByRole('button', { name: 'Empezar preparación', exact: true }).click();
         await expect(
@@ -375,7 +375,9 @@ test(
         ).toBeVisible();
         await buyer.getByRole('button', { name: 'Actualizar pedido', exact: true }).click();
         await expect(buyer.getByText(note, { exact: true })).toBeVisible();
-        await expect(buyer.locator('ol li')).toHaveCount(4);
+        const buyerTimeline = buyer.getByRole('list', { name: 'Estado del pedido', exact: true });
+        await expect(buyerTimeline.locator('time')).toHaveCount(4);
+        await expect(buyerTimeline.locator('[aria-current="step"]')).toContainText('Listo para retiro');
         await responsive(buyer, `${label}: seguimiento del pedido`);
         await audit(buyer, `${label}: seguimiento del pedido`);
         await pickup.getByRole('button', { name: 'Registrar retiro', exact: true }).click();
@@ -383,9 +385,9 @@ test(
           pickup.getByRole('status').filter({ hasText: 'Estado actualizado: Entregado.' }),
         ).toBeVisible();
         await buyer.getByRole('button', { name: 'Actualizar pedido', exact: true }).click();
-        await expect(buyer.locator('ol li').last()).toContainText('Entregado');
+        await expect(buyerTimeline.locator('[aria-current="step"]')).toContainText('Entregado');
         await buyer.getByRole('link', { name: 'Volver a pedidos', exact: true }).click();
-        await expect(buyer.getByRole('link', { name: `Ver pedido ${orderId}` })).toBeVisible();
+        await expect(buyer.locator(`a[href="/cuenta/pedidos/${orderId}"]`)).toHaveAccessibleName(/^Ver pedido de .+ del /);
         await buyer.goto(origin + '/carrito');
         await expect(field).toHaveValue('2.125');
         await expect(
@@ -400,9 +402,9 @@ test(
         );
         assert.equal((await put('1')).status(), 204);
         await buyer.reload();
-        await group.getByRole('link', { name: 'Revisar compra' }).click();
-        await buyer.getByRole('button', { name: 'Reservar por 15 minutos' }).click();
-        await buyer.getByRole('button', { name: 'Simular pago aprobado' }).click();
+        await group.getByRole('button', { name: 'Revisar compra' }).click();
+        await buyer.getByRole('button', { name: 'Continuar a confirmar' }).click();
+        await buyer.getByRole('button', { name: 'Reservar y confirmar pedido' }).click();
         await buyer.getByRole('link', { name: 'Ver mi pedido' }).click();
         await buyer.getByRole('button', { name: 'Cancelar pedido', exact: true }).click();
         await buyer.getByRole('dialog').getByRole('button', { name: 'Cancelar pedido', exact: true }).click();
@@ -626,15 +628,18 @@ test(
               visitor.getByRole('heading', { name: 'Producto no disponible' }),
             ).toBeVisible();
             await login(admin, adminEmail);
-            await admin.goto(origin + `/admin/productores/${producerId}`);
+            await admin.goto(origin + '/notificaciones');
+            const pendingNotice = admin.getByRole('listitem').filter({ hasText: business });
+            await expect(pendingNotice.getByRole('heading', { name: 'Finca pendiente de revisión' })).toBeVisible();
+            await pendingNotice.getByRole('link', { name: /^Finca pendiente de revisión/ }).click();
+            await expect(admin).toHaveURL(origin + `/admin/productores/${producerId}`);
             await expect(
               admin.getByRole('heading', { name: `Revisar: ${business}` }),
             ).toBeVisible();
-            const tabs = admin.locator('main .workspace-actions').first();
-            const tab = (name) =>
-              tabs
-                .getByRole('button', { name, exact: true })
-                .or(tabs.getByRole('link', { name, exact: true }));
+            const review = admin.getByRole('dialog', { name: `Revisar: ${business}` });
+            await review.getByRole('button', { name: 'Cerrar', exact: true }).click();
+            const tabs = admin.getByRole('navigation', { name: 'Secciones de administración' });
+            const tab = (name) => tabs.getByRole('link', { name, exact: true });
             await tab('Usuarios').click();
             await expect(
               admin.getByRole('heading', { name: 'Usuarios', exact: true }),
@@ -648,36 +653,25 @@ test(
               `${scenario.name}: revisión → usuarios → productores → revisión del mismo productor`,
             );
             await expect(admin).toHaveURL(origin + `/admin/productores/${producerId}`);
-            await admin.getByLabel('Estado de los productores').selectOption('pending');
-            await expect(admin.getByRole('heading', { name: `Revisar: ${business}` })).toHaveCount(
-              0,
-            );
+            await admin.keyboard.press('Escape');
+            await expect(review).toHaveCount(0);
+            await expect(admin.getByRole('button', { name: /^Pendientes/ })).toHaveAttribute('aria-pressed', 'true');
+            await expect(admin.getByRole('link', { name: `Revisar ${business}`, exact: true })).toBeFocused();
             await admin.getByRole('link', { name: `Revisar ${business}`, exact: true }).focus();
             await admin.keyboard.press('Enter');
-            await expect(
-              admin.getByRole('heading', { name: `Revisar: ${business}` }),
-            ).toBeVisible();
-            await tab('Usuarios').click();
-            await expect(admin).toHaveURL(origin + '/admin/usuarios');
+            await expect(review).toBeVisible();
             await admin.goBack();
-            await expect(
-              admin.getByRole('heading', { name: `Revisar: ${business}` }),
-            ).toBeVisible();
+            await expect(admin).toHaveURL(origin + '/admin/productores');
+            await expect(review).toHaveCount(0);
             await admin.goForward();
-            await expect(
-              admin.getByRole('heading', { name: 'Usuarios', exact: true }),
-            ).toBeVisible();
-            await admin.goBack();
-            await expect(
-              admin.getByRole('heading', { name: `Revisar: ${business}` }),
-            ).toBeVisible();
+            await expect(review).toBeVisible();
             report.checks.push(
               `${scenario.name}: filtro y reapertura por teclado, URLs de secciones y atrás/adelante`,
             );
             await audit(admin, `${scenario.name}: revisión administrativa`);
             await responsive(admin, `${scenario.name}: revisión administrativa`);
-            await admin.getByRole('button', { name: 'Confirmar cambio de estado' }).click();
-            await admin.getByRole('dialog').getByRole('button', { name: 'Aprobar finca', exact: true }).click();
+            await review.getByRole('button', { name: 'Aprobar productor', exact: true }).click();
+            await review.getByRole('button', { name: 'Confirmar aprobación', exact: true }).click();
             await expect(
               admin.getByRole('status').filter({ hasText: 'Estado actualizado y registrado.' }),
             ).toBeVisible();
@@ -709,10 +703,11 @@ test(
               await buyer.getByLabel('Contraseña', { exact: true }).fill(password);
               await buyer.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
               await expect(buyer.getByRole('heading', { name: 'Confirmar compra' })).toBeVisible();
-              await expect(buyer.getByText(/6 cajas · RD\$/)).toBeVisible();
-              await buyer.getByRole('button', { name: 'Reservar por 15 minutos' }).click();
-              await buyer.getByRole('button', { name: 'Simular pago rechazado' }).click();
-              await expect(buyer.getByText('Pago simulado rechazado. Puedes volver a intentarlo.')).toBeVisible();
+              await expect(buyer.getByText(/6 cajas × RD\$/)).toBeVisible();
+              await buyer.getByRole('button', { name: 'Continuar a confirmar' }).click();
+              await buyer.locator('details.purchase-demo summary').click();
+              await buyer.getByRole('button', { name: 'Probar rechazo' }).click();
+              await expect(buyer.getByText('No se confirmó el pedido. Puedes volver a intentarlo.')).toBeVisible();
               await buyer.goto(origin + `/productos/${caja.id}`);
               const amount = buyer.getByLabel('Cantidad en cajas');
               const addBoxes = buyer.getByRole('main').getByRole('button', { name: 'Agregar al carrito', exact: true });
@@ -751,35 +746,44 @@ test(
               await owner.getByLabel('Zona de entrega').fill('Santiago');
               await owner.getByLabel('Tarifa (RD$)').fill('75');
               await owner.getByRole('button', { name: 'Guardar modalidades' }).click();
-              await expect(owner.getByRole('status')).toHaveText('Modalidades guardadas.');
+              await expect(owner.getByRole('main').getByRole('status').filter({
+                hasText: 'Modalidades guardadas.',
+              })).toBeVisible();
 
               await buyer.goto(origin + `/productos/${caja.id}`);
               await amount.fill('5');
               await addBoxes.click();
               await expect(buyer.getByText('Cantidad guardada en tu carrito.')).toBeVisible();
               await buyer.getByRole('link', { name: 'Ver carrito', exact: true }).click();
-              await expect(buyer.getByText('5 cajas · RD$100.50')).toBeVisible();
-              await buyer.getByRole('link', { name: 'Revisar compra' }).click();
-              await expect(buyer.getByText('5 cajas · RD$502.50')).toBeVisible();
-              await expect(
-                buyer.getByText('Pago simulado · no se realizará ningún cobro.', { exact: true }),
-              ).toBeVisible();
+              await expect(buyer.getByText(/5 cajas · RD\$100.50/)).toBeVisible();
+              await buyer.getByRole('button', { name: 'Revisar compra' }).click();
+              await expect(buyer.getByText('5 cajas × RD$100.50')).toBeVisible();
+              await expect(buyer.getByText('Modo demostración', { exact: true })).toBeVisible();
               const deliverySelect = buyer.getByLabel('Modalidad de entrega');
               const pickupId = await deliverySelect.inputValue();
-              await deliverySelect.selectOption({ label: 'Mensajería · Santiago · RD$75.00' });
-              await expect(buyer.getByText('Total: RD$577.50', { exact: true })).toBeVisible();
-              await buyer.getByRole('button', { name: 'Reservar por 15 minutos' }).click();
-              const pay = buyer.getByRole('button', { name: 'Simular pago aprobado' });
-              await expect(pay).toBeDisabled();
-              await buyer.getByLabel('Dirección de entrega').fill('Calle de ensayo 10');
-              await expect(pay).toBeEnabled();
+              await deliverySelect.selectOption({ label: 'Mensajería · Santiago' });
+              const summaryTotal = buyer.getByRole('complementary', { name: 'Resumen del pedido' }).locator('.purchase-total dd');
+              const next = buyer.getByRole('button', { name: 'Continuar a confirmar' });
+              await expect(summaryTotal).toHaveText('RD$577.50');
+              await next.click();
+              await expect(buyer.getByLabel('Provincia')).toBeFocused();
+              await buyer.getByLabel('Provincia').selectOption('Santiago');
+              await buyer.getByLabel('Municipio o sector').fill('Los Jardines');
+              await buyer.getByLabel('Referencia').fill('Calle de ensayo 10');
+              await buyer.getByLabel('Teléfono').fill('8095550123');
+              await expect(buyer.getByLabel('Teléfono')).toHaveValue('809-555-0123');
+              await next.click();
+              await expect(buyer.getByRole('timer')).toBeVisible();
+              await expect(buyer.getByText(/Los Jardines, Santiago.*809-555-0123/)).toBeVisible();
+              await buyer.getByRole('button', { name: 'Cambiar entrega' }).click();
               await deliverySelect.selectOption(pickupId);
-              await expect(buyer.getByText('Total: RD$502.50', { exact: true })).toBeVisible();
-              await expect(buyer.getByLabel('Dirección de entrega')).toHaveCount(0);
+              await expect(summaryTotal).toHaveText('RD$502.50');
+              await expect(buyer.getByLabel('Municipio o sector')).toHaveCount(0);
               report.checks.push(`${scenario.name}: el productor configura mensajería y el cliente comprueba tarifa, dirección obligatoria y cambio a retiro antes de pagar`);
-              await buyer.getByRole('button', { name: 'Simular pago aprobado' }).click();
+              await next.click();
+              await buyer.getByRole('button', { name: 'Reservar y confirmar pedido' }).click();
               await expect(
-                buyer.getByRole('heading', { name: 'Pedido de demostración creado' }),
+                buyer.getByRole('heading', { name: 'Pedido confirmado', exact: true }),
               ).toBeVisible();
               await buyer.getByRole('link', { name: 'Ver mi pedido' }).click();
               await expect(buyer.getByText('5 cajas · RD$502.50')).toBeVisible();
@@ -791,7 +795,7 @@ test(
               await owner.goto(origin + '/productor/pedidos');
               await expect(owner.getByText('5 cajas · RD$502.50')).toBeVisible();
               const orderId = new URL(buyer.url()).pathname.split('/').at(-1);
-              await buyer.getByRole('link', { name: 'Abrir conversación' }).click();
+              await buyer.getByRole('link', { name: 'Escribir al productor', exact: true }).click();
               await buyer.getByRole('textbox', { name: 'Mensaje', exact: true }).fill('¿A qué hora retiro?');
               await buyer.getByRole('button', { name: 'Enviar mensaje' }).click();
               await expect(buyer.locator('.chat-thread li').getByText('¿A qué hora retiro?')).toBeVisible({ timeout: 15000 });
@@ -800,7 +804,9 @@ test(
                 origin + `/api/v1/customer/orders/${orderId}`,
               );
               assert.equal((await pending.json()).data.status, 'PENDING');
-              await owner.getByRole('link', { name: `Ver pedido ${orderId}` }).click();
+              const producerOrder = owner.locator(`a[href="/productor/pedidos/${orderId}"]`);
+              await expect(producerOrder).toHaveAccessibleName(/^Ver pedido de .+ del /);
+              await producerOrder.click();
               await owner.getByRole('link', { name: 'Abrir conversación' }).click();
               await expect(owner).toHaveURL(new RegExp('/productor/mensajes/' + orderId + '$'));
               await expect(owner.getByText('¿A qué hora retiro?')).toBeVisible({ timeout: 15000 });
@@ -815,7 +821,12 @@ test(
               await buyer.getByLabel('Adjuntar imagen (opcional)').setInputFiles({
                 name: 'pedido.png', mimeType: 'image/png', buffer: png,
               });
+              const imageSent = buyer.waitForResponse((response) =>
+                response.request().method() === 'POST' &&
+                new URL(response.url()).pathname === `/api/v1/customer/orders/${orderId}/messages`,
+              );
               await buyer.getByRole('button', { name: 'Enviar mensaje' }).click();
+              assert.ok((await imageSent).ok());
               await owner.getByRole('button', { name: 'Actualizar mensajes' }).click();
               const chatImage = owner.getByRole('img', { name: 'Imagen de Cliente de cajas' });
               await expect(chatImage).toBeVisible();
@@ -833,7 +844,7 @@ test(
               await buyer.getByRole('link', { name: /Notificaciones/ }).click();
               await expect(buyer.getByRole('heading', { name: 'Pago simulado aprobado' })).toBeVisible();
               const messageNotice = buyer.locator('li').filter({ has: buyer.getByRole('heading', { name: /^Mensaje de / }) });
-              await messageNotice.getByText('Abrir', { exact: true }).click();
+              await messageNotice.getByRole('link', { name: /^Mensaje de / }).click();
               await expect(buyer).toHaveURL(new RegExp(`/cuenta/mensajes/${orderId}$`));
               const strangerContext = await browser.newContext();
               try {
@@ -893,7 +904,10 @@ test(
               await expect(reply.getByText('Respuesta publicada.')).toBeVisible();
               await owner.goto(origin + '/productor');
               await owner.getByLabel('Período de ventas').selectOption('year');
-              await expect(owner.getByRole('heading', { name: 'Ventas de la demostración' })).toBeVisible();
+              await expect(owner.getByRole('heading', { name: 'Ventas', exact: true })).toBeVisible();
+              await expect(owner.getByText('Modo demostración', { exact: true })).toBeVisible();
+              await expect(owner.getByRole('list', { name: 'Ventas del período por fecha' })
+                .getByRole('listitem', { name: /RD\$502\.50/ })).toBeVisible();
               await expect(owner.getByRole('listitem').filter({hasText: 'Cajas B7'})).toContainText('RD$502.50');
               await visitor.goto(origin + '/productos/' + caja.id);
               await expect(visitor.getByText('Gracias por comprar en la finca.')).toBeVisible();
@@ -950,10 +964,10 @@ test(
               .getByRole('button', { name: 'Actualizar cantidad disponible de Cajas B7', exact: true })
               .click();
             await expect(ownCard.getByText('Agotado', { exact: true })).toBeVisible();
-            await expect(ownCard.getByText('Cantidad disponible: 0')).toBeVisible();
+            await expect(stock).toHaveValue('0');
             await stock.fill('2');
             await ownCard.getByRole('button', { name: 'Actualizar cantidad disponible de Cajas B7', exact: true }).click();
-            await expect(ownCard.getByText('Cantidad disponible: 2')).toBeVisible();
+            await expect(stock).toHaveValue('2');
             await visitor.goto(origin + `/productos/${caja.id}`);
             await expect(visitor.getByLabel('Cantidad en cajas')).toBeDisabled();
             await expect(visitor.getByText('Mínimo: 5 cajas. Disponibles: 2 cajas.')).toBeVisible();
@@ -963,6 +977,7 @@ test(
               await visitor.getByLabel('Cantidad en cajas').scrollIntoViewIfNeeded();
               await visitor.screenshot({ path: join(process.env.AGRO_UI_CAPTURE_DIR, 'cantidad-y-minimo.png') });
             }
+            await ownCard.getByLabel('Acciones de Cajas B7').click();
             await ownCard.getByRole('button', { name: 'Ocultar Cajas B7' }).click();
             await owner.getByRole('dialog').getByRole('button', { name: 'Ocultar producto', exact: true }).click();
             await expect(
@@ -976,9 +991,12 @@ test(
             await expect(visitor.getByRole('heading', { name: 'Mangos B7', exact: true })).toBeVisible();
             await ownCard.getByRole('button', { name: 'Mostrar Cajas B7' }).click();
             await expect(ownCard.getByRole('button', { name: 'Ocultar Cajas B7' })).toBeVisible();
-            await ownCard.getByRole('link', { name: 'Editar producto' }).click();
-            await owner.getByLabel('Mínimo para pedir').fill('1');
-            await owner.getByRole('button', { name: 'Guardar producto', exact: true }).click();
+            await ownCard.getByRole('button', { name: 'Editar producto' }).click();
+            const drawer = owner.getByRole('dialog', { name: 'Editar producto' });
+            await drawer.getByLabel('Mínimo para pedir').fill('1');
+            await drawer.getByRole('button', { name: 'Guardar producto', exact: true }).click();
+            await expect(drawer.getByRole('status')).toContainText('Producto guardado');
+            await drawer.getByRole('button', { name: 'Cerrar', exact: true }).click();
             await visitor.goto(origin + `/productos/${caja.id}`);
             await expect(visitor.getByLabel('Cantidad en cajas')).toBeEnabled();
             await visitor.getByLabel('Cantidad en cajas').fill('2');
@@ -1133,11 +1151,9 @@ test(
             ).toHaveAttribute('data-state', 'error');
             await expect(second.getByLabel('Cantidad disponible')).toHaveValue('3');
             await second.close();
-            await admin
-              .getByLabel('Motivo (obligatorio para rechazo o suspensión)')
-              .fill('Ensayo de suspensión');
-            await admin.getByRole('button', { name: 'Confirmar cambio de estado' }).click();
-            await admin.getByRole('dialog').getByRole('button', { name: 'Suspender finca', exact: true }).click();
+            await review.getByRole('button', { name: 'Suspender productor', exact: true }).click();
+            await review.getByLabel('Motivo para suspender').fill('Ensayo de suspensión');
+            await review.getByRole('button', { name: 'Confirmar suspensión', exact: true }).click();
             await expect(
               admin.getByRole('status').filter({ hasText: 'Estado actualizado y registrado.' }),
             ).toBeVisible();
@@ -1212,7 +1228,9 @@ test(
             await owner.goto(origin + '/recuperar-contrasena');
             await owner.getByLabel('Correo electrónico').fill(mail);
             await owner.getByRole('button', { name: 'Solicitar enlace' }).click();
-            await expect(owner.getByRole('status')).toContainText('Si la cuenta puede recuperarse');
+            await expect(owner.getByRole('main').getByRole('status').filter({
+              hasText: 'Si la cuenta puede recuperarse',
+            })).toBeVisible();
             const forReset = (message) => message.to.includes(mail) && message.subject.includes('Restablece tu contraseña');
             for (let i = 0; i < 100 && !inbox.messages.some(forReset); i++)
               await sleep(50);
@@ -1225,7 +1243,7 @@ test(
             await owner.locator('input[name="password"]').fill(replacement);
             await owner.getByLabel('Repite la nueva contraseña').fill(replacement);
             await owner.getByRole('button', { name: 'Guardar nueva contraseña' }).click();
-            await expect(owner.getByRole('status')).toContainText('Contraseña actualizada');
+            await expect(owner.getByRole('heading', { name: 'Contraseña actualizada', exact: true })).toBeVisible();
             await login(owner, mail, replacement);
             await owner.goto(origin + '/iniciar-sesion');
             await owner
@@ -1247,8 +1265,11 @@ test(
               .poll(() => visitor.evaluate(() => document.activeElement?.id))
               .toBe('contenido');
             await visitor.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
-            await expect(visitor.getByLabel('Correo electrónico')).toBeFocused();
-            await expect(visitor.getByRole('main').getByRole('alert')).toBeVisible();
+            const loginEmail = visitor.getByLabel('Correo electrónico', { exact: true });
+            await expect(loginEmail).toBeFocused();
+            await expect(loginEmail).toHaveAttribute('aria-invalid', 'true');
+            await expect(loginEmail).toHaveAccessibleDescription('Escribe un correo electrónico válido.');
+            await expect(visitor.getByLabel('Contraseña', { exact: true })).toHaveAccessibleDescription('Escribe tu contraseña.');
             await audit(visitor, `${scenario.name}: errores de acceso`);
             await visitor.goto(origin + '/registro');
             const clientEmail = `${randomUUID()}@example.test`;

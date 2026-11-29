@@ -1,0 +1,95 @@
+[
+  {
+    "period": "month",
+    "marks": [
+      {
+        "text": "1",
+        "lines": 1,
+        "left": 36,
+        "right": 46.390625
+      },
+      {
+        "text": "8",
+        "lines": 1,
+        "left": 104.640625,
+        "right": 122.234375
+      },
+      {
+        "text": "15",
+        "lines": 1,
+        "left": 173.6640625,
+        "right": 201.3046875
+      },
+      {
+        "text": "22",
+        "lines": 1,
+        "left": 244.7265625,
+        "right": 278.3359375
+      },
+      {
+        "text": "29",
+        "lines": 1,
+        "left": 305.46875,
+        "right": 339
+      }
+    ]
+  },
+  {
+    "period": "week",
+    "marks": [
+      {
+        "text": "lun",
+        "lines": 1,
+        "left": 36,
+        "right": 74.5
+      },
+      {
+        "text": "mié",
+        "lines": 1,
+        "left": 119.140625,
+        "right": 168.203125
+      },
+      {
+        "text": "vie",
+        "lines": 1,
+        "left": 212.2578125,
+        "right": 250.3671875
+      },
+      {
+        "text": "dom",
+        "lines": 1,
+        "left": 276.546875,
+        "right": 339
+      }
+    ]
+  },
+  {
+    "period": "year",
+    "marks": [
+      {
+        "text": "ene",
+        "lines": 1,
+        "left": 36,
+        "right": 86.484375
+      },
+      {
+        "text": "abr",
+        "lines": 1,
+        "left": 109.625,
+        "right": 153.78125
+      },
+      {
+        "text": "jul",
+        "lines": 1,
+        "left": 200.921875,
+        "right": 229.796875
+      },
+      {
+        "text": "oct",
+        "lines": 1,
+        "left": 276.0234375,
+        "right": 322.0390625
+      }
+    ]
+  }
+]

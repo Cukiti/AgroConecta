@@ -70,6 +70,7 @@ export function Modal({
   placement = 'center',
   className = '',
   onKeyDown,
+  guarded = false,
   children,
 }: {
   title: string;
@@ -78,6 +79,7 @@ export function Modal({
   placement?: 'center' | 'end' | 'popover' | 'bottom';
   className?: string;
   onKeyDown?: ComponentProps<'dialog'>['onKeyDown'];
+  guarded?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
@@ -89,7 +91,11 @@ export function Modal({
     return openDialog(dialog.current, () => dismiss.current());
   }, [open]);
   return (
-    <dialog ref={dialog} className={`ui-dialog ${className}`} data-placement={placement} aria-labelledby={id} onKeyDown={onKeyDown}>
+    <dialog ref={dialog} className={`ui-dialog ${className}`} data-placement={placement} aria-labelledby={id}
+      onKeyDown={onKeyDown} onCancel={guarded ? (event) => {
+        event.preventDefault();
+        onDismiss();
+      } : undefined}>
       <div className="ui-dialog-heading">
         <h2 id={id}>{title}</h2>
         <PixelButton type="button" icon="previous" variant="ghost" onClick={onDismiss}>Cerrar</PixelButton>

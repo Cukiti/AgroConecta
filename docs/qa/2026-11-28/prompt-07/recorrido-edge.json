@@ -1,0 +1,34 @@
+[
+  {
+    "check": "Respuesta de guardado perdida",
+    "stayedInCart": true,
+    "keptDraft": true,
+    "serverHadApplied": 2,
+    "correctedValueInCheckout": 1
+  },
+  {
+    "check": "Entrada directa a 375 px",
+    "typed": 2,
+    "fieldHitTarget": true,
+    "cartTotal": "RD$3,000.00",
+    "checkoutTotal": "RD$3,000.00",
+    "waitedForDelayedSave": true,
+    "keyboardIncrement": true,
+    "refreshFlushedDraft": true,
+    "undoRestoredSecondFarm": true
+  },
+  {
+    "check": "Confirmación",
+    "timer": true,
+    "expiryUI": "duración abreviada en respuesta de Edge",
+    "retry": true,
+    "doubleActivationSingleOrder": true,
+    "replayedSameIdempotencyKey": true,
+    "producerVerifiedTotal": "3000.00",
+    "secondFarmPreserved": "d1f80e46-a70f-4213-8384-902492d47144"
+  },
+  {
+    "check": "Cinta condicionada",
+    "hiddenWhenDisabled": true
+  }
+]

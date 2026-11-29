@@ -54,6 +54,13 @@ button[aria-busy='true'] {
   outline: 3px solid var(--c-accent-600);
   outline-offset: 4px;
 }
+input::placeholder, textarea::placeholder {
+  color: var(--c-neutral-600);
+  opacity: 1;
+}
+.catalog-photo {
+  background: radial-gradient(ellipse at 35% 30%, var(--c-primary-50), var(--c-primary-100));
+}
 .secondary {
   color: #245c40;
   background: #fff;
@@ -449,7 +456,7 @@ html[data-text-size]:not([data-text-size='100']) :is(h1,h2,h3,p,label,button,sum
   justify-content: space-between;
   gap: 8px;
 }
-.chat-bar h3 {
+.chat-bar h2 {
   margin: 0;
 }
 .chat-field {

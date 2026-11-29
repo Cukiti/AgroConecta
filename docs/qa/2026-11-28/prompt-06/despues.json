@@ -1,0 +1,762 @@
+[
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "directorio",
+    "state": "fincas",
+    "width": 375,
+    "status": 200,
+    "capture": "directorio-visitante-375-fincas-despues.jpg",
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "directorio",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "directorio",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "directorio",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "directorio",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "directorio",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "directorio",
+    "state": "fincas",
+    "width": 768,
+    "status": 200,
+    "capture": "directorio-visitante-768-fincas-despues.jpg",
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "directorio",
+    "state": "fincas",
+    "width": 1440,
+    "status": 200,
+    "capture": "directorio-visitante-1440-fincas-despues.jpg",
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "directorio",
+    "state": "fincas",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores",
+    "key": "directorio",
+    "state": "fincas",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Conoce a los productores",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "state": "catalogo",
+    "width": 375,
+    "status": 200,
+    "capture": "finca-visitante-375-catalogo-despues.jpg",
+    "heading": "Finca El Conuco de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "state": "catalogo",
+    "width": 768,
+    "status": 200,
+    "capture": "finca-visitante-768-catalogo-despues.jpg",
+    "heading": "Finca El Conuco de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "state": "catalogo",
+    "width": 1440,
+    "status": 200,
+    "capture": "finca-visitante-1440-catalogo-despues.jpg",
+    "heading": "Finca El Conuco de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "state": "catalogo",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Finca El Conuco de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d0d48549-b37e-4978-8b0a-05e4c29a67a7",
+    "key": "finca",
+    "state": "catalogo",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Finca El Conuco de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d1f80e46-a70f-4213-8384-902492d47144",
+    "key": "finca",
+    "state": "sin-foto",
+    "width": 375,
+    "status": 200,
+    "capture": "finca-visitante-375-sin-foto-despues.jpg",
+    "heading": "Finca Los Cocos de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d1f80e46-a70f-4213-8384-902492d47144",
+    "key": "finca",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d1f80e46-a70f-4213-8384-902492d47144",
+    "key": "finca",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d1f80e46-a70f-4213-8384-902492d47144",
+    "key": "finca",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d1f80e46-a70f-4213-8384-902492d47144",
+    "key": "finca",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d1f80e46-a70f-4213-8384-902492d47144",
+    "key": "finca",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d1f80e46-a70f-4213-8384-902492d47144",
+    "key": "finca",
+    "state": "sin-foto",
+    "width": 768,
+    "status": 200,
+    "capture": "finca-visitante-768-sin-foto-despues.jpg",
+    "heading": "Finca Los Cocos de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d1f80e46-a70f-4213-8384-902492d47144",
+    "key": "finca",
+    "state": "sin-foto",
+    "width": 1440,
+    "status": 200,
+    "capture": "finca-visitante-1440-sin-foto-despues.jpg",
+    "heading": "Finca Los Cocos de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d1f80e46-a70f-4213-8384-902492d47144",
+    "key": "finca",
+    "state": "sin-foto",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Finca Los Cocos de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productores/d1f80e46-a70f-4213-8384-902492d47144",
+    "key": "finca",
+    "state": "sin-foto",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Finca Los Cocos de ensayo ",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "vinculo-a-finca",
+    "width": 375,
+    "status": 200,
+    "capture": "ficha-visitante-375-vinculo-a-finca-despues.jpg",
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 101,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          796,
+          44,
+          44
+        ],
+        [
+          796,
+          101,
+          44
+        ],
+        [
+          796,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          774,
+          44,
+          55
+        ],
+        [
+          774,
+          101,
+          55
+        ],
+        [
+          774,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1370,
+          44,
+          66
+        ],
+        [
+          1370,
+          80,
+          66
+        ],
+        [
+          1370,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1704,
+          44,
+          88
+        ],
+        [
+          1704,
+          225,
+          88
+        ],
+        [
+          1704,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "vinculo-a-finca",
+    "width": 768,
+    "status": 200,
+    "capture": "ficha-visitante-768-vinculo-a-finca-despues.jpg",
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 654,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 654,
+          "w": 85,
+          "h": 44
+        },
+        {
+          "y": 654,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "vinculo-a-finca",
+    "width": 1440,
+    "status": 200,
+    "capture": "ficha-visitante-1440-vinculo-a-finca-despues.jpg",
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 758,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 758,
+          "w": 127,
+          "h": 44
+        },
+        {
+          "y": 758,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "vinculo-a-finca",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 71,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/productos/371e8572-1120-4a8b-8ae2-96acbbce455c",
+    "key": "ficha",
+    "state": "vinculo-a-finca",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Plátano del Conuco de ensayo",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 762,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 762,
+          "w": 126,
+          "h": 44
+        },
+        {
+          "y": 762,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas",
+    "width": 375,
+    "status": 200,
+    "capture": "inicio-visitante-375-fincas-despues.jpg",
+    "heading": "El campo tiene mucho que ofrecer. Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas",
+    "width": 768,
+    "status": 200,
+    "capture": "inicio-visitante-768-fincas-despues.jpg",
+    "heading": "El campo tiene mucho que ofrecer. Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas",
+    "width": 1440,
+    "status": 200,
+    "capture": "inicio-visitante-1440-fincas-despues.jpg",
+    "heading": "El campo tiene mucho que ofrecer. Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "El campo tiene mucho que ofrecer. Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/",
+    "key": "inicio",
+    "state": "fincas",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "El campo tiene mucho que ofrecer. Conectemos.",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  }
+]

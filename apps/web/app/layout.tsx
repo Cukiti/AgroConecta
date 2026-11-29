@@ -3,15 +3,16 @@ import localFont from 'next/font/local';
 import './tokens.css';
 import './globals.css';
 import './pixel.css';
-import './valley.css';
 import './ui.css';
 import './navigation.css';
 import './catalog.css';
-import './product-detail.css';
+import './app-feedback.css';
 import { PixelMotionRoot } from './components/pixel-icon';
+import { AppFeedback } from './components/app-feedback';
 import { AuthProvider } from './components/auth-provider';
 import { SiteHeader } from './components/site-header';
 import { SiteFooter } from './components/site-footer';
+import { ShoppingProvider } from './components/shopping-access';
 
 const jakarta = localFont({
   src: './fonts/plus-jakarta-sans-latin-wght-normal.woff2',
@@ -43,8 +44,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Saltar al contenido
         </a>
         <AuthProvider>
-          <SiteHeader />
-          {children}
+          <ShoppingProvider>
+            <AppFeedback>
+              <SiteHeader />
+              {children}
+            </AppFeedback>
+          </ShoppingProvider>
         </AuthProvider>
         <SiteFooter />
       </body>

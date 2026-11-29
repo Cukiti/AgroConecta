@@ -1,0 +1,45 @@
+[
+  {
+    "check": "Inventario",
+    "created": true,
+    "uploadedByDrop": 2,
+    "reorder": true,
+    "livePreview": true,
+    "invalidFieldsCleared": true,
+    "draftOnNavigation": true,
+    "mobileStockBefore": 7,
+    "mobileStockAfter": 5,
+    "validation": "entero",
+    "drawerDraftKept": true,
+    "drawerSaved": true
+  },
+  {
+    "check": "Entregas",
+    "preservedPickup": true,
+    "addedZone": "La Vega centro",
+    "invalidTariffFocused": true,
+    "persistedTariff": "75.00"
+  },
+  {
+    "check": "Pedidos",
+    "accessibleLabel": true,
+    "mobileTimeline": true,
+    "delivered": true,
+    "historyCount": 1,
+    "verifiedByBuyer": {
+      "qty": 2,
+      "total": "3000.00"
+    },
+    "closedChat": true,
+    "chartRevenue": "3000.00"
+  },
+  {
+    "check": "Perfil y cotizaciones",
+    "phoneMask": true,
+    "province": "La Vega",
+    "locality": "Constanza",
+    "whatsAppOptIn": true,
+    "callOnlyOptOut": true,
+    "emptyQuotes": true
+  }
+]

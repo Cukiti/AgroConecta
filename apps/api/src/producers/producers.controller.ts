@@ -1,12 +1,12 @@
 import { Body, Controller, Get, Param, Patch, Query, Req, UseGuards } from '@nestjs/common';
 import {
   adminProducerQuerySchema,
-  paginationQuerySchema,
+  adminUserQuerySchema,
   profileUpdateInputSchema,
   producerStatusInputSchema,
   uuidSchema,
   type AdminProducerQuery,
-  type PaginationQuery,
+  type AdminUserQuery,
   type ProfileUpdateInput,
   type ProducerStatusInput,
 } from '@agroconecta/contracts';
@@ -46,8 +46,12 @@ export class OwnProfileController {
 export class AdminProducersController {
   constructor(private readonly profiles: ProducersService) {}
   @Get('users')
-  users(@Query(new V(paginationQuerySchema)) query: PaginationQuery) {
+  users(@Query(new V(adminUserQuerySchema)) query: AdminUserQuery) {
     return this.profiles.users(query);
+  }
+  @Get('overview')
+  overview() {
+    return this.profiles.overview();
   }
   @Get('producers')
   list(@Query(new V(adminProducerQuerySchema)) query: AdminProducerQuery) {

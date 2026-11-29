@@ -33,6 +33,7 @@ export const documentKey = (table: Table, id: string) => {
 
 export interface UnitOfWork {
   get<T extends Entity>(table: Table, id: string): Promise<T | null>;
+  prefetch(table: Table, ids: readonly string[]): Promise<void>;
   list<T extends Entity>(table: Table, filters?: Filters): Promise<T[]>;
   put<T extends Entity>(table: Table, value: T): void;
 }

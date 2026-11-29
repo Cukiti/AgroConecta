@@ -271,7 +271,20 @@ test(
               assert.deepEqual((await far.json()).data, []);
             }
             const list = await request('/admin/producers?status=pending', admin);
-            assert.equal((await list.json()).meta.total, 3);
+            const pending = await list.json();
+            assert.equal(pending.meta.total, 3);
+            assert.equal(pending.data.find((row) => row.id === profile.id).representative, 'a@example.test');
+            const filtered = await request('/admin/users?q=A%40EXAMPLE.TEST&role=producer&active=true&pageSize=1', admin);
+            const filteredBody = await filtered.json();
+            assert.equal(filtered.status, 200);
+            assert.equal(filteredBody.meta.total, 1);
+            assert.equal(filteredBody.data[0].email, 'a@example.test');
+            const inactive = await request('/admin/users?role=producer&active=false', admin);
+            assert.deepEqual((await inactive.json()).data, []);
+            const overview = await request('/admin/overview', admin);
+            assert.equal(overview.status, 200);
+            assert.deepEqual((await overview.json()).data.producers, { pending: 3, approved: 0, rejected: 0, suspended: 0 });
+            assert.equal((await request('/admin/overview', client)).status, 403);
             assert.equal((await request('/admin/producers?status=invalid', admin)).status, 400);
             assert.equal((await request('/admin/users?page=0', admin)).status, 400);
             assert.equal((await request('/admin/producers/not-uuid', admin)).status, 400);

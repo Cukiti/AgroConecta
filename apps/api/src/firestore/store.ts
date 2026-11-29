@@ -31,6 +31,14 @@ class FirestoreUnitOfWork implements UnitOfWork {
     }
     return this.documents.get(path) as T | null;
   }
+  async prefetch(table: Table, ids: readonly string[]) {
+    const paths = [...new Set(ids.map((id) => key(table, id)))].filter((path) => !this.documents.has(path));
+    for (let offset = 0; offset < paths.length; offset += 250) {
+      const refs = paths.slice(offset, offset + 250).map((path) => this.db.doc(path));
+      const rows = await this.tx.getAll(...refs);
+      for (const row of rows) this.documents.set(row.ref.path, row.exists ? (row.data() as Entity) : null);
+    }
+  }
   async list<T extends Entity>(table: Table, filters: Filters = []): Promise<T[]> {
     let query = this.db.collection(table) as Query<DocumentData>;
     for (const [field, value] of filters) query = query.where(field, '==', value);

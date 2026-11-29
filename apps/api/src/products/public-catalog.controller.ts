@@ -1,11 +1,17 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { paginationQuerySchema, uuidSchema, type PaginationQuery } from '@agroconecta/contracts';
+import { paginationQuerySchema, producerSearchQuerySchema, uuidSchema, type PaginationQuery, type ProducerSearchQuery } from '@agroconecta/contracts';
 import { ContractValidationPipe as V } from '../contracts/contract-validation.pipe';
 import { PublicCatalogService } from './public-catalog.service';
 @Controller('api/v1')
 export class PublicCatalogController {
   constructor(private readonly catalog: PublicCatalogService) {}
-  @Get('producers') producers(@Query(new V(paginationQuerySchema)) query: PaginationQuery) {
+  @Get('shopping') shopping() {
+    return { data: { enabled: false } };
+  }
+  @Get('catalog') market() {
+    return { enabled: false };
+  }
+  @Get('producers') producers(@Query(new V(producerSearchQuerySchema)) query: ProducerSearchQuery) {
     return this.catalog.producers(query);
   }
   @Get('producers/:id') producer(@Param('id', new V(uuidSchema)) id: string) {

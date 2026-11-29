@@ -1,13 +1,14 @@
 'use client';
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { checkQuantitySelection, favoriteListSchema, type ProductSummary } from '@agroconecta/contracts';
 import { purchaseLogin } from '../lib/purchase-intent';
-import { apiRequest, useAuth } from './auth-provider';
+import { rememberSavedProduct, savedLogin } from '../lib/saved-intent';
+import { apiRequest, NetworkError, useAuth } from './auth-provider';
+import { useFeedback } from './app-feedback';
 import { touchCart } from './cart-cue';
 import { PixelButton } from './pixel-controls';
-import { Toast } from './ui';
 import { useRemote } from './workspace-access';
 
 function flyToCart(button: HTMLButtonElement) {
@@ -50,33 +51,37 @@ export function CatalogActions({ children }: { children: ReactNode }) {
 
 function CatalogActionsForSession({ children, loading }: { children: ReactNode; loading: boolean }) {
   const { session } = useAuth();
+  const notify = useFeedback();
   const router = useRouter();
   const client = session?.data.role === 'client';
   const favorites = useRemote(client ? '/customer/favorites' : null, favoriteListSchema);
   const [changes, setChanges] = useState<ReadonlyMap<string, boolean>>(new Map());
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
   const busy = useRef(new Set<string>());
-  const [feedback, setFeedback] = useState<{ message: string; tone: 'success' | 'danger' }>();
-  useEffect(() => {
-    if (!feedback) return;
-    const timer = setTimeout(() => setFeedback(undefined), 4200);
-    return () => clearTimeout(timer);
-  }, [feedback]);
   const saved = new Set(favorites.data?.data.map((product) => product.id));
   for (const [id, value] of changes) {
     if (value) saved.add(id);
     else saved.delete(id);
   }
 
-  async function action(key: string, work: () => Promise<void>, success: string, failure: string) {
+  async function action(key: string, work: () => Promise<void>, success: string, failure: string, safeToReplay = false) {
     if (busy.current.has(key)) return;
     busy.current.add(key);
     setPending(new Set(busy.current));
     try {
       await work();
-      setFeedback({ message: success, tone: 'success' });
-    } catch {
-      setFeedback({ message: failure, tone: 'danger' });
+      notify({ message: success, tone: 'success' });
+    } catch (error) {
+      const network = error instanceof NetworkError;
+      const retry = network && (safeToReplay || error.unsent)
+        ? () => void action(key, work, success, failure, safeToReplay) : undefined;
+      notify({
+        message: !network ? failure : retry
+          ? 'No pudimos conectar. Comprueba tu conexión y reintenta.'
+          : 'Se perdió la conexión. Revisa la cantidad en el carrito antes de agregar otra vez.',
+        tone: 'danger',
+        retry,
+      });
     } finally {
       busy.current.delete(key);
       setPending(new Set(busy.current));
@@ -89,7 +94,7 @@ function CatalogActionsForSession({ children, loading }: { children: ReactNode; 
     );
     const selection = checkQuantitySelection(minimum, product.stock, product.unit.quantityScale, product.minimumQuantity);
     if (!selection.valid) {
-      setFeedback({ message: 'El producto ya no tiene cantidad suficiente.', tone: 'danger' });
+      notify({ message: 'El producto ya no tiene cantidad suficiente.', tone: 'danger' });
       return;
     }
     const quantity = selection.quantity;
@@ -107,7 +112,8 @@ function CatalogActionsForSession({ children, loading }: { children: ReactNode; 
 
   function save(product: ProductSummary) {
     if (!session) {
-      router.push('/iniciar-sesion');
+      rememberSavedProduct(product.id);
+      router.push(savedLogin(product.id));
       return;
     }
     if (!client || !favorites.data) return;
@@ -116,7 +122,7 @@ function CatalogActionsForSession({ children, loading }: { children: ReactNode; 
       await apiRequest(`/customer/favorites/${product.id}`, {}, session.meta.csrfToken, adding ? 'PUT' : 'DELETE');
       setChanges((current) => new Map(current).set(product.id, adding));
       favorites.reload();
-    }, adding ? 'Producto guardado.' : 'Producto quitado de Guardados.', 'No pudimos actualizar Guardados. Inténtalo de nuevo.');
+    }, adding ? 'Producto guardado.' : 'Producto quitado de Guardados.', 'No pudimos actualizar Guardados. Inténtalo de nuevo.', true);
   }
 
   return (
@@ -127,9 +133,6 @@ function CatalogActionsForSession({ children, loading }: { children: ReactNode; 
         No cargaron tus guardados. <PixelButton icon="refresh" type="button" onClick={favorites.reload}>Reintentar</PixelButton>
       </p>}
       {children}
-      <div className="catalog-toast">
-        <Toast message={feedback?.message ?? ''} tone={feedback?.tone ?? 'info'} />
-      </div>
     </CatalogActionContext.Provider>
   );
 }
@@ -146,11 +149,15 @@ export function ProductActions({ product, available }: { product: ProductSummary
         disabled={!available || adding} aria-busy={adding} onClick={(event) => actions.add(product, event.currentTarget)}>
         Agregar
       </PixelButton>
-      <button className="btn btn-secondary favorite-heart" type="button" aria-pressed={saved}
-        aria-label={saved ? `Quitar ${product.name} de Guardados` : `Guardar ${product.name}`}
-        disabled={saving || !actions.favoritesReady} onClick={() => actions.save(product)}>
-        <span aria-hidden="true" className="favorite-heart-glyph" />
-      </button>
+      <FavoriteHeart name={product.name} saved={saved} disabled={saving || !actions.favoritesReady} onClick={() => actions.save(product)} />
     </div>
   );
+}
+
+export function FavoriteHeart({ name, saved, disabled, onClick }: { name: string; saved: boolean; disabled?: boolean; onClick: () => void }) {
+  return <button className="btn btn-secondary favorite-heart" type="button" aria-pressed={saved}
+    aria-label={saved ? `Quitar ${name} de Guardados` : `Guardar ${name}`}
+    disabled={disabled} onClick={onClick}>
+    <span aria-hidden="true" className="favorite-heart-glyph" />
+  </button>;
 }

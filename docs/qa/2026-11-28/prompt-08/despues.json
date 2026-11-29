@@ -1,0 +1,2413 @@
+[
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "state": "resumen",
+    "width": 375,
+    "status": 200,
+    "capture": "panel-productor-375-resumen-despues.jpg",
+    "heading": "Panel del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "state": "resumen",
+    "width": 768,
+    "status": 200,
+    "capture": "panel-productor-768-resumen-despues.jpg",
+    "heading": "Panel del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "state": "resumen",
+    "width": 1440,
+    "status": 200,
+    "capture": "panel-productor-1440-resumen-despues.jpg",
+    "heading": "Panel del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "state": "resumen",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Panel del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor",
+    "key": "panel",
+    "state": "resumen",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Panel del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "state": "productos",
+    "width": 375,
+    "status": 200,
+    "capture": "inventario-productor-375-productos-despues.jpg",
+    "heading": "Mis productos",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 505,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 505,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 505,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 776,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 776,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 776,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1047,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1047,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 1047,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1317,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1317,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 1317,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1609,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1609,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 1609,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1901,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1901,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 1901,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 2192,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 2192,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 2192,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 2484,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 2484,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 2484,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 2776,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 2776,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 2776,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 3067,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 3067,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 3067,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          505,
+          44,
+          44
+        ],
+        [
+          505,
+          72,
+          44
+        ],
+        [
+          505,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          776,
+          44,
+          44
+        ],
+        [
+          776,
+          72,
+          44
+        ],
+        [
+          776,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          1047,
+          44,
+          44
+        ],
+        [
+          1047,
+          72,
+          44
+        ],
+        [
+          1047,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          1317,
+          44,
+          44
+        ],
+        [
+          1317,
+          72,
+          44
+        ],
+        [
+          1317,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          1609,
+          44,
+          44
+        ],
+        [
+          1609,
+          72,
+          44
+        ],
+        [
+          1609,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          1901,
+          44,
+          44
+        ],
+        [
+          1901,
+          72,
+          44
+        ],
+        [
+          1901,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          2192,
+          44,
+          44
+        ],
+        [
+          2192,
+          72,
+          44
+        ],
+        [
+          2192,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          2484,
+          44,
+          44
+        ],
+        [
+          2484,
+          72,
+          44
+        ],
+        [
+          2484,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          2776,
+          44,
+          44
+        ],
+        [
+          2776,
+          72,
+          44
+        ],
+        [
+          2776,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          3067,
+          44,
+          44
+        ],
+        [
+          3067,
+          72,
+          44
+        ],
+        [
+          3067,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          568,
+          44,
+          55
+        ],
+        [
+          568,
+          112,
+          55
+        ],
+        [
+          568,
+          44,
+          55
+        ]
+      ],
+      [
+        [
+          875,
+          44,
+          55
+        ],
+        [
+          875,
+          112,
+          55
+        ],
+        [
+          875,
+          44,
+          55
+        ]
+      ],
+      [
+        [
+          1183,
+          44,
+          55
+        ],
+        [
+          1183,
+          112,
+          55
+        ],
+        [
+          1183,
+          44,
+          55
+        ]
+      ],
+      [
+        [
+          1491,
+          44,
+          55
+        ],
+        [
+          1491,
+          112,
+          55
+        ],
+        [
+          1491,
+          44,
+          55
+        ]
+      ],
+      [
+        [
+          1824,
+          44,
+          55
+        ],
+        [
+          1824,
+          112,
+          55
+        ],
+        [
+          1824,
+          44,
+          55
+        ]
+      ],
+      [
+        [
+          2156,
+          44,
+          55
+        ],
+        [
+          2156,
+          112,
+          55
+        ],
+        [
+          2156,
+          44,
+          55
+        ]
+      ],
+      [
+        [
+          2489,
+          44,
+          55
+        ],
+        [
+          2489,
+          112,
+          55
+        ],
+        [
+          2489,
+          44,
+          55
+        ]
+      ],
+      [
+        [
+          2822,
+          44,
+          55
+        ],
+        [
+          2822,
+          112,
+          55
+        ],
+        [
+          2822,
+          44,
+          55
+        ]
+      ],
+      [
+        [
+          3155,
+          44,
+          55
+        ],
+        [
+          3155,
+          112,
+          55
+        ],
+        [
+          3155,
+          44,
+          55
+        ]
+      ],
+      [
+        [
+          3487,
+          44,
+          55
+        ],
+        [
+          3487,
+          112,
+          55
+        ],
+        [
+          3487,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          711,
+          44,
+          66
+        ],
+        [
+          711,
+          152,
+          66
+        ],
+        [
+          711,
+          44,
+          66
+        ]
+      ],
+      [
+        [
+          1109,
+          44,
+          66
+        ],
+        [
+          1109,
+          152,
+          66
+        ],
+        [
+          1109,
+          44,
+          66
+        ]
+      ],
+      [
+        [
+          1476,
+          44,
+          66
+        ],
+        [
+          1476,
+          152,
+          66
+        ],
+        [
+          1476,
+          44,
+          66
+        ]
+      ],
+      [
+        [
+          1873,
+          44,
+          66
+        ],
+        [
+          1873,
+          152,
+          66
+        ],
+        [
+          1873,
+          44,
+          66
+        ]
+      ],
+      [
+        [
+          2301,
+          44,
+          66
+        ],
+        [
+          2301,
+          152,
+          66
+        ],
+        [
+          2301,
+          44,
+          66
+        ]
+      ],
+      [
+        [
+          2728,
+          44,
+          66
+        ],
+        [
+          2728,
+          152,
+          66
+        ],
+        [
+          2728,
+          44,
+          66
+        ]
+      ],
+      [
+        [
+          3155,
+          44,
+          66
+        ],
+        [
+          3155,
+          152,
+          66
+        ],
+        [
+          3155,
+          44,
+          66
+        ]
+      ],
+      [
+        [
+          3583,
+          44,
+          66
+        ],
+        [
+          3583,
+          152,
+          66
+        ],
+        [
+          3583,
+          44,
+          66
+        ]
+      ],
+      [
+        [
+          4010,
+          44,
+          66
+        ],
+        [
+          4010,
+          152,
+          66
+        ],
+        [
+          4010,
+          44,
+          66
+        ]
+      ],
+      [
+        [
+          4438,
+          44,
+          66
+        ],
+        [
+          4438,
+          152,
+          66
+        ],
+        [
+          4438,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1106,
+          44,
+          88
+        ],
+        [
+          1106,
+          155,
+          88
+        ],
+        [
+          1106,
+          44,
+          88
+        ]
+      ],
+      [
+        [
+          1654,
+          44,
+          88
+        ],
+        [
+          1654,
+          155,
+          88
+        ],
+        [
+          1654,
+          44,
+          88
+        ]
+      ],
+      [
+        [
+          2201,
+          44,
+          88
+        ],
+        [
+          2201,
+          155,
+          88
+        ],
+        [
+          2201,
+          44,
+          88
+        ]
+      ],
+      [
+        [
+          2748,
+          44,
+          88
+        ],
+        [
+          2748,
+          155,
+          88
+        ],
+        [
+          2748,
+          44,
+          88
+        ]
+      ],
+      [
+        [
+          3376,
+          44,
+          88
+        ],
+        [
+          3376,
+          155,
+          88
+        ],
+        [
+          3376,
+          44,
+          88
+        ]
+      ],
+      [
+        [
+          4003,
+          44,
+          88
+        ],
+        [
+          4003,
+          155,
+          88
+        ],
+        [
+          4003,
+          44,
+          88
+        ]
+      ],
+      [
+        [
+          4631,
+          44,
+          88
+        ],
+        [
+          4631,
+          155,
+          88
+        ],
+        [
+          4631,
+          44,
+          88
+        ]
+      ],
+      [
+        [
+          5258,
+          44,
+          88
+        ],
+        [
+          5258,
+          155,
+          88
+        ],
+        [
+          5258,
+          44,
+          88
+        ]
+      ],
+      [
+        [
+          5885,
+          44,
+          88
+        ],
+        [
+          5885,
+          155,
+          88
+        ],
+        [
+          5885,
+          44,
+          88
+        ]
+      ],
+      [
+        [
+          6513,
+          44,
+          88
+        ],
+        [
+          6513,
+          155,
+          88
+        ],
+        [
+          6513,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "state": "productos",
+    "width": 768,
+    "status": 200,
+    "capture": "inventario-productor-768-productos-despues.jpg",
+    "heading": "Mis productos",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 367,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 367,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 367,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 581,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 581,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 581,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 796,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1010,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1010,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 1010,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1224,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1224,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 1224,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1439,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1439,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 1439,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1653,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1653,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 1653,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1868,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1868,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 1868,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 2082,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 2082,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 2082,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 2296,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 2296,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 2296,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "state": "productos",
+    "width": 1440,
+    "status": 200,
+    "capture": "inventario-productor-1440-productos-despues.jpg",
+    "heading": "Mis productos",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 391,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 391,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 391,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 518,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 518,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 518,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 645,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 645,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 645,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 772,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 772,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 772,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 899,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 899,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 899,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1026,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1026,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 1026,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1153,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1153,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 1153,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1280,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1280,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 1280,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1407,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1407,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 1407,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1534,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1534,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 1534,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "state": "productos",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Mis productos",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 526,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 526,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 526,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 820,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 820,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 820,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1094,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1094,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 1094,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1367,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1367,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 1367,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1662,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1662,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 1662,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1957,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1957,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 1957,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 2251,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 2251,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 2251,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 2546,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 2546,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 2546,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 2840,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 2840,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 2840,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 3135,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 3135,
+          "w": 72,
+          "h": 44
+        },
+        {
+          "y": 3135,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos",
+    "key": "inventario",
+    "state": "productos",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Mis productos",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 395,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 395,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 395,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 522,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 522,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 522,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 649,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 649,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 649,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 776,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 776,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 776,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 903,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 903,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 903,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1030,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1030,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 1030,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1157,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1157,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 1157,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1284,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1284,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 1284,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1411,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1411,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 1411,
+          "w": 44,
+          "h": 44
+        }
+      ],
+      [
+        {
+          "y": 1538,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 1538,
+          "w": 104,
+          "h": 44
+        },
+        {
+          "y": 1538,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "state": "modalidades",
+    "width": 375,
+    "status": 200,
+    "capture": "entregas-productor-375-modalidades-despues.jpg",
+    "heading": "Entregas y retiro",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "state": "modalidades",
+    "width": 768,
+    "status": 200,
+    "capture": "entregas-productor-768-modalidades-despues.jpg",
+    "heading": "Entregas y retiro",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "state": "modalidades",
+    "width": 1440,
+    "status": 200,
+    "capture": "entregas-productor-1440-modalidades-despues.jpg",
+    "heading": "Entregas y retiro",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "state": "modalidades",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Entregas y retiro",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/entregas",
+    "key": "entregas",
+    "state": "modalidades",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Entregas y retiro",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/pedidos",
+    "key": "pedidos",
+    "state": "lista",
+    "width": 375,
+    "status": 200,
+    "capture": "pedidos-productor-375-lista-despues.jpg",
+    "heading": "Pedidos del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/pedidos",
+    "key": "pedidos",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/pedidos",
+    "key": "pedidos",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/pedidos",
+    "key": "pedidos",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/pedidos",
+    "key": "pedidos",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/pedidos",
+    "key": "pedidos",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/pedidos",
+    "key": "pedidos",
+    "state": "lista",
+    "width": 768,
+    "status": 200,
+    "capture": "pedidos-productor-768-lista-despues.jpg",
+    "heading": "Pedidos del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/pedidos",
+    "key": "pedidos",
+    "state": "lista",
+    "width": 1440,
+    "status": 200,
+    "capture": "pedidos-productor-1440-lista-despues.jpg",
+    "heading": "Pedidos del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/pedidos",
+    "key": "pedidos",
+    "state": "lista",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Pedidos del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/pedidos",
+    "key": "pedidos",
+    "state": "lista",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Pedidos del productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "state": "datos",
+    "width": 375,
+    "status": 200,
+    "capture": "perfil-productor-375-datos-despues.jpg",
+    "heading": "Perfil de productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "state": "datos",
+    "width": 768,
+    "status": 200,
+    "capture": "perfil-productor-768-datos-despues.jpg",
+    "heading": "Perfil de productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "state": "datos",
+    "width": 1440,
+    "status": 200,
+    "capture": "perfil-productor-1440-datos-despues.jpg",
+    "heading": "Perfil de productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "state": "datos",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Perfil de productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/perfil",
+    "key": "perfil",
+    "state": "datos",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Perfil de productor",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "state": "formulario",
+    "width": 375,
+    "status": 200,
+    "capture": "alta-productor-375-formulario-despues.jpg",
+    "heading": "Nuevo producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 680,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 680,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 680,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          680,
+          44,
+          44
+        ],
+        [
+          680,
+          136,
+          44
+        ],
+        [
+          680,
+          44,
+          44
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          775,
+          44,
+          55
+        ],
+        [
+          775,
+          192,
+          55
+        ],
+        [
+          775,
+          44,
+          55
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          984,
+          44,
+          66
+        ],
+        [
+          984,
+          231,
+          66
+        ],
+        [
+          984,
+          44,
+          66
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": [
+      [
+        [
+          1270,
+          44,
+          88
+        ],
+        [
+          1270,
+          231,
+          88
+        ],
+        [
+          1270,
+          44,
+          88
+        ]
+      ]
+    ]
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "state": "formulario",
+    "width": 768,
+    "status": 200,
+    "capture": "alta-productor-768-formulario-despues.jpg",
+    "heading": "Nuevo producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 673,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 673,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 673,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "state": "formulario",
+    "width": 1440,
+    "status": 200,
+    "capture": "alta-productor-1440-formulario-despues.jpg",
+    "heading": "Nuevo producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 689,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 689,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 689,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "state": "formulario",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Nuevo producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 702,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 702,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 702,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "role": "productor",
+    "route": "/productor/productos/nuevo",
+    "key": "alta",
+    "state": "formulario",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Nuevo producto",
+    "overflow": 0,
+    "step": [
+      [
+        {
+          "y": 691,
+          "w": 44,
+          "h": 44
+        },
+        {
+          "y": 691,
+          "w": 136,
+          "h": 44
+        },
+        {
+          "y": 691,
+          "w": 44,
+          "h": 44
+        }
+      ]
+    ],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": []
+  }
+]

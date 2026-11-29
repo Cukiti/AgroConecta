@@ -1,0 +1,186 @@
+{
+  "date": "2026-11-28T22:44:20.086Z",
+  "environment": "win32 10.0.26300 x64; loopback; Firestore demo; SMTP RAM; sin interfaz",
+  "checks": [
+    "Edge: inicio con árbol: sin desbordamiento horizontal a 360px",
+    "Edge: inicio con árbol: sin desbordamiento horizontal a 768px",
+    "Edge: inicio con árbol: sin desbordamiento horizontal a 1280px",
+    "Edge: árbol responsive, iconos decorativos y movimiento reducido",
+    "Edge: registro: sin desbordamiento horizontal a 360px",
+    "Edge: registro: sin desbordamiento horizontal a 768px",
+    "Edge: registro: sin desbordamiento horizontal a 1280px",
+    "Edge: registro: sin desbordamiento horizontal a 360px",
+    "Edge: registro: sin desbordamiento horizontal a 768px",
+    "Edge: registro: sin desbordamiento horizontal a 1280px",
+    "Edge: perfil: sin desbordamiento horizontal a 360px",
+    "Edge: perfil: sin desbordamiento horizontal a 768px",
+    "Edge: perfil: sin desbordamiento horizontal a 1280px",
+    "Edge: panel móvil abre el alta, explica la foto privada y conserva el formulario sin foto",
+    "Edge: editor: sin desbordamiento horizontal a 360px",
+    "Edge: editor: sin desbordamiento horizontal a 768px",
+    "Edge: editor: sin desbordamiento horizontal a 1280px",
+    "Edge: mis productos: sin desbordamiento horizontal a 360px",
+    "Edge: mis productos: sin desbordamiento horizontal a 768px",
+    "Edge: mis productos: sin desbordamiento horizontal a 1280px",
+    "Edge: tarjeta privada con presentación, precio y stock",
+    "Edge: revisión → usuarios → productores → revisión del mismo productor",
+    "Edge: filtro y reapertura por teclado, URLs de secciones y atrás/adelante",
+    "Edge: revisión administrativa: sin desbordamiento horizontal a 360px",
+    "Edge: revisión administrativa: sin desbordamiento horizontal a 768px",
+    "Edge: revisión administrativa: sin desbordamiento horizontal a 1280px",
+    "Edge: solicitud de cotización y respuesta con precio y fecha desde las cuentas de comprador y productor",
+    "Edge: el productor configura mensajería y el cliente comprueba tarifa, dirección obligatoria y cambio a retiro antes de pagar",
+    "Edge: pedido de 5 cajas con chat compartido; un ajeno no entra y el pedido entregado conserva el hilo",
+    "Edge: disponibilidad bajo el mínimo, ocultación y reactivación desde el panel; otro productor no edita",
+    "Edge: alta aprobada con foto queda visible en el catálogo público",
+    "Edge: panel de productor: sin desbordamiento horizontal a 360px",
+    "Edge: panel de productor: sin desbordamiento horizontal a 768px",
+    "Edge: panel de productor: sin desbordamiento horizontal a 1280px",
+    "Edge: búsqueda pública: sin desbordamiento horizontal a 360px",
+    "Edge: búsqueda pública: sin desbordamiento horizontal a 768px",
+    "Edge: búsqueda pública: sin desbordamiento horizontal a 1280px",
+    "Edge: carrito: sin desbordamiento horizontal a 360px",
+    "Edge: carrito: sin desbordamiento horizontal a 768px",
+    "Edge: carrito: sin desbordamiento horizontal a 1280px",
+    "Edge: búsqueda antes de paginar, carrito persistente por cuenta, dos productores, unidades, CSRF, producto oculto y stock intacto",
+    "Edge: checkout: sin desbordamiento horizontal a 360px",
+    "Edge: checkout: sin desbordamiento horizontal a 768px",
+    "Edge: checkout: sin desbordamiento horizontal a 1280px",
+    "Edge: lista de pedidos: sin desbordamiento horizontal a 360px",
+    "Edge: lista de pedidos: sin desbordamiento horizontal a 768px",
+    "Edge: lista de pedidos: sin desbordamiento horizontal a 1280px",
+    "Edge: seguimiento del pedido: sin desbordamiento horizontal a 360px",
+    "Edge: seguimiento del pedido: sin desbordamiento horizontal a 768px",
+    "Edge: seguimiento del pedido: sin desbordamiento horizontal a 1280px",
+    "Edge: resumen RD$ y retiro, rechazo simulado, aprobación, descuento de stock y conservación del otro grupo",
+    "Edge: comprador y productor siguen el pedido hasta retiro y cancelación repone inventario",
+    "Edge: catálogo: sin desbordamiento horizontal a 360px",
+    "Edge: catálogo: sin desbordamiento horizontal a 768px",
+    "Edge: catálogo: sin desbordamiento horizontal a 1280px",
+    "Edge: detalle: sin desbordamiento horizontal a 360px",
+    "Edge: detalle: sin desbordamiento horizontal a 768px",
+    "Edge: detalle: sin desbordamiento horizontal a 1280px",
+    "Edge: alta UI → perfil → producto privado → aprobación UI → catálogo/detalle → sondeo stock cero",
+    "Edge: suspensión y rechazo explican la restricción y ocultan el alta",
+    "Edge: conflicto conserva edición; suspensión retira detalle; rol productor no accede a admin",
+    "Edge: recuperación SMTP RAM/UI, reingreso, teclado y validación enfocada"
+  ],
+  "axe": [
+    {
+      "label": "Edge: inicio pixel art",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "Edge: registro",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "Edge: registro",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "Edge: perfil",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: editor",
+      "violations": [],
+      "incomplete": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ]
+    },
+    {
+      "label": "Edge: mis productos",
+      "violations": [],
+      "incomplete": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ]
+    },
+    {
+      "label": "Edge: revisión administrativa",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "Edge: panel de productor",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: búsqueda pública",
+      "violations": [],
+      "incomplete": [
+        "aria-prohibited-attr"
+      ]
+    },
+    {
+      "label": "Edge: carrito",
+      "violations": [],
+      "incomplete": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ]
+    },
+    {
+      "label": "Edge: checkout",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "Edge: lista de pedidos",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: seguimiento del pedido",
+      "violations": [],
+      "incomplete": [
+        "aria-prohibited-attr"
+      ]
+    },
+    {
+      "label": "Edge: catálogo",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "Edge: detalle",
+      "violations": [],
+      "incomplete": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ]
+    },
+    {
+      "label": "Edge: errores de acceso",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    }
+  ],
+  "browsers": [
+    {
+      "name": "Edge",
+      "version": "158.0.4370.45",
+      "outcome": "passed"
+    }
+  ],
+  "errors": []
+}

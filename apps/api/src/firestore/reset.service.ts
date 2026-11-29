@@ -84,6 +84,14 @@ export class FireReset implements OnModuleDestroy {
           tx.put('resets', { ...row, revokedAt: this.auth.now() });
     });
   }
+  async check(token: string) {
+    return this.auth.store.run(async (tx) => {
+      const reset = await tx.get<Reset>('resets', digest(token));
+      const eligible = reset && reset.usedAt === null && reset.revokedAt === null && reset.expiresAt > this.auth.now();
+      const user = eligible ? await tx.get<User>('users', reset.userId) : null;
+      return { data: { valid: Boolean(user?.active) } };
+    });
+  }
   async confirm(input: ResetConfirmInput) {
     const id = digest(input.token);
     const candidate = await this.auth.store.run((tx) => tx.get<Reset>('resets', id));

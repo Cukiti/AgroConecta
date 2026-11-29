@@ -8,7 +8,7 @@ import { AccessibilityControls, useAccessibilitySettings } from './accessibility
 import { useAuth } from './auth-provider';
 import { cartSnapshot, subscribeCart } from './cart-cue';
 import { useUnreadThreads } from './inbox-workspace';
-import { useUnreadNotifications } from './notifications-workspace';
+import { useNotificationBadge } from './notifications-workspace';
 import type { PixelName } from './pixel-assets';
 import { PixelButton } from './pixel-controls';
 import { PixelIcon } from './pixel-icon';
@@ -33,6 +33,7 @@ const review: Destination = { href: '/admin/productores', label: 'Revisar', icon
 const login: Destination = { href: '/iniciar-sesion', label: 'Iniciar sesión', icon: 'login', exact: true };
 const register: Destination = { href: '/registro', label: 'Crear cuenta', icon: 'register', exact: true };
 const customerOrders: Destination = { href: '/cuenta/pedidos', label: 'Pedidos', icon: 'review' };
+const savedProducts: Destination = { href: '/cuenta/guardados', label: 'Guardados', icon: 'save' };
 const producerOrders: Destination = { href: '/productor/pedidos', label: 'Pedidos', icon: 'review' };
 const producerProducts: Destination = { href: '/productor/productos', label: 'Productos', icon: 'catalog' };
 const adminProducts: Destination = { href: '/admin/productos', label: 'Productos', icon: 'catalog' };
@@ -106,7 +107,7 @@ export function SiteHeader() {
   const { data: cartData, reload } = useRemote(buyer ? '/customer/cart' : null, cartSchema, undefined, true, identity);
   const reloadCart = useRef(reload);
   const unread = useUnreadThreads(shoppingRole, identity);
-  const notifications = useUnreadNotifications(!!shoppingRole, identity);
+  const notifications = useNotificationBadge(role === 'admin' || role === 'producer' || buyer, identity);
   const [menu, setMenu] = useState<'account' | 'mobile' | null>(null);
   const [accessibility, setAccessibility] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -136,6 +137,7 @@ export function SiteHeader() {
   const notification: Destination = {
     href: '/notificaciones', label: 'Notificaciones', icon: 'bell', count: notifications,
   };
+  const notificationLinks = notifications === undefined ? [] : [notification];
   const tabAccount = { ...account, label: 'Cuenta' };
   const tabs: Destination[] = role === 'admin'
     ? [{ ...review, label: 'Productores' }, adminProducts, adminUsers, tabAccount]
@@ -144,11 +146,15 @@ export function SiteHeader() {
       : role === 'client'
         ? [{ href: '/', label: 'Inicio', icon: 'brand-tree', exact: true }, market, ...(shopping ? [cart, customerOrders] : []), tabAccount]
         : [];
-  const accountLinks = role === 'admin'
-    ? [account, { ...review, label: 'Revisar fincas' }, { ...adminProducts, label: 'Moderar productos' }, adminUsers]
+  const accountLinks: Destination[] = role === 'admin'
+    ? [account, { ...review, label: 'Revisar fincas' }, { ...adminProducts, label: 'Moderar productos' }, adminUsers, ...notificationLinks]
     : role === 'producer'
-      ? [account, panel, { ...producerProducts, label: 'Mis productos' }, ...(shopping ? [producerOrders, messages, notification] : [])]
-      : role === 'client' ? [account, ...(buyer ? [cart, customerOrders, messages, notification] : [])] : [login, register];
+      ? [account, panel, { ...producerProducts, label: 'Mis productos' }, ...notificationLinks,
+        { href: '/productor/perfil', label: 'Perfil', icon: 'account' },
+        ...(shopping ? [producerOrders, messages,
+          { href: '/productor/entregas', label: 'Entregas y retiro', icon: 'next' as const },
+          { href: '/productor/cotizaciones', label: 'Cotizaciones', icon: 'view' as const }] : [])]
+      : role === 'client' ? [account, ...(buyer ? [cart, customerOrders, savedProducts, messages, ...notificationLinks] : [])] : [login, register];
   const initials = session?.data.name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join('').toUpperCase();
   const closeMenu = () => setMenu(null);
 
@@ -182,10 +188,8 @@ export function SiteHeader() {
             </div>
             <div className="header-actions">
               {buyer && <NavLink item={cart} pathname={pathname} iconOnly />}
-              {shoppingRole && <>
-                <NavLink item={messages} pathname={pathname} iconOnly />
-                <NavLink item={notification} pathname={pathname} iconOnly />
-              </>}
+              {shoppingRole && <NavLink item={messages} pathname={pathname} iconOnly />}
+              {notifications !== undefined && <NavLink item={notification} pathname={pathname} iconOnly />}
               <button className="btn btn-ghost header-trigger" type="button" aria-label="Accesibilidad" title="Accesibilidad" aria-haspopup="dialog" onClick={() => setAccessibility(true)}>
                 <span className="nav-glyph nav-accessibility" aria-hidden="true" />
               </button>

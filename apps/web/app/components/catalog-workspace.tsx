@@ -5,18 +5,23 @@ import { useSearchParams } from 'next/navigation';
 import {
   dominicanProvinces, productPublicSchema, productSearchQuerySchema, z,
 } from '@agroconecta/contracts';
-import { catalogHref, emptyProductFilters, readProductFilters, type ProductFilters } from '../lib/catalog-query';
+import { catalogApiPath, catalogHref, emptyProductFilters, readProductFilters, type ProductFilters } from '../lib/catalog-query';
 import { formatMoney, pluralize } from './format';
 import { CatalogActions } from './catalog-actions';
 import { PixelButton, PixelLink } from './pixel-controls';
 import { ProductCard } from './product-card';
 import { EmptyState, Modal, Skeleton } from './ui';
+import { WakeNotice } from './app-feedback';
 import { useRemote } from './workspace-access';
 
-const searchSchema = z.object({
-  data: z.array(productPublicSchema),
-  meta: z.object({ page: z.number(), total: z.number(), totalPages: z.number() }),
-});
+const searchSchema = z.discriminatedUnion('enabled', [
+  z.object({ enabled: z.literal(false) }),
+  z.object({
+    enabled: z.literal(true),
+    data: z.array(productPublicSchema),
+    meta: z.object({ page: z.number(), total: z.number(), totalPages: z.number() }),
+  }),
+]);
 const categoriesSchema = z.object({
   data: z.array(z.object({ code: z.string(), label: z.string() })),
 });
@@ -146,14 +151,13 @@ export function CatalogWorkspace({ initialFilters }: { initialFilters: ProductFi
     return () => window.clearTimeout(timer);
   }, [currentHref, draftHref, error]);
 
-  const query = new URLSearchParams({ pageSize: '12' });
-  for (const [key, value] of Object.entries(active)) if (value) query.set(key, value);
-  const result = useRemote(`/products?${query}`, searchSchema);
-  const lastPage = result.data?.meta.totalPages;
+  const result = useRemote(catalogApiPath(active), searchSchema);
+  const products = result.data?.enabled ? result.data : undefined;
+  const lastPage = products?.meta.totalPages;
   useEffect(() => {
     if (lastPage && Number(active.page) > lastPage) setCatalogUrl({ ...active, page: String(lastPage) });
   }, [active, lastPage]);
-  const categories = useRemote('/categories', categoriesSchema);
+  const categories = useRemote(products ? '/categories' : null, categoriesSchema);
   const applied = filterKeys.filter((key) => active[key]);
 
   function changeFilter(key: FilterKey, value: string) {
@@ -200,19 +204,27 @@ export function CatalogWorkspace({ initialFilters }: { initialFilters: ProductFi
     </>
   );
 
+  if (result.data?.enabled === false) return (
+    <>
+      <h1>Explorar productos</h1>
+      <p role="status">Las compras no están disponibles en este momento.</p>
+    </>
+  );
   return (
     <>
       <h1>Explorar productos</h1>
       <div className="catalog-layout">
-        {desktop ? <aside className="catalog-filter-sidebar" aria-label="Filtros"><h2>Filtros</h2>{fields}</aside> : (
-          <Modal title="Filtros" placement="bottom" open={open} onDismiss={() => setOpen(false)}>{fields}</Modal>
-        )}
+        {desktop && <aside className="catalog-filter-sidebar" aria-label="Filtros"><h2>Filtros</h2>{fields}</aside>}
+        <Modal title="Filtros" placement="bottom" open={open && !desktop} onDismiss={() => setOpen(false)}>
+          {open && !desktop && fields}
+        </Modal>
         <div className="catalog-results">
+          <h2 className="visually-hidden">Resultados del mercado</h2>
           <div className="catalog-toolbar">
-            {!desktop && <PixelButton icon="view" variant="secondary" type="button" onClick={() => setOpen(true)}>
+            <PixelButton icon="view" variant="secondary" type="button" className="catalog-open-filters" onClick={() => setOpen(true)}>
               Filtros{applied.length ? ` (${applied.length})` : ''}
-            </PixelButton>}
-            <p role="status">{result.data ? pluralize(result.data.meta.total, 'producto') : result.error ? 'Catálogo sin actualizar' : 'Buscando productos…'}</p>
+            </PixelButton>
+            <p role="status">{products ? pluralize(products.meta.total, 'producto') : result.error ? 'Catálogo sin actualizar' : 'Buscando productos…'}</p>
             <div className="field">
               <label htmlFor="product-sort">Ordenar</label>
               <select id="product-sort" value={active.sort} onChange={(event) => {
@@ -230,29 +242,33 @@ export function CatalogWorkspace({ initialFilters }: { initialFilters: ProductFi
           </div>}
           {result.error ? (
             <EmptyState title="No pudimos cargar los productos" action={<PixelButton icon="refresh" onClick={result.reload}>Reintentar</PixelButton>} />
-          ) : !result.data ? (
-            <div className="catalog-results-grid" aria-hidden="true">
-              {[1, 2, 3, 4].map((item) => <Skeleton key={item} height="15rem" />)}
-            </div>
-          ) : result.data.data.length === 0 ? (
+          ) : !products ? (
+            <>
+              <WakeNotice />
+              <div className="catalog-results-grid" aria-hidden="true">
+                {[1, 2, 3, 4].map((item) => <Skeleton key={item} height="15rem" />)}
+              </div>
+            </>
+          ) : products.data.length === 0 ? (
             applied.length
               ? <EmptyState title="No hay productos para estos filtros." action={<PixelButton icon="refresh" onClick={clearFilters}>Limpiar filtros</PixelButton>} />
               : <EmptyState title="Todavía no hay productos." action={<PixelLink href="/registro?rol=productor" icon="register" variant="primary">Crear cuenta de productor</PixelLink>} />
           ) : (
             <CatalogActions>
               <div className="catalog-results-grid">
-                {result.data.data.map((product) => <ProductCard key={product.id} product={product} businessName={product.producer.businessName}
-                  producerLocation={product.producer.location} returnTo={currentHref} />)}
+                {products.data.map((product, index) => <ProductCard key={product.id} product={product} businessName={product.producer.businessName}
+                  producerLocation={product.producer.location} returnTo={currentHref} eagerPhoto={index === 0}
+                  photoSizes="(max-width: 660px) calc(50vw - 44px), (max-width: 1200px) 27vw, 280px" />)}
               </div>
             </CatalogActions>
           )}
-          {result.data && result.data.meta.totalPages > 1 && (
+          {products && products.meta.totalPages > 1 && (
             <nav className="workspace-actions" aria-label="Paginación">
-              <PixelButton icon="previous" variant="secondary" type="button" disabled={result.data.meta.page <= 1}
-                onClick={() => setCatalogUrl({ ...active, page: String(result.data!.meta.page - 1) }, true)}>Anterior</PixelButton>
-              <span>Página {result.data.meta.page} de {result.data.meta.totalPages}</span>
-              <PixelButton icon="next" variant="secondary" type="button" disabled={result.data.meta.page >= result.data.meta.totalPages}
-                onClick={() => setCatalogUrl({ ...active, page: String(result.data!.meta.page + 1) }, true)}>Siguiente</PixelButton>
+              <PixelButton icon="previous" variant="secondary" type="button" disabled={products.meta.page <= 1}
+                onClick={() => setCatalogUrl({ ...active, page: String(products.meta.page - 1) }, true)}>Anterior</PixelButton>
+              <span>Página {products.meta.page} de {products.meta.totalPages}</span>
+              <PixelButton icon="next" variant="secondary" type="button" disabled={products.meta.page >= products.meta.totalPages}
+                onClick={() => setCatalogUrl({ ...active, page: String(products.meta.page + 1) }, true)}>Siguiente</PixelButton>
             </nav>
           )}
         </div>

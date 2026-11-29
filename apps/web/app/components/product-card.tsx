@@ -3,9 +3,8 @@
 import { provinceForLocation, type ProductSummary } from '@agroconecta/contracts';
 import Link from 'next/link';
 import { CatalogPhoto } from './catalog-photo';
-import { ProductActions } from './catalog-actions';
+import { FavoriteHeart, ProductActions } from './catalog-actions';
 import { formatMoney, pluralize } from './format';
-import { PixelButton } from './pixel-controls';
 import { PixelIcon } from './pixel-icon';
 import type { PixelName } from './pixel-assets';
 import { StatusChip } from './ui';
@@ -47,6 +46,9 @@ export function ProductCard({
   returnTo,
   onRemove,
   removing,
+  eagerPhoto,
+  photoSizes,
+  heading: Heading = 'h3',
 }: {
   product: ProductSummary;
   businessName?: string;
@@ -54,6 +56,9 @@ export function ProductCard({
   returnTo?: string;
   onRemove?: () => void;
   removing?: boolean;
+  eagerPhoto?: boolean;
+  photoSizes?: string;
+  heading?: 'h2' | 'h3';
 }) {
   const href = `/productos/${product.id}${returnTo && returnTo !== '/productos' ? `?${new URLSearchParams({ volver: returnTo })}` : ''}`;
   const available = canOrder(product);
@@ -63,10 +68,10 @@ export function ProductCard({
   return (
     <article className="public-card product-card" data-product-id={product.id} data-stock={product.stock}>
       <Link href={href} prefetch={false} className="pixel-control catalog-hit">
-        <CatalogPhoto path={product.coverImage?.url} cover fallback={
+        <CatalogPhoto path={product.coverImage?.url} cover eager={eagerPhoto} sizes={photoSizes} fallback={
           <span className="photo-placeholder" aria-hidden="true"><PixelIcon name={categoryIcon(product.category.code)} /></span>
         } />
-        <h3 className="catalog-title">{product.name}</h3>
+        <Heading className="catalog-title">{product.name}</Heading>
         {businessName && <p className="product-card-farm">{businessName} <VerifiedProducer /></p>}
         {location && <p className="product-card-location">{location}</p>}
         <p className="product-card-price"><strong>{formatMoney(product.price)}</strong> <span>/ {priceUnit}</span></p>
@@ -81,16 +86,7 @@ export function ProductCard({
         </p>
       </Link>
       {onRemove ? (
-        <PixelButton
-          icon="remove-product"
-          type="button"
-          className="secondary"
-          disabled={removing}
-          aria-label={`Quitar ${product.name}`}
-          onClick={onRemove}
-        >
-          Quitar
-        </PixelButton>
+        <div className="product-card-actions"><FavoriteHeart name={product.name} saved disabled={removing} onClick={onRemove} /></div>
       ) : <ProductActions product={product} available={available} />}
     </article>
   );

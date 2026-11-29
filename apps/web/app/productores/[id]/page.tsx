@@ -7,7 +7,7 @@ export default async function ProducerPage({ params }: { params: Promise<{ id: s
   const parsed = uuidSchema.safeParse((await params).id);
   if (!parsed.success) notFound();
   return (
-    <main id="contenido" tabIndex={-1} className="account-main">
+    <main id="contenido" tabIndex={-1} className="account-main farm-main">
       <PublicProducer id={parsed.data} key={parsed.data} />
     </main>
   );

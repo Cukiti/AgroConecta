@@ -51,7 +51,7 @@ test(
         const value = await r.json();
         return { cookie: r.headers.getSetCookie()[0].split(';')[0], csrf: value.meta.csrfToken };
       }
-      async function producer(name) {
+      async function producer(name, location = 'Zona pública') {
         const email = `${randomUUID()}@example.test`;
         assert.equal(
           (
@@ -61,7 +61,7 @@ test(
                 email,
                 password,
                 role: 'producer',
-                producer: { businessName: name, location: 'Zona pública' },
+                producer: { businessName: name, location },
               },
             })
           ).status,
@@ -140,9 +140,9 @@ test(
           password,
         });
         admin = await login('admin@example.test');
-        a = await producer('Finca A');
-        b = await producer('Finca A');
-        empty = await producer('Finca Z');
+        a = await producer('Finca A', 'Santiago');
+        b = await producer('Finca A', 'Santiago Rodríguez');
+        empty = await producer('Finca Z', 'Constanza');
         pending = await producer('Privada pendiente');
         rejected = await producer('Privada rechazada');
         suspended = await producer('Privada suspendida');
@@ -205,6 +205,19 @@ test(
             assert.equal(all.meta.pageSize, 20);
           },
         );
+        await t.test('filtra por nombre y provincia exacta antes de paginar', async () => {
+          const query = new URLSearchParams({ q: ' FÍNCA a ', province: 'Santiago', pageSize: '1' });
+          const response = await request(`/producers?${query}`);
+          assert.equal(response.status, 200);
+          const value = await response.json();
+          assert.equal(value.meta.total, 1);
+          assert.deepEqual(value.data.map(({ id }) => id), [a.id]);
+          query.set('province', 'Santiago Rodríguez');
+          assert.deepEqual((await (await request(`/producers?${query}`)).json()).data.map(({ id }) => id), [b.id]);
+          query.set('province', 'La Vega');
+          query.set('q', 'finca');
+          assert.deepEqual((await (await request(`/producers?${query}`)).json()).data.map(({ id }) => id), [empty.id]);
+        });
         await t.test(
           'perfil público solo contiene campos permitidos; autenticarse no amplía esa respuesta',
           async () => {
@@ -230,7 +243,7 @@ test(
             producerPublicSchema.parse(data);
             assert.deepEqual(
               Object.keys(data).sort(),
-              ['businessName', 'description', 'id', 'location', 'photo', 'publicContact'].sort(),
+              ['businessName', 'description', 'id', 'location', 'memberSince', 'photo', 'publicContact'].sort(),
             );
             assert.equal(data.publicContact, 'Contacto explícito público');
             assert.equal(data.photo.id, photo);
@@ -338,7 +351,7 @@ test(
             for (const path of [
               '/producers?page=0',
               '/producers?pageSize=101',
-              '/producers?q=test',
+              '/producers?province=Otra',
               '/producers/not-uuid',
               `/producers/${a.id}/products?page=1&page=2`,
               '/products/not-uuid',

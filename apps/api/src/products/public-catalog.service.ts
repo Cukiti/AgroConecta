@@ -7,7 +7,9 @@ import {
   toProducerPublic,
   toProductSummary,
   toProductPublic,
+  matchesProducerFilters,
   type PaginationQuery,
+  type ProducerSearchQuery,
 } from '@agroconecta/contracts';
 import { PrismaService } from '../prisma.service';
 import { AuthError } from '../auth/auth.error';
@@ -28,11 +30,29 @@ const productInclude = {
 @Injectable()
 export class PublicCatalogService {
   constructor(private readonly db: PrismaService) {}
-  async producers(query: PaginationQuery) {
+  async producers(query: ProducerSearchQuery) {
     return this.db.$transaction(
       async (tx) => {
-        const total = await tx.producerProfile.count({ where: producerWhere });
         const offset = (query.page - 1) * query.pageSize;
+        if (query.q || query.province) {
+          const candidates = await tx.producerProfile.findMany({
+            where: producerWhere,
+            select: { id: true, businessName: true, location: true },
+            orderBy: [{ businessName: 'asc' }, { id: 'asc' }],
+          });
+          const matches = candidates.filter((profile) => matchesProducerFilters(profile, query));
+          const ids = matches.slice(offset, offset + query.pageSize).map(({ id }) => id);
+          const rows = ids.length ? await tx.producerProfile.findMany({
+            where: { ...producerWhere, id: { in: ids } },
+            include: producerInclude,
+            orderBy: [{ businessName: 'asc' }, { id: 'asc' }],
+          }) : [];
+          return {
+            data: rows.map(toProducerSummary),
+            meta: paginationMeta(query.page, query.pageSize, matches.length),
+          };
+        }
+        const total = await tx.producerProfile.count({ where: producerWhere });
         const rows =
           offset >= total
             ? []

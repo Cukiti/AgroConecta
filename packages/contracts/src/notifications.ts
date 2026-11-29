@@ -1,6 +1,7 @@
 import { uuidSchema, z } from './inputs';
 
 export const notificationKindSchema = z.enum([
+  'producer_pending',
   'producer_approved',
   'producer_rejected',
   'order_created',
@@ -22,7 +23,7 @@ export const notificationsSchema = z.object({
       kind: notificationKindSchema,
       title: z.string(),
       detail: z.string().nullable(),
-      href: z.string().startsWith('/'),
+      href: z.string().regex(/^\/(?![\\/])/),
       createdAt: z.iso.datetime(),
       readAt: z.iso.datetime().nullable(),
     }),

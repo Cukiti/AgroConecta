@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dominicanProvinces } from './provinces';
 
 export { z };
 export const uuidSchema = z.uuid();
@@ -37,7 +38,11 @@ export function validateQuantityForScale(value: unknown, scale: 0 | 3): string {
   return stockSchema.parse(parsed);
 }
 
-const producerRegistration = z.strictObject({ businessName: text(160), location: text(200) });
+export const registrationPhoneSchema = z.string().regex(/^8(?:09|29|49)-\d{3}-\d{4}$/);
+export const callsOnlyContactSuffix = ' · Solo llamadas';
+const producerRegistration = z.strictObject({
+  businessName: text(160), location: text(200), publicPhone: registrationPhoneSchema.optional(),
+});
 const registrationFields = { name: text(120), email: emailSchema, password: passwordSchema };
 export const registerInputSchema = z.discriminatedUnion('role', [
   z.strictObject({ ...registrationFields, role: z.literal('client') }),
@@ -53,10 +58,8 @@ export const loginInputSchema = z.strictObject({
   password: z.string().min(1).max(128),
 });
 export const resetRequestInputSchema = z.strictObject({ email: emailSchema });
-export const resetConfirmInputSchema = z.strictObject({
-  token: z.string().regex(/^[0-9a-f]{64}$/),
-  password: passwordSchema,
-});
+export const resetTokenInputSchema = z.strictObject({ token: z.string().regex(/^[0-9a-f]{64}$/) });
+export const resetConfirmInputSchema = resetTokenInputSchema.extend({ password: passwordSchema });
 export const accountNameInputSchema = z.strictObject({
   name: text(120).refine((value) => !/[<>]/.test(value), 'Sin HTML'),
 });
@@ -192,6 +195,11 @@ const queryInteger = (max: number, fallback: number) =>
     .default(fallback);
 const paginationFields = { page: queryInteger(2147483647, 1), pageSize: queryInteger(100, 20) };
 export const paginationQuerySchema = z.strictObject(paginationFields);
+export const producerSearchQuerySchema = paginationQuerySchema.extend({
+  q: text(160).optional(),
+  province: z.enum(dominicanProvinces).optional(),
+});
+export type ProducerSearchQuery = z.output<typeof producerSearchQuerySchema>;
 export const salesPeriodSchema = z.strictObject({ period: z.enum(['week', 'month', 'year']).default('month') });
 export type SalesPeriod = z.output<typeof salesPeriodSchema>['period'];
 export const orderListQuerySchema = paginationQuerySchema.extend({
@@ -223,6 +231,11 @@ export const adminProducerQuerySchema = z.strictObject({
   ...paginationFields,
   status: approvalStatusSchema.optional(),
 });
+export const adminUserQuerySchema = paginationQuerySchema.extend({
+  q: text(160).optional(),
+  role: roleSchema.optional(),
+  active: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
+});
 const queryBoolean = z.enum(['true', 'false']).transform((value) => value === 'true');
 export const adminProductQuerySchema = z.strictObject({
   ...paginationFields,
@@ -251,3 +264,4 @@ export type MediaUploadFields = z.output<typeof mediaUploadFieldsSchema>;
 export type MediaQuery = z.output<typeof mediaQuerySchema>;
 export type AdminProducerQuery = z.output<typeof adminProducerQuerySchema>;
 export type AdminProductQuery = z.output<typeof adminProductQuerySchema>;
+export type AdminUserQuery = z.output<typeof adminUserQuerySchema>;

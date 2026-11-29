@@ -92,6 +92,21 @@ export class FireNotifications implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  async readAll(context: Context) {
+    const cutoff = this.auth.now();
+    const batchSize = 200;
+    let changed: number;
+    do {
+      changed = await this.auth.store.run(async (tx) => {
+        const { user } = await this.auth.actor(tx, context);
+        const rows = await tx.list<Notification>('notifications', [['recipientId', user.id]]);
+        const unread = rows.filter((row) => row.readAt === null && row.createdAt <= cutoff).slice(0, batchSize);
+        for (const row of unread) tx.put('notifications', { ...row, readAt: cutoff });
+        return unread.length;
+      });
+    } while (changed === batchSize);
+  }
+
   onModuleInit() {
     if (!this.mailer.configured) return;
     this.timer = setInterval(() => this.flush(), 30_000);

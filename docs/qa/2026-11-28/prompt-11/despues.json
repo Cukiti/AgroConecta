@@ -1,0 +1,515 @@
+[
+  {
+    "role": "visitante",
+    "route": "/registro",
+    "key": "registro",
+    "state": "roles",
+    "width": 375,
+    "status": 200,
+    "capture": "registro-visitante-375-roles-despues.jpg",
+    "heading": "Crea tu cuenta",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/registro",
+    "key": "registro",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/registro",
+    "key": "registro",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/registro",
+    "key": "registro",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/registro",
+    "key": "registro",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/registro",
+    "key": "registro",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "visitante",
+    "route": "/registro",
+    "key": "registro",
+    "state": "roles",
+    "width": 768,
+    "status": 200,
+    "capture": "registro-visitante-768-roles-despues.jpg",
+    "heading": "Crea tu cuenta",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/registro",
+    "key": "registro",
+    "state": "roles",
+    "width": 1440,
+    "status": 200,
+    "capture": "registro-visitante-1440-roles-despues.jpg",
+    "heading": "Crea tu cuenta",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/registro",
+    "key": "registro",
+    "state": "roles",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Crea tu cuenta",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/registro",
+    "key": "registro",
+    "state": "roles",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Crea tu cuenta",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/iniciar-sesion",
+    "key": "login",
+    "state": "formulario",
+    "width": 375,
+    "status": 200,
+    "capture": "login-visitante-375-formulario-despues.jpg",
+    "heading": "Inicia sesión",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/iniciar-sesion",
+    "key": "login",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/iniciar-sesion",
+    "key": "login",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/iniciar-sesion",
+    "key": "login",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/iniciar-sesion",
+    "key": "login",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/iniciar-sesion",
+    "key": "login",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "visitante",
+    "route": "/iniciar-sesion",
+    "key": "login",
+    "state": "formulario",
+    "width": 768,
+    "status": 200,
+    "capture": "login-visitante-768-formulario-despues.jpg",
+    "heading": "Inicia sesión",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/iniciar-sesion",
+    "key": "login",
+    "state": "formulario",
+    "width": 1440,
+    "status": 200,
+    "capture": "login-visitante-1440-formulario-despues.jpg",
+    "heading": "Inicia sesión",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/iniciar-sesion",
+    "key": "login",
+    "state": "formulario",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Inicia sesión",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/iniciar-sesion",
+    "key": "login",
+    "state": "formulario",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Inicia sesión",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/recuperar-contrasena",
+    "key": "recuperacion",
+    "state": "solicitud",
+    "width": 375,
+    "status": 200,
+    "capture": "recuperacion-visitante-375-solicitud-despues.jpg",
+    "heading": "Recupera tu acceso",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/recuperar-contrasena",
+    "key": "recuperacion",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/recuperar-contrasena",
+    "key": "recuperacion",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/recuperar-contrasena",
+    "key": "recuperacion",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/recuperar-contrasena",
+    "key": "recuperacion",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/recuperar-contrasena",
+    "key": "recuperacion",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "visitante",
+    "route": "/recuperar-contrasena",
+    "key": "recuperacion",
+    "state": "solicitud",
+    "width": 768,
+    "status": 200,
+    "capture": "recuperacion-visitante-768-solicitud-despues.jpg",
+    "heading": "Recupera tu acceso",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/recuperar-contrasena",
+    "key": "recuperacion",
+    "state": "solicitud",
+    "width": 1440,
+    "status": 200,
+    "capture": "recuperacion-visitante-1440-solicitud-despues.jpg",
+    "heading": "Recupera tu acceso",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/recuperar-contrasena",
+    "key": "recuperacion",
+    "state": "solicitud",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Recupera tu acceso",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/recuperar-contrasena",
+    "key": "recuperacion",
+    "state": "solicitud",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Recupera tu acceso",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/restablecer-contrasena",
+    "key": "enlace",
+    "state": "invalido",
+    "width": 375,
+    "status": 200,
+    "capture": "enlace-visitante-375-invalido-despues.jpg",
+    "heading": "Enlace de recuperación inválido",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/restablecer-contrasena",
+    "key": "enlace",
+    "width": 375,
+    "textPercent": 100,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/restablecer-contrasena",
+    "key": "enlace",
+    "width": 375,
+    "textPercent": 125,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/restablecer-contrasena",
+    "key": "enlace",
+    "width": 375,
+    "textPercent": 150,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/restablecer-contrasena",
+    "key": "enlace",
+    "width": 375,
+    "textPercent": 200,
+    "overflow": 0,
+    "step": []
+  },
+  {
+    "role": "visitante",
+    "route": "/restablecer-contrasena",
+    "key": "enlace",
+    "width": 375,
+    "axe": []
+  },
+  {
+    "role": "visitante",
+    "route": "/restablecer-contrasena",
+    "key": "enlace",
+    "state": "invalido",
+    "width": 768,
+    "status": 200,
+    "capture": "enlace-visitante-768-invalido-despues.jpg",
+    "heading": "Enlace de recuperación inválido",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/restablecer-contrasena",
+    "key": "enlace",
+    "state": "invalido",
+    "width": 1440,
+    "status": 200,
+    "capture": "enlace-visitante-1440-invalido-despues.jpg",
+    "heading": "Enlace de recuperación inválido",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/restablecer-contrasena",
+    "key": "enlace",
+    "state": "invalido",
+    "width": 320,
+    "status": 200,
+    "capture": null,
+    "heading": "Enlace de recuperación inválido",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "role": "visitante",
+    "route": "/restablecer-contrasena",
+    "key": "enlace",
+    "state": "invalido",
+    "width": 1920,
+    "status": 200,
+    "capture": null,
+    "heading": "Enlace de recuperación inválido",
+    "overflow": 0,
+    "step": [],
+    "smallControls": [],
+    "brokenImages": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  }
+]

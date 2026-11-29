@@ -212,7 +212,7 @@ html {
 }
 .breadcrumb li { display: flex; align-items: baseline; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
 .breadcrumb li + li::before { content: '/'; color: var(--c-neutral-600); }
-.breadcrumb a { display: inline-flex; align-items: center; min-height: var(--touch); }
+.breadcrumb a { display: inline-flex; align-items: center; min-height: var(--touch); min-width: var(--touch); }
 .breadcrumb [aria-current='page'] { color: var(--c-neutral-700); }
 
 .site-footer {

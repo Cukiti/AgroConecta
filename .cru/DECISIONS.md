@@ -302,3 +302,9 @@ El usuario confirma pago simulado y retiro acordado con el productor. El pedido 
 - En crear cuenta desaparece «Quiero registrarme como». Primero se ven los dos personajes. Al elegir uno aparece el formulario de ese rol. El mouse hace un zoom corto hacia delante.
 - Se puede cambiar de rol pulsando el otro personaje. En iniciar sesión el formulario se ve desde el inicio; el zoom no elige a nadie.
 - Spec: `specs/escenario-roles.md`.
+
+## D-044 · 2026-11-28 · Validación local del rediseño premium
+
+- El usuario delegó la revisión visual por bloque en el agente. La aceptación de producto queda a cargo del usuario.
+- La revisión se hace con datos ficticios en el navegador integrado visible. Edge aporta capturas comparables y regresiones adicionales.
+- El trabajo continúa en la carpeta principal y la rama `main`, con un commit local por bloque verificado. Las operaciones remotas y de limpieza requieren autorización expresa.

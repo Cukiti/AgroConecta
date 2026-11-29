@@ -649,3 +649,43 @@ El catálogo conserva los filtros y la página en la URL. Las tarjetas ofrecen A
 ## 2026-11-28 · Mejora visual premium · Prompt 5
 
 Se rediseñaron la galería, compra, finca y reseñas. En el navegador integrado distinguí cero de fracción y toqué «Comprar ahora» a 375 px con texto al 200 %. La compra abrió para dos plátanos y RD$3,000.00. Al usar «Agregar al carrito», el grupo de aguacates conservó sus dos unidades. El sondeo de Edge observó diez cambios de existencias en un máximo de 2,008 ms en la ficha. Tipos, lint, build, contratos, sondeo, pixel art e integración pasaron. El [informe](../docs/qa/2026-11-28/informe.md#prompt-5--ficha-de-producto) enlaza 24 capturas comparables y las pruebas de galería, reseñas y actualización. Sigue Prompt 6.
+
+## 2026-11-28 · Pausa y traspaso de la mejora premium
+
+El usuario pidió cerrar por el límite de uso. `main` queda en `dd28193`, con seis commits locales que cubren los prompts 0–5. En el Prompt 6 se abrió el directorio como visitante a 375 px, se entró a Finca Los Cocos y se guardaron 15 capturas en Edge. La implementación del bloque 6 sigue pendiente. Se exportaron el emulador y las imágenes ficticias para reproducir los mismos estados. Los cambios previos del usuario se conservaron. [Traspaso, arranque y prompt para continuar](../docs/qa/2026-11-28/reanudar.md)
+
+## 2026-11-28 · Mejora visual premium · Prompt 6
+
+Se implementaron el directorio filtrable y los perfiles públicos con portada, pestañas y contacto. Edge confirmó la vuelta a Los Cocos tras retirar y luego reponer el aguacate de ensayo. El navegador integrado confirmó los filtros, el teclado en las pestañas y el regreso desde una ficha inexistente a 375 px. La matriz de 25 combinaciones de ruta y ancho y las suites de persistencia pasaron. [Informe y capturas](../docs/qa/2026-11-28/informe.md#prompt-6--directorio-y-perfil-de-fincas)
+
+## 2026-11-28 · Mejora visual premium · Prompt 7
+
+El carrito guarda la cantidad al escribir y espera la última edición al revisar. Edge y el navegador integrado comprobaron que 2 × RD$1,500.00 da RD$3,000.00 antes de revisar y en Entrega. La segunda finca conservó su importe. Edge verificó guardado lento, respuesta perdida, reintento, pedido único y el total recibido por el productor. B7 pasó 62 comprobaciones y Firestore verificó la liberación de inventario al vencer la reserva. [Informe y capturas](../docs/qa/2026-11-28/informe.md#prompt-7--carrito-y-confirmación-de-compra)
+
+## 2026-11-28 · Mejora visual premium · Prompt 8
+
+El panel del productor tiene navegación lateral, gráfico de ventas, existencias editables y línea de tiempo de pedidos. El modo demostración sigue activo. Edge y el navegador integrado confirmaron el guardado de existencias y tarifas después de recargar y llevaron un pedido de RD$3,000.00 hasta Entregado. La integración de Edge pasó 62 comprobaciones y las suites de persistencia pasaron 22 pruebas en cada proveedor. [Informe y capturas](../docs/qa/2026-11-28/informe.md#prompt-8--panel-del-productor)
+
+## 2026-11-28 · Mejora visual premium · Prompt 9
+
+Administración reúne Productores, Productos y Usuarios con contadores y filtros. Edge y el navegador integrado confirmaron que Escape devuelve el foco y conserva la página, que la ocultación exige y guarda el motivo, y que una notificación de alta abre la ficha de revisión correspondiente. B7 pasó 62 comprobaciones en Edge. [Informe y capturas](../docs/qa/2026-11-28/informe.md#prompt-9--panel-de-administración)
+
+## 2026-11-28 · Mejora visual premium · Prompt 10
+
+El panel del cliente muestra contadores y permite volver a Guardados tras iniciar sesión. Edge y el navegador integrado confirmaron el corazón activo, los pedidos entregados y cancelados en Historial, la publicación y persistencia de reseñas y el marcado de notificaciones en dos páginas. B7 pasó 62 comprobaciones en Edge. [Informe y capturas](../docs/qa/2026-11-28/informe.md#prompt-10--panel-del-cliente)
+
+## 2026-11-28 · Mejora visual premium · Prompt 11
+
+El alta guía por Rol, Datos, Finca para productores y Listo. El inicio de sesión conserva el retorno a Guardados y la recuperación comprueba la vigencia antes de mostrar el formulario. Edge y el navegador integrado verificaron ambos roles, el regreso a Guardados y el estado de enlaces inválidos. B7 pasó 62 comprobaciones y las suites de los tres proveedores de persistencia pasaron. [Informe y capturas](../docs/qa/2026-11-28/informe.md#prompt-11--registro-inicio-de-sesión-y-recuperación)
+
+## 2026-11-29 · Mejora visual premium · Prompt 12
+
+Edge y el navegador integrado verificaron los esqueletos, el aviso de arranque lento y el reintento después de cortar la conexión. Lighthouse móvil dio 88 en inicio y 85 en catálogo. El CLS del catálogo bajó de 0,1163 a 0,0012. B7 pasó 62 comprobaciones y se exportó el Firestore local de prueba antes de apagar. [Informe y resultados](../docs/qa/2026-11-28/informe.md#prompt-12--microinteracciones-rendimiento-y-estados-globales)
+
+## 2026-11-29 · Mejora visual premium · Prompt 13
+
+El script recorrió 36 rutas en 48 escenarios y guardó 240 capturas en Edge, incluidas 48 con texto al 200 %. Se corrigieron palabras y cifras partidas, objetivos táctiles y la jerarquía de encabezados. Axe no detectó infracciones en las 48 auditorías finales. El navegador integrado verificó navegación de finca, retorno del foco y el registro ampliado. B7 pasó 62 comprobaciones. [Informe y matriz](../docs/qa/2026-11-29/informe.md)
+
+## 2026-11-29 · Aprobación visual de la mejora premium
+
+El usuario confirmó que revisó el diseño final y aprobó el resultado. Se registró su visto bueno visual en los bloques P-01 a P-13. La vista local confirmó que el modo demostración sigue activo. [Aprobación visual](../docs/qa/2026-11-29/informe.md#aprobación-visual)

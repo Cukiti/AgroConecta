@@ -64,6 +64,7 @@ test('B2: recuperación HTTP/SMTP con PostgreSQL real aislado', { timeout: 18000
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
     const ask = (address = email) => request('/password-reset/request', { email: address });
+    const check = (token) => request('/password-reset/check', { token });
     const confirm = (token, password = replacement) =>
       request('/password-reset/confirm', { token, password });
     const latestToken = () => {
@@ -114,12 +115,14 @@ test('B2: recuperación HTTP/SMTP con PostgreSQL real aislado', { timeout: 18000
           assert.equal(inbox.messages.length, count + 1);
           assert.equal(inbox.messages.at(-1).to, email);
           token = latestToken();
+          assert.deepEqual((await (await check(token)).json()).data, { valid: true });
           const row = (
             await db.query('SELECT * FROM "PasswordReset" WHERE "tokenHash"=$1', [hash(token)])
           ).rows[0];
           assert.ok(row);
           assert.equal(row.expiresAt - row.createdAt, 15 * 60_000);
           assert.equal(JSON.stringify(row).includes(token), false);
+          assert.equal(row.usedAt, null);
         },
       );
       await t.test(
@@ -140,6 +143,7 @@ test('B2: recuperación HTTP/SMTP con PostgreSQL real aislado', { timeout: 18000
         async () => {
           token = await newLink();
           now += 15 * 60_000;
+          assert.deepEqual((await (await check(token)).json()).data, { valid: false });
           const expired = await confirm(token);
           const invalid = await confirm(randomBytes(32).toString('hex'));
           assert.equal(expired.status, 400);
