@@ -496,7 +496,7 @@ test(
           try {
             const home = await visitor.goto(origin + '/');
             assert.equal(home?.headers()['cache-control'], 'private, no-store');
-            await expect(visitor.locator('.brand-tree')).toBeVisible();
+            await expect(visitor.locator('.brand-tree:visible')).toBeVisible();
             const sellerRegister = visitor.getByRole('link', { name: 'Crear cuenta de productor', exact: true }).first();
             await expect(sellerRegister).toHaveAttribute('href', '/registro?rol=productor');
             await expect(visitor.getByRole('link', { name: 'Vender mi cosecha', exact: true })).toHaveCount(0);
