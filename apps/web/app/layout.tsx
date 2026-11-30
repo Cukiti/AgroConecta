@@ -50,8 +50,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               {children}
             </AppFeedback>
           </ShoppingProvider>
+          <SiteFooter />
         </AuthProvider>
-        <SiteFooter />
       </body>
     </html>
   );

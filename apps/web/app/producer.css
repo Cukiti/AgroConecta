@@ -311,12 +311,28 @@
 .producer-order-filters :is(input,select) { min-height: var(--touch); }
 .producer-count {
   display: inline-block;
+  min-width: calc(3ch + 10px);
   padding-inline: 5px;
   margin-inline-start: 4px;
   border-radius: 999px;
   background: var(--c-primary-100);
   color: var(--c-primary-700);
   font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.producer-count[aria-hidden='true'] { visibility: hidden; }
+@media (max-width: 600px) {
+  .producer-order-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .producer-order-tabs .btn {
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 6px 4px;
+    font-size: var(--type-small);
+  }
+  .producer-order-tabs .pixel-icon { --pixel-size: 24px; }
+  .producer-count { display: block; width: max-content; max-width: 100%; margin: 2px auto 0; }
 }
 .producer-order-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 14px; }
 .producer-order-grid .order-card { min-width: 0; margin: 0; }

@@ -252,7 +252,7 @@ export function CatalogWorkspace({ initialFilters }: { initialFilters: ProductFi
           ) : products.data.length === 0 ? (
             applied.length
               ? <EmptyState title="No hay productos para estos filtros." action={<PixelButton icon="refresh" onClick={clearFilters}>Limpiar filtros</PixelButton>} />
-              : <EmptyState title="Todavía no hay productos." action={<PixelLink href="/registro?rol=productor" icon="register" variant="primary">Crear cuenta de productor</PixelLink>} />
+              : <EmptyState title="Todavía no hay productos." action={<PixelLink href="/productores" icon="producers" variant="primary">Ver productores</PixelLink>} />
           ) : (
             <CatalogActions>
               <div className="catalog-results-grid">

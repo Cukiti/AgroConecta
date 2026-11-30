@@ -62,6 +62,7 @@ export async function apiRequest(
 interface AuthState {
   session: AuthResponse | null;
   loading: boolean;
+  isGuest: boolean;
   error: string;
   verificationFailed: boolean;
   refresh: () => Promise<void>;
@@ -183,6 +184,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         session,
         loading,
+        isGuest: !loading && !session && issue !== 'unverified',
         error: issue ? authIssues[issue] : '',
         verificationFailed: issue === 'unverified',
         refresh,

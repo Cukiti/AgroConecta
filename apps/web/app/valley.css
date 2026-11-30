@@ -308,6 +308,7 @@
   .home-search { padding: 8px; }
   .home-search .btn { padding-inline: 10px; }
   .valley-hero .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .valley-hero .hero-actions:not(:has(.home-sell-link)) { grid-template-columns: minmax(0, 1fr); }
   .valley-hero .hero-actions .btn { font-size: var(--type-small); padding: 8px 6px; }
   .valley-hero .hero-actions .pixel-icon { --pixel-size: 24px; }
   .hero-account-action { grid-column: 1 / -1; }

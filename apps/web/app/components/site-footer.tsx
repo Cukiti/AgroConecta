@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { useAuth } from './auth-provider';
 
 const year = new Intl.DateTimeFormat('es-DO', {
   year: 'numeric',
@@ -6,6 +9,7 @@ const year = new Intl.DateTimeFormat('es-DO', {
 });
 
 export function SiteFooter() {
+  const { isGuest } = useAuth();
   return (
     <footer className="site-footer">
       <div className="footer-landscape" aria-hidden="true" />
@@ -17,8 +21,7 @@ export function SiteFooter() {
         <nav aria-label="Explorar AgroConecta">
           <Link href="/productos" prefetch={false}>Productos</Link>
           <Link href="/productores" prefetch={false}>Productores</Link>
-          <Link href="/registro?rol=productor" prefetch={false}>Vender en AgroConecta</Link>
-          <Link href="/registro" prefetch={false}>Crear cuenta</Link>
+          {isGuest && <Link href="/registro" prefetch={false}>Crear cuenta</Link>}
         </nav>
         <div>
           <p>Hecho en República Dominicana <span aria-hidden="true">🇩🇴</span></p>

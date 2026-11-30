@@ -170,10 +170,10 @@ export function CheckoutWorkspace({ producerId, directItem }: { producerId: stri
   }
 
   const deliveryAddress = `${destination.sector.trim()}, ${destination.province}. ${destination.reference.trim()}. Tel. ${destination.phone}`;
-  function confirm(paymentAction: CheckoutInput['paymentAction'] = 'approve') {
+  function confirm() {
     if (!summary || !held || requiresReview || attempt) return;
     void submit({
-      producerId, paymentAction, reservationId: hold.id, directItem,
+      producerId, paymentAction: 'approve', reservationId: hold.id, directItem,
       summaryVersion: summary.summaryVersion, idempotencyKey: crypto.randomUUID(),
       ...(delivery?.id ? { deliveryOptionId: delivery.id } : {}),
       ...(!pickup ? { deliveryAddress } : {}),
@@ -193,15 +193,7 @@ export function CheckoutWorkspace({ producerId, directItem }: { producerId: stri
 
   return (
     <>
-      <ScreenLead title="Confirmar compra">
-        {step === 'confirm' && held && !attempt && !result ? (
-          <details className="purchase-demo">
-            <summary>Modo demostración</summary>
-            <PixelButton type="button" icon="reject" variant="ghost" disabled={busy || requiresReview}
-              onClick={() => confirm('decline')}>Probar rechazo</PixelButton>
-          </details>
-        ) : <span className="purchase-demo">Modo demostración</span>}
-      </ScreenLead>
+      <ScreenLead title="Confirmar compra" lead="AgroConecta no realiza cargos. Coordina el pago con el productor." />
       <PurchaseSteps current={step} />
       <PixelLink icon="previous" href={directItem ? `/productos/${directItem.productId}?quantity=${encodeURIComponent(directItem.quantity)}` : '/carrito'}>
         {directItem ? 'Volver al producto' : 'Volver al carrito'}

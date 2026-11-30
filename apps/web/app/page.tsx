@@ -1,10 +1,9 @@
 import { PixelButton, PixelLink } from './components/pixel-controls';
 import { BrandTree } from './components/brand-tree';
-import { HomeAccountAction } from './components/home-account-action';
+import { HomeAccountAction, HomeSellAction } from './components/home-account-action';
 import { HomeMarket } from './components/home-market';
 import { dominicanProvinces } from '@agroconecta/contracts';
 import Image from 'next/image';
-import producerArt from '../public/personajes/productor-idle.webp';
 import './valley.css';
 
 export default function Home() {
@@ -51,9 +50,7 @@ export default function Home() {
                 <PixelLink icon="catalog" variant="primary" href="/productos">
                   Ver el mercado
                 </PixelLink>
-                <PixelLink icon="register" variant="accent" href="/registro?rol=productor">
-                  Vender mi cosecha
-                </PixelLink>
+                <HomeSellAction />
                 <HomeAccountAction />
               </div>
             </section>
@@ -62,14 +59,7 @@ export default function Home() {
       </div>
       <div className="home-main valley-content">
         <HomeMarket />
-        <section className="home-sell" aria-labelledby="home-sell-title">
-          <div>
-            <h2 id="home-sell-title">Tu cosecha tiene un lugar en AgroConecta</h2>
-            <p>Publica por caja, saco, docena o unidad.</p>
-            <PixelLink icon="register" variant="accent" href="/registro?rol=productor">Vender mi cosecha</PixelLink>
-          </div>
-          <Image src={producerArt} alt="" sizes="(max-width: 760px) 94px, 180px" placeholder="blur" />
-        </section>
+        <HomeSellAction callout />
       </div>
     </main>
   );

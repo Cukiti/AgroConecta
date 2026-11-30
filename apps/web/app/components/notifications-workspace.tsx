@@ -104,7 +104,7 @@ function NotificationList() {
       </div>
       {failure && <p className="form-error" role="alert">{failure}</p>}
       {notice && <p role="status">{notice}</p>}
-      {code === 'NOT_FOUND' ? <p>Las notificaciones no están disponibles en este entorno.</p> : error ? (
+      {code === 'NOT_FOUND' ? <p>Las notificaciones no están disponibles en este momento.</p> : error ? (
         <p role="alert">{error} <PixelButton icon="refresh" onClick={reload}>Reintentar</PixelButton></p>
       ) : !data ? <p role="status">Cargando notificaciones…</p>
         : !data.data.length ? <EmptyState title="Aún no tienes notificaciones" />

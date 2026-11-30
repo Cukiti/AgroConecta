@@ -69,9 +69,6 @@
   box-shadow: var(--shadow-md);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .btn { transition: transform var(--control-motion); }
-  .btn:not(:disabled, [aria-disabled='true'], [aria-busy='true']):hover { transform: translateY(-1px); }
-  .btn:not(:disabled, [aria-disabled='true'], [aria-busy='true']):active { transform: scale(.98); }
   .btn[aria-busy='true']::after { animation: button-pending 900ms steps(4) infinite; }
   .pixel-motion-paused .btn[aria-busy='true']::after { animation-play-state: paused; }
 }

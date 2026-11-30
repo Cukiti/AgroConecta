@@ -178,6 +178,7 @@ function OrdersList({ role, initialView }: { role: Role; initialView: OrderView 
   const [view, setView] = useState<OrderView>(initialView);
   const [status, setStatus] = useState('');
   const [date, setDate] = useState('');
+  const [lastCounts, setLastCounts] = useState<{ date: string; counts: z.output<typeof orderListSchema>['counts'] }>();
   const filters = new URLSearchParams({ page: String(page), pageSize: '10' });
   if (view !== 'all') filters.set('view', view);
   if (status) filters.set('status', status);
@@ -187,6 +188,10 @@ function OrdersList({ role, initialView }: { role: Role; initialView: OrderView 
     orderListSchema,
     LIVE_REFRESH_MS,
   );
+  if (data && (lastCounts?.date !== date || lastCounts.counts !== data.counts)) {
+    setLastCounts({ date, counts: data.counts });
+  }
+  const counts = lastCounts?.date === date ? lastCounts.counts : undefined;
   const inbox = useRemote(
     role === 'client' ? '/customer/messages' : '/producer/messages',
     inboxSchema,
@@ -217,8 +222,9 @@ function OrdersList({ role, initialView }: { role: Role; initialView: OrderView 
         {views.map(([id, label]) => (
           <PixelButton
             key={id}
+            type="button"
             icon="view"
-            className={view === id ? '' : 'secondary'}
+            variant={view === id ? 'primary' : 'secondary'}
             aria-pressed={view === id}
             onClick={() => {
               setView(id);
@@ -227,7 +233,7 @@ function OrdersList({ role, initialView }: { role: Role; initialView: OrderView 
             }}
           >
             {label}
-            {data?.counts && <> <span className="producer-count">{data.counts[id]}</span></>}
+            {' '}<span className="producer-count" aria-hidden={!counts || undefined}>{counts?.[id] ?? '–'}</span>
           </PixelButton>
         ))}
       </div>
@@ -730,8 +736,7 @@ function OrderDetail({ role, id, chat }: { role: Role; id: string; chat?: boolea
             />
           )}
           <p>
-            {role === 'producer' ? (order.payment.status === 'voided' ? 'Anulado' : 'Pedido registrado')
-              : `Pago simulado ${order.payment.status === 'voided' ? 'anulado' : 'aprobado'}`} · {pickup ? 'Retiro' : 'Envío'}{' '}
+            {pickup ? 'Retiro' : 'Envío'}{' '}
             {formatMoney(order.delivery?.cost ?? order.pickupCost)}
           </p>
           {role === 'producer' && <PixelLink icon="edit" className="button" href={route.parent + '/mensajes/' + id}>

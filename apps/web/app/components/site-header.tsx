@@ -97,7 +97,7 @@ export function SiteHeader() {
   const settings = useAccessibilitySettings();
   const pathname = usePathname();
   const router = useRouter();
-  const { session, loading, logout } = useAuth();
+  const { session, loading, isGuest, verificationFailed, logout } = useAuth();
   const shopping = useShopping().data?.data.enabled === true;
   const role = session?.data.role;
   const buyer = shopping && role === 'client';
@@ -154,7 +154,8 @@ export function SiteHeader() {
         ...(shopping ? [producerOrders, messages,
           { href: '/productor/entregas', label: 'Entregas y retiro', icon: 'next' as const },
           { href: '/productor/cotizaciones', label: 'Cotizaciones', icon: 'view' as const }] : [])]
-      : role === 'client' ? [account, ...(buyer ? [cart, customerOrders, savedProducts, messages, ...notificationLinks] : [])] : [login, register];
+      : role === 'client' ? [account, ...(buyer ? [cart, customerOrders, savedProducts, messages, ...notificationLinks] : [])]
+        : isGuest ? [login, register] : verificationFailed ? [login] : [];
   const initials = session?.data.name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join('').toUpperCase();
   const closeMenu = () => setMenu(null);
 
@@ -198,8 +199,8 @@ export function SiteHeader() {
                   <span className="nav-avatar" aria-hidden="true">{initials}</span>
                 </button>
               ) : <>
-                <NavLink item={login} pathname={pathname} />
-                <NavLink item={register} pathname={pathname} />
+                {(isGuest || verificationFailed) && <NavLink item={login} pathname={pathname} />}
+                {isGuest && <NavLink item={register} pathname={pathname} />}
               </>}
             </div>
           </nav>

@@ -9,7 +9,6 @@ import { formatMoney, pluralize } from './format';
 import { PixelButton, PixelLink } from './pixel-controls';
 import { PixelIcon } from './pixel-icon';
 import { ScreenLead } from './screen-lead';
-import { useShopping } from './shopping-access';
 import { VerifiedProducer } from './verified-producer';
 import { LIVE_REFRESH_MS, producerStates, useRemote } from './workspace-access';
 
@@ -65,7 +64,6 @@ function SalesChart({ sales, period }: { sales: z.output<typeof overviewSchema>[
 export function ProducerDashboard() {
   const { session } = useAuth();
   const [period, setPeriod] = useState<SalesPeriod>('month');
-  const shopping = useShopping().data?.data.enabled === true;
   const { data, error, reload } = useRemote('/producer/overview?period=' + period, overviewSchema, LIVE_REFRESH_MS);
   const overview = data?.data;
   const status = session?.data.producerStatus;
@@ -87,7 +85,6 @@ export function ProducerDashboard() {
               <p>{producerStates[overview.approvalStatus]}
               {overview.ratingCount > 0 && <> · ★ {overview.ratingAverage}/5</>}</p>
             </div>
-            {shopping && <span className="purchase-demo">Modo demostración</span>}
           </header>
           {overview.approvalStatus === 'pending' && <p className="notice">Tu finca aparecerá en el mercado cuando aprueben tu cuenta.</p>}
           <dl className="producer-kpis">

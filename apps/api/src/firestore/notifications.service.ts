@@ -7,6 +7,12 @@ import { FireAuth } from './auth.service';
 import type { UnitOfWork } from './marketplace-store';
 import type { Context, Notification, User } from './models';
 
+export const orderRegisteredTitle = 'Pedido registrado';
+
+function notificationTitle(row: Notification) {
+  return row.kind === 'payment_approved' ? orderRegisteredTitle : row.title;
+}
+
 @Injectable()
 export class FireNotifications implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(FireNotifications.name);
@@ -70,6 +76,7 @@ export class FireNotifications implements OnModuleInit, OnModuleDestroy {
           .slice((query.page - 1) * query.pageSize, query.page * query.pageSize)
           .map((row) => ({
             ...row,
+            title: notificationTitle(row),
             href: row.kind === 'message' ? row.href.replace('/pedidos/', '/mensajes/').replace(/#chat$/, '') : row.href,
             createdAt: new Date(row.createdAt).toISOString(),
             readAt: row.readAt === null ? null : new Date(row.readAt).toISOString(),
@@ -156,12 +163,13 @@ export class FireNotifications implements OnModuleInit, OnModuleDestroy {
     });
     if (!claimed) return;
     const { row, email, lease } = claimed;
+    const title = notificationTitle(row);
     let delivered = false;
     try {
       await this.mailer.sendTransaction(
         email,
-        `${row.title} · AgroConecta`,
-        [row.title, row.detail, `${this.auth.settings.webOrigin}${row.href}`]
+        `${title} · AgroConecta`,
+        [title, row.detail, `${this.auth.settings.webOrigin}${row.href}`]
           .filter(Boolean)
           .join('\n\n'),
         row.id,

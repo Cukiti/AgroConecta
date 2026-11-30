@@ -82,7 +82,7 @@ import type {
 } from './models';
 import { AuthError } from '../auth/auth.error';
 import { syncFireCatalog } from './catalog';
-import { FireNotifications } from './notifications.service';
+import { FireNotifications, orderRegisteredTitle } from './notifications.service';
 
 const orderStatusLabel: Record<Order['status'], string> = {
   PENDING: 'Pendiente',
@@ -1292,8 +1292,8 @@ export class FireDomain {
         this.notifications.add(tx, {
           recipientId: user.id,
           kind: 'payment_approved',
-          title: 'Pago simulado aprobado',
-          detail: `${summary.businessName} · RD$ ${summary.total}`,
+          title: orderRegisteredTitle,
+          detail: `${summary.businessName} · Total del pedido RD$ ${summary.total}`,
           href: `/cuenta/pedidos/${orderId}`,
         }, true);
         result = { outcome: 'approved', orderId, total: summary.total };

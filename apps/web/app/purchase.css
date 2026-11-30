@@ -39,17 +39,6 @@
   background: var(--c-primary-100);
 }
 .purchase-progress [aria-current='step'] .purchase-step-index { background: var(--c-primary); color: white; }
-.purchase-demo {
-  padding: 4px 10px;
-  border: 1px solid var(--c-warning-100);
-  border-radius: var(--radius-sm);
-  background: var(--c-warning-50);
-  color: var(--c-warning-700);
-  font-size: var(--type-small);
-  font-weight: 700;
-}
-.purchase-demo summary { min-height: var(--touch); padding: 10px 2px; cursor: pointer; }
-.purchase-demo button { display: flex; }
 .cart-tools { display: flex; justify-content: end; }
 .cart-group,
 .checkout-grid {
